@@ -23,7 +23,7 @@
 //    شمار کالای هر دسته عمداً در منو نیست: ۳۱ «(۰)» هم بایت است هم پیام «خالی».
 // ---------------------------------------------------------------------------
 import { SITE } from '../data/site';
-import { SILOS, siloPath, categoryPath } from '../data/taxonomy';
+import { SILOS, siloPath } from '../data/taxonomy';
 import Logo from './Logo.astro';
 import { ACCOUNT_MENU } from '../data/account-menu';
 import { getContact } from '../lib/site-options';
@@ -320,15 +320,12 @@ const navLinks = [
               </span>
               <span class="text-sm leading-6">{silo.name}</span>
             </a>
-            {/* ⚠️ کلاس پیوندها یک‌بار روی ul (واریانت [&_a]) نه روی هر ۳۱ پیوند: رشته‌ی ~۲۰۰ بایتی تکراری ~۶KB به HTML
-                *هر* صفحه می‌افزود (ممیزی بودجه‌ی HTML، ۱ آبان ۱۴۰۵). فوکوس = همان :focus-visible سراسری (accent). */}
-            <ul class="space-y-1.5 [&_a]:block [&_a]:text-sm [&_a]:leading-6 [&_a]:rounded [&_a]:px-1 [&_a]:-mx-1 [&_a]:py-0.5 [&_a]:text-steel-700 [&_a:hover]:text-accent-ink [&_a[aria-current]]:text-accent-ink [&_a[aria-current]]:font-bold" role="list">
-              {silo.categories.map((category) => (
-                <li>
-                  <a href={categoryPath({ ...category, silo })} aria-current={path === categoryPath({ ...category, silo }) ? 'page' : undefined}>{category.name}</a>
-                </li>
-              ))}
-            </ul>
+            {/* ⚠️ فهرست دسته‌ها با /nav.json و فقط هنگام باز شدن منو پر می‌شود (۸ آذر ۱۴۰۵، اندازه‌گیری‌شده): درخت کامل
+                دسته‌ها دو بار در HTML *هر* صفحه بود (همین مگا-منو + منوی موبایل) — ۲۱KB خام، ۲٫۲KB gzip — و صفحه‌ی محصول L12
+                را از مرز Lighthouse ۰٫۹۹ رد کرد (O23). دسته‌بندی نسخه‌ی ۲ (~۶۵ دسته، O38) دو برابرش می‌کرد. پیوند گروه‌ها
+                همین‌جا ایستا می‌ماند (پیوند سراسری سئو)؛ هر دسته از صفحه‌ی گروه، /categories/ و صفحه‌ی اصلی پیوند دارد.
+                کلاس پیوندها یک‌بار روی ul (واریانت [&_a]) — همان صرفه‌جویی ۱ آبان. */}
+            <ul data-nav-cats={silo.slug} class="space-y-1.5 [&_a]:block [&_a]:text-sm [&_a]:leading-6 [&_a]:rounded [&_a]:px-1 [&_a]:-mx-1 [&_a]:py-0.5 [&_a]:text-steel-700 [&_a:hover]:text-accent-ink [&_a[aria-current]]:text-accent-ink [&_a[aria-current]]:font-bold" role="list"></ul>
           </div>
         ))}
       </div>
@@ -365,9 +362,8 @@ const navLinks = [
                   </summary>
                   <ul class="flex flex-col pr-7 gap-0.5 pb-2 border-r-2 border-accent-soft mr-2.5 [&_a]:block [&_a]:text-sm [&_a]:text-steel-700 [&_a]:py-1.5" role="list">
                     <li><a href={siloPath(silo)} class="!text-xs font-bold !text-accent-ink">مشاهده کل گروه ←</a></li>
-                    {silo.categories.map((category) => (
-                      <li><a href={categoryPath({ ...category, silo })}>{category.name}</a></li>
-                    ))}
+                    {/* دسته‌ها از /nav.json هنگام باز شدن منو — دلیل: کامنت مگا-منو بالا. */}
+                    <li class="contents" data-nav-cats={silo.slug}></li>
                   </ul>
                 </details>
               </li>
@@ -428,6 +424,38 @@ const navLinks = [
       // صفحه‌ی /search/: عبارت در ورودی هدر (دیگر جعبه‌ی دوم ندارد).
       const q = location.pathname.startsWith('/search') ? new URLSearchParams(location.search).get('q') : null;
       if (q && !input.value) input.value = q;
+    }
+  }
+
+  /* دسته‌های منو (۸ آذر ۱۴۰۵): از /nav.json فقط با اولین باز شدن مگا-منو یا منوی موبایل. دلیل در کامنت مگا-منو. نام‌ها
+     با textContent (داده از وردپرس)؛ نشانی فقط مسیر داخلی. */
+  {
+    let navLoaded = false;
+    const fillNav = () => {
+      if (navLoaded) return;
+      navLoaded = true;
+      fetch('/nav.json').then((r) => (r.ok ? r.json() : [])).then((silos: { slug: string; categories: { name: string; href: string }[] }[]) => {
+        for (const silo of silos) {
+          for (const box of document.querySelectorAll<HTMLElement>(`[data-nav-cats="${silo.slug}"]`)) {
+            const frag = document.createDocumentFragment();
+            for (const c of silo.categories) {
+              if (!/^\/categories\/[a-z0-9/-]+$/.test(c.href)) continue;
+              const li = document.createElement('li');
+              const a = document.createElement('a');
+              a.href = c.href;
+              a.textContent = c.name;
+              if (location.pathname === c.href) a.setAttribute('aria-current', 'page');
+              li.appendChild(a);
+              frag.appendChild(li);
+            }
+            if (box.tagName === 'LI') box.replaceWith(frag); else box.appendChild(frag);
+          }
+        }
+      }).catch(() => { navLoaded = false; });
+    };
+    for (const id of ['mega-trigger', 'mobile-menu-btn']) {
+      const el = document.getElementById(id);
+      for (const ev of ['pointerenter', 'pointerdown', 'focus', 'click'] as const) el?.addEventListener(ev, fillNav, { once: true });
     }
   }
 

@@ -53,6 +53,9 @@ const isRemote = typeof src === 'string' && /^https?:\/\//i.test(src);
 // ⚠️ پله‌ی ۰٫۷۵ (۲ آذر ۱۴۰۵، اندازه‌گیری‌شده): با [۰٫۵، ۱، ۱٫۵] گوشی‌های میان‌چگالی بین ۴۵۰w و ۹۰۰w گیر می‌کردند. موبایل
 // Lighthouse (۴۱۲px × DPR ۱٫۷۵ ⇒ ~۶۶۵px لازم) ۹۰۰w = ۵۳KB می‌گرفت، و همان تصویر LCP صفحه‌ی محصول است؛ LCP ۲٫۱–۲٫۳s و
 // امتیاز روی مرز ۰٫۹۸/۰٫۹۹ می‌لرزید. پله‌ی ۶۷۵w همین را می‌بندد.
+// ⚠️ fit="contain" (۸ آذر ۱۴۰۵، مدیرعامل: «بعضی عکس‌ها برش ناقص دارند» — فرستنده‌ی L12): با width و height هر دو، Astro
+// پیش‌فرض cover بود و هر عکس غیرمربع را مربع *می‌برید* — صفحه‌کلید ۱۵۴۰×۱۰۷۰ لبه‌ی چپ و راستش رفت. contain (در sharp
+// «inside») عکس را کامل داخل قاب کوچک می‌کند و CSS object-contain کنار خالی را نشان می‌دهد؛ هیچ قطعه‌ای بریده نمی‌شود.
 // ⚠️ fallbackFormat حذف شد: آن ویژگیِ <Picture> است نه <Image>، و این‌جا فقط به‌صورت ویژگی نامعتبر HTML روی هر <img>
 // چاپ می‌شد (fallbackFormat="webp") — بی‌اثر و بایت هدر.
 ---
@@ -65,6 +68,7 @@ const isRemote = typeof src === 'string' && /^https?:\/\//i.test(src);
     height={height}
     widths={[width / 2, width * 0.75, width, width * 1.5].map((w) => Math.round(w))}
     sizes={sizes}
+    fit="contain"
     format="avif"
     quality={72}
     loading={eager ? 'eager' : 'lazy'}
