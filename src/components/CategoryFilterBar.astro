@@ -355,10 +355,10 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       if (emptyEl) emptyEl.hidden = shown.size !== 0;
       const n = renderChips();
       if (clear) clear.hidden = n === 0;
-      if (push) {
-        const qs = toQuery(s);
-        history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
-      }
+      // ⚠️ نشانی دیگر با فیلتر عوض نمی‌شود (۸ آذر ۱۴۰۵ — همان تصمیم صفحه‌ی مقایسه، نگرانی مدیرعامل از «هزاران نشانی»):
+      // هر ترکیب فیلتر یک نشانی تازه بود که با اشتراک‌گذاری به گوگل می‌رسید. canonical همیشه نشانی تمیز دسته است، ولی
+      // نشانی‌ای که ساخته نشود هیچ‌وقت در Search Console هم دیده نمی‌شود. پیوند فیلترشده‌ی ورودی همچنان کار می‌کند.
+      void push;
     };
 
     // ── برگه‌ی موبایل ──
@@ -377,6 +377,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
     mq.addEventListener('change', () => { if (mq.matches && panel.hasAttribute('data-open')) setOpen(false); });
 
     write(parseState(new URLSearchParams(location.search)));
+    if (location.search) history.replaceState(null, '', location.pathname + location.hash); // پیوند ورودی: خوانده شد، پاک شد
     apply(false);
 
     inStockBox?.addEventListener('change', () => { if (inStockBox.checked && rfqBox) rfqBox.checked = false; apply(); });

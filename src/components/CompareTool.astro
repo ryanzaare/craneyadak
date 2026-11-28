@@ -99,6 +99,10 @@ const { embed = false } = Astro.props;
 
     const fromUrl = (new URLSearchParams(location.search).get('p') ?? '').split(',').map((s) => s.trim()).filter((s) => /^[a-z0-9-]+$/.test(s));
     if (fromUrl.length) writeCompare(fromUrl.slice(0, COMPARE_MAX));
+    // ⚠️ نشانی همیشه تمیز (کارفرما ۸ آذر ۱۴۰۵، اسکرین‌شات «/compare/?p=a,b,c,d»): نسخه‌ی قبل با هر انتخاب ?p= را در
+    // نشانی می‌نوشت — هر ترکیب یک نشانی تازه که با اشتراک‌گذاری به گوگل می‌رسید (همان نگرانی مدیرعامل). حالا ?p= فقط
+    // ورودیِ پیوند اشتراکی است: خوانده و بلافاصله پاک می‌شود؛ انتخاب فقط در localStorage. پیوند ?p= را فقط «کپی پیوند» می‌سازد.
+    if (location.search) history.replaceState(null, '', location.pathname);
 
     const all: P[] = await fetch('/compare-index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
     const bySlug = new Map(all.map((p) => [p.slug, p]));
@@ -129,7 +133,6 @@ const { embed = false } = Astro.props;
 
     function render() {
       const sel = picked();
-      history.replaceState(null, '', sel.length ? `?p=${sel.map((p) => p.slug).join(',')}` : location.pathname);
       share.hidden = sel.length === 0;
       const full = sel.length >= COMPARE_MAX;
       const n = sel.length + (full ? 0 : 1);
@@ -220,7 +223,7 @@ const { embed = false } = Astro.props;
     });
     diffBox.addEventListener('change', render);
     share.addEventListener('click', async () => {
-      const url = `${location.origin}/compare/${location.search}`;
+      const url = `${location.origin}/compare/?p=${picked().map((p) => p.slug).join(',')}`;
       const label = share.querySelector('[data-cmp-share-label]')!;
       try { await navigator.clipboard.writeText(url); label.textContent = 'کپی شد ✓'; } catch { label.textContent = 'کپی نشد'; }
       setTimeout(() => (label.textContent = 'کپی پیوند'), 2000);
