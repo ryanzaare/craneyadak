@@ -24,8 +24,7 @@ hits('متغیر gray پیش‌فرض Tailwind', 'border-color: var(--color-gray
 hits('orange-* پیش‌فرض', '<a class="hover:bg-orange-800 border-orange-100 shadow-orange-500/20">', ['hover:bg-orange-800', 'border-orange-100', 'shadow-orange-500/20']);
 hits('rounded-2xl و rounded-3xl', '<div class="rounded-2xl md:rounded-3xl">', ['rounded-2xl', 'md:rounded-3xl']);
 hits('گوشه‌ی جهت‌دار', '<div class="rounded-t-3xl rounded-se-2xl">', ['rounded-t-3xl', 'rounded-se-2xl']);
-hits('rounded-2xl (۱۶px — بیرون از سقف ۱۲px v3)', '<div class="rounded-2xl md:rounded-t-3xl">', ['rounded-2xl', 'md:rounded-t-3xl']);
-hits('rounded-xl مجاز (v3، کارت و پنل)', '<div class="rounded-xl">', []);
+hits('rounded-xl (۱۲px — بیرون از قاعده‌ی ۴ و ۶–۸px)', '<div class="rounded-xl">', ['rounded-xl']);
 hits('class:list / رشته‌ی TS', "const c = ok ? 'text-gray-500' : 'text-steel-600';", ['text-gray-500']);
 // مقیاس تایپ ۱۲/۱۴/۱۶/۲۰/۲۴/۳۲/۴۰ و وزن‌های ۴۰۰/۷۰۰/۹۰۰ (docs/frontend-v2.md §5).
 // ⚠️ text-lg و text-5xl در @theme حذف شده‌اند؛ اگر کلاسی بماند، Tailwind هیچ CSS نمی‌سازد و متن *بی‌صدا*
@@ -50,8 +49,8 @@ hits('CSS مجاز', '.a{font-weight:700} .b{font-weight: 900} .c{font-size: 0.8
 // SVG: ویژگی font-size="46" (مختصات viewBox) یک اندازه‌ی تایپ نیست.
 // @font-face فونت متغیر: «font-weight: 100 900» بازه‌ی محور است، نه وزن مصرفی.
 hits('بازه‌ی وزن در @font-face', '@font-face { font-weight: 100 900; }', []);
-hits('گوشه‌ی CSS بزرگ‌تر از ۱۲px', '.a{border-radius: 1rem} .b{border-radius:20px} .c{border-radius: 0 0 1.25rem 1.25rem}', ['border-radius: 1rem', 'border-radius:20px', 'border-radius: 0 0 1.25rem 1.25rem']);
-hits('گوشه‌ی CSS مجاز', '.f{border-radius: 0.75rem} .a{border-radius: 0.5rem} .b{border-radius: 4px} .c{border-radius: 999px} .d{border-radius: 50%} .e{border-radius: 0}', []);
+hits('گوشه‌ی CSS بزرگ‌تر از ۸px', '.a{border-radius: 0.75rem} .b{border-radius:1rem} .c{border-radius: 0 0 0.75rem 0.75rem}', ['border-radius: 0.75rem', 'border-radius:1rem', 'border-radius: 0 0 0.75rem 0.75rem']);
+hits('گوشه‌ی CSS مجاز', '.a{border-radius: 0.5rem} .b{border-radius: 4px} .c{border-radius: 999px} .d{border-radius: 50%} .e{border-radius: 0}', []);
 hits('ویژگی SVG', '<text font-size="46" font-weight="900">', []);
 
 console.log('── شماره‌ی خط');

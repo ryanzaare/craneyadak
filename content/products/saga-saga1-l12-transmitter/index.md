@@ -11,8 +11,8 @@ brand: saga
 authenticity: original
 categories: [remote-control]
 gallery:
-  - { file: images/saga1-l12-transmitter-photo-01-cy.jpg, alt: فرستنده ریموت ساگا L12 با شستی قارچی قرمز و ۱۲ کلید حرکت }
-  - { file: images/saga1-l12-transmitter-keypad-02-cy.jpg, alt: نمای روبه‌روی صفحه کلید فرستنده ریموت ساگا L12 با برچسب کلیدها و کلید سبز START }
+  - { file: images/saga1-l12-transmitter-photo-01.jpg, alt: فرستنده ریموت ساگا L12 با شستی قارچی قرمز و ۱۲ کلید حرکت }
+  - { file: images/saga1-l12-transmitter-keypad-02.jpg, alt: نمای روبه‌روی صفحه کلید فرستنده ریموت ساگا L12 با برچسب کلیدها و کلید سبز START }
 specs:
   - { label: نوع, value: فرستنده (دستک) تنها، بدون گیرنده }
   - { label: سازگار با, value: گیرنده‌ی SAGA1-L12 با همان کانال فرکانس }
@@ -54,7 +54,7 @@ sources:
 - **کلید سوئیچی:** روشن و خاموش؛ با برداشتنش دستک از دسترس افراد متفرقه خارج می‌شود.
 - **چراغ LED:** کنار شستی قارچی؛ سبز چشمک‌زن یعنی باتری پر.
 
-![نمای نزدیک شستی قارچی توقف اضطراری STOP و چراغ LED فرستنده ریموت ساگا L12](images/saga1-l12-transmitter-ems-led-03-cy.jpg "شستی قارچی STOP/RESET و چراغ LED کنار آن")
+![نمای نزدیک شستی قارچی توقف اضطراری STOP و چراغ LED فرستنده ریموت ساگا L12](images/saga1-l12-transmitter-ems-led-03.jpg "شستی قارچی STOP/RESET و چراغ LED کنار آن")
 
 برچسب‌های چاپی روی کلیدهای دستک با نام خروجی‌های پلاک گیرنده یکی است؛ حرکت‌های اصلی با حروف چینی نوشته شده‌اند:
 

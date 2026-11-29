@@ -726,17 +726,13 @@
 .cy-brand-tile a { position: relative; display: flex; flex-direction: column; height: 100%; transition: box-shadow 150ms; }
 /* پلاک دوطبقه (فاز ۵): بالا نشان لاتین مونو + قرص کشور روی steel-50، پایین نام فارسی. هاور = قاب نارنجی درونی (ring
    inset) تا شبکه‌ی خط مو نشکند. */
-/* v3 (۸ آذر ۱۴۰۵): هاور = رنگ مرز کاشی (li)، نه قاب نارنجی درونی خط مو. */
-.cy-brand-tile li { transition: border-color 150ms; }
-.cy-brand-tile li:hover { border-color: var(--color-steel-400); }
+.cy-brand-tile a:hover { z-index: 10; box-shadow: inset 0 0 0 2px var(--color-action); }
 .cy-brand-tile a > span:first-child { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.875rem 1rem; background: color-mix(in oklab, var(--color-steel-50) 70%, transparent); border-bottom: 1px solid var(--color-steel-200); }
-/* ⚠️ بی ellipsis (۸ آذر ۱۴۰۵): «KONECRAN…»، «BALKAN…» — نام برند بریده یعنی برندی که خریدار دنبالش است پیدا نمی‌شود.
-   حالا شکستنی و ۱۶px در دسکتاپ (۲۰px در شش ستون جا نمی‌شد). */
-.cy-brand-tile b { font-family: var(--font-mono); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--color-steel-900); overflow-wrap: anywhere; line-height: 1.4; }
+.cy-brand-tile b { font-family: var(--font-mono); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-steel-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cy-brand-tile i { font-style: normal; flex-shrink: 0; font-size: 0.75rem; padding: 0.125rem 0.375rem; border-radius: 0.25rem; background: #fff; border: 1px solid var(--color-steel-200); color: var(--color-steel-600); }
 .cy-brand-tile a > span:last-child { padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 700; color: var(--color-steel-800); }
-@media (min-width: 768px) { .cy-brand-tile b { font-size: 1rem; } }
-.cy-faq { background: #fff; border: 1px solid var(--color-steel-200); border-radius: 0.75rem; overflow: hidden; }
+@media (min-width: 768px) { .cy-brand-tile b { font-size: 1.25rem; } }
+.cy-faq { background: #fff; border: 1px solid var(--color-steel-200); border-radius: 0.375rem; }
 .cy-faq details + details { border-top: 1px solid var(--color-steel-200); }
 .cy-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; font-weight: 700; line-height: 1.75rem; color: var(--color-steel-900); }
 .cy-faq summary::-webkit-details-marker { display: none; }
@@ -882,29 +878,4 @@
     linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
   background-size: auto, 32px 32px, 32px 32px;
-}
-
-/* ---- «پلاک فنی» — عنصر امضای طرح v3 (۸ آذر ۱۴۰۵؛ docs/frontend-v2.md §5) ----
-   کد فنی مثل پلاک حک‌شده‌ی روی بدنه‌ی تجهیز: زمینه‌ی steel-100، خط مو، و چهار «پیچ» در گوشه‌ها — همه با پس‌زمینه‌ی
-   CSS (چهار radial-gradient)، بی عنصر اضافه و بی درخواست. اولین چیزی که تکنسین روی جرثقیل می‌خواند پلاک است؛ همین
-   تنها جای جسارت طرح است و بقیه آرام می‌ماند. */
-.cy-plate {
-  display: inline-block;
-  padding: 0.2rem 0.85rem;
-  border: 1px solid var(--color-steel-300);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: var(--text-sm);
-  letter-spacing: 0.02em;
-  color: var(--color-steel-900);
-  font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 1px 0 #fff;
-  --screw: radial-gradient(circle, var(--color-steel-400) 0 1.2px, transparent 1.7px);
-  background:
-    var(--screw) left 3px top 3px / 5px 5px no-repeat,
-    var(--screw) right 3px top 3px / 5px 5px no-repeat,
-    var(--screw) left 3px bottom 3px / 5px 5px no-repeat,
-    var(--screw) right 3px bottom 3px / 5px 5px no-repeat,
-    var(--color-steel-100);
 }

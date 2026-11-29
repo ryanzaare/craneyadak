@@ -307,7 +307,7 @@ const jsonLd = {
       سه بخش بلند جدا (قطعه‌یاب ۱۰۷۱px، یابنده‌ی خرابی ۸۹۹px، کاتالوگ در موبایل) به یک بخش با چهار کارت هم‌اندازه رفت:
       هر ابزار عنوان، توضیح یک‌خطی و دکمه‌ی خودش را دارد (خواسته‌ی ۳۰ آبان: «جای خودش، با عنوان و توضیح») — ولی چشم یک‌جا
       همه را می‌بیند. هم‌نوع‌خواری نه: متن هیچ نشانه‌ی خرابی یا مرحله‌ای از صفحه‌ی مقصد تکرار نمی‌شود. */}
-  <section class="px-4 py-10 md:py-16" aria-labelledby="tools-heading">
+  <section class="bg-white px-4 py-10 md:py-14 border-b border-steel-300" aria-labelledby="tools-heading">
     <div class="max-w-7xl mx-auto">
       <h2 id="tools-heading" class="text-2xl md:text-3xl font-black text-steel-900">قطعه‌ی درست را سریع پیدا کنید</h2>
       <p class="mt-2 mb-6 text-base md:text-xl text-steel-600 leading-8 max-w-3xl">چهار ابزار کرین یدک برای خریدار قطعه‌ی جرثقیل — از کد پلاک تا نشانه‌ی خرابی.</p>
@@ -321,7 +321,7 @@ const jsonLd = {
           { href: '/catalogs/', title: 'کاتالوگ و دفترچه', body: 'PDF اصلی سازندگان، به تفکیک برند — دانلود مستقیم.', cta: 'دانلود کاتالوگ', icon: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z' },
         ].map((t) => (
           <li>
-            <a href={t.href} class="group flex h-full flex-col gap-2 sm:gap-3 rounded-xl border border-steel-200 bg-white p-4 sm:p-5 md:p-6 hover:border-steel-400 transition-colors">
+            <a href={t.href} class="group flex h-full flex-col gap-2 sm:gap-3 rounded-lg border-2 border-steel-200 bg-steel-50 p-4 sm:p-5 md:p-6 hover:border-action hover:bg-white transition-colors">
               <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-md bg-action text-white grid place-items-center" aria-hidden="true">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={t.icon} /></svg>
               </span>
@@ -339,7 +339,7 @@ const jsonLd = {
       شبکه‌ی ProductCard (کارفرما، ۳ آبان ۱۴۰۵ — جای ردیف باریک). با کمتر از ۳ کالا، کارت همراه «هنوز در فهرست آنلاین
       نیست؟» ردیف را کامل می‌کند — مسیر واقعی (واتساپ پلاک / فهرست چندقلمی)، نه کارت کالای ساختگی. بی‌کالا = بی‌بخش. */}
   {featured.length > 0 && (
-    <section class="px-4 py-10 md:py-16" aria-labelledby="featured-heading">
+    <section class="bg-white px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="featured-heading">
       <div class="max-w-7xl mx-auto">
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
           <h2 id="featured-heading" class="text-xl md:text-2xl font-bold text-steel-900">{featuredTitle}</h2>
@@ -391,7 +391,7 @@ const jsonLd = {
     </section>
   )}
 
-  <section class="px-4 py-10 md:py-16" aria-labelledby="silos-heading">
+  <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="silos-heading">
     <div class="max-w-7xl mx-auto">
       <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
         <div>
@@ -402,7 +402,7 @@ const jsonLd = {
       </div>
       <ul class={hairlineGrid(presence.all.length)} role="list">
         {presence.all.map(({ silo, categories }, i) => (
-          <li class={`${hairlineCell(i, presence.all.length)} flex flex-col relative transition-colors duration-150 hover:border-steel-400`}>
+          <li class={`${hairlineCell(i, presence.all.length)} flex flex-col relative transition-all duration-150 hover:ring-2 hover:ring-inset hover:ring-action hover:z-10`}>
             <a href={siloPath(silo)} class="flex items-center gap-3 px-4 py-3 border-b border-steel-200 hover:bg-steel-50">
               <span class="w-9 h-9 shrink-0 grid place-items-center rounded bg-steel-100 text-steel-700" aria-hidden="true">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={silo.icon} /></svg>
@@ -434,7 +434,7 @@ const jsonLd = {
   {/* ════════════════════ ۵) مزیت‌های تامین (وردپرس) ════════════════════
       «ماتریس مشخصات»: هر مزیت یک خانه با ریل ۴px و شماره‌ی مونو — متن از پنل، شکل از طراحی. */}
   {advantages.length > 0 && (
-    <section class="px-4 py-10 md:py-16" aria-labelledby="advantages-heading">
+    <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="advantages-heading">
       <div class="max-w-7xl mx-auto">
         <h2 id="advantages-heading" class="text-xl md:text-2xl font-bold text-steel-900 mb-4">چرا کرین یدک — مزیت‌های تامین</h2>
         <ul class={hairlineGrid(advantages.length)} role="list">
@@ -458,7 +458,7 @@ const jsonLd = {
   {/* ════════════════════ ۶) برندها ════════════════════
       سه کلاس (سازنده‌ی بدنه / سیستم کنترل / تجهیزات برقی)، هر کدام یک شبکه‌ی خط مو.
       ⚠️ لوگوی جعلی کشیده نمی‌شود (علامت تجاری — توضیح کامل در تاریخچه‌ی همین فایل): پلاک تایپوگرافیک نام لاتین. */}
-  <section class="px-4 py-10 md:py-16" aria-labelledby="brands-heading">
+  <section class="bg-white px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="brands-heading">
     <div class="max-w-7xl mx-auto">
       <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
         <div>
@@ -470,7 +470,7 @@ const jsonLd = {
       {/* یک شبکه‌ی فشرده به‌جای سه گروه با عنوان (کارفرما، ۲ آذر ۱۴۰۵ — بخش ۹۲۱px). نوع برند زیر نام هر کاشی هست. */}
       <ul class="cy-brand-tile flex sm:grid overflow-x-auto sm:overflow-visible snap-x sm:grid-cols-3 lg:grid-cols-6 gap-3 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 no-scrollbar" role="list">
         {(['oem', 'control', 'electrical'] as const).flatMap((c) => brandsByClass(c)).map((brand) => (
-          <li class="w-40 sm:w-auto shrink-0 snap-start bg-white border border-steel-200 rounded-xl overflow-hidden">
+          <li class="w-40 sm:w-auto shrink-0 snap-start bg-white border border-steel-200 rounded-md overflow-hidden">
             <a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}>
               <span><b dir="ltr">{brand.logoText}</b><i>{brand.country}</i></span>
               <span>{brand.nameFa}</span>
@@ -486,7 +486,7 @@ const jsonLd = {
       ⚠️ بدون زمان یا عدد: «ارسال سریع» همان ادعای verified است؛ هیچ «۲۴ ساعته»ای ساخته نشد (قاعده‌ی ۲).
       ⚠️ کنتراست: نشان مرحله bg-action + سفید (۵٫۲:۱)، نه متن نارنجی روی steel-800 (۴٫۱:۱ — زیر AA)؛ زیرعنوان accent روی
       steel-900 (۴٫۸:۱). ریل با border-s (منطقی = راست در RTL). */}
-  <section class="bg-steel-900 text-white px-4 py-12 md:py-16 md:mx-4 md:rounded-xl" aria-labelledby="process-heading">
+  <section class="bg-steel-900 text-white px-4 py-10 md:py-12 border-y border-steel-800" aria-labelledby="process-heading">
     <div class="max-w-7xl mx-auto">
       <p class="text-sm font-bold text-accent mb-1">از استعلام تا تحویل</p>
       <h2 id="process-heading" class="text-xl md:text-2xl font-bold">فرآیند تامین و خرید سازمانی</h2>
@@ -518,7 +518,7 @@ const jsonLd = {
   {/* ════════════════════ ۸) یک نوار اعتماد ════════════════════
       فقط نشان‌های verified در trust.ts؛ اینماد با نماد واقعی (نسخه‌ی محلی، lazy). ⚠️ قطعه‌کد رسمی کامل اینماد
       (referrerpolicy/code) در فوتر است؛ این‌جا فقط پیوند به صفحه‌ی تأیید. */}
-  <section class="px-4 py-10 md:py-16" aria-labelledby="trust-heading">
+  <section class="bg-white px-4 py-8 border-b border-steel-300" aria-labelledby="trust-heading">
     <div class="max-w-7xl mx-auto">
       <h2 id="trust-heading" class="sr-only">تضمین‌ها</h2>
       <ul class={hairlineGrid(trust.length)} role="list">
@@ -547,7 +547,7 @@ const jsonLd = {
   <AuthorityBlock />
 
   {faqs.length > 0 && (
-  <section class="px-4 py-10 md:py-16" aria-labelledby="faq-heading">
+  <section class="bg-steel-50 px-4 py-8 md:py-10" aria-labelledby="faq-heading">
     <div class="max-w-4xl mx-auto">
       <h2 id="faq-heading" class="text-xl md:text-2xl font-bold text-steel-900 mb-4">پرسش‌های متداول فنی</h2>
       {/* فهرست خط مو (فاز ۴)؛ ظاهر در global.css (.cy-faq). فوکوس = :focus-visible سراسری. */}

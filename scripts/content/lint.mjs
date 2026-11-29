@@ -200,9 +200,6 @@ export function lintDoc(doc, ctx = {}) {
     if (!m.brand) err('product', 'brand (اسلاگ برند) ندارد');
     if (!Array.isArray(m.categories) || !m.categories.length) err('product', 'categories (اسلاگ دسته) ندارد');
     if (!gallery.length) err('gallery', 'gallery خالی است — محصول بی‌تصویر noindex می‌ماند');
-    // نوار برند (کارفرما و مدیرعامل ۸ آذر ۱۴۰۵: «همه‌ی عکس‌ها لوگو و اطلاعات کرین یدک»؛ قاعده‌ی ۹ به‌روز): هر عکس محصول —
-    // گالری و داخل متن — خروجی scripts/content/brand-images.mjs است (نام ‎-cy.jpg). عکس خام منتشر نمی‌شود.
-    for (const a of doc.assets ?? []) if (!/-cy\.jpg$/i.test(a.file)) err('brand', `عکس «${a.file}» نوار برند ندارد — npm run content:brand`);
     // ⚠️ کارفرما (۲ آذر ۱۴۰۵): «گفته بودم هر محصول باید عکس، نمودار و جدول داخل متن داشته باشد؛ چرا برای L10 نه؟». L10
     // با چند جدول ولی بی هیچ تصویر داخل متن منتشر شد — قاعده فقط «یک عنصر بصری» می‌خواست. حالا محصول هر دو را لازم دارد.
     if (!inline.length) err('product-visual', 'محصول هیچ تصویر یا نمودار داخل متن ندارد — دست‌کم یکی کنار بخش مربوط');
