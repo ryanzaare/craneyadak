@@ -31,7 +31,7 @@ const { sku, label = 'کد فنی (Part Number)', id, compact = false } = Astro.
   {!compact && <span class="text-sm text-steel-600">{label}:</span>}
   <code
     id={`sku-${id}`}
-    class="font-mono font-bold text-base text-steel-900 bg-white border border-steel-300 rounded px-2 py-1 select-all tabular-nums"
+    class="cy-plate select-all"
     dir="ltr"
     aria-label={compact ? `${label}: ${sku}` : undefined}
   >{sku}</code>

@@ -34,8 +34,10 @@ const PATTERNS = [
   // orange-* پیش‌فرض Tailwind = نسخه‌ی دوم accent (orange-800 دقیقاً #9A3412 = accent-ink). نارنجی فقط از راه
   // توکن (§5). ⚠️ رنگ‌های وضعیت (red/emerald/amber/sky) عمداً آزادند تا توکن معنایی وضعیت ساخته شود (backlog).
   new RegExp(String.raw`(?<![\w-])${VARIANTS}[a-z]+(?:-[a-z]+)*-orange-\d{2,3}(?:\/\d{1,3})?(?![\w-])`, 'g'),
-  // rounded-xl / 2xl / 3xl، با جهت اختیاری (t، se، bl …)
-  new RegExp(String.raw`(?<![\w-])${VARIANTS}rounded(?:-(?:[tlrbxyse]|tl|tr|bl|br|ss|se|es|ee))?-(?:xl|2xl|3xl)(?![\w-])`, 'g'),
+  // rounded-2xl / 3xl، با جهت اختیاری (t، se، bl …). ⚠️ rounded-xl (۱۲px) از ۸ آذر ۱۴۰۵ مجاز است — فقط برای کارت و
+  // پنل (طرح v3، کارفرما: «سایت مدرن به نظر نمی‌رسد»؛ docs/frontend-v2.md §5). سلسله‌مراتب: ۴ چیپ/جدول، ۶–۸ دکمه/
+  // ورودی، ۱۲ کارت/پنل. بالاتر از ۱۲ همان هرج‌ومرج پیش از v2 است و هنوز گرفته می‌شود.
+  new RegExp(String.raw`(?<![\w-])${VARIANTS}rounded(?:-(?:[tlrbxyse]|tl|tr|bl|br|ss|se|es|ee))?-(?:2xl|3xl)(?![\w-])`, 'g'),
   // مقیاس تایپ: ۱۲/۱۴/۱۶/۲۰/۲۴/۳۲/۴۰ = xs/sm/base/xl/2xl/3xl/4xl (۳xl و ۴xl در @theme بازتعریف شده‌اند).
   // ⚠️ text-lg و text-5xl…9xl در @theme حذف شده‌اند: کلاس باقی‌مانده هیچ CSS نمی‌سازد و *بی‌صدا* بی‌اثر
   // می‌شود — دقیقاً همان شکستی که فقط نگهبان می‌بیند، نه بازبین.
@@ -45,10 +47,10 @@ const PATTERNS = [
   // CSS دستی (global.css، <style>): وزن و اندازه‌ی بیرون از همان مقیاس. واحد pt (فقط چاپ) و em (نسبی) آزاد است.
   /font-weight:\s*(?:[1-35-68]00)\b(?!\s*\d)/g, // «100 900» در @font-face = بازه‌ی محور فونت متغیر، نه وزن
   /font-size:\s*(?!(?:0\.75|0\.875|1|1\.25|1\.5|2|2\.5)rem\b|(?:12|14|16|20|24|32|40)px\b)[\d.]+(?:rem|px)\b/g,
-  // گوشه‌ی CSS دستی بزرگ‌تر از ۸px (0.5rem). ≥۱۰۰px یا درصد = قرص/دایره، مجاز.
+  // گوشه‌ی CSS دستی بزرگ‌تر از ۱۲px (0.75rem، سقف v3). ≥۱۰۰px یا درصد = قرص/دایره، مجاز.
   [/border-radius:\s*[^;}\n]+/g, (decl) => [...decl.matchAll(/([\d.]+)(rem|px)/g)].some(([, n, u]) => {
     const px = u === 'rem' ? +n * 16 : +n;
-    return px > 8 && px < 100;
+    return px > 12 && px < 100;
   })],
 ];
 

@@ -136,14 +136,17 @@ view.
 - **Type:** Vazirmatn stays (self-hosted). A strict scale (12/14/16/20/24/32/40) and three weights (400/700/900). Part codes and model
   numbers in a self-hosted **monospace subset** (Latin letters, digits, `-/._`; e.g. JetBrains Mono or IBM Plex Mono; ≤ 20 KB woff2,
   `font-display: optional`). (Decision C.) Tabular figures for prices.
-- **Structure over boxes:** 8px grid, 1px hairline dividers (`steel-300`), cards only for things you can click. Generous white space
-  around the action, dense tables for specs.
+- **Structure over boxes:** 8px grid, cards only for things you can click. Generous white space around the action, dense tables for specs.
+- **v3 (8 Azar 1405 — client: "the design is very basic, it doesn't feel modern"):** radius tiers by role — 4px chips/tables, 6–8px
+  buttons/inputs, **12px cards and panels** (guard ceiling 12px); separation by space rather than hairline grids; warm stone neutrals
+  (palette B); no drop shadows on cards (depth = white surface on the stone canvas); one signature element, the **part-code nameplate**
+  (engraved plate with corner screws, the first thing a technician reads on a crane); hover = border colour, no lift.
 - **Components to build:** part-code chip (mono + copy), stock pill, price block with validity, spec table (zebra rows, sticky header on
   desktop), fitment table, list/grid product row, three-ways-in search block, bottom action bar, step indicator, honest empty state,
   printable spec sheet.
 - **Icons:** one outline set at 1.5px stroke (current Heroicons-style), no emoji, no decorative icons.
-- **Images:** supplied by the client (pipeline outside this repo; rules in `docs/visual-identity-guide.md`). The site provides a clean,
-  neutral gallery frame (`steel-50`/white) with a fixed aspect ratio (CLS 0) and never draws on the image.
+- **Images:** supplied by the client; every product photo carries the Crane Yadak brand strip (`npm run content:brand`, CLAUDE.md
+  rule 9, 8 Azar 1405). The site shows the whole image (`fit="contain"`, never cropped) in a fixed square frame (CLS 0).
 - **Motion:** state transitions ≤ 150ms; nothing else; `prefers-reduced-motion` respected.
 
 ## 6. Performance budget (the Lighthouse gate stays)
@@ -165,7 +168,7 @@ view.
 - The `data-*` attributes and IDs read by scripts and guards (`data-authenticity`, `data-warranty`, `data-guard-until`, basket/checkout
   hooks, storage keys).
 - Tokens live in `src/styles/global.css` (single source); accent / accent-ink contrast rule.
-- Rules from `CLAUDE.md`: no invented data or claims, no official-dealer claim, AI product images only if faithful to the real part, `images[0]` clean studio view (rule 9), no WooCommerce.
+- Rules from `CLAUDE.md`: no invented data or claims, no official-dealer claim, AI product images only if faithful to the real part, brand strip on every photo (rule 9), no WooCommerce.
 - Guards: `npm run check`, `npm run build`, `npm run lighthouse` must stay green; `check-build-audit` must pass.
 
 ## 8. Phases and acceptance
