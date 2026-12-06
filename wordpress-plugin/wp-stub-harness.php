@@ -962,6 +962,18 @@ if ( 1 !== (int) ( $cat_file['required'] ?? 0 ) || 'pdf' !== ( $cat_file['mime_t
 	echo "✓ کاتالوگ: فایل PDF اجباری\n";
 }
 
+// ترتیب منو (۳.۳۴.۰، O41): فیلد sort_order روی ترم، عددی و در GraphQL؛ نام فیلد مولد (sortOrder) را می‌سازد.
+$cm_group  = $GLOBALS['cyh_test_acf_groups']['group_cyh_category_meta'] ?? [];
+$cm_fields = array_column( $cm_group['fields'] ?? [], null, 'name' );
+$cm_order  = $cm_fields['sort_order'] ?? null;
+if ( ! $cm_order || 'number' !== ( $cm_order['type'] ?? '' ) || empty( $cm_order['show_in_graphql'] ) || 'categoryMeta' !== ( $cm_group['graphql_field_name'] ?? '' ) ) {
+	$errors[] = 'فیلد «ترتیب در منو» (sort_order) روی categoryMeta ثبت نشده یا عددی/GraphQL نیست';
+} elseif ( count( array_unique( array_column( $cm_group['fields'], 'key' ) ) ) !== count( $cm_group['fields'] ) ) {
+	$errors[] = 'کلید فیلدهای categoryMeta تکراری است';
+} else {
+	echo "✓ دسته: فیلد «ترتیب در منو» عددی و در GraphQL (categoryMeta.sortOrder)\n";
+}
+
 if ( empty( $GLOBALS['cyh_test_options_pages']['crane-site-settings'] ) ) {
 	$errors[] = 'ACF Options Page ثبت نشد (crane-site-settings)';
 }
