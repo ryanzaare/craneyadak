@@ -26,6 +26,20 @@ export const LEGACY_REDIRECTS = {
   // می‌شود و صفحه‌ی اختصاصی خودش را نگه می‌دارد (زیر سیلوی برق‌رسانی).
   // اسلاگ یکسان مانده و فقط یک سطح تودرتو شده است.
   '/categories/current-collector': '/categories/power-supply/current-collector/',
+  // ⚠️ O41 موج ۱ — نشانی‌های دسته‌های جابه‌جاشده. این ۹ مورد باید **هم‌زمان**
+  // با جابه‌جایی ترم‌ها در وردپرس push شوند: تا ترم جابه‌جا نشده، نشانی قدیمی
+  // هنوز صفحه‌ی زنده است و ریدایرکت آن را از دسترس می‌برد؛ اگر ترم پیش از
+  // ریدایرکت جابه‌جا شود، نشانی قدیمی ۴۰۴ می‌شود. جزئیات و ترتیب:
+  // docs/research/taxonomy-v3-draft.md بخش ۴.
+  '/categories/control-safety/microswitch': '/categories/sensors-limit/microswitch/',
+  '/categories/control-safety/load-cell': '/categories/sensors-limit/load-cell/',
+  '/categories/control-safety/anti-collision': '/categories/sensors-limit/anti-collision/',
+  '/categories/control-safety/inverter': '/categories/electrical-panel/inverter/',
+  '/categories/control-safety/contactor': '/categories/electrical-panel/contactor/',
+  '/categories/control-safety/panel-equipment': '/categories/electrical-panel/panel-equipment/',
+  '/categories/hoist-accessories/wire-rope-hoist': '/categories/hoists/wire-rope-hoist/',
+  '/categories/hoist-accessories/electric-chain-hoist': '/categories/hoists/electric-chain-hoist/',
+  '/categories/hoist-accessories/manual-chain-hoist': '/categories/hoists/manual-chain-hoist/',
   // بخش صنایع حذف شد — آدرس‌های قدیمی نباید ۴۰۴ بدهند.
   '/industries': '/categories/',
 };
