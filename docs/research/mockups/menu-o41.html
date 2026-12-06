@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماکت منوی دسته‌بندی — O41 (فقط برای تأیید، پیاده‌سازی نشده)</title>
+<!--
+  ⚠️ ماکت ثابت برای تأیید کارفرما (backlog O42: پیش از هر تغییر ظاهری، نمونه‌ی ثابت). هیچ‌چیز از سایت را تغییر نمی‌دهد.
+  رنگ‌ها و فونت از src/styles/global.css و ساختار از src/components/Header.astro (مگا-منو ۴ ستون، موبایل آکاردئون) برداشته شده.
+  داده = docs/research/taxonomy-v3-draft.md §۳؛ همان‌جا که تغییر کرد، این فایل باید عوض شود.
+-->
+<style>
+  @font-face { font-family: "Vazirmatn"; src: url("../../../public/fonts/Vazirmatn-fa-400-900.woff2") format("woff2"); font-weight: 100 900; }
+  :root {
+    --s950:#0C0A09; --s900:#1C1917; --s800:#292524; --s700:#44403C; --s600:#57534E; --s500:#78716C; --s400:#A8A29E;
+    --s300:#D6D3D1; --s200:#E7E5E4; --s100:#F5F5F4; --s50:#FAFAF9;
+    --accent:#EA580C; --ink:#9A3412; --soft:#FFF1E9;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Vazirmatn", Tahoma, sans-serif; background:#fff; color:var(--s900); font-size:15px; line-height:1.75; }
+  .bar { position:sticky; top:0; z-index:60; background:#fff; border-bottom:1px solid var(--s200); padding:10px 24px; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
+  .bar h1 { font-size:15px; margin:0; font-weight:800; }
+  .seg { display:inline-flex; border:1px solid var(--s300); border-radius:8px; overflow:hidden; }
+  .seg button { font:inherit; font-size:14px; border:0; background:#fff; padding:4px 14px; cursor:pointer; color:var(--s700); border-inline-start:1px solid var(--s300); }
+  .seg button:first-child { border-inline-start:0; }
+  .seg button[aria-pressed="true"] { background:var(--s900); color:#fff; font-weight:700; }
+  label.chk { font-size:14px; color:var(--s700); display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
+  .legend { font-size:13px; color:var(--s600); display:flex; gap:14px; flex-wrap:wrap; }
+  .legend i { font-style:normal; }
+  .stage { max-width:1500px; margin:0 auto; padding:20px 24px 60px; display:grid; gap:36px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  .note { font-size:14px; color:var(--s600); margin:0 0 12px; }
+
+  /* ---- شبیه‌ساز هدر دسکتاپ ---- */
+  .frame { border:1px solid var(--s300); border-radius:10px; overflow:hidden; background:var(--s50); position:relative; }
+  .hdr { background:var(--s900); color:#fff; padding:12px 32px; display:flex; align-items:center; gap:22px; }
+  .hdr .name { font-weight:800; font-size:26px; letter-spacing:-.5px; }
+  .hdr .srch { flex:1; max-width:380px; height:44px; border:1px solid var(--s700); background:var(--s800); border-radius:6px; color:var(--s400); padding:0 12px; display:flex; align-items:center; }
+  .hdr nav { display:flex; gap:22px; font-size:15px; margin-inline-start:auto; }
+  .hdr nav span { color:var(--s200); }
+  .hdr nav .on { color:#fff; font-weight:700; text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:2px; text-underline-offset:8px; }
+  .mega { background:#fff; border-bottom:1px solid var(--s200); padding:28px 32px 24px; }
+  .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:30px 32px; }
+  .grp a.h { display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; color:var(--s900); margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--s100); text-decoration:none; line-height:1.5; }
+  .grp svg { width:26px; height:26px; flex:none; color:var(--ink); }
+  .grp ul { list-style:none; margin:0; padding:0; }
+  .grp li { margin:0 0 6px; }
+  .grp li a { display:block; font-size:15px; line-height:1.5; color:var(--s700); text-decoration:none; padding:2px 4px; margin-inline:-4px; border-radius:4px; }
+  .grp li a:hover { color:var(--ink); }
+  .grp li.new a, .grp li.mv a { }
+  .tag { font-size:11px; font-weight:700; border-radius:4px; padding:0 5px; margin-inline-start:6px; vertical-align:1px; }
+  .tag.n { background:#DCFCE7; color:#166534; }
+  .tag.m { background:#DBEAFE; color:#1E40AF; }
+  .tag.q { background:#FEF3C7; color:#92400E; }
+  .tag.f { background:var(--s100); color:var(--s600); }
+  body.hide-tags .tag { display:none; }
+  body.hide-q li.q { display:none; }
+  .foot { margin-top:22px; padding-top:16px; border-top:1px solid var(--s100); display:flex; gap:24px; flex-wrap:wrap; font-size:14px; font-weight:700; }
+  .foot a { color:var(--ink); text-decoration:none; }
+  .foot a.b { color:var(--s900); }
+  .meta { font-size:13px; color:var(--s600); background:var(--s100); padding:6px 32px; border-top:1px solid var(--s200); }
+
+  /* ---- موبایل ---- */
+  .phones { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+  .phone { width:375px; border:1px solid var(--s300); border-radius:18px; overflow:hidden; background:#fff; }
+  .phone .top { background:var(--s900); color:#fff; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
+  .phone .top b { font-size:20px; }
+  .phone .body { padding:10px 20px 16px; max-height:640px; overflow:auto; }
+  .phone .sec { font-size:13px; font-weight:700; color:var(--s500); padding:6px 0; border-top:1px solid var(--s100); margin-top:6px; }
+  details { border-bottom:1px solid var(--s100); }
+  summary { display:flex; justify-content:space-between; align-items:center; cursor:pointer; list-style:none; padding:9px 0; font-weight:800; font-size:14.5px; gap:8px; }
+  summary::-webkit-details-marker { display:none; }
+  summary .c { color:var(--s500); font-weight:400; font-size:13px; margin-inline-start:6px; }
+  summary svg.ic { width:20px; height:20px; color:var(--ink); flex:none; }
+  details ul { list-style:none; margin:0 8px 8px 0; padding:0 14px 0 0; border-right:2px solid var(--soft); }
+  details li a { display:block; padding:5px 0; font-size:14px; color:var(--s700); text-decoration:none; }
+  .callouts { font-size:14px; color:var(--s700); max-width:62ch; }
+  .callouts li { margin-bottom:6px; }
+  @media (max-width:1100px){ .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .hdr nav{display:none} }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>ماکت منو — O41</h1>
+  <div class="seg" role="group" aria-label="نسخه">
+    <button data-v="now" aria-pressed="false">امروز (۷ گروه، ۳۱ دسته)</button>
+    <button data-v="w1" aria-pressed="false">موج ۱ (۱۰ گروه، ۳۱ دسته)</button>
+    <button data-v="final" aria-pressed="true">نهایی (۱۱ گروه)</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="tags" checked> برچسب وضعیت (فقط برای بازبینی)</label>
+  <label class="chk"><input type="checkbox" id="q" checked> نشان‌دادن ردیف‌های 🔶 (نامطمئن)</label>
+  <span class="legend"><i><span class="tag n">تازه</span></i><i><span class="tag m">جابه‌جا</span></i><i><span class="tag q">🔶 نظر کارفرما</span></i><i><span class="tag f">فیلتر</span> داخل صفحه، در منو نیست</i></span>
+</div>
+
+<div class="stage">
+  <section>
+    <h2>دسکتاپ — مگا-منوی «دسته‌بندی قطعات»</h2>
+    <p class="note" id="desc"></p>
+    <div class="frame">
+      <div class="hdr">
+        <span class="name">کرین یدک</span>
+        <span class="srch">جستجو</span>
+        <nav><span class="on">دسته‌بندی قطعات ⌄</span><span>فروشگاه</span><span>قطعه‌یاب</span><span>برندها</span><span>درباره ما</span><span>تماس با ما</span></nav>
+      </div>
+      <div class="mega">
+        <div class="grid" id="grid"></div>
+        <div class="foot"><a href="#">مشاهده نقشه کامل کاتالوگ ←</a><a class="b" href="#">قطعه را پیدا نکردید؟ قطعه‌یاب: کد یا عکس پلاک</a></div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>موبایل — آکاردئون (همان ساختار امروز)</h2>
+    <div class="phones">
+      <div class="phone"><div class="top"><b>کرین یدک</b><span>☰</span></div><div class="body" id="phone"></div></div>
+      <ul class="callouts">
+        <li><b>ارتفاع:</b> ۱۱ گروه در ۴ ستون = ۳ ردیف. بلندترین ستون «باربرداری» است (تا ۱۲ دسته با ردیف‌های 🔶). پنل مگا-منو از قبل <code>max-h-[75vh]</code> و اسکرول دارد، ولی در لپ‌تاپ ۷۶۸px ممکن است به اسکرول بخورد. کلید «نشان‌دادن 🔶» را خاموش کنید تا ارتفاع مطمئن را ببینید.</li>
+        <li><b>موبایل:</b> آکاردئون هر گروه جدا باز می‌شود؛ ۱۱ ردیف بسته در یک نگاه جا می‌شود. تغییری در رفتار نیست.</li>
+        <li><b>خالی‌ها:</b> امروز منو همه‌ی ۳۱ دسته را نشان می‌دهد، حتی خالی‌ها (noindex). در درخت نهایی ~۴۰ ردیف پیوند به صفحه‌ی خالی داریم. ⚠️ پرسش: منو فقط دسته‌های دارای محصول را نشان بدهد؟ (نیاز به تعداد محصول در /nav.json)</li>
+        <li><b>ترتیب گروه‌ها</b> همان جدول §۳ پیش‌نویس است؛ در سایت واقعی فقط با فیلد «ترتیب» در وردپرس ممکن است (§۴ پیش‌نویس).</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+/* وضعیت هر ردیف: k = امروزی با همان نشانی، m = جابه‌جا (۳۰۱)، n = تازه، q = 🔶 */
+const I = { // آیکن‌ها: از taxonomy.generated؛ گروه‌های تازه آیکن موقت دارند
+  hoistAcc:'M12 3v6 M9 9h6v4H9z M12 13v3 M8 16h8l-1 5H9z M5 3h14',
+  power:'M13 2L3 14h7l-1 8 10-12h-7l1-8z',
+  control:'M12 2l8 4v6c0 5-3 8-8 10-5-2-8-5-8-10V6l8-4z M9 12l2 2 4-4',
+  brake:'M12 22a10 10 0 100-20 10 10 0 000 20z M12 18a6 6 0 100-12 6 6 0 000 12z M9 12h6 M12 9v6',
+  drive:'M5 6h14v6H5z M9 12v6 M15 12v6 M10 18h4 M12 18v3',
+  lift:'M12 3v6 M8 9h8l-2 4h-4z M12 13v3 M6 16h12v5H6z',
+  rail:'M4 18h16 M4 14h16 M8 4v10 M16 4v10 M6 18v3 M18 18v3',
+  sensor:'M4 12h5 M15 12h5 M9 8h6v8H9z M12 8V6 M12 18v-2',
+  panel:'M4 3h16v18H4z M8 7h8 M8 11h8 M8 15h4 M17 15h1',
+  hoist:'M6 4h12v6H6z M12 10v3 M9 13h6l-1 4h-4z M12 17v3 M4 4h16',
+  trolley:'M3 10h18v5H3z M7 19a2 2 0 100-4 2 2 0 000 4 M17 19a2 2 0 100-4 2 2 0 000 4 M12 4v6'
+};
+const C = (n,s='k',f='') => ({n,s,f});
+const NOW = [
+ {n:'بالابر و متعلقات',i:I.hoistAcc,c:[C('کمربند جرثقیل سقفی'),C('کوپلینگ جرثقیل سقفی'),C('درام'),C('جرثقیل بکسلی'),C('جرثقیل زنجیری برقی'),C('جرثقیل زنجیری دستی')]},
+ {n:'سیستم برق رسانی',i:I.power,c:[C('خط برق رسان سی ریل'),C('خط برق رسان سیم بکسل'),C('خط برق رسان شین'),C('جاروبک جرثقیل سقفی'),C('سیم و کابل جرثقیل سقفی')]},
+ {n:'کنترل، فرمان و ایمنی',i:I.control,c:[C('ریموت کنترل جرثقیل سقفی'),C('کلید فرمان جرثقیل سقفی'),C('میکروسوئیچ جرثقیل سقفی'),C('اینورتر جرثقیل سقفی'),C('تجهیزات تابلو برق جرثقیل سقفی'),C('لودسل جرثقیل سقفی'),C('کنتاکتور'),C('سیستم ضد تصادم')]},
+ {n:'ترمز و متعلقات',i:I.brake,c:[C('فلکه و دیسک ترمز'),C('مگنت ترمز'),C('رکتیفایر')]},
+ {n:'محرکه ها',i:I.drive,c:[C('موتور گیربکس'),C('چرخ جرثقیل سقفی'),C('بیرینگ جرثقیل سقفی')]},
+ {n:'باربرداری و اتصالات',i:I.lift,c:[C('تجهیزات باربرداری'),C('سیم بکسل جرثقیل سقفی'),C('قلاب جرثقیل سقفی')]},
+ {n:'ریل و سازه',i:I.rail,c:[C('کلگی جرثقیل سقفی'),C('ریل جرثقیل سقفی'),C('ضربه گیر جرثقیل سقفی')]}
+];
+const W1 = [
+ {n:'تجهیزات فرمان',i:I.control,c:[C('ریموت کنترل جرثقیل سقفی'),C('کلید فرمان جرثقیل سقفی')]},
+ {n:'سنسور و حفاظت',i:I.sensor,c:[C('میکروسوئیچ جرثقیل سقفی','m'),C('لودسل جرثقیل سقفی','m'),C('سیستم ضد تصادم','m')]},
+ {n:'تابلو برق',i:I.panel,c:[C('اینورتر جرثقیل سقفی','m'),C('کنتاکتور','m'),C('تجهیزات تابلو برق جرثقیل سقفی','m')]},
+ {n:'وینچ و بالابر',i:I.hoist,c:[C('جرثقیل بکسلی','m'),C('جرثقیل زنجیری برقی','m'),C('جرثقیل زنجیری دستی','m')]},
+ {n:'لوازم یدکی وینچ',i:I.hoistAcc,c:[C('کمربند جرثقیل سقفی'),C('کوپلینگ جرثقیل سقفی'),C('درام')]},
+ {n:'ترمز',i:I.brake,c:[C('فلکه و دیسک ترمز'),C('مگنت ترمز'),C('رکتیفایر')]},
+ {n:'محرکه',i:I.drive,c:[C('موتور گیربکس'),C('چرخ جرثقیل سقفی'),C('بیرینگ جرثقیل سقفی')]},
+ {n:'برق‌رسانی',i:I.power,c:[C('خط برق رسان شین'),C('خط برق رسان سی ریل'),C('خط برق رسان سیم بکسل'),C('جاروبک جرثقیل سقفی'),C('سیم و کابل جرثقیل سقفی')]},
+ {n:'باربرداری',i:I.lift,c:[C('تجهیزات باربرداری'),C('سیم بکسل جرثقیل سقفی'),C('قلاب جرثقیل سقفی')]},
+ {n:'ریل و سازه',i:I.rail,c:[C('کلگی جرثقیل سقفی'),C('ریل جرثقیل سقفی'),C('ضربه گیر جرثقیل سقفی')]}
+];
+const FINAL = [
+ {n:'تجهیزات فرمان',i:I.control,c:[C('ریموت کنترل','k','فرستنده · گیرنده · قطعات'),C('کلید فرمان'),C('جوی‌استیک','n'),C('کلید قدرت','q')]},
+ {n:'سنسور و حفاظت',i:I.sensor,c:[C('میکروسوئیچ (شامل قطع‌کن حد)','m'),C('لودسل','m'),C('ضد تصادم','m'),C('سنسور','q')]},
+ {n:'تابلو برق',i:I.panel,c:[C('اینورتر','m'),C('کنتاکتور','m'),C('تجهیزات تابلو','m','رله فاز · کلید حرارتی · فیوز · ترانس · فریم'),C('مقاومت ترمز','n')]},
+ {n:'وینچ و بالابر',i:I.hoist,c:[C('جرثقیل بکسلی','m'),C('جرثقیل زنجیری برقی','m'),C('جرثقیل زنجیری دستی','m'),C('وینچ تک‌فاز','q'),C('پولیفت','q')]},
+ {n:'لوازم یدکی وینچ',i:I.hoistAcc,c:[C('کمربند'),C('کوپلینگ'),C('درام'),C('فلنج','n'),C('شفت','n','روتور · گیربکس')]},
+ {n:'ترمز',i:I.brake,c:[C('فلکه و دیسک ترمز'),C('مگنت ترمز'),C('رکتیفایر'),C('ترمز کفشکی','q')]},
+ {n:'محرکه',i:I.drive,c:[C('موتور گیربکس'),C('چرخ جرثقیل'),C('بیرینگ'),C('ویلبلاک','n')]},
+ {n:'برق‌رسانی',i:I.power,c:[C('خط برق شین'),C('خط برق سی‌ریل'),C('خط برق سیم‌بکسل'),C('جاروبک'),C('سیم و کابل'),C('باکس‌ریل','q'),C('خط برق تیرآهنی','q')]},
+ {n:'ترولی',i:I.trolley,c:[C('ترولی','n','دستی · برقی · بکسلی · زنجیری'),C('قطعات ترولی','n')]},
+ {n:'باربرداری',i:I.lift,c:[C('تجهیزات باربرداری'),C('سیم بکسل'),C('قلاب','k','قاب قرقره · شیطانک'),C('شگل','n'),C('تسمه','n'),C('زنجیر','n'),C('ورق‌گیر','q'),C('مگنت باربرداری','q'),C('باسکول سرقلاب','q'),C('قلاب باربرداری (S، شاخ‌دار، گردون)','q'),C('قلاب دینام','q'),C('مهارکش','q')]},
+ {n:'ریل و سازه',i:I.rail,c:[C('کلگی'),C('ریل جرثقیل'),C('ضربه‌گیر'),C('کابین','q')]}
+];
+const V = {
+  now:{d:NOW, t:'وضع فعلی سایت (از taxonomy.generated.ts): ۷ گروه، ۳۱ دسته.', m:'ارتفاع: ۲ ردیف ستون. مرجع مقایسه.'},
+  w1:{d:W1, t:'موج ۱: گروه‌های تازه‌ی sensors-limit، electrical-panel، hoists با ۹ دسته‌ی جابه‌جاشده (۳۰۱). دسته‌ی تازه‌ای نیست؛ ترولی هنوز نیست.', m:'۱۰ گروه، ۳۱ دسته. ۳ ردیف ستون.'},
+  final:{d:FINAL, t:'درخت نهایی پیش‌نویس: ۱۱ گروه، ۴۱ دسته‌ی ثابت + ۱۴ ردیف 🔶. فیلترها (خاکستری) داخل صفحه‌ی دسته‌اند و در منو نیستند.', m:'۱۱ گروه. ۳ ردیف ستون؛ بلندترین ستون «باربرداری».'}
+};
+const svg = (d,cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const tag = s => s==='n'?'<span class="tag n">تازه</span>':s==='m'?'<span class="tag m">جابه‌جا</span>':s==='q'?'<span class="tag q">🔶</span>':'';
+function render(v){
+  const {d,t,m} = V[v];
+  document.getElementById('desc').textContent = t;
+  document.getElementById('meta').textContent = m;
+  document.getElementById('grid').innerHTML = d.map(g=>`
+    <div class="grp"><a class="h" href="#">${svg(g.i)}<span>${g.n}</span></a>
+    <ul>${g.c.map(c=>`<li class="${c.s}"><a href="#">${c.n}${tag(c.s)}${c.f?`<span class="tag f">فیلتر: ${c.f}</span>`:''}</a></li>`).join('')}</ul></div>`).join('');
+  document.getElementById('phone').innerHTML =
+    '<div class="sec">دسته‌بندی قطعات</div>' + d.map(g=>`<details><summary><span style="display:flex;gap:8px;align-items:center">${svg(g.i,'ic')}${g.n}<span class="c">${g.c.length}</span></span><span>⌄</span></summary>
+      <ul><li><a href="#" style="font-size:12.5px;font-weight:700;color:var(--ink)">مشاهده کل گروه ←</a></li>${g.c.map(c=>`<li class="${c.s}"><a href="#">${c.n}${tag(c.s)}</a></li>`).join('')}</ul></details>`).join('');
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v));
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>render(b.dataset.v)));
+document.getElementById('tags').addEventListener('change',e=>document.body.classList.toggle('hide-tags',!e.target.checked));
+document.getElementById('q').addEventListener('change',e=>document.body.classList.toggle('hide-q',!e.target.checked));
+render('final');
+</script>
+</body>
+</html>
