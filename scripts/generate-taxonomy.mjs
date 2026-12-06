@@ -84,12 +84,30 @@ query CraneTaxonomy($first: Int!) {
       count
       databaseId
       parent { node { slug } }
+      categoryMeta { keyword aka iconPath sortOrder }
+    }
+  }
+}`;
+
+// ⚠️ نردبان کوئری (O41، ۱۶ آذر ۱۴۰۵): `sortOrder` فیلد افزونه‌ی ۳.۳۴.۰ است. اگر در همان کوئریِ کامل بماند،
+// وردپرسِ هنوز به‌روزنشده خطای «Cannot query field sortOrder» می‌دهد و پله‌ی بعد، *همه‌ی* categoryMeta
+// (عبارت کلیدی، نام‌های دیگر، آیکون) را هم از دست می‌داد — به‌خاطر یک فیلد ترتیب. پس میان‌پله‌ای بی sortOrder.
+const QUERY_NO_ORDER = `
+query CraneTaxonomyNoOrder($first: Int!) {
+  craneCategories(first: $first, where: { hideEmpty: false }) {
+    nodes {
+      slug
+      name
+      description
+      count
+      databaseId
+      parent { node { slug } }
       categoryMeta { keyword aka iconPath }
     }
   }
 }`;
 
-// اگر گروه ACF هنوز ثبت نشده باشد (افزونه‌ی قدیمی)، کوئری بالا خطا می‌دهد.
+// اگر گروه ACF هنوز ثبت نشده باشد (افزونه‌ی قدیمی)، دو کوئری بالا خطا می‌دهند.
 // این نسخه‌ی حداقلی بدون categoryMeta کار می‌کند تا build به‌خاطر یک فیلد
 // اختیاری نخوابد.
 const QUERY_FALLBACK = `
@@ -118,21 +136,29 @@ async function gql(query) {
   return json.data;
 }
 
-async function fetchTerms() {
-  try {
-    const d = await gql(QUERY);
-    return { nodes: d?.craneCategories?.nodes ?? [], meta: true };
-  } catch (error) {
-    const msg = String(error.message || error);
-    // فقط اگر علت نبودِ فیلد بود، عقب‌نشینی می‌کنیم. خطای شبکه باید بالا برود.
-    if (!/categoryMeta|Cannot query field|hideEmpty/i.test(msg)) throw error;
-    console.warn(
-      `⚠️  [taxonomy] فیلدهای «هویت دسته» در گراف‌کیوال نیستند — با نسخه‌ی حداقلی ادامه می‌دهم.\n` +
-        `    علت: ${msg.slice(0, 160)}\n` +
-        `    راه‌حل: افزونه‌ی Crane Yadak را به نسخه‌ی ۱.۳.۰ یا بالاتر به‌روزرسانی کنید.`
-    );
-    const d = await gql(QUERY_FALLBACK);
-    return { nodes: d?.craneCategories?.nodes ?? [], meta: false };
+/** پله‌ها از کامل به حداقل. `meta`: فیلدهای هویت دسته هست؛ `order`: sortOrder هست. */
+const TIERS = [
+  { query: QUERY, meta: true, order: true },
+  { query: QUERY_NO_ORDER, meta: true, order: false },
+  { query: QUERY_FALLBACK, meta: false, order: false },
+];
+
+async function fetchTerms(run = gql) {
+  for (let i = 0; i < TIERS.length; i++) {
+    const tier = TIERS[i];
+    try {
+      const d = await run(tier.query);
+      return { nodes: d?.craneCategories?.nodes ?? [], meta: tier.meta, order: tier.order };
+    } catch (error) {
+      const msg = String(error.message || error);
+      // فقط اگر علت نبودِ فیلد بود، عقب‌نشینی می‌کنیم. خطای شبکه باید بالا برود.
+      if (i === TIERS.length - 1 || !/sortOrder|categoryMeta|Cannot query field|hideEmpty/i.test(msg)) throw error;
+      console.warn(
+        `⚠️  [taxonomy] ${tier.order ? 'ترتیب منو (sortOrder)' : 'فیلدهای «هویت دسته»'} در گراف‌کیوال نیست — پله‌ی پایین‌تر.\n` +
+          `    علت: ${msg.slice(0, 160)}\n` +
+          `    راه‌حل: افزونه‌ی Crane Yadak را به نسخه‌ی ${tier.order ? '۳٫۳۴٫۰' : '۱٫۳٫۰'} یا بالاتر به‌روزرسانی کنید.`
+      );
+    }
   }
 }
 
@@ -162,6 +188,26 @@ function plain(html) {
     .replace(/&#8217;|&#039;|&rsquo;/g, '’')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * «ترتیب در منو» (افزونه ۳.۳۴.۰). عدد معتبر = پیش از هر ترمِ بی‌عدد؛ مساوی یا هر دو بی‌عدد = شناسه‌ی ترم (رفتار
+ * پیشین). ⚠️ «» و null و متن و NaN «بی‌عدد»اند، نه ۰: `Number('')` برابر ۰ است و ترمِ خالی را به صدر می‌برد.
+ */
+function orderOf(n) {
+  const v = n?.categoryMeta?.sortOrder;
+  if (v === null || v === undefined || (typeof v === 'string' && v.trim() === '')) return null;
+  const x = Number(v);
+  return Number.isFinite(x) ? x : null;
+}
+
+function byOrder(a, b) {
+  const x = orderOf(a);
+  const y = orderOf(b);
+  if (x !== null && y !== null && x !== y) return x - y;
+  if (x !== null && y === null) return -1;
+  if (x === null && y !== null) return 1;
+  return (a?.databaseId ?? 0) - (b?.databaseId ?? 0);
 }
 
 function buildTree(nodes) {
@@ -220,12 +266,11 @@ function buildTree(nodes) {
     childrenOf.get(parentSlug).push(n);
   }
 
-  const order = (a, b) => (a?.databaseId ?? 0) - (b?.databaseId ?? 0);
-  roots.sort(order);
+  roots.sort(byOrder);
 
   const silos = roots.map((r) => {
     const slug = clean(r.slug);
-    const kids = (childrenOf.get(slug) ?? []).sort(order);
+    const kids = (childrenOf.get(slug) ?? []).sort(byOrder);
 
     if (kids.length === 0) {
       warnings.push(
@@ -315,8 +360,8 @@ function emit(silos) {
 //   ← نام + نامک لاتین + انتخاب «دستهٔ مادر» ← افزودن
 //   ← npm run build
 //
-// ترتیب سیلوها و دسته‌ها = ترتیب ساخته‌شدنشان در وردپرس (بر اساس شناسه‌ی ترم).
-// یعنی دسته‌ی جدید همیشه به انتهای گروه خودش اضافه می‌شود.
+// ترتیب سیلوها و دسته‌ها = فیلد «ترتیب در منو» (افزونه ۳.۳۴.۰)؛ ترم‌های بی‌عدد پس از ترم‌های عددی‌دار،
+// به ترتیب ساخته‌شدن در وردپرس (شناسه‌ی ترم). یعنی دسته‌ی جدید بی عدد به انتهای گروه خودش اضافه می‌شود.
 //
 // ───────────────────────────────────────────────────────────────────────────
 // آدرس‌هایی که این ساختار می‌سازد (${urls.length} آدرس)
@@ -446,5 +491,5 @@ if (process.argv[1] && process.argv[1].endsWith('generate-taxonomy.mjs')) {
   main();
 }
 
-export { buildTree, emit, plain };
+export { buildTree, emit, plain, fetchTerms };
 

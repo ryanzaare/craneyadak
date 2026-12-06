@@ -1,4 +1,4 @@
-import { buildTree, emit, plain } from './generate-taxonomy.mjs';
+import { buildTree, emit, plain, fetchTerms } from './generate-taxonomy.mjs';
 import { writeFileSync } from 'node:fs';
 
 let pass=0,fail=0;
@@ -71,6 +71,47 @@ ok('round-trip: backslash survived', m.SILOS_DATA[0].categories[0].icon==='M1 2\
 ok('round-trip: aka survived', JSON.stringify(m.SILOS_DATA[0].aka??[])==='[]');
 ok('URL comment block emitted', /\/\/   \/categories\/hoist-accessories\/quote-test/.test(out));
 ok('URL count correct', (out.match(/^\/\/   \/categories\//gm)||[]).length===2);
+
+
+// ── 9. «ترتیب در منو» (افزونه ۳.۳۴.۰، O41) ─────────────────────
+const O=(v)=>({sortOrder:v});
+r=buildTree([
+  T('control-safety','کنترل',null,10,O(20)),
+  T('power-supply','برق',null,11,O(null)),          // بی‌عدد
+  T('brake','ترمز',null,12,O(10)),
+  T('new-group','گروه تازه',null,500,O(15)),         // شناسه‌ی بزرگ ولی عدد کوچک
+  T('a','الف','control-safety',20,O(30)),
+  T('b','ب','control-safety',21,O(5)),
+  T('c','ج','control-safety',22,null),
+  T('d','د','control-safety',23,O('')),              // رشته‌ی خالی ≠ ۰
+  T('e','ه','control-safety',19,O('abc')),           // متن = بی‌عدد
+  T('f','و','control-safety',18,O(0)),               // ۰ واقعی = عدد
+]);
+ok('silos sorted by sortOrder, blank last', JSON.stringify(r.silos.map(s=>s.slug))===JSON.stringify(['brake','new-group','control-safety','power-supply']), JSON.stringify(r.silos.map(s=>s.slug)));
+ok('children: numbered first (0,5,30) then blank by id', JSON.stringify(r.silos[2].categories.map(c=>c.slug))===JSON.stringify(['f','b','a','e','c','d']), JSON.stringify(r.silos[2].categories.map(c=>c.slug)));
+r=buildTree([T('s2','ب',null,2,O(10)),T('s1','الف',null,1,O(10)),T('x','x','s1',3),T('y','y','s1',4)]);
+ok('equal sortOrder falls back to databaseId', r.silos[0].slug==='s1');
+r=buildTree([T('s2','ب',null,2),T('s1','الف',null,1),T('x','x','s1',4),T('y','y','s1',3)]);
+ok('no sortOrder anywhere = old databaseId order', r.silos[0].slug==='s1' && r.silos[0].categories[0].slug==='y');
+
+// ── 10. نردبان کوئری: sortOrder نبودن نباید categoryMeta را هم بسوزاند ──
+const calls=[]; const mkRun=(failOn)=>async(q)=>{ calls.push(q.match(/query (\w+)/)[1]);
+  const bad=failOn.find(f=>q.includes(f.has)&&!(f.not&&q.includes(f.not)));
+  if(bad) throw new Error(bad.msg);
+  return {craneCategories:{nodes:[T('a','A',null,1)]}}; };
+const noOrderMsg='Cannot query field "sortOrder" on type "CategoryMeta".';
+const warn=console.warn; console.warn=()=>{};
+let f=await fetchTerms(mkRun([{has:'sortOrder',msg:noOrderMsg}]));
+ok('old plugin (no sortOrder) keeps categoryMeta', f.meta===true && f.order===false && calls.join()==='CraneTaxonomy,CraneTaxonomyNoOrder', calls.join());
+calls.length=0;
+f=await fetchTerms(mkRun([{has:'categoryMeta',msg:'Cannot query field "categoryMeta" on type "CraneCategory".'}]));
+ok('older plugin (no categoryMeta) falls to minimal', f.meta===false && f.order===false && calls.join()==='CraneTaxonomy,CraneTaxonomyNoOrder,CraneTaxonomyMinimal', calls.join());
+calls.length=0;
+f=await fetchTerms(mkRun([]));
+ok('new plugin uses the full query once', f.meta===true && f.order===true && calls.length===1);
+let netErr=null; try{ await fetchTerms(async()=>{throw new Error('HTTP 502 Bad Gateway')}); }catch(e){netErr=e}
+ok('network error is not swallowed by the ladder', netErr && /502/.test(netErr.message));
+console.warn=warn;
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
