@@ -169,6 +169,8 @@ function wp_is_post_revision( $post_id ) { return $GLOBALS['cyh_test_is_revision
 $GLOBALS['cyh_test_cron_events'] = [];
 function wp_next_scheduled( $hook ) { return $GLOBALS['cyh_test_cron_events'][ $hook ] ?? false; }
 function wp_schedule_single_event( $timestamp, $hook ) { $GLOBALS['cyh_test_cron_events'][ $hook ] = $timestamp; return true; }
+function wp_schedule_event( $timestamp, $recurrence, $hook ) { $GLOBALS['cyh_test_cron_events'][ $hook ] = $timestamp; return true; }
+function wp_clear_scheduled_hook( $hook ) { unset( $GLOBALS['cyh_test_cron_events'][ $hook ] ); return 1; }
 function wp_unschedule_event( $timestamp, $hook ) { unset( $GLOBALS['cyh_test_cron_events'][ $hook ] ); return true; }
 
 $GLOBALS['cyh_test_remote_post_calls'] = [];
@@ -203,6 +205,9 @@ class CYH_Test_Wpdb {
 	public $posts = 'wp_posts';
 	public $terms = 'wp_terms';
 	public $prefix = 'wp_';
+	public $usermeta = 'wp_usermeta';
+	public function esc_like( $s ) { return addcslashes( $s, '_%\\' ); }
+	public function get_col( $q = null ) { return array_keys( $GLOBALS['cyh_test_user_meta'] ?? [] ); }
 	public $last_query = '';
 	public function update( $table, $data, $where ) {
 		$GLOBALS['cyh_test_db_updates'][] = [ 'table' => $table, 'data' => $data, 'where' => $where ];
@@ -3312,6 +3317,31 @@ $ca_ck( 'exists' === $ca_m[0]['status'] && 'conflict' === $ca_m[1]['status'] && 
 delete_post_meta( $ca_att, CYH_MEDIA_SHA );
 $ca_m = cyh_content_media_lookup( [ [ 'name' => 'saga1-l12-saga-studio-01.jpg', 'sha256' => str_repeat( 'b', 64 ) ] ] );
 $ca_ck( 'exists-unverified' === $ca_m[0]['status'], 'محتوا: تصویر بارگذاری‌شده‌ی دستی (بی اثر انگشت) = exists-unverified', 'تصویر دستی conflict یا missing شد' );
+
+// O35: سقف نشست و پاک‌سازی توکن منقضی.
+$ss_uid  = wp_insert_user( [ 'user_email' => 'ss@example.com', 'user_pass' => 'abc12345', 'display_name' => 'نشست' ] );
+$ss_keys = static function () use ( $ss_uid ) {
+	return array_filter( array_keys( get_user_meta( $ss_uid ) ), static function ( $k ) { return str_starts_with( $k, CYH_TOKEN_META_PREFIX ); } );
+};
+update_user_meta( $ss_uid, CYH_TOKEN_META_PREFIX . 'expired', time() - 10 );
+update_user_meta( $ss_uid, CYH_TOKEN_META_PREFIX . 'oldest', time() + 100 );
+for ( $i = 0; $i < CYH_MAX_SESSIONS - 1; $i++ ) {
+	cyh_customer_issue_token( $ss_uid );
+}
+$ss_ok = ! in_array( CYH_TOKEN_META_PREFIX . 'expired', $ss_keys(), true ) && count( $ss_keys() ) === CYH_MAX_SESSIONS;
+$ss_new = cyh_customer_issue_token( $ss_uid );
+$ss_ok  = $ss_ok && count( $ss_keys() ) === CYH_MAX_SESSIONS && ! in_array( CYH_TOKEN_META_PREFIX . 'oldest', $ss_keys(), true )
+	&& $ss_uid === cyh_customer_verify_token( $ss_new );
+update_user_meta( $ss_uid, CYH_TOKEN_META_PREFIX . 'stale', time() - 10 );
+cyh_prune_all_sessions();
+$ss_ok = $ss_ok && ! in_array( CYH_TOKEN_META_PREFIX . 'stale', $ss_keys(), true ) && count( $ss_keys() ) === CYH_MAX_SESSIONS;
+cyh_schedule_session_prune();
+$ss_ok = $ss_ok && false !== wp_next_scheduled( CYH_SESSION_CRON_HOOK );
+if ( $ss_ok ) {
+	echo "✓ نشست‌ها: منقضی پاک می‌شود، سقف رعایت می‌شود، قدیمی‌ترین بیرون می‌رود\n";
+} else {
+	$errors[] = 'پاک‌سازی نشست‌ها درست کار نکرد';
+}
 
 echo "\n----------------------------------------\n";
 if ( empty( $errors ) ) {

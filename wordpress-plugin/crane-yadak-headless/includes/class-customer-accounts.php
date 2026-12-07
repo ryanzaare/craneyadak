@@ -41,6 +41,8 @@ const CYH_PASSWORD_RESET_TTL  = HOUR_IN_SECONDS;
 const CYH_TOKEN_META_PREFIX   = '_cyh_token_';
 const CYH_RESET_HASH_META     = '_cyh_pwreset_hash';
 const CYH_RESET_EXPIRY_META   = '_cyh_pwreset_expires';
+const CYH_MAX_SESSIONS        = 10;
+const CYH_SESSION_CRON_HOOK   = 'cyh_prune_sessions';
 
 /* =========================================================================
    ۰) نقش
@@ -94,9 +96,64 @@ function cyh_customer_issue_token( $user_id ) {
 	// الفبای گسترده‌اند، فقط طول رشته را دو برابر می‌کند. طول واقعی
 	// اهمیتی ندارد — فقط باید به‌اندازه‌ی کافی حدس‌ناپذیر باشد.
 	$hash = hash( 'sha256', $token );
+	// جا برای همین نشست تازه باز می‌شود.
+	cyh_customer_prune_tokens( $user_id, CYH_MAX_SESSIONS - 1 );
 	update_user_meta( $user_id, CYH_TOKEN_META_PREFIX . $hash, time() + CYH_TOKEN_TTL );
 	return $token;
 }
+
+/**
+ * توکن‌های منقضی را پاک می‌کند و بیش از `$keep` نشست زنده نگه نمی‌دارد.
+ *
+ * ⚠️ توکن منقضی فقط وقتی پاک می‌شد که همان توکن دوباره فرستاده شود — که
+ * معمولاً هرگز رخ نمی‌دهد. هر ورود یک ردیف دائمی در usermeta می‌ساخت.
+ * هنگام پرشدن سقف، قدیمی‌ترین نشست (نزدیک‌ترین انقضا) بیرون می‌رود.
+ */
+function cyh_customer_prune_tokens( $user_id, $keep = CYH_MAX_SESSIONS ) {
+	$live = [];
+	foreach ( get_user_meta( $user_id ) as $key => $value ) {
+		if ( ! str_starts_with( $key, CYH_TOKEN_META_PREFIX ) ) {
+			continue;
+		}
+		$expires = (int) ( $value[0] ?? 0 );
+		if ( $expires < time() ) {
+			delete_user_meta( $user_id, $key );
+		} else {
+			$live[ $key ] = $expires;
+		}
+	}
+	arsort( $live );
+	foreach ( array_keys( array_slice( $live, max( 0, $keep ), null, true ) ) as $key ) {
+		delete_user_meta( $user_id, $key );
+	}
+}
+
+/**
+ * پاک‌سازی روزانه — برای کاربری که دیگر هرگز وارد نمی‌شود.
+ *
+ * transientهای ضداسپم (cyh_rl_ و cyh_lf_) اینجا نیستند: خود هسته‌ی وردپرس
+ * هر روز با `delete_expired_transients` پاک‌شان می‌کند.
+ */
+function cyh_prune_all_sessions( $unused = null ) {
+	global $wpdb;
+	$user_ids = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key LIKE %s",
+			$wpdb->esc_like( CYH_TOKEN_META_PREFIX ) . '%'
+		)
+	);
+	foreach ( $user_ids as $user_id ) {
+		cyh_customer_prune_tokens( (int) $user_id );
+	}
+}
+add_action( CYH_SESSION_CRON_HOOK, 'cyh_prune_all_sessions' );
+
+function cyh_schedule_session_prune( $unused = null ) {
+	if ( ! wp_next_scheduled( CYH_SESSION_CRON_HOOK ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', CYH_SESSION_CRON_HOOK );
+	}
+}
+add_action( 'init', 'cyh_schedule_session_prune' );
 
 /** توکن خام از هدر → شناسه‌ی کاربر، یا false اگر نامعتبر/منقضی. */
 function cyh_customer_verify_token( $token ) {
