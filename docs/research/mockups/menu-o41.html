@@ -51,10 +51,9 @@
   .tag { font-size:11px; font-weight:700; border-radius:4px; padding:0 5px; margin-inline-start:6px; vertical-align:1px; }
   .tag.n { background:#DCFCE7; color:#166534; }
   .tag.m { background:#DBEAFE; color:#1E40AF; }
-  .tag.q { background:#FEF3C7; color:#92400E; }
   .tag.f { background:var(--s100); color:var(--s600); }
   body.hide-tags .tag { display:none; }
-  body.hide-q li.q { display:none; }
+  body.stock li.empty { display:none; }
   .foot { margin-top:22px; padding-top:16px; border-top:1px solid var(--s100); display:flex; gap:24px; flex-wrap:wrap; font-size:14px; font-weight:700; }
   .foot a { color:var(--ink); text-decoration:none; }
   .foot a.b { color:var(--s900); }
@@ -76,8 +75,8 @@
   details li a { display:block; padding:5px 0; font-size:14px; color:var(--s700); text-decoration:none; }
   .callouts { font-size:14px; color:var(--s700); max-width:62ch; }
   .callouts li { margin-bottom:6px; }
-  @media (max-width:700px){ .stage{padding:12px 12px 40px} .phone{width:100%} .grid{grid-template-columns:minmax(0,1fr)} .hdr{padding:12px 16px} .mega{padding:20px 16px} .bar{padding:8px 12px} }
   @media (max-width:1100px){ .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .hdr nav{display:none} }
+  @media (max-width:700px){ .stage{padding:12px 12px 40px} .phone{width:100%} .grid{grid-template-columns:minmax(0,1fr)} .hdr{padding:12px 16px} .mega{padding:20px 16px} .bar{padding:8px 12px} }
 </style>
 </head>
 <body>
@@ -89,8 +88,8 @@
     <button data-v="final" aria-pressed="true">نهایی (۱۱ گروه)</button>
   </div>
   <label class="chk"><input type="checkbox" id="tags" checked> برچسب وضعیت (فقط برای بازبینی)</label>
-  <label class="chk"><input type="checkbox" id="q" checked> نشان‌دادن ردیف‌های 🔶 (نامطمئن)</label>
-  <span class="legend"><i><span class="tag n">تازه</span></i><i><span class="tag m">جابه‌جا</span></i><i><span class="tag q">🔶 نظر کارفرما</span></i><i><span class="tag f">فیلتر</span> داخل صفحه، در منو نیست</i></span>
+  <label class="chk"><input type="checkbox" id="stock" checked> فقط دسته‌های دارای محصول (مثل سایت)</label>
+  <span class="legend"><i><span class="tag n">تازه</span></i><i><span class="tag m">جابه‌جا</span></i><i><span class="tag f">فیلتر</span> داخل صفحه، در منو نیست</i></span>
 </div>
 
 <div class="stage">
@@ -116,9 +115,9 @@
     <div class="phones">
       <div class="phone"><div class="top"><b>کرین یدک</b><span>☰</span></div><div class="body" id="phone"></div></div>
       <ul class="callouts">
-        <li><b>ارتفاع:</b> ۱۱ گروه در ۴ ستون = ۳ ردیف. بلندترین ستون «باربرداری» است (تا ۱۲ دسته با ردیف‌های 🔶). پنل مگا-منو از قبل <code>max-h-[75vh]</code> و اسکرول دارد، ولی در لپ‌تاپ ۷۶۸px ممکن است به اسکرول بخورد. کلید «نشان‌دادن 🔶» را خاموش کنید تا ارتفاع مطمئن را ببینید.</li>
+        <li><b>ارتفاع:</b> ۱۱ گروه در ۴ ستون = ۳ ردیف. بلندترین ستون «باربرداری» است (۶ دسته). پنل مگا-منو از قبل <code>max-h-[75vh]</code> و اسکرول دارد، ولی در لپ‌تاپ ۷۶۸px ممکن است به اسکرول بخورد. کلید «فقط دسته‌های دارای محصول» را خاموش کنید تا ارتفاع درخت کامل را ببینید.</li>
         <li><b>موبایل:</b> آکاردئون هر گروه جدا باز می‌شود؛ ۱۱ ردیف بسته در یک نگاه جا می‌شود. تغییری در رفتار نیست.</li>
-        <li><b>خالی‌ها:</b> امروز منو همه‌ی ۳۱ دسته را نشان می‌دهد، حتی خالی‌ها (noindex). در درخت نهایی ~۴۰ ردیف پیوند به صفحه‌ی خالی داریم. ⚠️ پرسش: منو فقط دسته‌های دارای محصول را نشان بدهد؟ (نیاز به تعداد محصول در /nav.json)</li>
+        <li><b>خالی‌ها (تصمیم‌شده):</b> منو فقط دسته‌های دارای محصول را نشان می‌دهد (<code>count</code> در <code>/nav.json</code>)؛ پیوند گروه‌ها همیشه هست. امروز (۱۷ آذر ۱۴۰۵) تنها «ریموت کنترل» محصول دارد (۶). ردیف‌های نامطمئن از ماکت حذف شده‌اند: هر کدام با اولین محصولش ساخته می‌شود.</li>
         <li><b>ترتیب گروه‌ها</b> همان جدول §۳ پیش‌نویس است؛ در سایت واقعی فقط با فیلد «ترتیب» در وردپرس ممکن است (§۴ پیش‌نویس).</li>
       </ul>
     </div>
@@ -126,7 +125,9 @@
 </div>
 
 <script>
-/* وضعیت هر ردیف: k = امروزی با همان نشانی، m = جابه‌جا (۳۰۱)، n = تازه، q = 🔶 */
+/* وضعیت هر ردیف: k = امروزی با همان نشانی، m = جابه‌جا (۳۰۱)، n = تازه.
+   ⚠️ STOCKED = دسته‌های دارای محصول، رونوشت دستی از dist/nav.json (۱۷ آذر ۱۴۰۵)؛ ماکت خودش به‌روز نمی‌شود. */
+const STOCKED = n => n.startsWith('ریموت کنترل');
 const I = { // آیکن‌ها: از taxonomy.generated؛ گروه‌های تازه آیکن موقت دارند
   hoistAcc:'M12 3v6 M9 9h6v4H9z M12 13v3 M8 16h8l-1 5H9z M5 3h14',
   power:'M13 2L3 14h7l-1 8 10-12h-7l1-8z',
@@ -151,7 +152,7 @@ const NOW = [
  {n:'ریل و سازه',i:I.rail,c:[C('کلگی جرثقیل سقفی'),C('ریل جرثقیل سقفی'),C('ضربه گیر جرثقیل سقفی')]}
 ];
 const W1 = [
- {n:'تجهیزات فرمان',i:I.control,c:[C('ریموت کنترل جرثقیل سقفی'),C('کلید فرمان جرثقیل سقفی')]},
+ {n:'کنترل و فرمان',i:I.control,c:[C('ریموت کنترل جرثقیل سقفی'),C('کلید فرمان جرثقیل سقفی')]},
  {n:'سنسور و حفاظت',i:I.sensor,c:[C('میکروسوئیچ جرثقیل سقفی','m'),C('لودسل جرثقیل سقفی','m'),C('سیستم ضد تصادم','m')]},
  {n:'تابلو برق',i:I.panel,c:[C('اینورتر جرثقیل سقفی','m'),C('کنتاکتور','m'),C('تجهیزات تابلو برق جرثقیل سقفی','m')]},
  {n:'وینچ و بالابر',i:I.hoist,c:[C('جرثقیل بکسلی','m'),C('جرثقیل زنجیری برقی','m'),C('جرثقیل زنجیری دستی','m')]},
@@ -163,40 +164,42 @@ const W1 = [
  {n:'ریل و سازه',i:I.rail,c:[C('کلگی جرثقیل سقفی'),C('ریل جرثقیل سقفی'),C('ضربه گیر جرثقیل سقفی')]}
 ];
 const FINAL = [
- {n:'تجهیزات فرمان',i:I.control,c:[C('ریموت کنترل','k','فرستنده · گیرنده · قطعات'),C('کلید فرمان'),C('جوی‌استیک','n'),C('کلید قدرت','q')]},
- {n:'سنسور و حفاظت',i:I.sensor,c:[C('میکروسوئیچ (شامل قطع‌کن حد)','m'),C('لودسل','m'),C('ضد تصادم','m'),C('سنسور','q')]},
+ {n:'کنترل و فرمان',i:I.control,c:[C('ریموت کنترل','k','فرستنده · گیرنده · قطعات'),C('کلید فرمان'),C('جوی‌استیک','n')]},
+ {n:'سنسور و حفاظت',i:I.sensor,c:[C('میکروسوئیچ (شامل قطع‌کن حد)','m'),C('لودسل','m'),C('ضد تصادم','m')]},
  {n:'تابلو برق',i:I.panel,c:[C('اینورتر','m'),C('کنتاکتور','m'),C('تجهیزات تابلو','m','رله فاز · کلید حرارتی · فیوز · ترانس · فریم'),C('مقاومت ترمز','n')]},
- {n:'وینچ و بالابر',i:I.hoist,c:[C('جرثقیل بکسلی','m'),C('جرثقیل زنجیری برقی','m'),C('جرثقیل زنجیری دستی','m'),C('وینچ تک‌فاز','q'),C('پولیفت','q')]},
+ {n:'وینچ و بالابر',i:I.hoist,c:[C('جرثقیل بکسلی','m'),C('جرثقیل زنجیری برقی','m'),C('جرثقیل زنجیری دستی','m')]},
  {n:'لوازم یدکی وینچ',i:I.hoistAcc,c:[C('کمربند'),C('کوپلینگ'),C('درام'),C('فلنج','n'),C('شفت','n','روتور · گیربکس')]},
- {n:'ترمز',i:I.brake,c:[C('فلکه و دیسک ترمز'),C('مگنت ترمز'),C('رکتیفایر'),C('ترمز کفشکی','q')]},
+ {n:'ترمز',i:I.brake,c:[C('فلکه و دیسک ترمز'),C('مگنت ترمز'),C('رکتیفایر')]},
  {n:'محرکه',i:I.drive,c:[C('موتور گیربکس'),C('چرخ جرثقیل'),C('بیرینگ'),C('ویلبلاک','n')]},
- {n:'برق‌رسانی',i:I.power,c:[C('خط برق شین'),C('خط برق سی‌ریل'),C('خط برق سیم‌بکسل'),C('جاروبک'),C('سیم و کابل'),C('باکس‌ریل','q'),C('خط برق تیرآهنی','q')]},
+ {n:'برق‌رسانی',i:I.power,c:[C('خط برق شین'),C('خط برق سی‌ریل'),C('خط برق سیم‌بکسل'),C('جاروبک'),C('سیم و کابل')]},
  {n:'ترولی',i:I.trolley,c:[C('ترولی','n','دستی · برقی · بکسلی · زنجیری'),C('قطعات ترولی','n')]},
- {n:'باربرداری',i:I.lift,c:[C('تجهیزات باربرداری'),C('سیم بکسل'),C('قلاب','k','قاب قرقره · شیطانک'),C('شگل','n'),C('تسمه','n'),C('زنجیر','n'),C('ورق‌گیر','q'),C('مگنت باربرداری','q'),C('باسکول سرقلاب','q'),C('قلاب باربرداری (S، شاخ‌دار، گردون)','q'),C('قلاب دینام','q'),C('مهارکش','q')]},
- {n:'ریل و سازه',i:I.rail,c:[C('کلگی'),C('ریل جرثقیل'),C('ضربه‌گیر'),C('کابین','q')]}
+ {n:'باربرداری',i:I.lift,c:[C('تجهیزات باربرداری'),C('سیم بکسل'),C('قلاب','k','قاب قرقره · شیطانک'),C('شگل','n'),C('تسمه','n'),C('زنجیر','n')]},
+ {n:'ریل و سازه',i:I.rail,c:[C('کلگی'),C('ریل جرثقیل'),C('ضربه‌گیر')]}
 ];
 const V = {
   now:{d:NOW, t:'وضع فعلی سایت (از taxonomy.generated.ts): ۷ گروه، ۳۱ دسته.', m:'ارتفاع: ۲ ردیف ستون. مرجع مقایسه.'},
   w1:{d:W1, t:'موج ۱: گروه‌های تازه‌ی sensors-limit، electrical-panel، hoists با ۹ دسته‌ی جابه‌جاشده (۳۰۱). دسته‌ی تازه‌ای نیست؛ ترولی هنوز نیست.', m:'۱۰ گروه، ۳۱ دسته. ۳ ردیف ستون.'},
-  final:{d:FINAL, t:'درخت نهایی پیش‌نویس: ۱۱ گروه، ۴۱ دسته‌ی ثابت + ۱۴ ردیف 🔶. فیلترها (خاکستری) داخل صفحه‌ی دسته‌اند و در منو نیستند.', m:'۱۱ گروه. ۳ ردیف ستون؛ بلندترین ستون «باربرداری».'}
+  final:{d:FINAL, t:'درخت نهایی پیش‌نویس: ۱۱ گروه، ۴۱ دسته. فیلترها (خاکستری) داخل صفحه‌ی دسته‌اند و در منو نیستند.', m:'۱۱ گروه. ۳ ردیف ستون؛ بلندترین ستون «باربرداری».'}
 };
 const svg = (d,cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-const tag = s => s==='n'?'<span class="tag n">تازه</span>':s==='m'?'<span class="tag m">جابه‌جا</span>':s==='q'?'<span class="tag q">🔶</span>':'';
+const tag = s => s==='n'?'<span class="tag n">تازه</span>':s==='m'?'<span class="tag m">جابه‌جا</span>':'';
+const cls = c => c.s + (STOCKED(c.n) ? '' : ' empty');
 function render(v){
   const {d,t,m} = V[v];
   document.getElementById('desc').textContent = t;
   document.getElementById('meta').textContent = m;
   document.getElementById('grid').innerHTML = d.map(g=>`
     <div class="grp"><a class="h" href="#">${svg(g.i)}<span>${g.n}</span></a>
-    <ul>${g.c.map(c=>`<li class="${c.s}"><a href="#">${c.n}${tag(c.s)}${c.f?`<span class="tag f">فیلتر: ${c.f}</span>`:''}</a></li>`).join('')}</ul></div>`).join('');
+    <ul>${g.c.map(c=>`<li class="${cls(c)}"><a href="#">${c.n}${tag(c.s)}${c.f?`<span class="tag f">فیلتر: ${c.f}</span>`:''}</a></li>`).join('')}</ul></div>`).join('');
   document.getElementById('phone').innerHTML =
-    '<div class="sec">دسته‌بندی قطعات</div>' + d.map(g=>`<details><summary><span style="display:flex;gap:8px;align-items:center">${svg(g.i,'ic')}${g.n}<span class="c">${g.c.length}</span></span><span>⌄</span></summary>
-      <ul><li><a href="#" style="font-size:12.5px;font-weight:700;color:var(--ink)">مشاهده کل گروه ←</a></li>${g.c.map(c=>`<li class="${c.s}"><a href="#">${c.n}${tag(c.s)}</a></li>`).join('')}</ul></details>`).join('');
+    '<div class="sec">دسته‌بندی قطعات</div>' + d.map(g=>`<details><summary><span style="display:flex;gap:8px;align-items:center">${svg(g.i,'ic')}${g.n}<span class="c">${document.body.classList.contains('stock') ? g.c.filter(c=>STOCKED(c.n)).length : g.c.length}</span></span><span>⌄</span></summary>
+      <ul><li><a href="#" style="font-size:12.5px;font-weight:700;color:var(--ink)">مشاهده کل گروه ←</a></li>${g.c.map(c=>`<li class="${cls(c)}"><a href="#">${c.n}${tag(c.s)}</a></li>`).join('')}</ul></details>`).join('');
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v));
 }
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>render(b.dataset.v)));
 document.getElementById('tags').addEventListener('change',e=>document.body.classList.toggle('hide-tags',!e.target.checked));
-document.getElementById('q').addEventListener('change',e=>document.body.classList.toggle('hide-q',!e.target.checked));
+document.getElementById('stock').addEventListener('change',e=>{ document.body.classList.toggle('stock',e.target.checked); render(document.querySelector('[data-v][aria-pressed="true"]').dataset.v); });
+document.body.classList.add('stock');
 render('final');
 </script>
 </body>
