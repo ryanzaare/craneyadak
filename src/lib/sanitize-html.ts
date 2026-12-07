@@ -136,7 +136,9 @@ export function sanitizeHtml(html: string): string {
   if (!html) return '';
   const fragment = parseFragment(html);
   fragment.childNodes = clean(fragment.childNodes, fragment);
-  return serialize(fragment);
+  // ⚠️ serialize نویسه‌های < و > داخل صفت را خام می‌نویسد. الگوهای بعدی
+  // (prose-html، toc، حذف تگ در JSON-LD) پایان تگ را با اولین > می‌شناسند.
+  return serialize(fragment).replace(/="[^"]*"/g, (m) => m.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 }
 
 /**

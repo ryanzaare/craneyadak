@@ -1,4 +1,6 @@
 ---
+import { getImage } from 'astro:assets';
+import { optimizeProseImages } from '../../lib/prose-html';
 // src/pages/blog/[slug].astro
 // صفحه‌ی اختصاصی هر مقاله — پیش‌تر این مقصد وجود نداشت و لینک «مطالعه مقاله»
 // در src/pages/blog/index.astro به href="#" (لینک مرده) اشاره می‌کرد؛ یعنی
@@ -39,7 +41,8 @@ const canonicalPostUrl = `${SITE.url}/blog/${post.slug}`;
    چاپ یک نام هاردکد. */
 const author = await getAuthorByName(post.authorName);
 // فهرست مطالب (فاز ۵) فقط با ۳ سرفصل یا بیشتر — برای دو سرفصل، فهرست از خودِ متن بلندتر است.
-const toc = buildToc(post.bodyHtml);
+// تصویرهای متن ویرایشگر وردپرس هم از astro:assets می‌گذرند (O19) — set:html را خودش نمی‌بیند.
+const toc = buildToc((await optimizeProseImages(post.bodyHtml, getImage)).html);
 const showToc = toc.items.length >= 3;
 // «محصولات مرتبط به این مقاله» (کارفرما، ۴ آبان ۱۴۰۵): فقط با نشانه‌ی واقعی در متن (کد فنی، پیوند دسته، برند+دسته)؛
 // هیچ نشانه = هیچ بخش. منطق و آزمون: src/components/related-products.ts.

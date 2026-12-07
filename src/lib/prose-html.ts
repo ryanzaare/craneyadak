@@ -92,6 +92,12 @@ export function normalizeProseImages(html: string): { html: string; audit: Image
   return { html: out, audit };
 }
 
+/* ⚠️ O19: تصویر داخل متن یک عرض داشت؛ موبایل ۳۴۳ پیکسلی فایل ۱۶۰۰
+   پیکسلی می‌گرفت. Astro عرضی بزرگ‌تر از خود تصویر نمی‌سازد. */
+const PROSE_WIDTHS = [480, 800, 1200, 1600];
+/** پهن‌ترین حالت ستون متن (۷۰ch با text-xl). */
+const PROSE_COLUMN = 768;
+
 /**
  * تصاویر داخل متن را از خط لوله‌ی بهینه‌سازی Astro رد می‌کند.
  *
@@ -123,7 +129,11 @@ export function normalizeProseImages(html: string): { html: string; audit: Image
  */
 export async function optimizeProseImages(
   html: string,
-  getImage: (opts: Record<string, unknown>) => Promise<{ src: string; attributes?: Record<string, unknown> }>,
+  getImage: (opts: Record<string, unknown>) => Promise<{
+    src: string;
+    attributes?: Record<string, unknown>;
+    srcSet?: { attribute: string };
+  }>,
 ): Promise<{ html: string; optimized: number; skipped: string[] }> {
   const skipped: string[] = [];
   let optimized = 0;
@@ -139,7 +149,7 @@ export async function optimizeProseImages(
       if (!src || src.startsWith('data:') || src.endsWith('.svg')) return [full, full] as const;
 
       try {
-        const out = await getImage({ src, format: 'avif', inferSize: true });
+        const out = await getImage({ src, format: 'avif', inferSize: true, widths: PROSE_WIDTHS });
         const w = out.attributes?.width;
         const h = out.attributes?.height;
 
@@ -150,6 +160,12 @@ export async function optimizeProseImages(
 
         if (w && !hasAttr(next, 'width')) next += ` width="${w}"`;
         if (h && !hasAttr(next, 'height')) next += ` height="${h}"`;
+
+        if (out.srcSet?.attribute) {
+          // اگر نویسنده تصویر را کوچک‌تر درج کرده، همان عرض ملاک است.
+          const shown = Math.min(Number(/(?:^|\s)width\s*=\s*["'](\d+)["']/i.exec(next)?.[1]) || PROSE_COLUMN, PROSE_COLUMN);
+          next += ` srcset="${out.srcSet.attribute}" sizes="(min-width: ${shown}px) ${shown}px, calc(100vw - 2rem)"`;
+        }
 
         optimized++;
         return [full, `<img${next}>`] as const;

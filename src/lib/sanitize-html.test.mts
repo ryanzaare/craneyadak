@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { sanitizeHtml, safeJsonLd } from './sanitize-html.ts';
+import { optimizeProseImages } from './prose-html.ts';
 
 // ── ورودی خراب: هیچ‌کدام نباید زنده بماند ─────────────────────────────────
 const attacks = [
@@ -48,6 +49,17 @@ assert.equal(sanitizeHtml('<!-- wp:paragraph --><p>a</p><!-- /wp:paragraph -->')
 assert.equal(sanitizeHtml('<font color="red">متن</font>'), 'متن');
 assert.equal(sanitizeHtml('<a href="https://x.example" target="_blank">x</a>'), '<a href="https://x.example" target="_blank" rel="noopener">x</a>');
 assert.equal(sanitizeHtml(''), '');
+assert.equal(sanitizeHtml('<img alt="a &gt; b" src="/a.png">'), '<img alt="a &gt; b" src="/a.png">');
+
+// ── تصویر داخل متن چند عرض می‌گیرد (O19) ───────────────────────────────────
+const fake = async (o: Record<string, unknown>) => {
+  assert.ok(Array.isArray(o.widths));
+  return { src: '/_astro/a.avif', attributes: { width: 1600, height: 900 }, srcSet: { attribute: '/_astro/s.avif 480w, /_astro/a.avif 1600w' } };
+};
+const wide = (await optimizeProseImages('<img src="https://admin.craneyadak.com/a.jpg" srcset="old 1w" sizes="1px" alt="x">', fake)).html;
+assert.match(wide, /srcset="\/_astro\/s\.avif 480w, \/_astro\/a\.avif 1600w" sizes="\(min-width: 768px\) 768px/);
+assert.ok(!wide.includes('old 1w'));
+assert.match((await optimizeProseImages('<img src="https://admin.craneyadak.com/a.jpg" width="300" height="200">', fake)).html, /sizes="\(min-width: 300px\) 300px/);
 
 // ── JSON-LD ───────────────────────────────────────────────────────────────
 const ld = safeJsonLd({ a: '</script><script>steal()</script>' });
