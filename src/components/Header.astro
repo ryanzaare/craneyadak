@@ -434,14 +434,14 @@ const navLinks = [
     const fillNav = () => {
       if (navLoaded) return;
       navLoaded = true;
-      fetch('/nav.json').then((r) => (r.ok ? r.json() : [])).then((silos: { slug: string; categories: { name: string; href: string; count?: number }[] }[]) => {
+      fetch('/nav.json').then((r) => (r.ok ? r.json() : [])).then((silos: { slug: string; categories: { name: string; href: string }[] }[]) => {
         for (const silo of silos) {
           for (const box of document.querySelectorAll<HTMLElement>(`[data-nav-cats="${silo.slug}"]`)) {
             const frag = document.createDocumentFragment();
             for (const c of silo.categories) {
               if (!/^\/categories\/[a-z0-9/-]+$/.test(c.href)) continue;
-              /* دسته‌ی بدون محصول در منو نیست (O41 گام ۴). `count` غایب (فایل قدیمی) = نشان بده، نه پنهان. */
-              if (c.count === 0) continue;
+              /* ⚠️ دسته‌ی بدون محصول را از منو پنهان نکنید (۱۷ آذر ۱۴۰۵، یک روز زنده بود): با کاتالوگ خالی ۹ گروه از
+                 ۱۰ تا فقط عنوان داشتند و کارفرما آن را باگ دید. همه‌ی دسته‌ها نشان داده می‌شوند. */
               const li = document.createElement('li');
               const a = document.createElement('a');
               a.href = c.href;

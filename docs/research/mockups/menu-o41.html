@@ -88,7 +88,7 @@
     <button data-v="final" aria-pressed="true">نهایی (۱۱ گروه)</button>
   </div>
   <label class="chk"><input type="checkbox" id="tags" checked> برچسب وضعیت (فقط برای بازبینی)</label>
-  <label class="chk"><input type="checkbox" id="stock" checked> فقط دسته‌های دارای محصول (مثل سایت)</label>
+  <label class="chk"><input type="checkbox" id="stock"> فقط دسته‌های دارای محصول (رد شد)</label>
   <span class="legend"><i><span class="tag n">تازه</span></i><i><span class="tag m">جابه‌جا</span></i><i><span class="tag f">فیلتر</span> داخل صفحه، در منو نیست</i></span>
 </div>
 
@@ -117,7 +117,7 @@
       <ul class="callouts">
         <li><b>ارتفاع:</b> ۱۱ گروه در ۴ ستون = ۳ ردیف. بلندترین ستون «باربرداری» است (۶ دسته). پنل مگا-منو از قبل <code>max-h-[75vh]</code> و اسکرول دارد، ولی در لپ‌تاپ ۷۶۸px ممکن است به اسکرول بخورد. کلید «فقط دسته‌های دارای محصول» را خاموش کنید تا ارتفاع درخت کامل را ببینید.</li>
         <li><b>موبایل:</b> آکاردئون هر گروه جدا باز می‌شود؛ ۱۱ ردیف بسته در یک نگاه جا می‌شود. تغییری در رفتار نیست.</li>
-        <li><b>خالی‌ها (تصمیم‌شده):</b> منو فقط دسته‌های دارای محصول را نشان می‌دهد (<code>count</code> در <code>/nav.json</code>)؛ پیوند گروه‌ها همیشه هست. امروز (۱۷ آذر ۱۴۰۵) تنها «ریموت کنترل» محصول دارد (۶). ردیف‌های نامطمئن از ماکت حذف شده‌اند: هر کدام با اولین محصولش ساخته می‌شود.</li>
+        <li><b>خالی‌ها (تصمیم‌شده، ۱۷ آذر ۱۴۰۵):</b> منو همه‌ی دسته‌ها را نشان می‌دهد. پنهان‌کردن خالی‌ها روی سایت زنده آزموده و رد شد.</li>
         <li><b>ترتیب گروه‌ها</b> همان جدول §۳ پیش‌نویس است؛ در سایت واقعی فقط با فیلد «ترتیب» در وردپرس ممکن است (§۴ پیش‌نویس).</li>
       </ul>
     </div>
@@ -199,7 +199,6 @@ function render(v){
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>render(b.dataset.v)));
 document.getElementById('tags').addEventListener('change',e=>document.body.classList.toggle('hide-tags',!e.target.checked));
 document.getElementById('stock').addEventListener('change',e=>{ document.body.classList.toggle('stock',e.target.checked); render(document.querySelector('[data-v][aria-pressed="true"]').dataset.v); });
-document.body.classList.add('stock');
 render('final');
 </script>
 </body>
