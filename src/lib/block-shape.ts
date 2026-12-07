@@ -129,6 +129,8 @@ import {
   acfFirstTerm as firstTerm,
   acfRows as arr,
 } from './acf.ts';
+// ⚠️ O34: هر HTML وردپرس همین‌جا، در مرز ورود، پالوده می‌شود.
+import { sanitizeHtml } from './sanitize-html.ts';
 
 /** ⚠️ این آرایه باید با choices در ACF و شاخه‌های ContentBlocks.astro یکی
  *  بماند. `check-architecture.mjs` واگرایی هر سه را می‌شکند. */
@@ -272,8 +274,8 @@ export function normalizeBlocks(raw: unknown, label = ''): ContentBlock[] {
         navLabel: deriveNavLabel(heading, str(r.navLabel)),
         needsReview: bool(r.needsReview),
         anchor,
-        asideHtml: str(r.aside),
-        bodyHtml: str(r.body),
+        asideHtml: sanitizeHtml(str(r.aside)),
+        bodyHtml: sanitizeHtml(str(r.body)),
         intro: str(r.intro),
         columns: keep.map((n) => rawCols[n]),
         rows,

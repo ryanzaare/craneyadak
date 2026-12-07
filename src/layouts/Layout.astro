@@ -1,4 +1,5 @@
 ---
+import { safeJsonLd } from '../lib/sanitize-html';
 import ExploreMore, { type Props as ExploreProps } from '../components/ExploreMore.astro';
 import { clampDescription, clampTitle } from '../lib/seo-meta';
 import { normalizeJsonLdUrls, withTrailingSlash } from '../lib/urls.mjs';
@@ -93,7 +94,7 @@ const jsonLdOut = jsonLd ? normalizeJsonLdUrls(jsonLd, SITE.url) : undefined;
     <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={ogImage} />
     
-    {jsonLdOut && <script type="application/ld+json" set:html={JSON.stringify(jsonLdOut)} />}
+    {jsonLdOut && <script type="application/ld+json" set:html={safeJsonLd(jsonLdOut)} />}
   </head>
   {/* ⚠️ رفع باگ هدر چسبان (Sticky):
       کلاس قبلی `overflow-x-hidden` روی <body> بود. این مقدار یک «زمینه‌ی

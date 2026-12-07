@@ -22,6 +22,7 @@ import { isWpConfigured, wpQueryPublic } from './wp';
 import { acfString, acfText } from './acf';
 import { metaExcerpt } from './seo-meta';
 import { wrapProseTables, normalizeProseImages } from './prose-html';
+import { sanitizeHtml } from './sanitize-html';
 
 export interface LegalPage {
   slug: string;
@@ -94,7 +95,7 @@ async function fetchLegalPages(): Promise<LegalPage[]> {
       label,
       title,
       excerpt: metaExcerpt(node.content),
-      bodyHtml: normalizeProseImages(wrapProseTables(acfText(node.content))).html,
+      bodyHtml: normalizeProseImages(wrapProseTables(sanitizeHtml(acfText(node.content)))).html,
       isoModified: (acfString(node.modified) ?? '').slice(0, 10),
     });
   }

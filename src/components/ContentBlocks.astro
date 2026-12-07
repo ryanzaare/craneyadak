@@ -1,4 +1,5 @@
 ---
+import { safeJsonLd } from '../lib/sanitize-html';
 // src/components/ContentBlocks.astro
 // ---------------------------------------------------------------------------
 // رندر پالت بلوک‌ها — یک کامپوننت برای برند، محصول و دسته.
@@ -150,7 +151,7 @@ const rail = (b: ContentBlock): string =>
 {blocks.length > 0 && (
   <>
     {faqJsonLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+      <script type="application/ld+json" set:html={safeJsonLd(faqJsonLd)} />
     )}
 
     <SectionNav sections={nav} eyebrow={eyebrow} ariaLabel={`بخش‌های ${title}`} />

@@ -21,6 +21,7 @@ import { isWpConfigured, wpQueryPublic } from './wp';
 import { acfString, acfText } from './acf';
 import { metaExcerpt } from './seo-meta';
 import { wrapProseTables, normalizeProseImages } from './prose-html';
+import { sanitizeHtml } from './sanitize-html';
 
 export interface BlogPost {
   slug: string;
@@ -104,7 +105,7 @@ function normalizePost(node: RawPost): BlogPost | null {
 
   const iso = acfString(node.date) ?? '';
   // ⚠️ `normalizeProseImages` شیء `{ html, audit }` می‌دهد، نه رشته.
-  const body = normalizeProseImages(wrapProseTables(acfText(node.content))).html;
+  const body = normalizeProseImages(wrapProseTables(sanitizeHtml(acfText(node.content)))).html;
 
   return {
     slug,

@@ -25,6 +25,7 @@
 
 import { isWpConfigured, wpQueryPublic } from './wp';
 import { acfString, acfText } from './acf';
+import { sanitizeHtml } from './sanitize-html';
 
 export interface CategoryQuestion {
   /** خود پرسش — عنوان نوشته. */
@@ -101,7 +102,7 @@ async function fetchQuestions(): Promise<QuestionIndex> {
       let dropped = 0;
       for (const node of data?.craneQuestions?.nodes ?? []) {
         const question = acfString(node.title);
-        const answerHtml = acfText(node.content).trim();
+        const answerHtml = sanitizeHtml(acfText(node.content)).trim();
 
         /* ⚠️ پرسشِ بی‌پاسخ رد می‌شود — حتی اگر از فیلتر افزونه رد شده
            باشد (مثلاً با ویرایش مستقیم دیتابیس). دلیلش سئویی است: پاسخِ

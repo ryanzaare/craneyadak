@@ -28,6 +28,7 @@ const WP_BASE_URL: string | null =
   nodeEnv?.WP_GRAPHQL_URL || (import.meta.env.WP_GRAPHQL_URL as string | undefined) || null;
 
 import { normalizeCommunity, type CommunityEntry } from './community';
+import { sanitizeHtml } from './sanitize-html';
 import { productReadiness } from './indexability';
 // ⚠️ نوع‌ها و محاسبه‌ی قیمت در pricing.ts (بدون وابستگی، قابل آزمون با node).
 import { computePrice, schemaPriceValidUntil, type BuyMode, type StockStatus, type PriceState } from './pricing';
@@ -498,7 +499,7 @@ function normalizeProduct(node: RawProductNode): CraneProduct | null {
     slug,
     sku: cleanText(f?.sku),
     summary: stripHtml(node.excerpt),
-    bodyHtml: cleanText(node.content),
+    bodyHtml: sanitizeHtml(cleanText(node.content) ?? '') || null,
 
     brandSlug: cleanText(brand?.slug),
     brandNameFa: cleanLine(brand?.title),

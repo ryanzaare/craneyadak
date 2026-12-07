@@ -24,10 +24,11 @@
 import { whatsappDigits } from './phone';
 import { acfString, acfList } from './acf';
 import { wpQueryPublic } from './wp';
+import { sanitizeHtml } from './sanitize-html';
 
 export interface SiteFaq {
   q: string;
-  /** HTML مورد اعتماد از ویرایشگر وردپرس. */
+  /** HTML ویرایشگر وردپرس، پس از `sanitizeHtml`. */
   a: string;
 }
 
@@ -251,7 +252,7 @@ async function fetchOptions(): Promise<SiteOptions> {
   const faqs: SiteFaq[] = (raw.faqs ?? [])
     .map((row) => {
       const q = clean(row?.question);
-      const a = clean(row?.answer);
+      const a = sanitizeHtml(clean(row?.answer) ?? '');
       // پرسش بدون پاسخ وارد اسکیمای FAQPage نمی‌شود — گوگل آن را
       // به‌عنوان داده‌ی ناقص علامت می‌زند.
       return q && a ? { q, a } : null;
