@@ -12,7 +12,8 @@ Search Console خودمان داده‌ی واقعی SERP می‌دهد.
 | novincrane.com | ۲۷ آبان | FAQ خوب (کپیر، دو فرستنده)؛ بی صفحه‌ی L12 |
 | sadeghgroup.com | ۲۷ آبان | قطعات یدکی L12 جدا (فرستنده، قاب، امرجنسی) با قیمت |
 | gholizadehcranes.com، vaznehshop.com، pouya-electric.com | ۲۷ آبان | صفحه‌ی L12 ندارند |
-| vaznehcrane.com | CLAUDE.md | مرجع عنوان و ساختار |
+| vaznehcrane.com | CLAUDE.md | مرجع عنوان و ساختار؛ صفحه‌ی L8B با لینک دفترچه |
+| azandautomation.com، saga1.ir، dabirzadehmachinery.com | کارفرما، ۱۷ آذر | `saga1-l8b.md` §۲ |
 
 ## craneset.com — خوانده‌شده ۲۸ آبان ۱۴۰۵
 

@@ -75,6 +75,8 @@ sources: [ { title, url } ]    # الزامی برای محصول و مقاله 
 | `sources` الزامی؛ نشان 🔶 در متن ممنوع | قاعده‌ی ۲ |
 | «نمایندگی رسمی/مجاز» ممنوع | قاعده‌ی ۳ |
 | محصول: brand، categories، gallery | `src/lib/indexability.ts` |
+| `visuals`: عکس **و** نمودار **و** جدول در هر صفحه | CLAUDE.md قاعده‌ی ۱۴ |
+| `keyword-visible`: هر `secondaryKeywords` در متن مرئی | CLAUDE.md قاعده‌ی ۱۳ |
 
 آزمون: `npm run test:content` — هر قاعده روی ورودی خراب قرمز و روی ورودی سالم سبز.
 

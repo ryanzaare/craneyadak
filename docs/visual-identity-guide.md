@@ -13,7 +13,9 @@ rules every product image must follow — whatever tool produces it — because 
    infographics that keep the real geometry, button layout and colours are allowed in the product gallery and count towards
    `productReadiness` (project rule 9). Every number or claim printed on an infographic must already appear, word for word, in the
    product's specs or text on the site (project rule 2) — the image may repeat the page, never add to it.
-1a. **`images[0]` is a clean studio view: no text, no table, no banner, no phone number.** It is the og:image and the only
+1a. **`images[0]` is a clean studio view of the part: no table, no infographic text, no advertising banner.** The Crane Yadak
+   logo and information that every new product photo already carries are required, not forbidden (project rule 9, owner, 9 Azar
+   1405). It is the og:image and the only
    `image` in the product's JSON-LD (`productJsonLd` in `src/lib/wp.ts` emits `[images[0]]` only), so it must show the product
    itself. Infographics go from position 2 onwards.
 2. **Keep the raw originals forever**, untouched, in a separate folder. They are your evidence and your re-do source.

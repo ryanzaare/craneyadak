@@ -1,7 +1,8 @@
 // scripts/content/content.test.mjs — npm run test:content
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
-import { lintDoc, norm, shingles } from './lint.mjs';
+import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT } from './lint.mjs';
+import { readFileSync, existsSync } from 'node:fs';
 
 let failed = 0;
 const eq = (name, got, want) => {
@@ -22,7 +23,7 @@ const hasNot = (name, issues, rule) => {
 
 const GOOD = `---
 kind: article
-slug: saga-remote-pairing
+slug: sample-pairing
 title: جفت کردن ریموت ساگا با گیرنده
 primaryKeyword: جفت کردن ریموت ساگا
 intent: informational
@@ -36,6 +37,12 @@ sources:
 
 ## پیش‌نیازهای جفت کردن ریموت ساگا {nav="پیش‌نیازها"}
 هم‌مدل و هم‌کانال.
+
+| مورد | مقدار |
+|---|---|
+| کانال | یکسان |
+
+![نمودار مراحل جفت کردن](images/pair-chart.jpg "نمودار")
 
 :::callout warning هشدار
 همه‌ی رادیوهای هم‌مدل در برد اثر می‌گیرند.
@@ -69,7 +76,7 @@ eq('ستون کناری جدا', g.blocks[1].aside, '<p>نکته‌ی کناری
 eq('FAQ دو پرسش', g.blocks[2].faqs.length, 2);
 eq('ویدیو', g.blocks[3].media[0], { kind: 'video', video_url: 'https://www.aparat.com/v/inl6nb2', alt: 'ویدیوی جفت کردن', caption: '' });
 eq('تصویر خط جدا ← figure با نشانگر رسانه', /<figure><img src="\{\{asset:images\/pair\.jpg\}\}" alt="مراحل جفت کردن فرستنده با گیرنده"><figcaption>مراحل<\/figcaption><\/figure>/.test(g.blocks[0].body), true);
-eq('دارایی ثبت شد', g.assets, [{ file: 'images/pair.jpg', alt: 'مراحل جفت کردن فرستنده با گیرنده', role: 'inline' }]);
+eq('دارایی ثبت شد', g.assets, [{ file: 'images/pair.jpg', alt: 'مراحل جفت کردن فرستنده با گیرنده', role: 'inline' }, { file: 'images/pair-chart.jpg', alt: 'نمودار مراحل جفت کردن', role: 'inline' }]);
 eq('parseHeading', parseHeading('عنوان بلند {nav="کوتاه"}'), { heading: 'عنوان بلند', nav: 'کوتاه' });
 eq('parseFaq پاسخ چندخطی', parseFaq('### الف؟\nیک\nدو'), [{ q: 'الف؟', a: 'یک دو' }]);
 eq('parseParts', parseParts('- شستی | control-switch | فرسودگی'), [{ name: 'شستی', category: 'control-switch', reason: 'فرسودگی' }]);
@@ -91,6 +98,11 @@ eq('بی خطا', ok.filter((i) => i.level === 'error'), []);
 
 console.log('── lint روی ورودی خراب');
 const bad = (patch) => lintDoc(compileContent(GOOD.replace(...patch), { file: 'a.md' }), { registry: [] });
+has('بی نمودار (قاعده‌ی ۱۴)', bad(['images/pair-chart.jpg', 'images/pair-two.jpg']), 'visuals');
+has('بی عکس، فقط نمودار (قاعده‌ی ۱۴)', bad(['images/pair.jpg', 'images/pair-map.jpg']), 'visuals');
+has('بی جدول (قاعده‌ی ۱۴)', bad(['| مورد | مقدار |\n|---|---|\n| کانال | یکسان |', 'کانال یکسان.']), 'visuals');
+has('عبارت هدف غایب از متن (قاعده‌ی ۱۳)', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [رسیور ساگا]']), 'keyword-visible');
+hasNot('عبارت هدف حاضر در متن', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [ریموت ساگا L12]']), 'keyword-visible');
 has('کلیدواژه نه در عنوان', bad(['title: جفت کردن ریموت ساگا با گیرنده', 'title: راهنمای گیرنده']), 'keyword-title');
 has('کلیدواژه نه در ابتدای متن', bad(['برای **جفت کردن ریموت ساگا** با', 'برای اتصال با']), 'keyword-intro');
 has('excerpt بلند', bad([/excerpt: .*/, `excerpt: ${'الف '.repeat(60)}`]), 'excerpt-length');
@@ -107,11 +119,11 @@ has('بی intent', bad(['intent: informational\n', '']), 'intent');
 has('بی عنصر بصری', lintDoc(compileContent('---\nkind: article\nslug: a\ntitle: الف ب\nprimaryKeyword: الف\nintent: informational\nexcerpt: x\nsources: [1]\n---\nالف متن\n## ب\nمتن'), {}), 'visual');
 const reg = [{ file: 'other.md', kind: 'product', slug: 'x', primaryKeyword: 'جفت‌کردن ريموت ساگا' }];
 has('هم‌نوع‌خواری: همان کلیدواژه با املای دیگر', lintDoc(g, { registry: reg }), 'cannibalization');
-hasNot('خود فایل با خودش مقایسه نمی‌شود', lintDoc(g, { registry: [{ file: 'a.md', kind: 'article', slug: 'saga-remote-pairing', primaryKeyword: 'جفت کردن ریموت ساگا' }] }), 'cannibalization');
+hasNot('خود فایل با خودش مقایسه نمی‌شود', lintDoc(g, { registry: [{ file: 'a.md', kind: 'article', slug: 'sample-pairing', primaryKeyword: 'جفت کردن ریموت ساگا' }] }), 'cannibalization');
 const prod = compileContent(GOOD.replace('kind: article', 'kind: product'), { file: 'p.md' });
 has('محصول بی گالری', lintDoc(prod, {}), 'gallery');
 has('محصول بی برند', lintDoc(prod, {}), 'product');
-has('محصول بی جدول داخل متن (درس L10) = خطا', lintDoc(prod, {}), 'product-visual');
+has('محصول بی جدول داخل متن (درس L10) = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product').replace('| مورد | مقدار |\n|---|---|\n| کانال | یکسان |', ''), { file: 'p.md' }), {}), 'product-visual');
 has('محصول بی برچسب اصالت = هشدار', lintDoc(prod, {}), 'authenticity', 'warn');
 has('محصول بی aka (قاعده‌ی ۱۱) = خطا', lintDoc(prod, {}), 'variants');
 has('مدل L10 در عنوان بی «ال ۱۰» در aka = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [SAGA L10, ریموت ساگا L10]').replace(/title: .*/, 'title: ریموت ساگا L10'), { file: 'p.md' }), {}), 'variants');
@@ -132,6 +144,16 @@ console.log('── هرگز تکرار (کارفرما، ۲۹ آبان ۱۴۰۵
   const copy = { ...other, cover: null, shingles: shingles(lintText(base)) };
   has('متن کپی‌شده در صفحه‌ی دیگر = خطا', lintDoc(base, { registry: [copy] }), 'text-dup');
   hasNot('متن مستقل = سالم', lintDoc(base, { registry: [{ ...copy, shingles: shingles('متنی کاملاً دیگر درباره‌ی گیرنده با واژه‌های خودش که هیچ جمله‌ی مشترکی ندارد و فقط برای آزمون نوشته شده است') }] }), 'text-dup');
+}
+
+console.log('── فهرست بدهی فقط کوتاه می‌شود');
+for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT]]) {
+  for (const page of debt) {
+    const [kind, slug] = page.split('/');
+    const file = `content/${kind}s/${slug}/index.md`;
+    const still = existsSync(file) && lintDoc(compileContent(readFileSync(file, 'utf8'), { file }), {}).some((i) => i.rule === rule);
+    eq(`${page} هنوز در ${rule} بدهکار است (وگرنه از فهرست حذف شود)`, still, true);
+  }
 }
 
 if (failed) {

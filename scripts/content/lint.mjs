@@ -44,6 +44,26 @@ export function assetKey(a) {
   return a.abs && existsSync(a.abs) ? createHash('sha256').update(readFileSync(a.abs)).digest('hex') : `name:${a.file}`;
 }
 
+/* ───────── قاعده‌های ۱۳ و ۱۴ CLAUDE.md (کارفرما، ۱۸ آذر ۱۴۰۵) ─────────
+   «هر صفحه عکس، نمودار و جدول» و «همه‌ی عبارت‌هایی که خریدار جستجو می‌کند».
+   ⚠️ صفحه‌های منتشرشده پیش از این دو قاعده ناقص‌اند. به‌جای خاموش کردن قاعده،
+   همان‌ها نام‌به‌نام اینجا هستند و برایشان فقط هشدار است. فهرست فقط کوتاه
+   می‌شود: content.test.mjs اگر صفحه‌ای درست شده و هنوز اینجاست، می‌افتد. */
+export const VISUAL_DEBT = new Set([
+  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
+  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
+  'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
+  'product/saga-saga1-l12-receiver', 'product/saga-saga1-l12-transmitter',
+]);
+export const KEYWORD_DEBT = new Set([
+  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
+  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
+  'product/saga-saga1-l10', 'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
+  'product/saga-saga1-l12', 'product/saga-saga1-l12-receiver', 'product/saga-saga1-l12-transmitter',
+]);
+/** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
+const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
+
 export const SITE_SUFFIX = ' | کرین یدک';
 export const TITLE_MAX = 60;
 export const DESC_MIN = 70;
@@ -163,6 +183,20 @@ export function lintDoc(doc, ctx = {}) {
   }
   const hasTable = doc.blocks.some((b) => /<table/.test(b.body ?? '') || b.type === 'table');
   if (!inline.length && !hasTable && !doc.blocks.some((b) => b.type === 'media')) err('visual', 'هیچ تصویر، جدول یا ویدیویی در متن نیست (قاعده‌ی کارفرما: عناصر بصری)');
+
+  // ── عکس + نمودار + جدول (قاعده‌ی ۱۴) ──
+  const page = `${m.kind}/${m.slug}`;
+  const missing = [
+    !gallery.length && !inline.some((a) => !CHART_FILE.test(a.file)) && 'عکس',
+    !inline.some((a) => CHART_FILE.test(a.file)) && 'نمودار (نام فایل با -chart، -diagram، -map، -vs- یا -comparison)',
+    !hasTable && 'جدول',
+  ].filter(Boolean);
+  if (missing.length) (VISUAL_DEBT.has(page) ? warn : err)('visuals', `صفحه این‌ها را ندارد: ${missing.join('، ')} — قاعده‌ی ۱۴`);
+
+  // ── هر عبارت هدف در متن مرئی (قاعده‌ی ۱۳) ──
+  const visible = norm([m.title, desc, ...(Array.isArray(m.aka) ? m.aka : []), plainText(doc)].join(' \n '));
+  const unseen = (m.secondaryKeywords ?? []).filter((k) => !visible.includes(norm(k)));
+  if (unseen.length) (KEYWORD_DEBT.has(page) ? warn : err)('keyword-visible', `در متن مرئی نیست: ${unseen.join(' | ')} — قاعده‌ی ۱۳`);
 
   // ── لینک‌های داخلی ──
   const html = doc.blocks.map((b) => `${b.body ?? ''}${b.aside ?? ''}`).join('');
