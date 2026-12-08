@@ -9,7 +9,7 @@ aka: [رسیور ساگا ال ۱۰, ریسیور ساگا L10, گیرنده س�
 excerpt: گیرنده ریموت ساگا L10 (SAGA1-L10) به‌تنهایی برای جایگزینی گیرنده‌ی از کار افتاده؛ نقشه‌ی ۲۴ ترمینال، فیوزها، ولتاژ تغذیه و آنچه برای سفارش لازم است.
 brand: saga
 authenticity: original
-categories: [remote-control]
+categories: [remote-control, remote-receiver]
 gallery:
   - { file: images/saga1-l10-receiver-01.jpg, alt: گیرنده ریموت ساگا L10 با بدنه‌ی نارنجی و پلاک نقشه‌ی سیم‌بندی }
 specs:

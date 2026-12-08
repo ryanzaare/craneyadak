@@ -9,7 +9,7 @@ aka: [دستک ساگا ال ۱۲, ترانسمیتر ساگا L12, فرستند
 excerpt: فرستنده ریموت ساگا L12 به‌تنهایی، برای جایگزینی دستک گم‌شده یا شکسته و فرستنده‌ی دوم؛ پیش از سفارش کانال گیرنده را بفرستید.
 brand: saga
 authenticity: original
-categories: [remote-control]
+categories: [remote-control, remote-transmitter]
 gallery:
   - { file: images/saga1-l12-transmitter-photo-01.jpg, alt: فرستنده ریموت ساگا L12 با شستی قارچی قرمز و ۱۲ کلید حرکت }
   - { file: images/saga1-l12-transmitter-keypad-02.jpg, alt: نمای روبه‌روی صفحه کلید فرستنده ریموت ساگا L12 با برچسب کلیدها و کلید سبز START }

@@ -9,7 +9,7 @@ aka: [دستک ساگا ال ۱۰, ترانسمیتر ساگا L10, فرستند
 excerpt: فرستنده ریموت ساگا L10 به‌تنهایی؛ دستک ۸ کلید دو پله برای جایگزینی دستک گم‌شده یا دستک دوم، با همان گیرنده‌ی SAGA1-L10 جرثقیل شما.
 brand: saga
 authenticity: original
-categories: [remote-control]
+categories: [remote-control, remote-transmitter]
 gallery:
   - { file: images/saga1-l10-transmitter-01.jpg, alt: فرستنده ریموت ساگا L10 با ۸ کلید و شستی قارچی توقف اضطراری }
 specs:
