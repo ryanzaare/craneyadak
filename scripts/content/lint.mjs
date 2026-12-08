@@ -195,7 +195,8 @@ export function lintDoc(doc, ctx = {}) {
     // (L10) در عنوان ⇒ دست‌کم یک aka با شکل فارسی آن (ال ۱۰).
     const aka = Array.isArray(m.aka) ? m.aka.filter((v) => typeof v === 'string' && v.trim()) : [];
     if (aka.length < 2) err('variants', 'aka (نام‌های دیگر / گونه‌های نوشتاری) دست‌کم ۲ گونه لازم است — قاعده‌ی ۱۱');
-    const model = /\b([A-Za-z])-?(\d{1,4})\b/.exec(String(m.title ?? '').replace(/SAGA1-/i, ''));
+    // ⚠️ مدل‌های پسوندحرف (L8B، L40A): با \b پایانی دیده نمی‌شدند و این قاعده برایشان بی‌صدا خاموش بود.
+    const model = /\b([A-Za-z])-?(\d{1,4}[A-Za-z]?)(?![A-Za-z0-9])/.exec(String(m.title ?? '').replace(/SAGA1-/i, ''));
     if (model && model[1].toUpperCase() === 'L' && !aka.some((v) => /ال ?[0-9۰-۹]/.test(v))) err('variants', `مدل ${model[0]} در عنوان هست ولی هیچ aka‌ای شکل فارسی «ال …» را ندارد — قاعده‌ی ۱۱`);
     if (!m.brand) err('product', 'brand (اسلاگ برند) ندارد');
     if (!Array.isArray(m.categories) || !m.categories.length) err('product', 'categories (اسلاگ دسته) ندارد');
