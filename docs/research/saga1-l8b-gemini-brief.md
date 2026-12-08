@@ -3,7 +3,7 @@
 ۱۵ تصویر برای سه صفحه (ست، فرستنده، گیرنده): ۱۴ تا با Gemini، یک عکس خام پلاک. نمودار رنگ سیم گیرنده جداست و دستیار می‌کشد.
 
 **پیوست‌ها (همه در همان گفتگوی Gemini):**
-1. عکس‌های خام خودمان از L8B: ست از روبه‌رو؛ فرستنده از روبه‌رو و سه‌رخ؛ نمای نزدیک شستی توقف و کلید؛ گیرنده از روبه‌رو و از پایین (آنتن و گلند). از داخل گیرنده و محفظه‌ی باتری عکس گرفته نمی‌شود.
+1. عکس‌های خام خودمان از L8B: ست از روبه‌رو؛ فرستنده از روبه‌رو و سه‌رخ؛ نمای نزدیک شستی توقف و شستی استارت؛ گیرنده از روبه‌رو و از پایین (آنتن و گلند). از داخل گیرنده و محفظه‌ی باتری عکس گرفته نمی‌شود.
 2. `content/products/saga-saga1-l10/images/saga1-l10-studio-01.jpg` (برای مقایسه).
 3. `content/products/saga-saga1-l12/images/saga1-l12-saga-comparison-05.jpg` (فقط سبک گرافیکی).
 
@@ -14,6 +14,7 @@ You will create product images for Crane Yadak, an overhead crane parts shop. Th
 
 Rules for every image:
 - The product must look exactly like my photos: shape, proportions, colours, button count and position, labels, antenna, screws, cable gland, receiver label. Add, remove or redraw nothing on the product. Never invent a part you cannot see.
+- The bottom control of the transmitter is a green push button marked START / Ro. Do not draw a rotary key.
 - Square 1:1, highest resolution.
 - Do not draw any logo, brand header, phone number, website, price, warranty badge or watermark. Leave the top 18% and bottom 10% empty; I add my own template there.
 - From the style reference take only colours (white, dark graphite, rust orange), table look and typography. Do not copy its text, numbers or warranty line.
@@ -29,7 +30,7 @@ SET PAGE
    ۲ بالا و پایین (UP / DOWN)
    ۳ شرق و غرب (EAST / WEST)
    ۴ جنوب و شمال (SOUTH / NORTH)
-   ۵ کلید استارت (OFF / ON / START)
+   ۵ شستی استارت (START / Ro)
 4. Realistic workshop photo: the transmitter in a gloved operator hand, overhead bridge crane blurred behind. No load above or near any person. The hand covers no button, label, stop button or key. No text.
 5. Comparison graphic. L8B set and L10 set side by side (receivers at true relative size), table below.
    Title: مقایسه ریموت ساگا L8B و L10
@@ -37,7 +38,6 @@ SET PAGE
    کلیدهای حرکت | ۶ کلید تک سرعته | ۸ کلید دو سرعته
    حرکت دوطرفه | ۳ | تا ۴
    توقف اضطراری | دارد | دارد
-   کلید استارت چرخشی | دارد | دارد
    ابعاد فرستنده (mm) | ۱۶۳×۴۹×۴۵ | ۱۶۳×۴۹×۴۵
    ابعاد گیرنده (mm) | ۱۶۱×۷۴×۵۲ | ۱۶۷×۱۵۴×۸۸
 6. Closing advertisement. The set on a dark graphite background with rust orange accent.
@@ -48,12 +48,8 @@ SET PAGE
 TRANSMITTER PAGE
 7. Studio shot: transmitter straight front, upright, centred. No text.
 8. Studio shot: transmitter three-quarter view, only the sides visible in my photo. No text.
-9. Studio close-up of the emergency stop button and the rotary key switch. No text.
-10. Start-up steps diagram: three panels of the same transmitter, one action highlighted in each.
-    Title: روشن کردن فرستنده L8B
-    ۱ شستی توقف را آزاد کنید
-    ۲ کلید را تا ON بچرخانید
-    ۳ کلید را تا START ادامه دهید
+9. Studio close-up of the emergency stop button and the green START push button. No text.
+10. (Not yet. The start steps of my unit are not confirmed.)
 11. Closing advertisement, transmitter only, same style as image 6.
     دستک ساگا L8B
     فرستنده جداگانه برای گیرنده سالم
@@ -111,14 +107,17 @@ RECEIVER PAGE
 | مقایسه با تله‌کرین F21-E1B | ست | فقط پس از خواندن مشخصات از سازنده‌ی تله‌کرین؛ فعلاً داده‌ای نداریم |
 
 ## بازبینی دور اول تصویرها (۱۷ آذر ۱۴۰۵)
-⚠️ **فرستنده‌ی دور اول L8B نیست.** پایینش شستی فشاری سبز «START / Ro» دارد. L8B سازنده
-(<https://www.sagaradio.com.tw/products_detail/67>) **کلید چرخشی OFF/ON/START** دارد، و L8
-(<https://www.sagaradio.com.tw/products_detail/82>) دستک کوچک دیگری است. ریشه‌اش عکس مرجع `.avif` از فروشنده‌ی دیگر بود.
+**کارفرما: پایین فرستنده‌ای که می‌فروشیم «شستی فشاری سبز» است.** پس فرستنده‌ی دور اول از نظر شکل با گفته‌ی او
+می‌خواند. رد قبلی (با تکیه بر کلید چرخشی صفحه‌ی سازنده) پس گرفته شد.
 
-- رد شد (فرستنده دارند): ۱، ۳، ۵، ۶، ۷، ۸، ۹، ۱۰، ۱۱.
-- محتوایشان درست است (فقط گیرنده): ۱۲، ۱۳، ۱۴، ۱۵. برچسب گیرنده با دفترچه می‌خواند؛ تطبیق با قطعه‌ی واقعی مانده.
+- ⚠️ کلید چرخشیِ سازنده هم دکمه‌ی **سبز** گردی دارد (دفترچه‌ی روسی ۱۳ صفحه‌ای، ص ۱۱) و ممکن است شستی دیده شود.
+  عکس قطعه‌ی خودمان تعیین می‌کند: فشار می‌خورد یا می‌چرخد.
+- دوباره ساخته شوند: ۳ (برچسب «کلید استارت OFF / ON / START») و ۵ (ردیف «کلید استارت چرخشی»).
+- فعلاً ساخته نشود: ۱۰. مراحل روشن کردنِ مدل شستی‌دار در هیچ دفترچه‌ای که خواندیم نیست.
 - ساخته نشده: ۲ (عکس پلاک) و ۴ (صحنه‌ی کارگاه).
 - هیچ‌کدام هنوز قالب لوگو و تماس ندارند.
+- ⚠️ **منشأ عکس‌ها:** ۷ و ۱۲ همان دو فایل مرجع پوشه (`.avif` و `.webp`) با پس‌زمینه‌ی تازه‌اند، و `raw/` خالی است.
+  اگر این دو فایل از فروشنده‌ی دیگری باشند، خروجی‌شان منتشر نمی‌شود. تا روشن شدن منشأ، هیچ تصویر دور اول روی سایت نمی‌رود.
 
-در دور دوم، مرجع فرستنده باید کلید چرخشی داشته باشد و به متن سفارش افزوده شود:
-`The bottom control of the L8B transmitter is a rotary key switch marked OFF / ON / START, not a push button.`
+نام مدل هم هنوز باز است: صفحه‌ی امروز سازنده برای L8B کلید چرخشی نشان می‌دهد
+(<https://www.sagaradio.com.tw/products_detail/67>). MODEL روی پلاک قطعه‌ی خودمان داور است.
