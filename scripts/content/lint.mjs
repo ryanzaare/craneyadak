@@ -61,6 +61,18 @@ export const KEYWORD_DEBT = new Set([
   'product/saga-saga1-l10', 'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
   'product/saga-saga1-l12', 'product/saga-saga1-l12-receiver', 'product/saga-saga1-l12-transmitter',
 ]);
+/* ───────── قاعده‌ی ۱۵ CLAUDE.md (کارفرما، ۱۷ آذر ۱۴۰۵؛ نگهبان: ۱۸ آذر، backlog O46) ─────────
+   «دست‌کم دو عکس در گالری، دو عکس میان متن (نمودار یکی از دو)، و یک عکس تبلیغاتی ویژه‌ی صفحه پس از پایان محتوا».
+   ⚠️ تا امروز فقط در متن CLAUDE.md بود و هیچ نگهبانی نداشت؛ نتیجه: هیچ‌کدام از ۱۱ صفحه‌ی موجود کامل نبود (backlog O46
+   می‌گوید «نگهبان پیش از انتشار L8B ساخته شود»). صفحه‌های قدیمی نام‌به‌نام اینجا هستند و فقط هشدار می‌گیرند؛ فهرست فقط
+   کوتاه می‌شود (content.test.mjs). صفحه‌ی تازه بی این سه = خطا.
+   «عکس پایانی» = تصویر غیرنمودار در *آخرین* بخش ## که لینک /contact/ هم دارد؛ زیرش یک خط متن واقعی می‌آید. */
+export const PHOTO_DEBT = new Set([
+  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
+  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
+  'product/saga-saga1-l10', 'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
+  'product/saga-saga1-l12', 'product/saga-saga1-l12-receiver', 'product/saga-saga1-l12-transmitter',
+]);
 /** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
 
@@ -192,6 +204,19 @@ export function lintDoc(doc, ctx = {}) {
     !hasTable && 'جدول',
   ].filter(Boolean);
   if (missing.length) (VISUAL_DEBT.has(page) ? warn : err)('visuals', `صفحه این‌ها را ندارد: ${missing.join('، ')} — قاعده‌ی ۱۴`);
+
+  // ── عکس‌های هر صفحه (قاعده‌ی ۱۵) ──
+  if (['product', 'article'].includes(m.kind)) {
+    const lastBlock = doc.blocks[doc.blocks.length - 1];
+    const lastBody = lastBlock?.body ?? '';
+    const endAd = [...lastBody.matchAll(/<img [^>]*src="\{\{asset:([^}]+)\}\}"/g)].map((x) => x[1]).filter((f) => !CHART_FILE.test(f));
+    const photoMissing = [
+      m.kind === 'product' && gallery.length < 2 && `گالری ${gallery.length} عکس دارد (دست‌کم ۲)`,
+      inline.length < 2 && `میان متن ${inline.length} عکس یا نمودار دارد (دست‌کم ۲)`,
+      !(endAd.length && /href="\/contact\/"/.test(lastBody)) && 'عکس تبلیغاتیِ پایانی با لینک /contact/ در آخرین بخش ## ندارد',
+    ].filter(Boolean);
+    if (photoMissing.length) (PHOTO_DEBT.has(page) ? warn : err)('photos', `${photoMissing.join('؛ ')} — قاعده‌ی ۱۵`);
+  }
 
   // ── هر عبارت هدف در متن مرئی (قاعده‌ی ۱۳) ──
   const visible = norm([m.title, desc, ...(Array.isArray(m.aka) ? m.aka : []), plainText(doc)].join(' \n '));

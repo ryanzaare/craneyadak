@@ -1,7 +1,7 @@
 // scripts/content/content.test.mjs — npm run test:content
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
-import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT } from './lint.mjs';
+import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT } from './lint.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 
 let failed = 0;
@@ -62,12 +62,17 @@ sources:
 
 ## ویدیو
 :::video url="https://www.aparat.com/v/inl6nb2" alt="ویدیوی جفت کردن"
+
+## کمک می‌خواهید؟
+[![ویژه‌ی صفحه: تماس برای جفت کردن ریموت ساگا](images/pair-ad.jpg)](/contact/)
+
+برای جفت کردن ریموت خودتان تماس بگیرید.
 `;
 
 console.log('── کامپایل');
 const g = compileContent(GOOD, { file: 'a.md' });
 eq('بی خطای نحوی', g.errors, []);
-eq('انواع بلوک به ترتیب', g.blocks.map((b) => b.type), ['text', 'text', 'faq', 'media']);
+eq('انواع بلوک به ترتیب', g.blocks.map((b) => b.type), ['text', 'text', 'faq', 'media', 'text']);
 eq('مقدمه بی‌عنوان', g.blocks[0].heading, '');
 eq('برچسب ناوبری از {nav}', g.blocks[1].nav_label, 'پیش‌نیازها');
 eq('عنوان بدون {nav}', g.blocks[1].heading, 'پیش‌نیازهای جفت کردن ریموت ساگا');
@@ -76,7 +81,7 @@ eq('ستون کناری جدا', g.blocks[1].aside, '<p>نکته‌ی کناری
 eq('FAQ دو پرسش', g.blocks[2].faqs.length, 2);
 eq('ویدیو', g.blocks[3].media[0], { kind: 'video', video_url: 'https://www.aparat.com/v/inl6nb2', alt: 'ویدیوی جفت کردن', caption: '' });
 eq('تصویر خط جدا ← figure با نشانگر رسانه', /<figure><img src="\{\{asset:images\/pair\.jpg\}\}" alt="مراحل جفت کردن فرستنده با گیرنده"><figcaption>مراحل<\/figcaption><\/figure>/.test(g.blocks[0].body), true);
-eq('دارایی ثبت شد', g.assets, [{ file: 'images/pair.jpg', alt: 'مراحل جفت کردن فرستنده با گیرنده', role: 'inline' }, { file: 'images/pair-chart.jpg', alt: 'نمودار مراحل جفت کردن', role: 'inline' }]);
+eq('دارایی ثبت شد', g.assets, [{ file: 'images/pair.jpg', alt: 'مراحل جفت کردن فرستنده با گیرنده', role: 'inline' }, { file: 'images/pair-chart.jpg', alt: 'نمودار مراحل جفت کردن', role: 'inline' }, { file: 'images/pair-ad.jpg', alt: 'ویژه‌ی صفحه: تماس برای جفت کردن ریموت ساگا', role: 'inline' }]);
 eq('parseHeading', parseHeading('عنوان بلند {nav="کوتاه"}'), { heading: 'عنوان بلند', nav: 'کوتاه' });
 eq('parseFaq پاسخ چندخطی', parseFaq('### الف؟\nیک\nدو'), [{ q: 'الف؟', a: 'یک دو' }]);
 eq('parseParts', parseParts('- شستی | control-switch | فرسودگی'), [{ name: 'شستی', category: 'control-switch', reason: 'فرسودگی' }]);
@@ -99,7 +104,11 @@ eq('بی خطا', ok.filter((i) => i.level === 'error'), []);
 console.log('── lint روی ورودی خراب');
 const bad = (patch) => lintDoc(compileContent(GOOD.replace(...patch), { file: 'a.md' }), { registry: [] });
 has('بی نمودار (قاعده‌ی ۱۴)', bad(['images/pair-chart.jpg', 'images/pair-two.jpg']), 'visuals');
-has('بی عکس، فقط نمودار (قاعده‌ی ۱۴)', bad(['images/pair.jpg', 'images/pair-map.jpg']), 'visuals');
+has('بی عکس، فقط نمودار (قاعده‌ی ۱۴)', lintDoc(compileContent(GOOD.replace('images/pair.jpg', 'images/pair-map.jpg').replace('images/pair-ad.jpg', 'images/pair-ad-map.jpg'), { file: 'a.md' }), { registry: [] }), 'visuals');
+has('بی عکس پایانی (قاعده‌ی ۱۵)', bad(['[![ویژه‌ی صفحه: تماس برای جفت کردن ریموت ساگا](images/pair-ad.jpg)](/contact/)', 'بدون عکس.']), 'photos');
+has('عکس پایانی بی لینک تماس (قاعده‌ی ۱۵)', bad(['](/contact/)', '](/products/saga-saga1-l12/)']), 'photos');
+has('عکس پایانی نمودار است نه عکس (قاعده‌ی ۱۵)', bad(['images/pair-ad.jpg', 'images/pair-ad-chart.jpg']), 'photos');
+hasNot('عکس‌های کامل = سالم (قاعده‌ی ۱۵)', ok, 'photos');
 has('بی جدول (قاعده‌ی ۱۴)', bad(['| مورد | مقدار |\n|---|---|\n| کانال | یکسان |', 'کانال یکسان.']), 'visuals');
 has('عبارت هدف غایب از متن (قاعده‌ی ۱۳)', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [رسیور ساگا]']), 'keyword-visible');
 hasNot('عبارت هدف حاضر در متن', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [ریموت ساگا L12]']), 'keyword-visible');
@@ -110,7 +119,7 @@ has('بی منبع (قاعده‌ی ۲)', bad([/sources:\n.*\n/, '']), 'sources'
 has('ادعای نمایندگی رسمی (قاعده‌ی ۳)', bad(['هم‌مدل و هم‌کانال.', 'نمایندگی رسمی ساگا در ایران.']), 'dealer-claim');
 has('نشان 🔶 مانده', bad(['هم‌مدل و هم‌کانال.', 'ولتاژ 🔶']), 'unverified');
 has('لینک بی «/» پایانی', bad(['(/products/saga-saga1-l12/)', '(/products/saga-saga1-l12)']), 'link-slash');
-has('مقاله با کمتر از ۳ لینک داخلی', bad(['و [راهنمای عیب‌یابی](/blog/saga-troubleshooting/)', '']), 'internal-links');
+has('مقاله با کمتر از ۳ لینک داخلی', lintDoc(compileContent(GOOD.replace('و [راهنمای عیب‌یابی](/blog/saga-troubleshooting/)', '').replace('](/contact/)', '](https://example.com/)'), { file: 'a.md' }), { registry: [] }), 'internal-links');
 has('تصویر بی alt', bad(['![مراحل جفت کردن فرستنده با گیرنده]', '![]']), 'alt');
 has('FAQ بی‌پاسخ', bad(['بی‌اثر است.', '']), 'faq');
 has('عنوان تکراری', bad(['## ویدیو', '## پرسش‌های متداول']), 'heading-dup');
@@ -138,6 +147,8 @@ console.log('── هرگز تکرار (کارفرما، ۲۹ آبان ۱۴۰۵
   const withAssets = (assets) => ({ ...base, assets });
   has('همان تصویر در گالری و متن = خطا (همان باگ صفحه‌ی L12)', lintDoc(withAssets([asset('images/a.jpg', 'gallery'), asset('images/a.jpg', 'inline')]), {}), 'image-dup');
   has('همان تصویر دو بار در گالری = خطا', lintDoc(withAssets([asset('images/a.jpg', 'gallery'), asset('images/a.jpg', 'gallery')]), {}), 'image-dup');
+  has('محصول با یک عکس گالری (قاعده‌ی ۱۵)', lintDoc(withAssets([asset('images/a.jpg', 'gallery'), ...base.assets]), {}), 'photos');
+  hasNot('محصول با دو عکس گالری (قاعده‌ی ۱۵)', lintDoc(withAssets([asset('images/a.jpg', 'gallery'), asset('images/b.jpg', 'gallery'), ...base.assets]), {}), 'photos');
   hasNot('تصویرهای متفاوت = سالم', lintDoc(withAssets([asset('images/a.jpg', 'gallery'), asset('images/b.jpg', 'inline')]), {}), 'image-dup');
   const other = { file: 'o.md', kind: 'product', slug: 'o', primaryKeyword: 'دیگر', cover: 'name:images/a.jpg', shingles: new Set() };
   has('تصویر اول گالری مشترک با محصول دیگر = خطا', lintDoc(withAssets([asset('images/a.jpg', 'gallery')]), { registry: [other] }), 'cover-dup');
@@ -147,7 +158,7 @@ console.log('── هرگز تکرار (کارفرما، ۲۹ آبان ۱۴۰۵
 }
 
 console.log('── فهرست بدهی فقط کوتاه می‌شود');
-for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT]]) {
+for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT], ['photos', PHOTO_DEBT]]) {
   for (const page of debt) {
     const [kind, slug] = page.split('/');
     const file = `content/${kind}s/${slug}/index.md`;
