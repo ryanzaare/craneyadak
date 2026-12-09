@@ -50,17 +50,11 @@ export function assetKey(a) {
    همان‌ها نام‌به‌نام اینجا هستند و برایشان فقط هشدار است. فهرست فقط کوتاه
    می‌شود: content.test.mjs اگر صفحه‌ای درست شده و هنوز اینجاست، می‌افتد. */
 export const VISUAL_DEBT = new Set([
+  // ۱۸ آذر: نمودار این مقاله‌ها ساخته شد؛ «عکس» (محصول واقعی مرتبط) مانده.
   'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
-  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
-  'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
-  'product/saga-saga1-l12-receiver', 'product/saga-saga1-l12-transmitter',
+  'article/saga-remote-troubleshooting',
 ]);
-export const KEYWORD_DEBT = new Set([
-  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
-  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
-  'product/saga-saga1-l10', 'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
-  'product/saga-saga1-l12', 'product/saga-saga1-l12-receiver', 'product/saga-saga1-l12-transmitter',
-]);
+export const KEYWORD_DEBT = new Set([]); // ۱۸ آذر: عبارت‌های هر ۱۱ صفحه‌ی قدیمی در متن مرئی آمد.
 /* ───────── قاعده‌ی ۱۵ CLAUDE.md (کارفرما، ۱۷ آذر ۱۴۰۵؛ نگهبان: ۱۸ آذر، backlog O46) ─────────
    «دست‌کم دو عکس در گالری، دو عکس میان متن (نمودار یکی از دو)، و یک عکس تبلیغاتی ویژه‌ی صفحه پس از پایان محتوا».
    ⚠️ تا امروز فقط در متن CLAUDE.md بود و هیچ نگهبانی نداشت؛ نتیجه: هیچ‌کدام از ۱۱ صفحه‌ی موجود کامل نبود (backlog O46
