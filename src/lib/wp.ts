@@ -146,6 +146,12 @@ export interface CraneProduct {
   priceUpdatedAt: string | null;
   priceValidUntil: string | null;
 
+  /**
+   * شمار بازدید واقعی صفحه از وردپرس (class-product-views.php) — کوئری اختیاریِ جدا (fetchViewCounts).
+   * null = افزونه هنوز این را ندارد؛ برای مرتب‌سازی «پربازدیدترین» صفر حساب می‌شود، نه عدد ساختگی.
+   */
+  viewCount: number | null;
+
   images: CraneImage[];
   oemCrossReference: OemReference[];
   compatibleModels: CompatibleModel[];
@@ -517,6 +523,7 @@ function normalizeProduct(node: RawProductNode): CraneProduct | null {
     aka: [],
     priceUpdatedAt: null,
     priceValidUntil: null,
+    viewCount: null,
 
     images: toArray<RawImageNode>(f?.gallery)
       .filter((img) => Boolean(img?.sourceUrl))
@@ -1067,6 +1074,44 @@ async function fetchAka(): Promise<Map<string, string[]>> {
   return map;
 }
 
+/*
+ * شمار بازدید — کوئری اختیاریِ **جدا**، به همان دلیل fetchPriceValidity: فیلد `viewCount` فقط از افزونه‌ی ۳.۳۶.۰
+ * هست و نبودش نباید قیمت و پرسش‌وپاسخ را با خود ببرد. شکست = همه‌جا null = «پربازدیدترین» همان ترتیب build.
+ */
+const VIEW_COUNT_QUERY = `
+  query CraneViewCounts($first: Int!, $after: String) {
+    craneProducts(first: $first, after: $after, where: { status: PUBLISH }) {
+      pageInfo { hasNextPage endCursor }
+      nodes { slug viewCount }
+    }
+  }
+`;
+
+async function fetchViewCounts(): Promise<Map<string, number>> {
+  const map = new Map<string, number>();
+  if (!isWpConfigured()) return map;
+  try {
+    let after: string | null = null;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const data: any = await wpQuery(VIEW_COUNT_QUERY, { first: PAGE_SIZE, after });
+      const conn = data?.craneProducts;
+      if (!conn) break;
+      for (const node of conn.nodes ?? []) {
+        const slug = cleanText(node?.slug);
+        const n = Number(node?.viewCount);
+        if (slug && Number.isFinite(n) && n >= 0) map.set(slug, Math.trunc(n));
+      }
+      if (!conn.pageInfo?.hasNextPage) break;
+      after = conn.pageInfo.endCursor ?? null;
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`\n👁 شمار بازدید خوانده نشد (افزونه‌ی ۳.۳۶.۰ لازم است) — «پربازدیدترین» همان ترتیب پیش‌فرض می‌ماند: ${message.slice(0, 160)}\n`);
+  }
+  return map;
+}
+
+let viewsPromise: ReturnType<typeof fetchViewCounts> | null = null;
 let akaPromise: ReturnType<typeof fetchAka> | null = null;
 
 export async function getAllProducts(): Promise<CraneProduct[]> {
@@ -1075,15 +1120,17 @@ export async function getAllProducts(): Promise<CraneProduct[]> {
   validityPromise ??= fetchPriceValidity();
   authenticityPromise ??= fetchAuthenticity();
   akaPromise ??= fetchAka();
+  viewsPromise ??= fetchViewCounts();
 
-  const [products, extras, validity, authenticity, aka] = await Promise.all([
+  const [products, extras, validity, authenticity, aka, views] = await Promise.all([
     catalogPromise,
     extrasPromise,
     validityPromise,
     authenticityPromise,
     akaPromise,
+    viewsPromise,
   ]);
-  if (extras.size === 0 && validity.size === 0 && authenticity.size === 0 && aka.size === 0) return products;
+  if (extras.size === 0 && validity.size === 0 && authenticity.size === 0 && aka.size === 0 && views.size === 0) return products;
 
   // ادغام — بدون تغییر آرایه‌ی اصلی.
   return products.map((product) => {
@@ -1095,6 +1142,7 @@ export async function getAllProducts(): Promise<CraneProduct[]> {
       ...(v ? { priceUpdatedAt: v.updatedAt, priceValidUntil: v.validUntil } : {}),
       authenticity: authenticity.get(product.slug) ?? null,
       aka: aka.get(product.slug) ?? [],
+      viewCount: views.get(product.slug) ?? null,
     };
   });
 }

@@ -184,6 +184,11 @@ function cyh_import_one( array $item, $update_existing = true ) {
 			$allowed = [ 'in_stock', 'on_order', 'unknown' ];
 			$stock   = in_array( $item['stock_status'], $allowed, true ) ? $item['stock_status'] : 'unknown';
 			update_field( 'stock_status', $stock, $post_id );
+		} elseif ( '' === (string) get_post_meta( $post_id, 'stock_status', true ) ) {
+			// پیش‌فرض «موجود در انبار» (کارفرما، ۱۸ آذر ۱۴۰۵) — فقط وقتی هنوز هیچ وضعیتی ثبت نشده؛
+			// وضعیتی که مدیر در پنل گذاشته با انتشار مجدد از content/ پاک نمی‌شود.
+			// تاریخ تأیید را فیلتر ACF (class-stock-review.php) می‌گذارد.
+			update_field( 'stock_status', 'in_stock', $post_id );
 		}
 
 		if ( isset( $item['price'] ) && is_numeric( $item['price'] ) ) {

@@ -1,0 +1,37 @@
+---
+// src/components/ViewBeacon.astro
+// ---------------------------------------------------------------------------
+// ثبت بازدید واقعی صفحه‌ی محصول در وردپرس (class-product-views.php) برای مرتب‌سازی «پربازدیدترین».
+//
+// ⚠️ چرا بی‌صدا و بدون وابستگی: سایت استاتیک است و صفحه هرگز به وردپرس *وابسته* نیست. این درخواست
+// «بزن و برو» است؛ اگر وردپرس خاموش باشد یا افزونه‌ی قدیمی باشد، فقط شمارش نمی‌شود و صفحه سالم می‌ماند.
+// ⚠️ mode:'no-cors' + Content-Type فرم: درخواست «ساده» است، پس preflight و تنظیم CORS لازم نیست
+// و ساخت پاسخ خوانده نمی‌شود (چیزی برای خواندن نیست).
+// ⚠️ دو فیلتر سمت مرورگر پیش از فیلتر سرور: مرورگر خودکار (navigator.webdriver: Lighthouse، تست‌ها) نمی‌شمارد،
+// و هر کالا حداکثر روزی یک‌بار از هر مرورگر (localStorage). سرور هم خودش بازدید تکراری و ربات را رد می‌کند.
+// ---------------------------------------------------------------------------
+export interface Props {
+  slug: string;
+  wpBase: string | null;
+}
+const { slug, wpBase } = Astro.props;
+const endpoint = wpBase ? `${wpBase.replace(/\/graphql\/?$/, '')}/wp-json/crane-yadak/v1/view` : null;
+---
+
+{endpoint && (
+  <script is:inline define:vars={{ endpoint, slug }}>
+    (function () {
+      if (navigator.webdriver) return;
+      try {
+        var key = 'cyh_view_' + slug, today = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem(key) === today) return;
+        localStorage.setItem(key, today);
+      } catch (e) { /* localStorage بسته است: سرور خودش یک‌بار در روز می‌شمارد */ }
+      fetch(endpoint, {
+        method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'slug=' + encodeURIComponent(slug),
+      }).catch(function () {});
+    })();
+  </script>
+)}

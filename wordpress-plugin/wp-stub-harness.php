@@ -1827,6 +1827,145 @@ if ( $att_after['soon'] - $att_before['soon'] !== 1 || $att_after['expired'] - $
 	echo "✓ بنر/ویجت: منقضی و «تا ۲ روز» درست شمرده می‌شوند؛ قلم ناموجود شمرده نمی‌شود\n";
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// بررسی ۵۸-الف تا ۵۸-ث: بازبینی موجودی (class-stock-review.php) — پیش‌فرض «موجود» + یادآوری ۳۰ روزه
+// ═══════════════════════════════════════════════════════════════════════════
+$sr_ymd = static function ( $days_ago ) use ( $now, $day ) { return gmdate( 'Ymd', $now - $days_ago * $day + 12600 ); };
+
+/* الف: مرز ۳۰ روز. روز ۳۰ هنوز سالم است، روز ۳۱ نیازمند بازبینی؛ تاریخ خالی نامعلوم است و سالم حساب
+   نمی‌شود؛ وضعیتی غیر از «موجود» بازبینی نمی‌خواهد (ناموجود را کسی «کهنه» نمی‌خواند). */
+$sr_cases = [
+	[ 'in_stock', $sr_ymd( 29 ), false ],
+	[ 'in_stock', $sr_ymd( 30 ), false ],
+	[ 'in_stock', $sr_ymd( 31 ), true ],
+	[ 'in_stock', '', true ],
+	[ 'in_stock', 'xx', true ],
+	[ 'on_order', $sr_ymd( 90 ), false ],
+	[ 'unknown', '', false ],
+];
+$sr_bad = [];
+foreach ( $sr_cases as $i => [ $st, $ymd, $want ] ) {
+	if ( cyh_stock_review_state( $st, $ymd, $now, 30 )['due'] !== $want ) {
+		$sr_bad[] = "$i:$st:$ymd";
+	}
+}
+if ( $sr_bad ) {
+	$errors[] = 'بازبینی موجودی، مرز ۳۰ روز غلط: ' . implode( ' | ', $sr_bad );
+} else {
+	echo "✓ بازبینی موجودی: روز ۳۰ سالم، روز ۳۱ و تاریخ خالی نیازمند بازبینی؛ ناموجود بازبینی نمی‌خواهد\n";
+}
+
+/* ب: تاریخ فقط وقتی وضعیت *عوض می‌شود* تازه می‌شود. ذخیره‌ی دوباره با همان وضعیت «موجود»
+   ساعت را عقب نمی‌کشد (ویرایش غلط املایی، بازبینی انبار نیست). فیلتر ACF مستقیم صدا زده می‌شود. */
+$sr_id = $mk( 'sr-a', [] );
+update_post_meta( $sr_id, 'stock_status', 'unknown' );
+cyh_stock_track_change( 'in_stock', $sr_id, [ 'name' => 'stock_status' ] );
+$sr_first = (string) get_post_meta( $sr_id, CYH_STOCK_CHECKED_FIELD, true );
+update_post_meta( $sr_id, 'stock_status', 'in_stock' );
+update_post_meta( $sr_id, CYH_STOCK_CHECKED_FIELD, '20200101' );
+cyh_stock_track_change( 'in_stock', $sr_id, [ 'name' => 'stock_status' ] );
+$sr_same = (string) get_post_meta( $sr_id, CYH_STOCK_CHECKED_FIELD, true );
+update_post_meta( $sr_id, 'stock_status', 'in_stock' );
+cyh_stock_track_change( 'on_order', $sr_id, [ 'name' => 'stock_status' ] );
+$sr_off = (string) get_post_meta( $sr_id, CYH_STOCK_CHECKED_FIELD, true );
+if ( 8 !== strlen( $sr_first ) || '20200101' !== $sr_same || '20200101' !== $sr_off ) {
+	$errors[] = "تاریخ تأیید موجودی: تغییر به موجود باید تاریخ بگذارد و همان وضعیت یا خروج از موجود نباید دست بزند ($sr_first/$sr_same/$sr_off)";
+} else {
+	echo "✓ تاریخ تأیید فقط با تغییر وضعیت به «موجود» تازه می‌شود، نه با هر ذخیره\n";
+}
+
+/* پ: «هنوز موجود است» فقط برای «موجود». تأیید قطعه‌ی به‌سفارش رد می‌شود (تأییدِ ادعایی که نیست، تأیید نیست). */
+$sr_ok  = cyh_stock_apply_row( $sr_id, [ 'action' => 'confirm' ], 5 );
+update_field( 'stock_status', 'on_order', $sr_id );
+$sr_bad2 = cyh_stock_apply_row( $sr_id, [ 'action' => 'confirm' ], 5 );
+if ( ! $sr_ok['ok'] || (int) get_post_meta( $sr_id, CYH_STOCK_CHECKED_BY_META, true ) !== 5 || $sr_bad2['ok'] ) {
+	$errors[] = 'تأیید موجودی: برای «موجود» باید ثبت و تأییدکننده نوشته شود؛ برای «به‌سفارش» رد شود';
+} else {
+	echo "✓ «هنوز موجود است» تأییدکننده را ثبت می‌کند و برای قطعه‌ی غیرموجود رد می‌شود\n";
+}
+
+/* ت: مهاجرت پیش‌فرض. وضعیت خالی → «موجود»؛ «نامشخص» و «به‌سفارش» صریح دست‌نخورده؛ «موجود»ِ بی‌تاریخ
+   تاریخ می‌گیرد؛ اجرای دوم (گزینه‌ی یک‌باره) هیچ چیز را عوض نمی‌کند. */
+$sr_unset = wp_insert_post( [ 'post_type' => 'product', 'post_title' => 'sr-unset', 'post_name' => 'sr-unset', 'post_status' => 'draft' ] );
+$sr_unk   = wp_insert_post( [ 'post_type' => 'product', 'post_title' => 'sr-unk', 'post_name' => 'sr-unk', 'post_status' => 'publish' ] );
+$sr_nodate = wp_insert_post( [ 'post_type' => 'product', 'post_title' => 'sr-nodate', 'post_name' => 'sr-nodate', 'post_status' => 'publish' ] );
+update_post_meta( $sr_unk, 'stock_status', 'unknown' );
+update_post_meta( $sr_nodate, 'stock_status', 'in_stock' );
+unset( $GLOBALS['cyh_test_options'][ CYH_STOCK_MIGRATED_OPTION ] );
+cyh_stock_maybe_migrate();
+$sr_after = [
+	(string) get_post_meta( $sr_unset, 'stock_status', true ),
+	(string) get_post_meta( $sr_unk, 'stock_status', true ),
+	strlen( (string) get_post_meta( $sr_nodate, CYH_STOCK_CHECKED_FIELD, true ) ),
+];
+update_post_meta( $sr_unset, 'stock_status', 'on_order' );
+cyh_stock_maybe_migrate(); // گزینه‌ی یک‌باره: دوباره نباید دست بزند
+if ( $sr_after !== [ 'in_stock', 'unknown', 8 ] || 'on_order' !== (string) get_post_meta( $sr_unset, 'stock_status', true ) ) {
+	$errors[] = 'مهاجرت پیش‌فرض موجودی: ' . wp_json_encode( $sr_after );
+} else {
+	echo "✓ مهاجرت: وضعیت خالی → موجود؛ «نامشخص» صریح دست‌نخورده؛ موجودِ بی‌تاریخ تاریخ می‌گیرد؛ فقط یک بار اجرا می‌شود\n";
+}
+
+/* ث: شمارش یادآوری — فقط محصول منتشرشده‌ی «موجود»ِ قدیمی. پیش‌نویس و به‌سفارش شمرده نمی‌شوند. */
+$sr_c0 = cyh_stock_due_count( $now );
+$sr_old = $mk( 'sr-old', [ 'stock_status' => 'in_stock', CYH_STOCK_CHECKED_FIELD => $sr_ymd( 45 ) ] );
+$sr_new = $mk( 'sr-new', [ 'stock_status' => 'in_stock', CYH_STOCK_CHECKED_FIELD => $sr_ymd( 2 ) ] );
+$mk( 'sr-draft', [ 'stock_status' => 'in_stock', CYH_STOCK_CHECKED_FIELD => $sr_ymd( 90 ) ], 'draft' );
+$mk( 'sr-ord', [ 'stock_status' => 'on_order', CYH_STOCK_CHECKED_FIELD => $sr_ymd( 90 ) ] );
+$sr_rows = cyh_stock_rows( $now );
+if ( cyh_stock_due_count( $now ) - $sr_c0 !== 1 || ( $sr_rows[0]['due'] ?? false ) !== true ) {
+	$errors[] = 'شمارش بازبینی موجودی: فقط یک محصول منتشرشده‌ی «موجود»ِ قدیمی باید اضافه شود و قدیمی‌ترین اول بیاید';
+} else {
+	echo "✓ بنر/ویجت موجودی: فقط «موجود»ِ منتشرشده و قدیمی شمرده می‌شود؛ قدیمی‌ترین اول\n";
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// بررسی ۵۸-ج: شمارنده‌ی بازدید (class-product-views.php) — پشتیبان «پربازدیدترین»
+// ═══════════════════════════════════════════════════════════════════════════
+$pv_ua  = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36';
+$pv_id  = $mk( 'pv-a', [] );
+$pv_dr  = $mk( 'pv-draft', [], 'draft' );
+$pv_cnt = static function ( $id ) { return (int) get_post_meta( $id, CYH_VIEWS_META, true ); };
+$pv_r1  = cyh_views_record( 'pv-a', '10.0.0.1', $pv_ua );
+$pv_r2  = cyh_views_record( 'pv-a', '10.0.0.1', $pv_ua );          // همان بازدیدکننده، همان روز
+$pv_r3  = cyh_views_record( 'pv-a', '10.0.0.2', $pv_ua );          // بازدیدکننده‌ی دیگر
+$pv_bad = [
+	cyh_views_record( 'pv-a', '10.0.0.3', 'Googlebot/2.1' ),       // ربات
+	cyh_views_record( 'pv-a', '10.0.0.4', '' ),                    // بی User-Agent
+	cyh_views_record( 'pv-a', '10.0.0.5', 'Lighthouse Chrome' ),   // ابزار سنجش
+	cyh_views_record( 'pv-a', '10.0.0.6', $pv_ua, true ),          // مدیر وارد‌شده
+	cyh_views_record( 'nope', '10.0.0.7', $pv_ua ),                // اسلاگ ناشناس
+	cyh_views_record( 'pv-draft', '10.0.0.8', $pv_ua ),            // پیش‌نویس
+];
+if ( ! $pv_r1['counted'] || 'repeat' !== $pv_r2['reason'] || ! $pv_r3['counted'] || $pv_cnt( $pv_id ) !== 2
+	|| array_filter( $pv_bad, static function ( $r ) { return $r['counted']; } ) || $pv_cnt( $pv_dr ) !== 0 ) {
+	$errors[] = 'شمارنده‌ی بازدید: ' . wp_json_encode( [ $pv_r1, $pv_r2, $pv_r3, $pv_bad, $pv_cnt( $pv_id ) ] );
+} else {
+	echo "✓ بازدید: یک‌بار در روز برای هر بازدیدکننده؛ ربات، بی User-Agent، ابزار سنجش، مدیر، اسلاگ ناشناس و پیش‌نویس شمرده نمی‌شوند\n";
+}
+
+// سقف ساعتی هر IP: بعد از ۶۰ بازدید از یک IP (روی محصول‌های مختلف) دیگر چیزی نمی‌شمارد.
+$pv_flood = 0;
+for ( $i = 0; $i < 70; $i++ ) {
+	$fid = $mk( 'pv-f' . $i, [] );
+	if ( cyh_views_record( 'pv-f' . $i, '10.9.9.9', $pv_ua )['counted'] ) { $pv_flood++; }
+}
+if ( CYH_VIEWS_PER_IP_HOUR !== $pv_flood ) {
+	$errors[] = "سقف ساعتی بازدید هر IP: $pv_flood شمرده شد، انتظار " . CYH_VIEWS_PER_IP_HOUR;
+} else {
+	echo "✓ سیل از یک IP پس از " . CYH_VIEWS_PER_IP_HOUR . " بازدید در ساعت متوقف می‌شود\n";
+}
+
+// پاسخ REST همیشه یکسان است (نشت نمی‌کند کدام اسلاگ هست) و فیلد GraphQL ثبت شده است.
+$pv_resp1 = cyh_rest_record_view( new WP_REST_Request( [ 'slug' => 'pv-a' ] ) );
+$pv_resp2 = cyh_rest_record_view( new WP_REST_Request( [ 'slug' => 'does-not-exist' ] ) );
+if ( $pv_resp1->get_data() !== $pv_resp2->get_data() || $pv_resp1->get_status() !== $pv_resp2->get_status()
+	|| ! isset( $GLOBALS['cyh_test_gql_fields']['CraneProduct.viewCount'] ) ) {
+	$errors[] = 'REST بازدید باید برای اسلاگ هست و نیست پاسخ یکسان بدهد و viewCount در GraphQL ثبت شود';
+} else {
+	echo "✓ پاسخ REST بازدید همیشه یکسان؛ viewCount روی CraneProduct ثبت شده\n";
+}
+
 /* ۵۹ (ایست ۲، فاز ۳ — دو سبد): مسیر استعلام حتی با اقلام تماماً قیمت‌دار
    «سفارش» نمی‌سازد. سفارش فقط از مسیر پرداخت آنلاین می‌آید؛ قلم قیمت‌داری
    که این‌جا می‌رسد با «دریافت پیش‌فاکتور» آمده.

@@ -20,6 +20,7 @@ specs:
   - { label: ابعاد, value: ۱۶۳ × ۴۹ × ۴۵ میلی‌متر }
   - { label: وزن, value: حدود ۲۱۰ گرم بدون باتری }
   - { label: نشانگر, value: LED سه‌مرحله‌ای — باتری، ارسال، خطا }
+  - { label: درجه حفاظت, value: IP65 }
 sources:
   - { title: "SAGAMATIC — SAGA1-L10 Series", url: "https://www.sagaradio.com.tw/products_detail/73" }
   - { title: "کاتالوگ Saga Radio Remote Controls — Conductix-Wampfler، ص ۱۰", url: "/catalogs/" }

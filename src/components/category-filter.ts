@@ -23,16 +23,23 @@ export interface ItemData {
   modified: string;
   /** اصالت ثبت‌شده‌ی «اصلی» در وردپرس. ثبت‌نشده = false (ادعای اصالت باید صریح باشد). */
   original: boolean;
+  /**
+   * شمار بازدید واقعی ثبت‌شده در وردپرس (class-product-views.php) برای «پربازدیدترین». ۰ = هنوز بازدیدی ثبت
+   * نشده یا افزونه‌ی قدیمی؛ هر دو یعنی «نمی‌دانیم»، پس ترتیب build می‌ماند، نه ادعای پربازدید بودن.
+   */
+  views: number;
   /** نام + کد فنی، برای «جستجو در نتایج». */
   text: string;
   /** تخفیف فعال و پرداخت‌پذیر. */
   discount: boolean;
   /** کاتالوگ/دفترچه‌ی PDF پیوندشده در وردپرس دارد. */
   catalog: boolean;
+  /** «درجه حفاظت» در مشخصات IP65 است (کارفرما ۱۸ آذر ۱۴۰۵: همه‌ی ریموت‌ها گواهی IP65 دارند). */
+  ip65: boolean;
 }
 
-export type SortMode = 'relevant' | 'newest' | 'cheapest' | 'expensive';
-const SORTS: SortMode[] = ['relevant', 'newest', 'cheapest', 'expensive'];
+export type SortMode = 'relevant' | 'popular' | 'newest' | 'cheapest' | 'expensive';
+const SORTS: SortMode[] = ['relevant', 'popular', 'newest', 'cheapest', 'expensive'];
 
 export interface FilterState {
   stock: 'all' | 'in' | 'rfq';
@@ -51,12 +58,13 @@ export interface FilterState {
   pmax: number | null;
   discount: boolean;
   catalog: boolean;
+  ip65: boolean;
 }
 
 // ⚠️ نمای پیش‌فرض «کارت» (کارفرما، ۳ آبان ۱۴۰۵): ردیف جدولی برای ویترین فروشگاه کوچک بود. پس فقط جدول در URL می‌آید.
 export const EMPTY: FilterState = {
   stock: 'all', brands: [], specs: {}, ranges: {}, view: 'grid', cats: [], sort: 'relevant', original: false,
-  q: '', pmin: null, pmax: null, discount: false, catalog: false,
+  q: '', pmin: null, pmax: null, discount: false, catalog: false, ip65: false,
 };
 
 /** یکسان‌سازی جستجو: ی/ک عربی، ارقام فارسی، نیم‌فاصله/فاصله/خط تیره — «SAGA1L10» همان «SAGA1-L10». */
@@ -82,6 +90,7 @@ export function matches(item: ItemData, s: FilterState): boolean {
   if (s.original && !item.original) return false;
   if (s.discount && !item.discount) return false;
   if (s.catalog && !item.catalog) return false;
+  if (s.ip65 && !item.ip65) return false;
   if (s.q && !normText(item.text).includes(normText(s.q))) return false;
   // ⚠️ بازه‌ی قیمت: کالای استعلامی (بی‌قیمت) بیرون می‌ماند — قیمتی ندارد که در بازه باشد؛ همان رفتار دیجی‌کالا.
   if ((s.pmin !== null || s.pmax !== null) && item.price === null) return false;
@@ -111,6 +120,8 @@ const many = (p: URLSearchParams, k: string) => p.getAll(k).flatMap((v) => v.spl
  */
 export function compareItems(a: ItemData, b: ItemData, mode: SortMode): number {
   if (mode === 'newest') return b.modified.localeCompare(a.modified);
+  // پربازدیدترین: بیشترِ بازدید اول؛ مساوی (از جمله همه‌ی صفرها) = ترتیب build، چون مرتب‌سازی پایدار است.
+  if (mode === 'popular') return b.views - a.views;
   if (mode === 'cheapest' || mode === 'expensive') {
     if (a.price === null && b.price === null) return 0;
     if (a.price === null) return 1;
@@ -146,6 +157,7 @@ export function parseState(p: URLSearchParams): FilterState {
     pmax: money(p.get('pmax')),
     discount: p.get('disc') === '1',
     catalog: p.get('doc') === '1',
+    ip65: p.get('ip65') === '1',
   };
   for (const [k, v] of p) {
     if (k.startsWith('f_') && v) (s.specs[k.slice(2)] ??= []).push(v);
@@ -164,6 +176,7 @@ export function toQuery(s: FilterState): string {
   if (s.original) p.set('orig', '1');
   if (s.discount) p.set('disc', '1');
   if (s.catalog) p.set('doc', '1');
+  if (s.ip65) p.set('ip65', '1');
   if (s.q) p.set('q', s.q);
   if (s.pmin !== null) p.set('pmin', String(s.pmin));
   if (s.pmax !== null) p.set('pmax', String(s.pmax));

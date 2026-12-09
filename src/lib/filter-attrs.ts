@@ -7,6 +7,15 @@
 import { specValue, type ResolvedFacet } from '../data/filters';
 import { computePrice, type CraneProduct } from './wp';
 
+/**
+ * ⚠️ «درجه حفاظت» با نام *برچسب* خوانده می‌شود و مقدارش باید IP65 را داشته باشد؛ «NEMA 4 (IP65)» هم می‌شود.
+ * جستجوی IP65 در *همه‌ی* مشخصات نمی‌کنیم تا «IP65» وسط یک جمله‌ی بی‌ربط به‌غلط گواهی حساب نشود.
+ */
+export function hasIp65(p: Pick<CraneProduct, 'technicalSpecs'>): boolean {
+  const row = p.technicalSpecs.find((s) => s.label.trim() === 'درجه حفاظت');
+  return !!row && /IP\s?65/i.test(row.value);
+}
+
 /** docs = اسلاگ کالاهایی که کاتالوگ PDF پیوندشده دارند (getCatalogs) — فیلتر «دارای کاتالوگ». */
 export function filterAttrs(p: CraneProduct, facets: ResolvedFacet[], docs: ReadonlySet<string> = new Set()): Record<string, string> {
   const price = computePrice(p);
@@ -26,6 +35,9 @@ export function filterAttrs(p: CraneProduct, facets: ResolvedFacet[], docs: Read
     'data-text': `${p.name} ${p.sku ?? ''}`.trim(),
     'data-discount': price.payable && price.onSale ? '1' : '0',
     'data-catalog': docs.has(p.slug) ? '1' : '0',
+    'data-ip65': hasIp65(p) ? '1' : '0',
+    // بازدید واقعی از وردپرس؛ بی‌داده = ۰ (مرتب‌سازی «پربازدیدترین» آن را در ترتیب build رها می‌کند).
+    'data-views': String(Math.max(0, p.viewCount ?? 0)),
   };
   for (const f of facets) {
     const raw = specValue(p, f.specLabel);

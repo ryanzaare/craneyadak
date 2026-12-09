@@ -216,5 +216,7 @@ export function autoFacets(products: Pick<CraneProduct, 'technicalSpecs'>[], exc
 
 /** فیلترهای وردپرس + خودکار (بی تکرار برچسب)، با داده‌ی واقعی. هم نوار فیلتر و هم صفت‌های داده‌ی کارت از همین. */
 export function allFacets(products: CraneProduct[], wpFacets: SpecFacet[]): ResolvedFacet[] {
-  return resolveFacets(products, [...wpFacets, ...autoFacets(products, wpFacets.map((f) => f.specLabel))]);
+  // ⚠️ «درجه حفاظت» فیلتر خودکار نمی‌شود: چیپ «دارای گواهی IP65» (filter-attrs.ts hasIp65) جایش را می‌گیرد و
+  // مقدارهایی مثل «NEMA 4 (IP65)» و «IP65» را یکی می‌شمارد؛ فیلتر خودکار همان‌ها را سه گزینه‌ی جدا نشان می‌داد.
+  return resolveFacets(products, [...wpFacets, ...autoFacets(products, [...wpFacets.map((f) => f.specLabel), 'درجه حفاظت'])]);
 }

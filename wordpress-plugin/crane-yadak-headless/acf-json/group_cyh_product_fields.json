@@ -96,20 +96,41 @@
             "label": "وضعیت موجودی",
             "name": "stock_status",
             "type": "select",
-            "instructions": "اگر مطمئن نیستید، «نامشخص» را انتخاب کنید. سایت در این حالت هیچ ادعایی درباره‌ی موجودی در داده‌ی ساختاریافته ثبت نمی‌کند. ادعای نادرست «موجود» ریسک جریمه‌ی ریچ‌ریزالت گوگل دارد.",
+            "instructions": "پیش‌فرض «موجود در انبار» است (تصمیم کارفرما، ۱۸ آذر ۱۴۰۵). «موجود» بیش از ۳۰ روز بدون تأیید بماند، پنل یادآوری می‌کند (صفحه‌ی «موجودی‌ها»). اگر قطعه‌ای در انبار نیست، «تامین به‌سفارش» یا «نامشخص» را بگذارید؛ در «نامشخص» سایت هیچ ادعایی درباره‌ی موجودی نمی‌کند.",
             "required": 0,
             "show_in_graphql": 1,
             "graphql_field_name": "stockStatus",
             "choices": {
-                "unknown": "نامشخص (پیش‌فرض امن)",
-                "in_stock": "موجود در انبار",
-                "on_order": "تامین به‌سفارش"
+                "in_stock": "موجود در انبار (پیش‌فرض)",
+                "on_order": "تامین به‌سفارش",
+                "unknown": "نامشخص"
             },
-            "default_value": "unknown",
+            "default_value": "in_stock",
             "allow_null": 0,
             "multiple": 0,
             "ui": 0,
             "return_format": "value"
+        },
+        {
+            "key": "field_cyh_product_stock_checked_at",
+            "label": "آخرین تأیید موجودی",
+            "name": "stock_checked_at",
+            "type": "date_picker",
+            "instructions": "خودکار: با هر تغییر وضعیت به «موجود در انبار» تاریخ امروز ثبت می‌شود. اگر بیش از ۳۰ روز از آن بگذرد، پنل بازبینی می‌خواهد. بعد از دیدن انبار، تاریخ را امروز کنید یا در صفحه‌ی «موجودی‌ها» «هنوز موجود است» را بزنید.",
+            "required": 0,
+            "show_in_graphql": 0,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_cyh_product_stock_status",
+                        "operator": "==",
+                        "value": "in_stock"
+                    }
+                ]
+            ],
+            "display_format": "Y/m/d",
+            "return_format": "Ymd",
+            "first_day": 6
         },
         {
             "key": "field_cyh_product_price",
@@ -315,5 +336,5 @@
     "graphql_types": [
         "CraneProduct"
     ],
-    "modified": 1795775180
+    "modified": 1796840908
 }

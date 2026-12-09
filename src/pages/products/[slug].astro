@@ -38,6 +38,7 @@ import ContentBlocks from '../../components/ContentBlocks.astro';
 import { getBlocks } from '../../lib/content-blocks';
 import { aggregateRatingJsonLd, reviewsJsonLd } from '../../lib/community';
 import Questions from '../../components/Questions.astro';
+import ViewBeacon from '../../components/ViewBeacon.astro';
 import { getQuestions, questionsJsonLd } from '../../lib/questions';
 import { autolinkHtml } from '../../lib/autolink';
 import { getImage } from 'astro:assets';
@@ -483,6 +484,8 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   <ContentBlocks blocks={otherBlocks} title={product.name} eyebrow="در این صفحه" coverImage={videoCover}>
     <ContentRail slot="rail" product={{ name: product.name, sku: product.sku, image: product.images[0] ?? null }} />
   </ContentBlocks>
+
+  <ViewBeacon slug={product.slug} wpBase={wpBase} />
 
   <Questions
     questions={questions}

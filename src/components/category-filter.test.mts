@@ -11,7 +11,7 @@ const eq = (name: string, got: unknown, want: unknown) => {
   if (!ok) failed++;
 };
 
-const item = (o: Partial<ItemData>): ItemData => ({ stock: 'in_stock', priced: false, brand: 'saga', specs: {}, categories: [], price: null, modified: '', original: false, text: '', discount: false, catalog: false, ...o });
+const item = (o: Partial<ItemData>): ItemData => ({ stock: 'in_stock', priced: false, brand: 'saga', specs: {}, categories: [], price: null, modified: '', original: false, views: 0, text: '', discount: false, catalog: false, ip65: false, ...o });
 const S = (o: Partial<FilterState>): FilterState => ({ ...EMPTY, ...o, specs: { ...(o.specs ?? {}) }, ranges: { ...(o.ranges ?? {}) } });
 
 console.log('── چیپ موجودی');
@@ -47,6 +47,9 @@ const rt = parseState(new URLSearchParams(toQuery(S({ q: 'ساگا', pmin: 100, 
 eq('URL رفت‌وبرگشت', [rt.q, rt.pmin, rt.pmax, rt.discount, rt.catalog], ['ساگا', 100, 900, true, true]);
 eq('URL خراب: pmin=abc ⇒ null', parseState(new URLSearchParams('pmin=abc&pmax=-1')).pmin, null);
 
+eq('IP65', [matches(item({ ip65: false }), S({ ip65: true })), matches(item({ ip65: true }), S({ ip65: true })), matches(item({ ip65: false }), S({}))], [false, true, true]);
+eq('URL: ip65=1 رفت‌وبرگشت', parseState(new URLSearchParams(toQuery(S({ ip65: true })))).ip65, true);
+
 console.log('── دسته (آرشیو /products/ — فاز ۳)');
 eq('دسته: هرکدام از انتخاب‌ها', [matches(item({ categories: ['remote-control', 'x'] }), S({ cats: ['remote-control'] })), matches(item({ categories: ['brake'] }), S({ cats: ['remote-control'] }))], [true, false]);
 
@@ -58,6 +61,11 @@ eq('ارزان‌ترین، استعلامی آخر', order('cheapest', [p(null)
 eq('گران‌ترین، استعلامی آخر', order('expensive', [p(null), p(100), p(300)]), [300, 100, 'rfq']);
 eq('جدیدترین', [...[p(1, '2026-01'), p(2, '2026-09')]].sort((a, b) => compareItems(a, b, 'newest')).map((i) => i.price), [2, 1]);
 eq('مرتبط‌ترین = ترتیب اصلی', order('relevant', [p(300), p(100)]), [300, 100]);
+// ⚠️ پربازدیدترین: بیشترین بازدید اول؛ بازدیدِ برابر (همه‌ی صفرها هم) ترتیب اصلی را حفظ می‌کند — بی‌داده نباید چیزی «پربازدید» شود.
+const pv = (price: number, views: number) => item({ price, views });
+eq('پربازدیدترین', [pv(1, 5), pv(2, 90), pv(3, 40)].sort((a, b) => compareItems(a, b, 'popular')).map((i) => i.price), [2, 3, 1]);
+eq('پربازدیدترین: صفرها ترتیب اصلی', [pv(1, 0), pv(2, 0), pv(3, 0)].sort((a, b) => compareItems(a, b, 'popular')).map((i) => i.price), [1, 2, 3]);
+eq('URL: sort=popular رفت‌وبرگشت', parseState(new URLSearchParams(toQuery(S({ sort: 'popular' })))).sort, 'popular');
 
 console.log('── URL (دوطرفه)');
 const st = S({ stock: 'rfq', brands: ['saga', 'demag'], cats: ['remote-control'], specs: { volt: ['24 V', 'AC/DC, 48'] }, ranges: { len: 12.5 }, view: 'list', sort: 'cheapest' });
