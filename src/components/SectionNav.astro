@@ -8,21 +8,15 @@
 // درست می‌کند و آن یکی نه.
 //
 // ═══════════════════════════════════════════════════════════════════════════
-// چرا این کامپوننت جاوااسکریپت دارد (و چرا فقط ۲۰ خط)
+// چرا این کامپوننت جاوااسکریپت دارد
 // ═══════════════════════════════════════════════════════════════════════════
-// لینک‌های `#anchor` بدون هیچ اسکریپتی کار می‌کنند؛ اسکرول نرم هم با CSS
-// انجام می‌شود. تنها چیزی که JS لازم دارد، *برجسته‌کردن بخش فعال* هنگام
-// اسکرول است.
+// لینک‌های `#anchor` بدون هیچ اسکریپتی کار می‌کنند؛ اسکرول نرم هم با CSS. JS دو کار می‌کند: برجسته‌کردن بخش فعال و
+// به‌روزرسانی #hash نشانی هنگام اسکرول (replaceState).
 //
-// این کار با IntersectionObserver انجام می‌شود، نه با شنیدن رویداد scroll:
-//   • رویداد scroll ده‌ها بار در ثانیه اجرا می‌شود و اگر داخلش
-//     getBoundingClientRect صدا بزنید، مرورگر مجبور به layout مجدد می‌شود
-//     (layout thrashing) — که مستقیماً امتیاز INP را خراب می‌کند.
-//   • IntersectionObserver خارج از رشته‌ی اصلی محاسبه می‌شود و فقط وقتی
-//     وضعیت واقعاً عوض شود صدا زده می‌شود.
-//
-// اسکریپت `is:inline` نیست تا Astro آن را باندل و minify کند، و
-// `prefers-reduced-motion` هم رعایت می‌شود.
+// روش: شنونده‌ی scroll با requestAnimationFrame و passive. در هر فریم موقعیت بخش‌ها *یک‌جا خوانده* و بعد نوشته
+// می‌شود، پس layout thrashing نیست (INP سالم). IntersectionObserver کنار گذاشته شد: فقط تغییر را گزارش می‌داد و پس از
+// پرش اسکرول بخش اشتباه یا هیچ بخشی را فعال می‌گذاشت و جایی برای نوشتن hash نداشت (۱۸ آذر ۱۴۰۵).
+// `prefers-reduced-motion` هم رعایت می‌شود (CSS پایین).
 // ---------------------------------------------------------------------------
 
 export interface NavSection {
@@ -70,6 +64,11 @@ const { sections, eyebrow, ariaLabel } = Astro.props;
 
 <script>
   // هر نوار ناوبری صفحه را مستقل مدیریت می‌کند.
+  // ⚠️ نسخه‌ی قبل با IntersectionObserver فقط «تغییر» را می‌دید و (۱) پس از پرش اسکرول (کلیک، Home/End، بازگشت) بخش اشتباه
+  // یا هیچ بخشی را فعال می‌کرد، (۲) هرگز #hash نشانی را به‌روز نمی‌کرد؛ کارفرما ۱۸ آذر ۱۴۰۵: «هش در URL با اسکرول
+  // کار نمی‌کند و وقتی به بخش می‌رسی ظاهر نمی‌شود». حالا هر فریم (rAF، passive) موقعیت چند بخش را *یک‌جا می‌خواند* و
+  // بعد می‌نویسد (بی layout thrashing)؛ بخش فعال = آخرین بخشی که بالایش از خط زیر هدر و نوار گذشته است.
+  // نشانی با replaceState عوض می‌شود، نه pushState: اسکرول نباید تاریخچه‌ی «بازگشت» را پر کند.
   document.querySelectorAll<HTMLElement>('.section-nav').forEach((nav) => {
     const links = Array.from(
       nav.querySelectorAll<HTMLAnchorElement>('a[data-section-link]'),
@@ -84,32 +83,72 @@ const { sections, eyebrow, ariaLabel } = Astro.props;
 
     const ACTIVE = ['text-accent-ink', 'bg-accent-soft'];
     let current: HTMLAnchorElement | null = null;
+    let currentId = '';
 
     const setActive = (id: string) => {
-      const link = byId.get(id);
-      if (!link || link === current) return;
+      if (id === currentId) return;
+      currentId = id;
+      const link = id ? byId.get(id) ?? null : null;
       current?.classList.remove(...ACTIVE);
       current?.removeAttribute('aria-current');
-      link.classList.add(...ACTIVE);
-      // aria-current واقعی — نه فقط رنگ. صفحه‌خوان هم باید بداند کجاست.
-      link.setAttribute('aria-current', 'true');
+      if (link) {
+        link.classList.add(...ACTIVE);
+        // aria-current واقعی — نه فقط رنگ. صفحه‌خوان هم باید بداند کجاست.
+        link.setAttribute('aria-current', 'true');
+        // نوار افقی در موبایل: لینک فعال باید در دید بماند (فقط افقی؛ اسکرول صفحه را تکان نمی‌دهد).
+        const box = nav.querySelector('ul');
+        if (box && box.scrollWidth > box.clientWidth) {
+          const l = link.getBoundingClientRect();
+          const b = box.getBoundingClientRect();
+          if (l.left < b.left || l.right > b.right) {
+            box.scrollTo({ left: box.scrollLeft + (l.left + l.right) / 2 - (b.left + b.right) / 2, behavior: 'auto' });
+          }
+        }
+      }
       current = link;
+      const base = location.pathname + location.search;
+      const want = id ? `${base}#${encodeURIComponent(id)}` : base;
+      if (location.pathname + location.search + location.hash !== want && decodeURIComponent(location.hash) !== `#${id}`) {
+        history.replaceState(history.state, '', want);
+      }
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // نزدیک‌ترین بخش به بالای ناحیه‌ی دید برنده است.
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible?.target.id) setActive(visible.target.id);
-      },
-      // بالای ناحیه به اندازه‌ی هدر + نوار ناوبری کنار گذاشته می‌شود.
-      // ⚠️ از ارتفاع واقعی هدر + نوار، نه عدد ثابت ۱۲۰ (هدر موبایل/تبلت ۱۲۵ و ۱۴۱ است).
-      { rootMargin: `-${Math.round(document.querySelector('header')?.getBoundingClientRect().height ?? 120) + nav.offsetHeight}px 0px -55% 0px`, threshold: 0 },
-    );
+    let queued = false;
+    const update = () => {
+      queued = false;
+      // خط مرجع: زیر هدر چسبان و نوار بخش‌ها (همان --anchor-off که scroll-margin بخش‌ها هم با آن چیده می‌شود).
+      const line = (document.querySelector('header')?.getBoundingClientRect().height ?? 120) + nav.offsetHeight + 24;
+      let id = '';
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= line) id = el.id;
+        else break;
+      }
+      setActive(id);
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
 
-    targets.forEach((el) => observer.observe(el));
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule, { passive: true });
+    update();
+
+    // ورود با #hash: تصویرهای تنبل پایین‌تر از بخش مقصد پس از اسکرول اولیه ارتفاع را عوض می‌کنند و مقصد جابه‌جا می‌شود.
+    // یک بار پس از load دوباره تراز می‌کنیم — مگر کاربر خودش در این فاصله اسکرول کرده باشد.
+    const wanted = decodeURIComponent(location.hash.slice(1));
+    const dest = wanted ? document.getElementById(wanted) : null;
+    if (dest && byId.has(wanted)) {
+      let moved = false;
+      const mark = () => { moved = true; };
+      addEventListener('wheel', mark, { once: true, passive: true });
+      addEventListener('touchstart', mark, { once: true, passive: true });
+      addEventListener('keydown', mark, { once: true });
+      addEventListener('load', () => {
+        if (!moved) dest.scrollIntoView({ block: 'start', behavior: 'auto' });
+      }, { once: true });
+    }
   });
 </script>
 
