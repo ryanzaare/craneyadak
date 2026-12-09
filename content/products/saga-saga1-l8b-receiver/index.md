@@ -29,8 +29,8 @@ specs:
   - { label: شناسه‌های روی پلاک, value: "FCC · CE 0470" }
   - { label: ساخت, value: تایوان }
 sources:
-  - { title: "SAGAMATIC — SAGA1-L8B Series (صفحه‌ی سازنده)", url: "https://www.sagaradio.com.tw/products_detail/67" }
-  - { title: "دفترچه‌ی کاربر SAGA1-L (L4، L6، L6B، L8، L8B) — Gain Electronic", url: "https://manuals.plus/sagatronic/saga1-l-series-wireless-remote-controls-manual" }
+  - { title: "SAGAMATIC | SAGA1-L8B Series (صفحه‌ی سازنده)", url: "https://www.sagaradio.com.tw/products_detail/67" }
+  - { title: "دفترچه‌ی کاربر SAGA1-L (L4، L6، L6B، L8، L8B) | Gain Electronic", url: "https://manuals.plus/sagatronic/saga1-l-series-wireless-remote-controls-manual" }
   - { title: "پلاک و برچسب‌های گیرنده‌ی SAGA1-L8B RX موجود در کرین یدک", url: "docs/research/saga1-l8b.md" }
 ---
 **گیرنده ریموت ساگا L8B** (روی پلاک: SAGA1-L8B RX) جعبه‌ی آبی‌خاکستری‌ای است که روی جرثقیل نصب می‌شود، فرمان رادیویی دستک را می‌گیرد و خروجی‌های حرکت را به مدار جرثقیل می‌رساند. این صفحه فقط خود گیرنده است؛ همان **گیرنده یدک ساگا L8B** برای وقتی که گیرنده سوخته یا از کار افتاده ولی دستک اپراتور سالم است. در بازار به آن **رسیور ساگا L8B**، «رسیور ساگا ال ۸ بی»، «ریسیور ساگا L8B» و «باکس گیرنده ساگا L8B» هم می‌گویند. برای گرفتن دستک و گیرنده با هم، [ست کامل ریموت ساگا L8B](/products/saga-saga1-l8b/) مناسب‌تر است؛ فقط دستک را [فرستنده ساگا L8B](/products/saga-saga1-l8b-transmitter/) می‌دهد.
@@ -53,10 +53,10 @@ sources:
 
 | ترمینال روی پلاک | رنگ سیم | کار | گروه روی پلاک |
 |---|---|---|---|
-| POWER1 | مشکی | تغذیه؛ فیوز 0.5A | — |
-| POWER2 | قهوه‌ای | تغذیه | — |
-| COM (MAIN) | قرمز | مشترک رله‌ی اصلی؛ فیوز 10A | — |
-| MAIN (COM) | نارنجی | خروجی رله‌ی اصلی | — |
+| POWER1 | مشکی | تغذیه؛ فیوز 0.5A | ندارد |
+| POWER2 | قهوه‌ای | تغذیه | ندارد |
+| COM (MAIN) | قرمز | مشترک رله‌ی اصلی؛ فیوز 10A | ندارد |
+| MAIN (COM) | نارنجی | خروجی رله‌ی اصلی | ندارد |
 | UP | زرد | خروجی بالا | R |
 | DOWN | سبز | خروجی پایین | R |
 | EAST | آبی | خروجی شرق | Y |

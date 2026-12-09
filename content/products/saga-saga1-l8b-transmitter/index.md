@@ -30,8 +30,8 @@ specs:
   - { label: جنس بدنه, value: پلاستیک تقویت‌شده با الیاف شیشه }
   - { label: ساخت, value: تایوان }
 sources:
-  - { title: "SAGAMATIC — SAGA1-L8B Series (صفحه‌ی سازنده)", url: "https://www.sagaradio.com.tw/products_detail/67" }
-  - { title: "دفترچه‌ی کاربر SAGA1-L (L4، L6، L6B، L8، L8B) — Gain Electronic", url: "https://manuals.plus/sagatronic/saga1-l-series-wireless-remote-controls-manual" }
+  - { title: "SAGAMATIC | SAGA1-L8B Series (صفحه‌ی سازنده)", url: "https://www.sagaradio.com.tw/products_detail/67" }
+  - { title: "دفترچه‌ی کاربر SAGA1-L (L4، L6، L6B، L8، L8B) | Gain Electronic", url: "https://manuals.plus/sagatronic/saga1-l-series-wireless-remote-controls-manual" }
   - { title: "پلاک و بدنه‌ی فرستنده‌ی SAGA1-L8B TX موجود در کرین یدک", url: "docs/research/saga1-l8b.md" }
 ---
 **فرستنده ریموت ساگا L8B** (روی پلاک: SAGA1-L8B TX) نیمه‌ای از ست است که اپراتور دم دست دارد؛ این‌جا جداگانه عرضه می‌شود. اگر دستکتان گم شده، بدنه‌اش در اثر سقوط شکسته یا کارگاه دستک دومی لازم دارد، خرید دوباره‌ی ست کامل ضرورتی ندارد. به آن **دستک ریموت ساگا L8B** هم می‌گویند. این **فرستنده ۶ کلید تک سرعته ساگا** در بازار با نام‌های «دستک ساگا ال ۸ بی»، «فرستنده یدک ساگا L8B» و «ترانسمیتر ساگا L8B» هم گفته می‌شود. اگر گیرنده هم لازم دارید، [ست کامل ریموت ساگا L8B](/products/saga-saga1-l8b/) یا [گیرنده ریموت ساگا L8B](/products/saga-saga1-l8b-receiver/) را ببینید.
