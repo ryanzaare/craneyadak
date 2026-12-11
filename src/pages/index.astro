@@ -367,17 +367,21 @@ const jsonLd = {
 
   {/* ⚠️ جدول مقایسه پیش از قفسه‌ها (۲۰ آذر ۱۴۰۵، اندازه‌گیری‌شده): متن خالص است و قفسه‌ها را در موبایل از ~۱۵۰۰px به
       بیرون از حاشیه‌ی بارگذاری lazy کروم (~۱۲۵۰px زیر دید) می‌برد؛ وگرنه ۱۰ عکس کارت با LCP هیرو رقابت می‌کردند. */}
+  {/* ⚠️ هم‌نوع‌خواری (کارفرما، ۲۰ آذر ۱۴۰۵: «مطمئن شو هم‌نوع‌خواری نمی‌کند»): عنوان و caption عمداً کلیدواژه‌ی هدف
+      هیچ صفحه‌ای را ندارند — نه «ریموت کنترل جرثقیل» (H1 دسته‌ی remote-control) و نه «مقایسه‌ی مدل‌های ساگا» (بخش
+      مقایسه‌ی صفحه‌های محصول). پیوندها با نام محصول به صفحه‌ی محصول می‌روند و «همه‌ی ریموت‌ها» به دسته.
+      ⚠️ این بخش فقط برای ریموت است؛ با رسیدن دسته‌ی دوم، جایش باید بازبینی شود (backlog O53). */}
   {remoteCat && remoteSets.length >= 2 && (
     <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="remotes-heading">
       <div class="max-w-7xl mx-auto">
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-2">
-          <h2 id="remotes-heading" class="text-xl md:text-2xl font-bold text-steel-900">ریموت کنترل جرثقیل: مقایسه‌ی سریع ست‌ها</h2>
+          <h2 id="remotes-heading" class="text-xl md:text-2xl font-bold text-steel-900">کدام ست؟ کلید، برد و حفاظت، کنار هم</h2>
           <a href={categoryPath(remoteCat)} class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه‌ی ریموت‌ها ←</a>
         </div>
         <p class="mb-4 text-sm md:text-base text-steel-700 leading-7 max-w-3xl">تعداد کلید یعنی تعداد حرکت جرثقیل؛ هر ست فرستنده و گیرنده را با هم دارد. اگر فقط دستک یا فقط گیرنده لازم است، از صفحه‌ی همان مدل بخرید.</p>
         <div class="overflow-x-auto rounded-md border border-steel-300 bg-white">
           <table class="w-full min-w-[40rem] text-sm md:text-base">
-            <caption class="sr-only">مقایسه‌ی ست‌های ریموت کنترل جرثقیل بر اساس کلید، برد، حفاظت و قیمت</caption>
+            <caption class="sr-only">ست‌های فرستنده و گیرنده‌ی موجود بر اساس کلید، برد، حفاظت و قیمت</caption>
             <thead class="bg-steel-100 text-steel-800">
               <tr>
                 <th scope="col" class="text-start font-bold px-3 py-2.5">مدل</th>
