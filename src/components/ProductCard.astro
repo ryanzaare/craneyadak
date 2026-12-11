@@ -38,6 +38,9 @@ const contact = await getContact();
 // عمل‌ها همان قاعده‌ی ProductRow (تصمیم ۴ برای کارت/ردیف): پرداخت‌پذیر «+ سبد»؛ استعلامی «واتساپ» + «+ استعلام».
 const inquiryHref = price.payable ? null : whatsappInquiryHref(contact.whatsappHref, { name: product.name, sku: product.sku, url: `${SITE.url}${href}` });
 const basket = { 'data-basket-name': product.name, 'data-basket-sku': product.sku ?? '' };
+// ⚠️ کارت‌های lazy با quality ۴۴ (۲۰ آذر ۱۴۰۵، deploy 48796214243 روی موبایل دسته‌ی ریموت ۰٫۹۸ شد): در شبیه‌سازی
+// Lighthouse، ۹ عکس lazy کارت (در حاشیه‌ی ۱۲۵۰px کروم) با فونت و عکس LCP پهنای باند را تقسیم می‌کنند و LCP عکس اول
+// را عقب می‌اندازند. کارت eager (عکس LCP) همان ۵۶ می‌ماند.
 // ⚠️ تصویر کارت با quality ۵۶ (۲۰ آذر ۱۴۰۵، اندازه‌گیری‌شده): عکس استودیویی پرجزئیات L6B در ۶۰۰w با کیفیت ۷۲ حدود ۶۷KB
 // بود و عکس کارت اول، LCP موبایل صفحه‌ی دسته است (۲٫۶s، امتیاز ۰٫۹۷ < ۰٫۹۹). کارت کوچک است؛ گالری محصول ۷۲ می‌ماند.
 // ⚠️ کارت فشرده (کارفرما ۲۰ آذر ۱۴۰۵: «کارت‌ها خیلی بزرگ‌اند»). اندازه‌گیری: در ۱۳۶۶px کارت ۳۱۷×۵۸۵ بود، یعنی ۳ کالا در
@@ -66,7 +69,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
   <div class:list={['aspect-square relative flex items-center justify-center overflow-hidden border-b border-steel-200', image ? 'bg-white' : 'bg-steel-50 bg-blueprint']}>
     {image ? (
       <RemoteImage src={image.url} alt={image.altText || product.name} width={600} height={600} eager={eager}
-        sizes={sizes} quality={56} class="w-full h-full object-contain" />
+        sizes={sizes} quality={eager ? 56 : 44} class="w-full h-full object-contain" />
     ) : (
       <svg class="w-1/3 h-1/3 text-steel-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" role="img" aria-label={`${product.name} — تصویر به‌زودی`}><path d="M5 5h14v14H5zM5 12h14M12 5v14M9 9h6v6H9z" /></svg>
     )}

@@ -66,27 +66,16 @@ const presence = await getCatalogPresence();
       همین هر ستون فهرستی از برچسب‌های هم‌معنا دارد و نبود مقدار «—» است، نه حدس. با ≥۲ ست نمایش داده می‌شود.
    ⚠️ سرعت: هر دو پایین‌تر از تای اول‌اند؛ کارت‌ها lazy و جدول بی‌تصویر (صفحه‌ی اصلی روی مرز ۰٫۹۹ است، O23). */
 const allProducts = await getAllProducts();
-/* ════ قفسه‌های دسته (۲۰ آذر ۱۴۰۵) ════
-   کارفرما: «صفحه‌ی اصلی نشان نمی‌دهد فروشگاهیم؛ فقط یک ردیف ۳ کالایی». پیشنهاد او (تخفیف‌دار/تازه‌ها/ویژه) سنجیده شد و
-   رد شد: با ۱۰ کالا، بی تخفیف و بی قیمت پرداخت‌پذیر، سه قفسه همان ۱۰ کارت را تکرار می‌کرد — ویترین تکراری بدتر از
-   ویترین کوچک است. فروشگاه‌ها با *قفسه‌ی دسته* (الگوی دیجی‌کالا) نشان می‌دهند چه دارند؛ هر کالا فقط یک بار.
-   ⚠️ هر کالا به *خاص‌ترین* دسته‌اش می‌رود (دسته‌ای با کمترین کالا): فرستنده‌ها هم در remote-control و هم در
-   remote-transmitter‌اند؛ بی این قاعده قفسه‌ی اول همه‌ی ۱۰ کالا را می‌بلعید. قفسه با ≥۳ کالا؛ ترتیب: پرکالاتر اول.
-   قفسه‌ی «پیشنهاد» (تخفیف‌دار/موجودِ قیمت‌دار) فقط وقتی کالای پرداخت‌پذیر هست بالای قفسه‌ها می‌آید. */
-const catSize = new Map<string, number>();
-for (const p of allProducts) for (const c of p.categorySlugs) catSize.set(c, (catSize.get(c) ?? 0) + 1);
-const byCat = new Map<string, CraneProduct[]>();
-for (const p of allProducts) {
-  const home = [...p.categorySlugs].sort((a, b) => (catSize.get(a) ?? 0) - (catSize.get(b) ?? 0))[0];
-  if (home) byCat.set(home, [...(byCat.get(home) ?? []), p]);
-}
-const shelves = [...byCat.entries()]
-  .map(([slug, items]) => ({ cat: ALL_CATEGORIES.find((c) => c.slug === slug), items }))
-  .filter((s): s is { cat: (typeof ALL_CATEGORIES)[number]; items: CraneProduct[] } => !!s.cat && s.items.length >= 3)
-  .sort((a, b) => b.items.length - a.items.length)
-  .slice(0, 4);
+/* ════ قفسه‌ها (۲۰ آذر ۱۴۰۵) ════
+   ⚠️ قفسه‌ی دسته حذف شد (کارفرما، ۲۰ آذر ۱۴۰۵: «سه بخش ریموت، فرستنده، گیرنده را بردار. مگر فقط ریموت می‌فروشیم؟»).
+   با کاتالوگی که همه‌اش ریموت است، قفسه‌ی دسته صفحه‌ی اصلی را به ویترین یک دسته تبدیل می‌کرد. قفسه‌ی دسته را برنگردان
+   تا کاتالوگ چند دسته‌ی واقعی دارد و کارفرما خودش بخواهد (backlog O53). فقط قفسه‌های عمومی می‌مانند: «پیشنهاد»
+   (فقط با کالای پرداخت‌پذیر) و «پربازدیدترین» (≥۳ کالای بازدیدشده). */
 const deals = [...storefront.onSale, ...storefront.inStock].slice(0, 4);
 const popular = storefront.popular.slice(0, 4);
+// قفسه‌ی عمومی «تازه‌ترین»: وقتی کالای پرداخت‌پذیر نیست (امروز هیچ قیمتی ثبت نشده)، صفحه‌ی اصلی بی هیچ کارت کالا
+// نماند — همان ضعفی که کارفرما گفت («نشان نمی‌دهد فروشگاهیم»). عنوانش دسته‌ای نیست و به /products/ می‌رود.
+const latest = deals.length === 0 ? storefront.latest.slice(0, 4) : [];
 const remoteCat = ALL_CATEGORIES.find((c) => c.slug === 'remote-control');
 const specOf = (p: CraneProduct, labels: string[]) => labels.map((l) => p.technicalSpecs.find((s) => s.label.trim() === l)?.value.trim()).find(Boolean) ?? '—';
 const remoteSets = allProducts
@@ -414,7 +403,7 @@ const jsonLd = {
   {/* ════════════════════ ۳) کالاهای واقعی ════════════════════
       ⚠️ تا ۲۰ آذر ۱۴۰۵ این‌جا یک ردیف ۳ کالایی بود با کارت همراه «قطعه‌ی شما نیست؟» برای کاتالوگ زیر ۳ کالا. با ۱۰ کالا
       جایش را قفسه‌های دسته گرفت؛ مسیر «عکس پلاک / فهرست چندقلمی» در هیرو هست. */}
-  {/* ════ قفسه‌ها: پیشنهاد (فقط با کالای پرداخت‌پذیر) → دسته‌ها → پربازدیدترین ════
+  {/* ════ قفسه‌ها: پیشنهاد (فقط با کالای پرداخت‌پذیر) → پربازدیدترین ════
       کارت‌ها lazy‌اند (هیچ قفسه‌ای بالای تای اول نیست؛ LCP صفحه‌ی اصلی متن هیرو است). ⚠️ اما Chrome تصویر lazy را از ~۱۲۵۰px
       پیش از رسیدن بار می‌کند و قفسه‌ی اول در موبایل همان‌جاست: ۶ عکس با فونت و HTML هم‌زمان می‌آمد و LCP متن هیرو ۲٫۰ ←
       ۲٫۳ ثانیه شد (۰٫۹۸). sizes دقیق (عرض عکس = عرض کارت منهای padding) نسخه‌ی ۳۰۰w را می‌گیرد. content-visibility آزموده
@@ -422,7 +411,7 @@ const jsonLd = {
       کارت و نیم در دید (الگوی دیجی‌کالا) تا معلوم باشد ادامه دارد؛ از sm شبکه‌ی ۳ و از lg ۴ ستونه. */}
   {[
     ...(deals.length > 0 ? [{ id: 'deals', title: storefront.onSale.length > 0 ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/?stock=in', more: 'همه‌ی کالاهای موجود ←', items: deals }] : []),
-    ...shelves.map((sh) => ({ id: sh.cat.slug, title: sh.cat.name, href: categoryPath(sh.cat), more: `همه‌ی ${sh.cat.name} ←`, items: sh.items.slice(0, 8) })),
+    ...(latest.length >= 3 ? [{ id: 'latest', title: 'تازه‌ترین قطعات', href: '/products/', more: 'همه‌ی قطعات ←', items: latest }] : []),
     ...(popular.length >= 3 ? [{ id: 'popular', title: 'پربازدیدترین قطعات', href: '/products/?sort=popular', more: 'همه به ترتیب بازدید ←', items: popular }] : []),
   ].map((shelf, n) => (
     <section class:list={['px-4 py-7 md:py-9 border-b border-steel-300', n % 2 ? 'bg-steel-50' : 'bg-white']} aria-labelledby={`shelf-${shelf.id}`}>
