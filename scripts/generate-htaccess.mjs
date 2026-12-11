@@ -60,6 +60,9 @@ export const SECURITY_HEADERS = {
  */
 export const HTML_MAX_AGE = 600;
 
+/** پارامترهای پرس‌وجوی سایت پیشین (ووکامرس/وردپرس) که ۴۱۰ می‌گیرند. فقط در شروع یا پس از & (نه زیررشته). */
+export const LEGACY_QUERY_GONE = '(^|&)(add-to-cart|wc-ajax|page_id)=';
+
 /** پوشه‌های دارایی که index ندارند: LiteSpeed فهرست فایل‌هایشان را نشان می‌داد («Index of /fonts/» روی سایت زنده). */
 export const NO_LISTING_DIRS = ['_astro', 'fonts', 'pagefind'];
 
@@ -88,6 +91,17 @@ export function buildHtaccess(redirects = LEGACY_REDIRECTS, wildcards = LEGACY_W
     '# www → بدون www',
     `RewriteCond %{HTTP_HOST} ^www\\.${escapeRe(host)}$ [NC]`,
     `RewriteRule ^ ${origin}%{REQUEST_URI} [L,R=301]`,
+    '# نشانی‌های پرس‌وجوی ووکامرس/وردپرسِ سایت پیشین → ۴۱۰ (Search Console، ۲۰ آذر ۱۴۰۵: /?add-to-cart=… «Duplicate without',
+    '# user-selected canonical»، /?wc-ajax=… «Crawled - currently not indexed»، /?page_id=3334 «Not found»). سایت استاتیک',
+    '# پرس‌وجو را نادیده می‌گیرد و همان صفحه‌ی اصلی را ۲۰۰ می‌داد — نسخه‌ی تکراری صفحه‌ی اصلی. هیچ‌کدام از این پارامترها',
+    '# در سایت فعلی به کار نمی‌رود (فروشگاه زرین‌پال است، نه ووکامرس).',
+    `RewriteCond %{QUERY_STRING} ${LEGACY_QUERY_GONE}`,
+    'RewriteRule ^ - [G]',
+    '# /index.html و /x/index.html → پوشه با «/» (یک ۳۰۱). THE_REQUEST فقط درخواست بیرونی را می‌بیند؛ بدون آن، سرو',
+    '# داخلی index.html توسط DirectoryIndex هم ریدایرکت می‌شد و حلقه می‌ساخت. (۲۰ آذر ۱۴۰۵: /index.html ۲۰۰ می‌داد —',
+    '# نسخه‌ی تکراری صفحه‌ی اصلی، هم‌زمان با «Google chose different canonical than user» برای «/».)',
+    'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.html[\\s?] [NC]',
+    `RewriteRule ^(.*/)?index\\.html$ ${origin}/$1 [L,R=301,NC]`,
     '</IfModule>',
     '',
     '<IfModule mod_alias.c>',

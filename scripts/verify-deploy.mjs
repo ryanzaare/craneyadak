@@ -49,6 +49,25 @@ export function buildChecks(origin = SITE_ORIGIN) {
       check: (r) => (r.status !== 301 ? `کد ${r.status} (انتظار ۳۰۱ واقعی)` : r.location === want ? null : `مقصد «${r.location}» (انتظار «${want}»)`),
     });
   }
+  // ⚠️ قاعده‌های تازه‌ی .htaccess (۲۰ آذر ۱۴۰۵، Search Console): پرس‌وجوی ووکامرس قدیمی ۴۱۰، و /index.html یک ۳۰۱ به «/».
+  checks.push({
+    name: 'پرس‌وجوی ووکامرس قدیمی (/?add-to-cart=) → ۴۱۰',
+    url: `${origin}/?add-to-cart=3513`,
+    redirect: 'manual',
+    check: (r) => (r.status === 410 ? null : `کد ${r.status} (انتظار ۴۱۰)`),
+  });
+  checks.push({
+    name: 'پرس‌وجوی عادی (/contact/?brand=) سالم می‌ماند',
+    url: `${origin}/contact/?brand=DEMAG`,
+    redirect: 'manual',
+    check: (r) => (r.status === 200 ? null : `کد ${r.status} (انتظار ۲۰۰)`),
+  });
+  checks.push({
+    name: '/index.html → ۳۰۱ به «/»',
+    url: `${origin}/index.html`,
+    redirect: 'manual',
+    check: (r) => (r.status !== 301 ? `کد ${r.status}` : r.location === `${origin}/` ? null : `مقصد «${r.location}»`),
+  });
   checks.push({
     name: 'بدون اسلش پایانی → ۳۰۱ به نسخه‌ی با اسلش',
     url: `${origin}/about`,

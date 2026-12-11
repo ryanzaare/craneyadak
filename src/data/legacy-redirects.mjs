@@ -42,6 +42,11 @@ export const LEGACY_REDIRECTS = {
   '/categories/hoist-accessories/manual-chain-hoist': '/categories/hoists/manual-chain-hoist/',
   // بخش صنایع حذف شد — آدرس‌های قدیمی نباید ۴۰۴ بدهند.
   '/industries': '/categories/',
+  // ⚠️ برگه‌های سایت وردپرسیِ پیشین با اسلاگ فارسی (Search Console ← Pages ← Not found (404)، ۲۰ آذر ۱۴۰۵؛ آخرین
+  // خزش مرداد ۱۴۰۵). معادل امروزشان وجود دارد، پس ۳۰۱ — اعتبار پیوندهای قدیمی به صفحه‌ی تازه می‌رسد.
+  '/درباره-ما': '/about/',
+  '/تماس-با-ما': '/contact/',
+  '/مقایسه-محصولات-2': '/compare/',
 };
 
 /** زیرمسیرهای این پیشوندها هم به همان مقصد می‌روند (فقط در .htaccess معنا دارد). */

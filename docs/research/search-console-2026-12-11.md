@@ -73,7 +73,25 @@ last week» — Server connectivity: High fail rate last week** (robots.txt و D
 3. اقدام (کارفرما، backlog O51): از HostIran گزارش قطعی/فایروال برای ربات‌های خارجی بخواهید؛ گزینه‌ی پایدار CDN با لبه‌ی
    داخل و خارج ایران (سایت استاتیک است و جابه‌جایی‌اش ساده است). تا رفع نشود، هر صفحه‌ی تازه کند ایندکس می‌شود.
 
+## تکمیلی ۲: نشانی‌های هر دلیل (Coverage drilldown، ۲۰ آذر)
+(CSV کارفرما؛ پوشه‌ی خام پس از خلاصه‌سازی حذف شد.)
+
+| دلیل | نشانی‌ها | وضعیت امروز (curl) | اقدام |
+|---|---|---|---|
+| Not found (404) | `/درباره-ما/`، `/تماس-با-ما/`، `/مقایسه-محصولات-2/` (برگه‌های وردپرس پیشین)، `/?page_id=3334` | سه برگه ۴۰۴؛ page_id ۲۰۰ (صفحه‌ی اصلی) | ۳۰۱ به `/about/`، `/contact/`، `/compare/` در `legacy-redirects.mjs`؛ page_id ← ۴۱۰ |
+| Duplicate without user-selected canonical | `/?add-to-cart=3513`، `3510`، `3474` (ووکامرس پیشین) | ۲۰۰، همان صفحه‌ی اصلی | ۴۱۰ در `.htaccess` (پارامترهای add-to-cart، wc-ajax، page_id) |
+| Crawled – currently not indexed | `/?wc-ajax=%%endpoint%%` | ۲۰۰ | ۴۱۰ |
+| Google chose different canonical than user | `/` | `/index.html` ۲۰۰ می‌داد (نسخه‌ی تکراری) | `/index.html` و `/x/index.html` ← ۳۰۱ به پوشه |
+| Page with redirect | `/categories/brake`، `/brands/stahl`، `/brands/balkancar` (بی «/») | ۳۰۱ به نسخه‌ی با «/» | درست است؛ کاری ندارد |
+| Alternate page with proper canonical | `/contact/?brand=DEMAG` و `?category=…` | canonical درست | درست است |
+| Excluded by noindex | ۴۶: دسته‌ها و برندهای بی محصول (O18)، `/account/*`، `/checkout/`، `/track/`، و نشانی‌های قدیمی دسته (`control-safety/microswitch` …) و بی «/» | قدیمی‌ها حالا ۳۰۱ | عمدی؛ با پر شدن محتوا کم می‌شود (O52) |
+| Discovered – currently not indexed | ۱۱: L10 و L10/L12 فرستنده و گیرنده، `/products/`، `/fault-finder/`، ۴ مقاله‌ی ساگا — همه «Last crawled 1969» (هرگز) | — | گلوگاه خزش، O51 |
+
+قاعده‌های تازه روی Apache 2.4 محلی با ورودی سالم و خراب آزموده شد: `/contact/?brand=` و `/products/?sort=` ۲۰۰ می‌مانند،
+`/?xadd-to-cart=1` ۲۰۰ (زیررشته گرفته نمی‌شود)، `/?foo=1&add-to-cart=2` ۴۱۰. `verify-deploy.mjs` همین‌ها را پس از هر انتشار
+روی سایت زنده می‌سنجد. ⚠️ `http://www` هنوز دو مرحله است (`→ https://www → https://`): ریدایرکت اول را خود هاست پیش از
+`.htaccess` می‌دهد؛ اثرش کم است.
+
 ## داده‌ی بیشتر که هنوز مفید است
-1. در گزارش Pages، روی «Not found (404)» و «Duplicate without user-selected canonical» کلیک کنید و فهرست نشانی‌ها را بفرستید.
-2. Crawl stats ← روی «Server connectivity» کلیک کنید: تاریخ‌های خطا (برای پیگیری با هاست).
-3. یک ماه پس از رفع خزش: همین گزارش‌ها دوباره، برای مقایسه.
+1. Crawl stats ← Host status ← «Server connectivity»: اسکرین‌شات نمودار با تاریخ‌های خطا (برای پیگیری با هاست؛ هنوز نرسیده).
+2. یک ماه پس از رفع خزش: همین گزارش‌ها دوباره، برای مقایسه.
