@@ -28,7 +28,7 @@ export interface Props {
   showBrand?: boolean;
 }
 
-const { product, eager = false, showBrand = true, sizes = '(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw' } = Astro.props;
+const { product, eager = false, showBrand = true, sizes = '(max-width: 640px) calc(100vw - 2rem), (max-width: 1280px) 50vw, 33vw' } = Astro.props;
 
 const price = computePrice(product);
 const image = product.images[0] ?? null;
@@ -38,6 +38,9 @@ const contact = await getContact();
 // عمل‌ها همان قاعده‌ی ProductRow (تصمیم ۴ برای کارت/ردیف): پرداخت‌پذیر «+ سبد»؛ استعلامی «واتساپ» + «+ استعلام».
 const inquiryHref = price.payable ? null : whatsappInquiryHref(contact.whatsappHref, { name: product.name, sku: product.sku, url: `${SITE.url}${href}` });
 const basket = { 'data-basket-name': product.name, 'data-basket-sku': product.sku ?? '' };
+// ⚠️ تصویر کارت با quality ۵۶ (۲۰ آذر ۱۴۰۵، اندازه‌گیری‌شده): عکس استودیویی پرجزئیات L6B در ۶۰۰w با کیفیت ۷۲ حدود ۶۷KB
+// بود و عکس کارت اول، LCP موبایل صفحه‌ی دسته است (۲٫۶s، امتیاز ۰٫۹۷ < ۰٫۹۹). کارت کوچک است؛ گالری محصول ۷۲ می‌ماند.
+// sizes موبایل calc(100vw - 2rem) نه 100vw: کارت با حاشیه‌ی صفحه ۳۸۰px است؛ 100vw مرورگر را به ۹۰۰w می‌فرستاد.
 const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3 rounded-md text-sm font-bold whitespace-nowrap';
 ---
 
@@ -54,7 +57,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
   <div class="aspect-square bg-steel-50 bg-blueprint relative flex items-center justify-center overflow-hidden border-b border-steel-200">
     {image ? (
       <RemoteImage src={image.url} alt={image.altText || product.name} width={600} height={600} eager={eager}
-        sizes={sizes} class="w-full h-full object-contain p-2" />
+        sizes={sizes} quality={56} class="w-full h-full object-contain p-2" />
     ) : (
       <svg class="w-1/3 h-1/3 text-steel-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" role="img" aria-label={`${product.name} — تصویر به‌زودی`}><path d="M5 5h14v14H5zM5 12h14M12 5v14M9 9h6v6H9z" /></svg>
     )}

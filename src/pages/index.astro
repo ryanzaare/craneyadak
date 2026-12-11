@@ -43,7 +43,7 @@ import HighWearParts from '../components/HighWearParts.astro';
 import { getQuickSuggestions, QUICK_LINKS_LABEL } from '../data/popular-searches';
 import { getBrands } from '../lib/brands';
 import { getStorefront } from '../lib/storefront';
-import { computePrice, productPath } from '../lib/wp';
+import { computePrice, productPath, getAllProducts, type CraneProduct } from '../lib/wp';
 import { getCatalogPresence, fa } from '../components/catalog-presence';
 import { hairlineGrid, hairlineCell } from '../components/hairline';
 
@@ -62,6 +62,21 @@ const featured = [...new Map([...storefront.onSale, ...storefront.inStock, ...st
 // فهرست تازه‌ترین‌ها را هم دارد؛ با کالای ناموجود/استعلامی همان عنوان ادعای نادرست موجودی می‌شد (قاعده‌ی ۲).
 const featuredTitle = featured.slice(0, 3).every((p) => p.stockStatus === 'in_stock') ? 'موجود در انبار — ارسال سریع' : 'تازه‌ترین قطعات افزوده‌شده';
 const presence = await getCatalogPresence();
+
+/* ════ دو بخش تازه‌ی ویترین (۲۰ آذر ۱۴۰۵، کارفرما: «حالا که محصولات بیشتر می‌شوند، چه بخش‌هایی در صفحه‌ی اصلی؟») ════
+   ۱) «پربازدیدترین قطعات» — از شمار بازدید واقعی وردپرس. فقط با ≥۳ کالای دارای بازدید؛ کمتر از آن «پربازدید» نیست،
+      تصادف است. کالایی که در ویترین بالا آمده تکرار نمی‌شود.
+   ۲) «مقایسه‌ی سریع ست‌های ریموت» — جدول متنی واقعی از مشخصات وردپرس (قاعده‌ی ۲: هیچ عددی این‌جا نوشته نمی‌شود).
+      ⚠️ برچسب‌های مشخصات بین صفحه‌ها یکسان نیست («کلیدهای حرکت» در L6B/L8B، «تعداد نقاط فرمان» در L10/L12)؛ برای
+      همین هر ستون فهرستی از برچسب‌های هم‌معنا دارد و نبود مقدار «—» است، نه حدس. با ≥۲ ست نمایش داده می‌شود.
+   ⚠️ سرعت: هر دو پایین‌تر از تای اول‌اند؛ کارت‌ها lazy و جدول بی‌تصویر (صفحه‌ی اصلی روی مرز ۰٫۹۹ است، O23). */
+const featuredSlugs = new Set(featured.slice(0, 3).map((p) => p.slug));
+const popular = storefront.popular.filter((p) => !featuredSlugs.has(p.slug)).slice(0, 4);
+const remoteCat = ALL_CATEGORIES.find((c) => c.slug === 'remote-control');
+const specOf = (p: CraneProduct, labels: string[]) => labels.map((l) => p.technicalSpecs.find((s) => s.label.trim() === l)?.value.trim()).find(Boolean) ?? '—';
+const remoteSets = (await getAllProducts())
+  .filter((p) => p.categorySlugs.includes('remote-control') && /^ست کامل/.test(specOf(p, ['نوع'])))
+  .sort((a, b) => (a.sku ?? a.name).localeCompare(b.sku ?? b.name, 'en', { numeric: true }));
 // ⚠️ فقط دسته‌های دارای کالا (ممیزی ۶ آذر ۱۴۰۵، پذیرفته): ۴ چیپ از ۵ به صفحه‌ی خالی می‌رفت و اعتماد خریدار در
 // ۱۰ ثانیه‌ی اول می‌ریخت. با پر شدن دسته‌ها خودکار برمی‌گردند (همان presence که بخش سیلوها می‌خواند — پایین‌تر).
 const quickSuggestionsAll = getQuickSuggestions();
@@ -387,6 +402,60 @@ const jsonLd = {
             </li>
           )}
         </ul>
+      </div>
+    </section>
+  )}
+
+  {popular.length >= 3 && (
+    <section class="bg-white px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="popular-heading">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
+          <h2 id="popular-heading" class="text-xl md:text-2xl font-bold text-steel-900">پربازدیدترین قطعات</h2>
+          <a href="/products/?sort=popular" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه به ترتیب بازدید ←</a>
+        </div>
+        <ul class="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:grid-cols-2 lg:grid-cols-4 gap-4 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 no-scrollbar" role="list">
+          {popular.map((product) => <li class="w-[78vw] max-w-80 sm:w-auto sm:max-w-none shrink-0 snap-start"><ProductCard product={product} sizes="(max-width: 639px) 78vw, (max-width: 1023px) 50vw, 25vw" /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {remoteCat && remoteSets.length >= 2 && (
+    <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="remotes-heading">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-2">
+          <h2 id="remotes-heading" class="text-xl md:text-2xl font-bold text-steel-900">ریموت کنترل جرثقیل: مقایسه‌ی سریع ست‌ها</h2>
+          <a href={categoryPath(remoteCat)} class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه‌ی ریموت‌ها ←</a>
+        </div>
+        <p class="mb-4 text-sm md:text-base text-steel-700 leading-7 max-w-3xl">تعداد کلید یعنی تعداد حرکت جرثقیل؛ هر ست فرستنده و گیرنده را با هم دارد. اگر فقط دستک یا فقط گیرنده لازم است، از صفحه‌ی همان مدل بخرید.</p>
+        <div class="overflow-x-auto rounded-md border border-steel-300 bg-white">
+          <table class="w-full min-w-[40rem] text-sm md:text-base">
+            <caption class="sr-only">مقایسه‌ی ست‌های ریموت کنترل جرثقیل بر اساس کلید، برد، حفاظت و قیمت</caption>
+            <thead class="bg-steel-100 text-steel-800">
+              <tr>
+                <th scope="col" class="text-start font-bold px-3 py-2.5">مدل</th>
+                <th scope="col" class="text-start font-bold px-3 py-2.5">کلیدها</th>
+                <th scope="col" class="text-start font-bold px-3 py-2.5">برد</th>
+                <th scope="col" class="text-start font-bold px-3 py-2.5">حفاظت</th>
+                <th scope="col" class="text-start font-bold px-3 py-2.5">قیمت</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-steel-200">
+              {remoteSets.map((p) => {
+                const pr = computePrice(p);
+                return (
+                  <tr>
+                    <th scope="row" class="text-start px-3 py-2.5 font-bold"><a href={productPath(p)} class="text-accent-ink hover:underline underline-offset-4">{p.name}</a></th>
+                    <td class="px-3 py-2.5 text-steel-800">{specOf(p, ['کلیدهای حرکت', 'تعداد نقاط فرمان'])}</td>
+                    <td class="px-3 py-2.5 text-steel-800 whitespace-nowrap">{specOf(p, ['برد موثر'])}</td>
+                    <td class="px-3 py-2.5 text-steel-800 whitespace-nowrap">{specOf(p, ['درجه حفاظت'])}</td>
+                    <td class="px-3 py-2.5 font-bold text-steel-900 whitespace-nowrap tabular-nums">{pr.payable && pr.effective !== null ? `${fa(pr.effective)} تومان` : 'استعلام'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   )}

@@ -17,6 +17,11 @@ export interface StorefrontSections {
   inStock: CraneProduct[];
   /** جدیدترین اقلام بر اساس تاریخ به‌روزرسانی وردپرس. */
   latest: CraneProduct[];
+  /**
+   * پربازدیدترین‌ها با شمار بازدید واقعی وردپرس (class-product-views.php). فقط کالای دارای بازدید ثبت‌شده؛
+   * بی‌داده = آرایه‌ی خالی = بخش رندر نمی‌شود (هیچ کالایی بی‌دلیل «پربازدید» خوانده نمی‌شود).
+   */
+  popular: CraneProduct[];
   /** آیا اصلاً محصولی برای نمایش وجود دارد؟ */
   hasAny: boolean;
 }
@@ -48,10 +53,16 @@ export async function getStorefront(): Promise<StorefrontSections> {
   const shown = new Set([...onSale, ...inStock].map((p) => p.slug));
   const latest = all.filter((p) => !shown.has(p.slug)).sort(byModifiedDesc).slice(0, LIMIT);
 
+  const popular = all
+    .filter((p) => (p.viewCount ?? 0) > 0)
+    .sort((a, b) => (b.viewCount ?? 0) - (a.viewCount ?? 0) || byModifiedDesc(a, b))
+    .slice(0, LIMIT);
+
   return {
     onSale,
     inStock,
     latest,
+    popular,
     hasAny: all.length > 0,
   };
 }

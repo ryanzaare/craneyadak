@@ -146,8 +146,8 @@ const facetAttrs = (p: (typeof products)[number]) => filterAttrs(p, facets, docS
           </div>
 
           <ul data-cat-view="grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" role="list">
-            {products.map((product) => (
-              <li {...facetAttrs(product)}><ProductCard product={product} /></li>
+            {products.map((product, i) => (
+              <li {...facetAttrs(product)}><ProductCard product={product} eager={i === 0} /></li>
             ))}
           </ul>
 

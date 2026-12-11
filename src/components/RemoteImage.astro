@@ -34,6 +34,8 @@ export interface Props {
   class?: string;
   /** نسبت ابعاد جایگزین وقتی تصویری وجود ندارد. */
   fallbackClass?: string;
+  /** کیفیت AVIF؛ پیش‌فرض ۷۲ (گالری محصول). کارت فهرست کمتر می‌گیرد — ProductCard. */
+  quality?: number;
 }
 
 const {
@@ -45,6 +47,7 @@ const {
   sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw',
   class: className = '',
   fallbackClass = '',
+  quality = 72,
 } = Astro.props;
 
 // فقط URL مطلق http(s) قابل بهینه‌سازی است. مقدار نامعتبر نباید بیلد را
@@ -53,6 +56,8 @@ const isRemote = typeof src === 'string' && /^https?:\/\//i.test(src);
 // ⚠️ پله‌ی ۰٫۷۵ (۲ آذر ۱۴۰۵، اندازه‌گیری‌شده): با [۰٫۵، ۱، ۱٫۵] گوشی‌های میان‌چگالی بین ۴۵۰w و ۹۰۰w گیر می‌کردند. موبایل
 // Lighthouse (۴۱۲px × DPR ۱٫۷۵ ⇒ ~۶۶۵px لازم) ۹۰۰w = ۵۳KB می‌گرفت، و همان تصویر LCP صفحه‌ی محصول است؛ LCP ۲٫۱–۲٫۳s و
 // امتیاز روی مرز ۰٫۹۸/۰٫۹۹ می‌لرزید. پله‌ی ۶۷۵w همین را می‌بندد.
+// ⚠️ پله‌ی ۱٫۱۲۵ (۲۰ آذر ۱۴۰۵): همان مشکل در کارت ۶۰۰ (صفحه‌ی دسته): کارت ۳۶۲px × ۱٫۷۵ ⇒ ۶۳۳px و مرورگر ۹۰۰w
+// (۴۵KB) می‌گرفت. ۶۷۵w این را می‌بندد.
 // ⚠️ fit="contain" (۸ آذر ۱۴۰۵، مدیرعامل: «بعضی عکس‌ها برش ناقص دارند» — فرستنده‌ی L12): با width و height هر دو، Astro
 // پیش‌فرض cover بود و هر عکس غیرمربع را مربع *می‌برید* — صفحه‌کلید ۱۵۴۰×۱۰۷۰ لبه‌ی چپ و راستش رفت. contain (در sharp
 // «inside») عکس را کامل داخل قاب کوچک می‌کند و CSS object-contain کنار خالی را نشان می‌دهد؛ هیچ قطعه‌ای بریده نمی‌شود.
@@ -66,11 +71,11 @@ const isRemote = typeof src === 'string' && /^https?:\/\//i.test(src);
     alt={alt}
     width={width}
     height={height}
-    widths={[width / 2, width * 0.75, width, width * 1.5].map((w) => Math.round(w))}
+    widths={[width / 2, width * 0.75, width, width * 1.125, width * 1.5].map((w) => Math.round(w))}
     sizes={sizes}
     fit="contain"
     format="avif"
-    quality={72}
+    quality={quality}
     loading={eager ? 'eager' : 'lazy'}
     decoding={eager ? 'sync' : 'async'}
     fetchpriority={eager ? 'high' : 'auto'}
