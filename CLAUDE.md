@@ -118,8 +118,8 @@ Astro استاتیک (`output: 'static'`) + وردپرس هدلس با WPGraphQL
 - **پیش از هر `git commit`** هوک `.claude/hooks/pre-commit-check.mjs` خودش `npm run check` (و اگر
   افزونه تغییر کرده `check:plugin`) را اجرا می‌کند؛ قرمز = کامیت مسدود. اضطراری و دیده‌شونده:
   `SKIP_PRECOMMIT_CHECK=1 git commit …`.
-- هوک `protect-files.mjs` ویرایش `taxonomy.generated.ts`، `dist/`، ~~`public/_redirects`~~ و `.env` را
-  مسدود می‌کند (فقط ابزار Edit/Write؛ `sed -i` را نمی‌بیند).
+- هوک `protect-files.mjs` ویرایش `taxonomy.generated.ts`، `dist/`، `public/_redirects` (فایل حذف‌شده‌ی Netlify — تا
+  برنگردد)، `.env` و `.git/` را مسدود می‌کند (فقط ابزار Edit/Write/NotebookEdit؛ `sed -i` را نمی‌بیند).
 - فرمان `/plugin-release <نسخه>`: انتشار افزونه (bump + zip + حذف zip قدیمی + تأیید + مستندات + کامیت).
 - `gh` (احراز هویت‌شده) برای لاگ اجرای Actions: `gh run list`، `gh run view <id> --log-failed`.
   اجرای workflow/secret/api ask است.
@@ -129,7 +129,7 @@ Astro استاتیک (`output: 'static'`) + وردپرس هدلس با WPGraphQL
 ```bash
 npm run check          # بررسی‌های آفلاین — بدون نیاز به شبکه
 npm run check:plugin   # هارنس افزونه‌ی وردپرس (به php نیاز دارد)
-npm run build          # taxonomy + check + astro build
+npm run build          # taxonomy + check + check:plugin + astro build (+ postbuild: .htaccess، pagefind، نگهبان‌های خروجی)
 ```
 
 ## دام‌هایی که قبلاً افتادیم

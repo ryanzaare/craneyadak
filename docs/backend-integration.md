@@ -6,7 +6,7 @@
 > «داده‌ی Mock» که دیگر وجود ندارد. اگر چیزی در این سند با کد نمی‌خواند،
 > **کد درست است و این سند باید اصلاح شود.**
 
-آخرین بازبینی: ۲۹ مهر ۱۴۰۵ (سطر‌به‌سطر با کد؛ نام‌های `cyh_*`، گروه‌های ACF و دستورهای npm این سند را `npm run check` با کد زنده می‌سنجد) (شماره‌ی نسخه‌ی افزونه عمداً اینجا نیست؛ فقط یک zip در `wordpress-plugin/` هست).
+آخرین بازبینی: ۲۰ آذر ۱۴۰۵ (CPTها، گروه‌های ACF، REST و موجودی با افزونه‌ی ۳.۳۶.۰ سنجیده شد؛ بازبینی سطر‌به‌سطر قبلی ۲۹ مهر ۱۴۰۵؛ نام‌های `cyh_*`، گروه‌های ACF و دستورهای npm این سند را `npm run check` با کد زنده می‌سنجد) (شماره‌ی نسخه‌ی افزونه عمداً اینجا نیست؛ فقط یک zip در `wordpress-plugin/` هست).
 
 ---
 
@@ -33,10 +33,14 @@ WordPress (admin.craneyadak.com)         Astro (static) → craneyadak.com
 | `brand` | برندهای کرین یدک | `craneBrands` | سازندگان |
 | `inquiry` | پیام‌های فرم تماس | ❌ عمداً منتشر نمی‌شود | لاگ فرم تماس — شامل داده‌ی شخصی |
 | `cyh_quote` | درخواست‌های استعلام | ❌ عمداً منتشر نمی‌شود | سبد استعلام مشتری |
+| `cyh_catalog` | کاتالوگ‌ها | `craneCatalogs` | دفترچه/کاتالوگ PDF سازنده (`/catalogs/`)؛ فایل PDF اجباری است |
+| `cyh_question` | پرسش‌های دسته | `craneQuestions` | پرسش کاربر روی دسته/محصول و پاسخ کارشناس (`includes/class-questions.php`) |
+| `cyh_fault` | نشانه‌های خرابی | `craneFaults` | یابنده‌ی خرابی (`includes/class-faults.php`) |
 
 | Taxonomy | برچسب | در GraphQL |
 |---|---|---|
 | `crane_category` | دسته‌بندی قطعات | `craneCategories` |
+| `cyh_fault_group` | گروه‌های خرابی | `craneFaultGroups` |
 
 `crane_category` **سلسله‌مراتبی و دوسطحی** است: ترم بدون والد = سیلو،
 ترم با والد = دسته. جزئیات کامل در `docs/taxonomy-ssot.md`.
@@ -74,8 +78,10 @@ WordPress (admin.craneyadak.com)         Astro (static) → craneyadak.com
 قیمت (`productFields.price`، با `price_updated_at`) و پرداخت آنلاین زرین‌پال
 (`class-checkout.php`) از ایست ۲ وجود دارند؛ قیمتِ تأییدنشده یا منقضی هرگز
 Offer/پرداخت نمی‌شود و قلم به سبد استعلام می‌رود. جزئیات و وضعیت: `docs/backlog.md`
-(ایست ۲). موجودی فیلد مستقل `productFields.stockStatus` دارد (`unknown` پیش‌فرض امن، `in_stock`، `on_order`) که فقط از پنل پر
-می‌شود و هرگز حدس زده نمی‌شود. Offer در JSON-LD فقط برای قلم پرداخت‌پذیر ساخته می‌شود — و پرداخت‌پذیر یعنی موجود — پس
+(ایست ۲). موجودی فیلد مستقل `productFields.stockStatus` دارد (`in_stock`، `on_order`، `unknown`) که فقط از پنل پر
+می‌شود. از افزونه‌ی ۳.۳۶.۰ (۱۸ آذر ۱۴۰۵) پیش‌فرض پنل `in_stock` است و هر محصولِ «موجود» تاریخ تأیید `stock_checked_at`
+دارد که پس از ۳۰ روز در صفحه‌ی «موجودی‌ها» یادآوری می‌شود (`includes/class-stock-review.php`)؛ فرانت‌اند مقدار خالی را
+همچنان `unknown` می‌خواند و حدس نمی‌زند. Offer در JSON-LD فقط برای قلم پرداخت‌پذیر ساخته می‌شود — و پرداخت‌پذیر یعنی موجود — پس
 `availability` آن همیشه `InStock` است (`src/lib/wp.ts`، `productJsonLd`).
 
 
@@ -88,6 +94,9 @@ Offer/پرداخت نمی‌شود و قلم به سبد استعلام می‌�
 | بلوک‌های محتوا | `contentBlocks` | برند، دسته، محصول | `acf-json/group_cyh_content_blocks.json` |
 | پروفایل کارشناس | `authorProfile` | کاربر وردپرس (E-E-A-T) | `acf-json/group_cyh_author_profile.json` |
 | تنظیمات سراسری سایت | `siteOptionsFields` | صفحه‌ی تنظیمات (`craneSiteSettings`) | `acf-json/group_cyh_site_options.json` |
+| کاتالوگ | `catalogFields` | CPT `cyh_catalog` | `acf-json/group_cyh_catalog_fields.json` |
+| نشانه‌ی خرابی | `faultFields` | CPT `cyh_fault` | `acf-json/group_cyh_fault_fields.json` |
+| ترتیب گروه خرابی | `faultGroupFields` | ترم `cyh_fault_group` | `acf-json/group_cyh_fault_group_fields.json` |
 | هویت دسته (سئو و نمایش) | `categoryMeta` | ترم `crane_category` | PHP: `includes/class-category-meta.php` |
 
 ~~`categoryContent`~~ (محتوای سئوی دسته) حذف شد — با پالت بلوک (`contentBlocks`) جایگزین شد؛ `docs/architecture.md` §۴.
@@ -173,7 +182,9 @@ query AllProducts($first: Int!, $after: String) {
 | `POST /wp-json/crane-yadak/v1/review` | نظر کاربر |
 | `POST /wp-json/crane-yadak/v1/checkout/session` · `/checkout/pay` | نشست قیمت ۳۰دقیقه‌ای و آغاز پرداخت (ورود لازم) |
 | `GET  /wp-json/crane-yadak/v1/checkout/callback` | بازگشت زرین‌پال؛ verify سمت سرور |
-| `/wp-json/crane-yadak/v1/account/*` | ثبت‌نام، ورود، پروفایل، `orders`، `invoice`، `saved-checkout/clear` (توکن `X-Crane-Token`) |
+| `/wp-json/crane-yadak/v1/account/*` | ثبت‌نام، ورود، پروفایل، `orders`، `invoice`، `wishlist`، `saved-checkout/clear` (توکن `X-Crane-Token`) |
+| `POST /wp-json/crane-yadak/v1/view` | شمارش بازدید صفحه‌ی محصول (`ViewBeacon.astro`) → فیلد گراف‌کیوال `viewCount` برای مرتب‌سازی «پربازدیدترین» (`includes/class-product-views.php`) |
+| `POST /wp-json/crane-yadak/v1/content/import` · `/content/media` · `/content/media-meta` | خط انتشار `content/` (فقط ویرایشگر؛ `edit_others_posts`) |
 
 همه با ضداسپم، Rate Limiting و CORS محدود به دامنه‌های مجاز
 (تنظیمات کرین یدک ← دامنه‌های CORS).

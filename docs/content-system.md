@@ -1,6 +1,6 @@
 # سیستم محتوا — از فایل تا سایت، بی کپی/پیست
 
-وضعیت (۲۸ آبان ۱۴۰۵): **هر چهار مرحله ساخته و آزموده شد** (کامپایلر، بازبین، اندپوینت افزونه‌ی ۳.۳۰.۰ + اسکریپت انتشار، workflow «Content»). روی سایت زنده هنوز اجرا نشده — منتظر نصب افزونه، Sync گروه ACF و سه secret.
+وضعیت (۲۸ آبان ۱۴۰۵): **هر چهار مرحله ساخته و آزموده شد** (کامپایلر، بازبین، اندپوینت افزونه‌ی ۳.۳۰.۰ + اسکریپت انتشار، workflow «Content»). از آذر ۱۴۰۵ روی سایت زنده کار می‌کند: صفحه‌های `content/` (L10، L12، L8B، L6B و مقاله‌های ساگا) با همین workflow منتشر شده‌اند (`gh run list --workflow content.yml`).
 
 ## چرا
 
@@ -77,6 +77,8 @@ sources: [ { title, url } ]    # الزامی برای محصول و مقاله 
 | محصول: brand، categories، gallery | `src/lib/indexability.ts` |
 | `visuals`: عکس **و** نمودار **و** جدول در هر صفحه | CLAUDE.md قاعده‌ی ۱۴ |
 | `keyword-visible`: هر `secondaryKeywords` در متن مرئی | CLAUDE.md قاعده‌ی ۱۳ |
+| `variants`: محصول بی `aka` (دست‌کم ۲ گونه‌ی نوشتاری) یا aka‌ی غایب از متن | CLAUDE.md قاعده‌ی ۱۱ |
+| `photos`: ≥۲ عکس گالری، ≥۲ عکس میان متن، یک عکس تبلیغاتی پایانی | CLAUDE.md قاعده‌ی ۱۵ |
 
 آزمون: `npm run test:content` — هر قاعده روی ورودی خراب قرمز و روی ورودی سالم سبز.
 
@@ -90,7 +92,7 @@ sources: [ { title, url } ]    # الزامی برای محصول و مقاله 
 
 ## مرحله‌ی ۳ — انتشار (ساخته شد، ۲۸ آبان ۱۴۰۵)
 
-1. **افزونه:** اندپوینت `POST /crane-yadak/v1/content` با احراز «رمز برنامه‌ی وردپرس» (Application Password) و قابلیت
+1. **افزونه:** اندپوینت `POST /crane-yadak/v1/content/import` با احراز «رمز برنامه‌ی وردپرس» (Application Password) و قابلیت
    `edit_others_posts`؛ پیش‌فرض dry-run با گزارش تفاوت، `apply: true` برای نوشتن. روی `cyh_hub_import()` ساخته می‌شود و آن را گسترش
    می‌دهد: ساخت محصول/مقاله‌ی تازه (با `create: true` صریح)، عنوان، excerpt، sku، برند، دسته، گالری (با کلید رسانه)، مشخصات.
    ⚠️ قاعده‌ی امروز ابزار ورود «هیچ نوشته‌ای ساخته نمی‌شود» عمداً بود؛ ساختن فقط با پرچم صریح و فقط از این مسیر.
@@ -102,7 +104,7 @@ sources: [ { title, url } ]    # الزامی برای محصول و مقاله 
 
 ## مرحله‌ی ۴ — خودکار کامل (ساخته شد)
 
-GitHub Action روی push به `content/`: lint → publish (dry-run در PR، apply روی main) → Deploy.
+GitHub Action (`.github/workflows/content.yml`) روی push به `content/` در main: lint → dry-run → apply → Deploy. اجرای دستی (Run workflow) پیش‌فرض فقط dry-run است؛ `apply` و `force` گزینه‌ی صریح‌اند. روی PR اجرا نمی‌شود.
 
 ## ساخته‌شده — جزئیات و آزمون‌ها (۲۸ آبان ۱۴۰۵)
 

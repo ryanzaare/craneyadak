@@ -1,7 +1,7 @@
 # Frontend v2 — rebuilding the buying experience
 
-Status: **approved** by the client (29 Mehr 1405), decisions in §10. Implementation starts from `docs/frontend-v2-handover.md`.
-The implementation session must read `CLAUDE.md`, `docs/backlog.md`, this file and the handover first.
+Status: **approved** by the client (29 Mehr 1405), decisions in §10; **Phases 0–5 implemented and merged (4 Aban 1405, §8)**. The
+original session-start prompt (`docs/frontend-v2-handover.md`, deleted 11 Dec 2026, in git history). This file now records the contract (§7) and the client decisions behind the current UI.
 
 ## 0. Why this is not a "redesign"
 
