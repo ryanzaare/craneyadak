@@ -93,5 +93,5 @@ last week» — Server connectivity: High fail rate last week** (robots.txt و D
 `.htaccess` می‌دهد؛ اثرش کم است.
 
 ## داده‌ی بیشتر که هنوز مفید است
-1. Crawl stats ← Host status ← «Server connectivity»: اسکرین‌شات نمودار با تاریخ‌های خطا (برای پیگیری با هاست؛ هنوز نرسیده).
+1. Host status (اسکرین‌شات ۲۰ آذر، Last updated 12/9/26): robots.txt و DNS «Acceptable fail rate»، **Server connectivity «High fail rate last week»**. ردیف باز نشده بود؛ برای تاریخ‌ها روی فلش همان ردیف کلیک و اسکرین‌شات شود.
 2. یک ماه پس از رفع خزش: همین گزارش‌ها دوباره، برای مقایسه.

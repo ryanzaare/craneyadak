@@ -4,6 +4,36 @@ Status (29 Mehr 1405): **the image design pipeline is owned by the client and Ge
 compositor that lived in this repository was removed at the client's decision (its output looked boxy). This document keeps only the
 rules every product image must follow — whatever tool produces it — because they protect SEO, trust and project rules 2 and 9 (rule 9 as changed by the owner on 18 Aban 1405).
 
+## 00. The single product-image standard (owner asked for one, 20 Azar 1405)
+
+The owner: "product images shouldn't look different from one another; choose one style for the whole site." **Decision: the
+"studio card" style of `saga1-l8b-transmitter-studio-01.jpg` is the standard for the first image (`images[0]`) of every product.**
+
+| Element | Studio card (the standard for `images[0]`) |
+|---|---|
+| Canvas | Square, at least 1200 × 1200, plain white or very light grey |
+| Top-left | Small Crane Yadak logo (the full logo with the Persian and English name) |
+| Top-right | Two short lines only: the product name in Persian and the model on the plate (e.g. "SAGA1-L6B TX") |
+| Centre | The part alone, front view, at least 70% of the height; geometry per rule 0.1 |
+| Bottom | Thin dark strip: `craneyadak.com` on one side, the two phone numbers on the other |
+| Not allowed | Feature lists, badges, tables, slogans, prices, background scenes, a second product |
+
+Why this style, not the advertising style:
+1. Cards, listings, the homepage, `og:image` and the product JSON-LD all show `images[0]`. One calm style makes the catalogue
+   look like one shop; ten different ad layouts look like ten shops.
+2. Google Images and shopping surfaces rank a clear product shot; a busy banner with text reads as an ad.
+3. Rule 2: an ad layout puts claims on the image (shipping, warranty, wire meanings) that then must be checked one by one. A
+   studio card carries no claim except the name and model.
+4. Only 3 products already match (L8B set, L8B TX, L8B RX). Switching everything to the ad style would mean redoing all of them
+   *and* checking every claim on every new banner.
+
+The advertising and infographic style stays, **from position 2 onwards**: key maps, wiring maps, comparison charts, the
+in-hand photo, and the ad at the end of the page (rule 15). These keep the same frame (logo top-left, dark contact strip at
+the bottom), so the gallery still looks like one family.
+
+Products whose `images[0]` does not yet match (20 Azar 1405) — backlog O54: L6B set (ad layout), L6B TX (ad layout), L10 set,
+L10 TX, L10 RX, L12 set, L12 TX, L12 RX (plain photo without the logo and contact strip).
+
 ## 0. Hard rules (they protect the SEO and trust value of the site)
 
 1. **The part in the picture must be the real part.** AI or a designer may change background, light, shadow and framing. It must
@@ -18,7 +48,9 @@ rules every product image must follow — whatever tool produces it — because 
    1405). It is the og:image and the only
    `image` in the product's JSON-LD (`productJsonLd` in `src/lib/wp.ts` emits `[images[0]]` only), so it must show the product
    itself. Infographics go from position 2 onwards.
-2. **Keep the raw originals forever**, untouched, in a separate folder. They are your evidence and your re-do source.
+2. **Raw originals stay with the owner, outside the project.** The published copies in `content/products/<slug>/images/` are
+   the project's only copy. Photo folders the owner drops in the project root (`l6b pics/`, `L6B TX/` …) are deleted once the
+   page is published (owner, 20 Azar 1405: "clean up unnecessary files after each task").
 3. **Every product gallery keeps one unretouched close-up** of the label / part number next to the branded hero image.
    The brand look sells; the raw close-up proves.
 4. **Phone number, logo and text are added by a template, never by the AI.** Image models garble digits and Persian text.
