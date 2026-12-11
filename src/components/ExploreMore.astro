@@ -76,7 +76,7 @@ const selfAttr = recordSelf ? JSON.stringify(recordSelf) : undefined;
           <h2 class="text-xl font-bold text-steel-900">{heading}</h2>
           <a href="/products/" class="text-sm font-bold text-accent-ink hover:underline shrink-0">همه‌ی قطعات ←</a>
         </div>
-        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="list">
+        <ul class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4" role="list">
           {products.map((p) => <li><ProductCard product={p} /></li>)}
         </ul>
       </div>

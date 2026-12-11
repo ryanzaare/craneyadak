@@ -49,9 +49,31 @@ balkancar (۵)، ترمز جرثقیل (۲۰)، مگنت ترمز جرثقیل �
    «نمایندگی»)؛ اشنایدر. ورودی انتخاب دسته‌ی بعدی (O3). «نمایندگی …» ادعا نمی‌شود (قاعده‌ی ۳).
 5. نشانی‌های بی «/» و `/contact?…` هنوز در گزارش‌اند (تاریخچه‌ی پیش از ۳۰۱ و نگهبان تله‌ی خزش). اقدامی لازم نیست.
 
-## داده‌ی بیشتر که برای تحلیل بهتر لازم است
-1. **Indexing ← Pages**: خروجی «Why pages aren't indexed» با نمونه‌ی نشانی‌های هر دلیل.
-2. **URL Inspection** برای `/products/saga-saga1-l10/`: وضعیت، آخرین خزش، canonical انتخابی گوگل (اسکرین‌شات کافی است).
-3. **Sitemaps**: وضعیت `sitemap-index.xml`، تاریخ آخرین خواندن، شمار نشانی کشف‌شده.
-4. **Performance، ۱۶ ماه**، با فیلتر Page روی `/products/` و جدول Queries همان فیلتر.
-5. **Settings ← Crawl stats**: درخواست در روز و درصد پاسخ‌های غیر ۲۰۰.
+## تکمیلی ۲۰ آذر: Indexing، URL Inspection، Sitemaps، Crawl stats
+(اسکرین‌شات و CSV کارفرما؛ پوشه‌ی خام پس از خلاصه‌سازی حذف شد.)
+
+**Why pages aren't indexed:** noindex ۴۶ (عمدی، `indexability.ts`)؛ Discovered – currently not indexed ۱۱ (رو به افزایش)؛
+۴۰۴ ۴؛ Duplicate without user-selected canonical ۳؛ Page with redirect ۳؛ Alternate with proper canonical ۲؛ Google chose
+different canonical ۱؛ Crawled – currently not indexed ۱.
+
+**URL Inspection `/products/saga-saga1-l10/`:** «Discovered – currently not indexed». کشف از `sitemap-index.xml`؛ Referring
+page: None detected؛ Last crawl: N/A. یعنی گوگل نشانی را می‌شناسد ولی **هرگز آن را نخزیده** — نه کیفیت صفحه، نه noindex.
+
+**Sitemaps:** `/sitemap-index.xml` ارسال ۱۵ نوامبر، آخرین خواندن ۵ دسامبر، Success، ۳۰ صفحه‌ی کشف‌شده. سالم.
+
+**Crawl stats (۸ اکتبر تا ۸ دسامبر):** ۴۳۵ درخواست در کل، که ۲۶۷ تای آن روز اول بود؛ از ۱۲ اکتبر تقریباً هر روز ۰ تا ۵
+درخواست. پاسخ ۲۰۰: ۷۷٪، ۳۰۱: ۱۸٪، ۴۰۴: ۴٪. میانگین زمان پاسخ ۶۸۵ms (۵ دسامبر ۱۱۴۹ms). **Host status: «Host had problems
+last week» — Server connectivity: High fail rate last week** (robots.txt و DNS سالم).
+
+### نتیجه: گلوگاه اصلی خزش است، نه محتوا یا sitemap
+1. گوگل وقتی اتصال به سرور خطا می‌دهد یا کند است، نرخ خزش را پایین می‌آورد. سایت روی هاست ایرانی است
+   (`5.144.129.138`، NS `hostiran.net`) و Googlebot از بیرون ایران وصل می‌شود؛ قطعی‌ها و کندی ارتباط بین‌الملل مستقیماً
+   «Server connectivity» را خراب می‌کنند. TTFB یک فایل HTML استاتیک از بیرون ایران در آزمون ۲۰ آذر ~۱ ثانیه بود.
+2. با ۰ تا ۵ درخواست در روز، ۱۱ نشانی در صف «Discovered» می‌مانند. L10 و L8B و L6B همین‌اند.
+3. اقدام (کارفرما، backlog O51): از HostIran گزارش قطعی/فایروال برای ربات‌های خارجی بخواهید؛ گزینه‌ی پایدار CDN با لبه‌ی
+   داخل و خارج ایران (سایت استاتیک است و جابه‌جایی‌اش ساده است). تا رفع نشود، هر صفحه‌ی تازه کند ایندکس می‌شود.
+
+## داده‌ی بیشتر که هنوز مفید است
+1. در گزارش Pages، روی «Not found (404)» و «Duplicate without user-selected canonical» کلیک کنید و فهرست نشانی‌ها را بفرستید.
+2. Crawl stats ← روی «Server connectivity» کلیک کنید: تاریخ‌های خطا (برای پیگیری با هاست).
+3. یک ماه پس از رفع خزش: همین گزارش‌ها دوباره، برای مقایسه.

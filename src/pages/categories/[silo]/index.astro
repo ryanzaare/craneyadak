@@ -157,7 +157,7 @@ const jsonLd = {
         <h2 id="silo-products-heading" class="text-2xl font-bold text-steel-900 mb-8 border-b border-steel-200 pb-4">
           قطعات موجود در این گروه
         </h2>
-        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" role="list">
+        <ul class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4" role="list">
           {featured.map((product, index) => (
             <li><ProductCard product={product} eager={index < 4} /></li>
           ))}

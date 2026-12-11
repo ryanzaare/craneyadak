@@ -28,7 +28,7 @@ export interface Props {
   showBrand?: boolean;
 }
 
-const { product, eager = false, showBrand = true, sizes = '(max-width: 640px) calc(100vw - 2rem), (max-width: 1280px) 50vw, 33vw' } = Astro.props;
+const { product, eager = false, showBrand = true, sizes = '(max-width: 767px) calc(50vw - 2.5rem), (max-width: 1279px) calc(33vw - 2rem), 20vw' } = Astro.props;
 
 const price = computePrice(product);
 const image = product.images[0] ?? null;
@@ -40,7 +40,11 @@ const inquiryHref = price.payable ? null : whatsappInquiryHref(contact.whatsappH
 const basket = { 'data-basket-name': product.name, 'data-basket-sku': product.sku ?? '' };
 // ⚠️ تصویر کارت با quality ۵۶ (۲۰ آذر ۱۴۰۵، اندازه‌گیری‌شده): عکس استودیویی پرجزئیات L6B در ۶۰۰w با کیفیت ۷۲ حدود ۶۷KB
 // بود و عکس کارت اول، LCP موبایل صفحه‌ی دسته است (۲٫۶s، امتیاز ۰٫۹۷ < ۰٫۹۹). کارت کوچک است؛ گالری محصول ۷۲ می‌ماند.
-// sizes موبایل calc(100vw - 2rem) نه 100vw: کارت با حاشیه‌ی صفحه ۳۸۰px است؛ 100vw مرورگر را به ۹۰۰w می‌فرستاد.
+// ⚠️ کارت فشرده (کارفرما ۲۰ آذر ۱۴۰۵: «کارت‌ها خیلی بزرگ‌اند»). اندازه‌گیری: در ۱۳۶۶px کارت ۳۱۷×۵۸۵ بود، یعنی ۳ کالا در
+// هر ردیف و یک‌ونیم ردیف در هر صفحه‌ی نمایش؛ موبایل یک کارت تمام‌عرض ~۶۵۰px. حالا شبکه‌ها ۲ ستون موبایل، ۳ تبلت، ۴
+// دسکتاپ‌اند و درون کارت با container query (@container) خودش را با پهنای *کارت* تنظیم می‌کند، نه صفحه: دکمه‌ها زیر
+// ۱۵rem روی هم می‌آیند و فاصله‌ها کم می‌شود. sizes همین ستون‌ها را منهای حاشیه‌ی صفحه و padding کارت می‌گوید
+// (عرض واقعی عکس) تا srcset نسخه‌ی ۳۰۰w بگیرد: کارت‌های نزدیک دید هم lazy بار می‌شوند و با LCP رقابت می‌کنند.
 const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3 rounded-md text-sm font-bold whitespace-nowrap';
 ---
 
@@ -50,7 +54,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
       جایگزینِ بی‌عکس هم شکل کاتالوگ فنی دارد. ⚠️ بی backdrop-blur و بی scale روی عکس (قفل سرعت).
     • هاور لمسی: بالا رفتن ۲px + قاب action + سایه‌ی نرم — فقط transform/box-shadow (بی‌پرش چیدمان؛ کاهش حرکت سراسری خاموشش می‌کند).
     • پیوند کل کارت با ::before روی عنوان؛ دکمه‌های عمل relative z-10 روی آن. data-*های سبد = قرارداد §7. */}
-<article class="h-full bg-white rounded-md border border-steel-300 overflow-hidden flex flex-col relative transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
+<article class="@container h-full bg-white rounded-md border border-steel-300 overflow-hidden flex flex-col relative transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
   {/* ⚠️ قاب مربع در همه‌ی عرض‌ها (کارفرما، ۲۹ آبان ۱۴۰۵ — دو اسکرین‌شات: موبایل «محصولات مرتبط» و دسکتاپ «تازه‌ترین
       قطعات»): همه‌ی عکس‌های کاتالوگ مربع‌اند و قاب ۴:۳ آن‌ها را با دو نوار خالی وسط قاب می‌نشاند («عکس جا نمی‌شود»).
       این تصمیم ۴ آبان (۴:۳ تا کارت کوتاه بماند) را کنار می‌گذارد؛ p-2 به‌جای p-4 تا عکس قاب را پر کند. */}
@@ -66,20 +70,20 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
       <span class="absolute top-3 left-3 z-10 bg-amber-400 text-amber-950 text-xs font-bold px-2 py-1 rounded">نمونه‌ی نمایشی</span>
     )}
     {!product.isDemo && price.onSale && price.discountPercent !== null && (
-      <span class="absolute top-3 left-3 bg-rose-700 text-white text-xs font-bold px-2 py-1 rounded tabular-nums">٪{price.discountPercent} تخفیف</span>
+      <span class="absolute top-2 left-2 @[16rem]:top-3 @[16rem]:left-3 bg-rose-700 text-white text-xs font-bold px-1.5 py-0.5 @[16rem]:px-2 @[16rem]:py-1 rounded tabular-nums">٪{price.discountPercent} تخفیف</span>
     )}
     {showBrand && product.brandNameFa && (
-      <span class="absolute top-3 right-3 bg-white border border-steel-200 text-xs font-bold px-2 py-1 rounded text-steel-700">{product.brandNameFa}</span>
+      <span class="absolute top-2 right-2 @[16rem]:top-3 @[16rem]:right-3 bg-white border border-steel-200 text-xs font-bold px-1.5 py-0.5 @[16rem]:px-2 @[16rem]:py-1 rounded text-steel-700">{product.brandNameFa}</span>
     )}
   </div>
 
-  <div class="p-4 flex flex-col grow gap-2">
+  <div class="p-3 @[16rem]:p-4 flex flex-col grow gap-1.5 @[16rem]:gap-2">
     <div class="flex items-center justify-between gap-2">
       {product.sku ? <p class="text-sm font-bold text-steel-900 font-mono truncate" dir="ltr">{product.sku}</p> : <span />}
       <AuthenticityBadge authenticity={product.authenticity} />
     </div>
 
-    <h3 class="font-bold text-steel-900 leading-7 line-clamp-2">
+    <h3 class="text-sm @[16rem]:text-base font-bold text-steel-900 leading-6 @[16rem]:leading-7 line-clamp-2">
       <a href={href} class="hover:text-accent-ink before:absolute before:inset-0 rounded">{product.name}</a>
     </h3>
 
@@ -95,7 +99,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
     {/* ⚠️ دو ردیف ثابت (کارفرما، ۳۰ آبان ۱۴۰۵ — دو کارت کنار هم، دو چیدمان): پیش‌تر وضعیت/قیمت و دکمه‌ها در یک
         flex-wrap بودند؛ «+ استعلام» کوتاه در یک خط جا می‌شد و «✓ در سبد استعلام» بلند به خط دوم می‌رفت — هر کارت شکل
         خودش را می‌گرفت. حالا ردیف ۱ همیشه وضعیت و قیمت، ردیف ۲ همیشه دکمه‌ها در شبکه‌ی هم‌عرض. */}
-    <div class="mt-auto pt-3 border-t border-steel-200 space-y-3">
+    <div class="mt-auto pt-2 @[16rem]:pt-3 border-t border-steel-200 space-y-2 @[16rem]:space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 min-h-8">
         <StockPill status={product.stockStatus} />
         <PriceTag price={price} />
@@ -106,7 +110,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
           <span data-basket-label>+ سبد</span>
         </button>
       ) : (
-        <div class:list={['grid gap-2', inquiryHref ? 'grid-cols-2' : 'grid-cols-1']}>
+        <div class:list={['grid gap-2', inquiryHref ? 'grid-cols-1 @[15rem]:grid-cols-2' : 'grid-cols-1']}>
           {inquiryHref && (
             <a href={inquiryHref} target="_blank" rel="noopener noreferrer" class={`${btn} bg-action text-white hover:bg-accent-strong`} aria-label={`استعلام قیمت ${product.name} در واتساپ`}>واتساپ</a>
           )}

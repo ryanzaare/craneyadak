@@ -211,7 +211,7 @@ const noindexBrand = !brandReadiness({
       </div>
 
       {products.length > 0 ? (
-        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" role="list">
+        <ul class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4" role="list">
           {products.map((product, index) => (
             <li><ProductCard product={product} eager={index < 4} showBrand={false} /></li>
           ))}

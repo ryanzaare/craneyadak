@@ -56,11 +56,6 @@ const contact = await getContact();
 const siteOptions = await getSiteOptions();
 const faqs = await getFaqs();
 const storefront = await getStorefront();
-// یک ویترین، بی‌تکرار: تخفیف‌دار → موجود → تازه، تا ۴ قلم (با یک کالا، سه ویترین قبلی سه بار همان کارت بودند).
-const featured = [...new Map([...storefront.onSale, ...storefront.inStock, ...storefront.latest].map((p) => [p.slug, p])).values()].slice(0, 4);
-// ⚠️ عنوان نسخه‌ی پیشین («موجود در انبار — ارسال سریع»، کارفرما ۴ آبان ۱۴۰۵) فقط وقتی *همه‌ی* کارت‌ها واقعاً موجودند —
-// فهرست تازه‌ترین‌ها را هم دارد؛ با کالای ناموجود/استعلامی همان عنوان ادعای نادرست موجودی می‌شد (قاعده‌ی ۲).
-const featuredTitle = featured.slice(0, 3).every((p) => p.stockStatus === 'in_stock') ? 'موجود در انبار — ارسال سریع' : 'تازه‌ترین قطعات افزوده‌شده';
 const presence = await getCatalogPresence();
 
 /* ════ دو بخش تازه‌ی ویترین (۲۰ آذر ۱۴۰۵، کارفرما: «حالا که محصولات بیشتر می‌شوند، چه بخش‌هایی در صفحه‌ی اصلی؟») ════
@@ -70,11 +65,31 @@ const presence = await getCatalogPresence();
       ⚠️ برچسب‌های مشخصات بین صفحه‌ها یکسان نیست («کلیدهای حرکت» در L6B/L8B، «تعداد نقاط فرمان» در L10/L12)؛ برای
       همین هر ستون فهرستی از برچسب‌های هم‌معنا دارد و نبود مقدار «—» است، نه حدس. با ≥۲ ست نمایش داده می‌شود.
    ⚠️ سرعت: هر دو پایین‌تر از تای اول‌اند؛ کارت‌ها lazy و جدول بی‌تصویر (صفحه‌ی اصلی روی مرز ۰٫۹۹ است، O23). */
-const featuredSlugs = new Set(featured.slice(0, 3).map((p) => p.slug));
-const popular = storefront.popular.filter((p) => !featuredSlugs.has(p.slug)).slice(0, 4);
+const allProducts = await getAllProducts();
+/* ════ قفسه‌های دسته (۲۰ آذر ۱۴۰۵) ════
+   کارفرما: «صفحه‌ی اصلی نشان نمی‌دهد فروشگاهیم؛ فقط یک ردیف ۳ کالایی». پیشنهاد او (تخفیف‌دار/تازه‌ها/ویژه) سنجیده شد و
+   رد شد: با ۱۰ کالا، بی تخفیف و بی قیمت پرداخت‌پذیر، سه قفسه همان ۱۰ کارت را تکرار می‌کرد — ویترین تکراری بدتر از
+   ویترین کوچک است. فروشگاه‌ها با *قفسه‌ی دسته* (الگوی دیجی‌کالا) نشان می‌دهند چه دارند؛ هر کالا فقط یک بار.
+   ⚠️ هر کالا به *خاص‌ترین* دسته‌اش می‌رود (دسته‌ای با کمترین کالا): فرستنده‌ها هم در remote-control و هم در
+   remote-transmitter‌اند؛ بی این قاعده قفسه‌ی اول همه‌ی ۱۰ کالا را می‌بلعید. قفسه با ≥۳ کالا؛ ترتیب: پرکالاتر اول.
+   قفسه‌ی «پیشنهاد» (تخفیف‌دار/موجودِ قیمت‌دار) فقط وقتی کالای پرداخت‌پذیر هست بالای قفسه‌ها می‌آید. */
+const catSize = new Map<string, number>();
+for (const p of allProducts) for (const c of p.categorySlugs) catSize.set(c, (catSize.get(c) ?? 0) + 1);
+const byCat = new Map<string, CraneProduct[]>();
+for (const p of allProducts) {
+  const home = [...p.categorySlugs].sort((a, b) => (catSize.get(a) ?? 0) - (catSize.get(b) ?? 0))[0];
+  if (home) byCat.set(home, [...(byCat.get(home) ?? []), p]);
+}
+const shelves = [...byCat.entries()]
+  .map(([slug, items]) => ({ cat: ALL_CATEGORIES.find((c) => c.slug === slug), items }))
+  .filter((s): s is { cat: (typeof ALL_CATEGORIES)[number]; items: CraneProduct[] } => !!s.cat && s.items.length >= 3)
+  .sort((a, b) => b.items.length - a.items.length)
+  .slice(0, 4);
+const deals = [...storefront.onSale, ...storefront.inStock].slice(0, 4);
+const popular = storefront.popular.slice(0, 4);
 const remoteCat = ALL_CATEGORIES.find((c) => c.slug === 'remote-control');
 const specOf = (p: CraneProduct, labels: string[]) => labels.map((l) => p.technicalSpecs.find((s) => s.label.trim() === l)?.value.trim()).find(Boolean) ?? '—';
-const remoteSets = (await getAllProducts())
+const remoteSets = allProducts
   .filter((p) => p.categorySlugs.includes('remote-control') && /^ست کامل/.test(specOf(p, ['نوع'])))
   .sort((a, b) => (a.sku ?? a.name).localeCompare(b.sku ?? b.name, 'en', { numeric: true }));
 // ⚠️ فقط دسته‌های دارای کالا (ممیزی ۶ آذر ۱۴۰۵، پذیرفته): ۴ چیپ از ۵ به صفحه‌ی خالی می‌رفت و اعتماد خریدار در
@@ -350,76 +365,8 @@ const jsonLd = {
     </div>
   </section>
 
-  {/* ════════════════════ ۳) کالاهای واقعی ════════════════════
-      شبکه‌ی ProductCard (کارفرما، ۳ آبان ۱۴۰۵ — جای ردیف باریک). با کمتر از ۳ کالا، کارت همراه «هنوز در فهرست آنلاین
-      نیست؟» ردیف را کامل می‌کند — مسیر واقعی (واتساپ پلاک / فهرست چندقلمی)، نه کارت کالای ساختگی. بی‌کالا = بی‌بخش. */}
-  {featured.length > 0 && (
-    <section class="bg-white px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="featured-heading">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
-          <h2 id="featured-heading" class="text-xl md:text-2xl font-bold text-steel-900">{featuredTitle}</h2>
-          <a href="/products/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه‌ی قطعات ←</a>
-        </div>
-        {/* موبایل: یک ردیف افقی قابل‌کشیدن (الگوی دیجی‌کالا، کارفرما ۲ آذر ۱۴۰۵) — سه کارت تمام‌عرض پشت هم ۱۹۶۹px بود.
-            ⚠️ بی eager: این بخش در هیچ عرضی بالای تا نیست و تصویر eager با فونت (عنصر LCP متنی) پهنای باند هم‌زمان
-            می‌گرفت — Lighthouse موبایل ۰٫۹۸ شد (۲ آذر ۱۴۰۵). */}
-        <ul class="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 no-scrollbar" role="list">
-          {featured.slice(0, 3).map((product) => <li class="w-[78vw] max-w-80 sm:w-auto sm:max-w-none shrink-0 snap-start"><ProductCard product={product} sizes="(max-width: 639px) 78vw, (max-width: 1023px) 50vw, 33vw" /></li>)}
-          {featured.length < 3 && (
-            <li class:list={["bg-steel-50 border border-steel-300 border-s-4 border-s-action rounded-md p-6 flex flex-col gap-5 self-start", featured.length === 1 && "lg:col-span-2"]}>
-              {/* ⚠️ self-start، نه کشیدن تا قد کارت محصول با justify-between (کارفرما، ۴ آبان ۱۴۰۵): همان ~۱۴۰px حفره را می‌ساخت.
-                  دکمه‌ها با فاصله‌ی طبیعی زیر گروه‌ها می‌نشینند. */}
-              <div>
-                <h3 class="text-xl font-bold text-steel-900 leading-8">قطعه مورد نظر شما هنوز در فهرست آنلاین نیست؟</h3>
-                <p class="mt-2 text-sm text-steel-700 leading-7">
-                  فهرست آنلاین در حال تکمیل است؛ تامین ما هر {fa(SILOS.length)} گروه فنی جرثقیل سقفی را پوشش می‌دهد. کد فنی یا عکس
-                  پلاک را بفرستید تا قطعه‌ی سازگار شناسایی و پیش‌فاکتور صادر شود.
-                </p>
-                {/* محتوای میانی (کارفرما، ۴ آبان ۱۴۰۵): justify-between یک حفره‌ی ~۳۰۰px سفید وسط کارت می‌ساخت. چهار مرحله‌ی
-                    واقعی استعلام سفارشی — همان ادعاهای تأییدشده‌ی صفحه (سازگاری پیش از پیش‌فاکتور، پیش‌فاکتور رسمی). */}
-                <ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 bg-white border border-steel-200 rounded p-3.5 text-sm text-steel-800" role="list">
-                  {['شناسایی از روی عکس پلاک', 'بررسی سازگاری فنی', 'صدور پیش‌فاکتور رسمی', 'تامین قطعات توقف تولید'].map((t, i) => (
-                    <li class="flex items-center gap-2">
-                      <span class="font-mono text-xs font-black text-white bg-steel-900 rounded px-1.5 py-0.5 tabular-nums" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                      <span class="font-bold">{t}</span>
-                    </li>
-                  ))}
-                </ul>
-                {/* ⚠️ چک‌لیست به‌تنهایی کافی نبود: کارت همراه هم‌قد کارت محصول کشیده می‌شود و در ۱۲۸۰px هنوز ~۲۳۰px خالی می‌ماند
-                    (اسکرین‌شات a326586). ۷ گروه فنی به‌صورت پیوند فشرده — همان ادعای «پوشش هر ۷ گروه» قابل‌کلیک. */}
-                <p class="mt-4 mb-2 text-xs font-bold text-steel-600">گروه‌های فنی تحت پوشش</p>
-                <ul class="flex flex-wrap gap-1.5" role="list">
-                  {SILOS.map((silo) => (
-                    <li><a href={siloPath(silo)} class="inline-flex items-center min-h-8 px-2.5 rounded border border-steel-300 bg-white text-xs font-bold text-steel-800 hover:border-action hover:text-accent-ink">{silo.name}</a></li>
-                  ))}
-                </ul>
-              </div>
-              <div class="grid gap-2">
-                {waPlate && <a href={waPlate} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-11 px-4 rounded-md bg-whatsapp text-steel-950 text-sm font-bold hover:bg-whatsapp-strong">ارسال عکس پلاک در واتساپ</a>}
-                {mobile && <a href={mobile.href} class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">تماس مستقیم با پشتیبانی <span class="tabular-nums" dir="ltr">{mobile.display}</span></a>}
-                <a href="#bulk-parts" class="inline-flex items-center justify-center min-h-11 px-4 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">ثبت فهرست چندقلمی</a>
-              </div>
-            </li>
-          )}
-        </ul>
-      </div>
-    </section>
-  )}
-
-  {popular.length >= 3 && (
-    <section class="bg-white px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="popular-heading">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
-          <h2 id="popular-heading" class="text-xl md:text-2xl font-bold text-steel-900">پربازدیدترین قطعات</h2>
-          <a href="/products/?sort=popular" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه به ترتیب بازدید ←</a>
-        </div>
-        <ul class="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:grid-cols-2 lg:grid-cols-4 gap-4 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 no-scrollbar" role="list">
-          {popular.map((product) => <li class="w-[78vw] max-w-80 sm:w-auto sm:max-w-none shrink-0 snap-start"><ProductCard product={product} sizes="(max-width: 639px) 78vw, (max-width: 1023px) 50vw, 25vw" /></li>)}
-        </ul>
-      </div>
-    </section>
-  )}
-
+  {/* ⚠️ جدول مقایسه پیش از قفسه‌ها (۲۰ آذر ۱۴۰۵، اندازه‌گیری‌شده): متن خالص است و قفسه‌ها را در موبایل از ~۱۵۰۰px به
+      بیرون از حاشیه‌ی بارگذاری lazy کروم (~۱۲۵۰px زیر دید) می‌برد؛ وگرنه ۱۰ عکس کارت با LCP هیرو رقابت می‌کردند. */}
   {remoteCat && remoteSets.length >= 2 && (
     <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="remotes-heading">
       <div class="max-w-7xl mx-auto">
@@ -459,6 +406,34 @@ const jsonLd = {
       </div>
     </section>
   )}
+
+  {/* ════════════════════ ۳) کالاهای واقعی ════════════════════
+      ⚠️ تا ۲۰ آذر ۱۴۰۵ این‌جا یک ردیف ۳ کالایی بود با کارت همراه «قطعه‌ی شما نیست؟» برای کاتالوگ زیر ۳ کالا. با ۱۰ کالا
+      جایش را قفسه‌های دسته گرفت؛ مسیر «عکس پلاک / فهرست چندقلمی» در هیرو هست. */}
+  {/* ════ قفسه‌ها: پیشنهاد (فقط با کالای پرداخت‌پذیر) → دسته‌ها → پربازدیدترین ════
+      کارت‌ها lazy‌اند (هیچ قفسه‌ای بالای تای اول نیست؛ LCP صفحه‌ی اصلی متن هیرو است). ⚠️ اما Chrome تصویر lazy را از ~۱۲۵۰px
+      پیش از رسیدن بار می‌کند و قفسه‌ی اول در موبایل همان‌جاست: ۶ عکس با فونت و HTML هم‌زمان می‌آمد و LCP متن هیرو ۲٫۰ ←
+      ۲٫۳ ثانیه شد (۰٫۹۸). sizes دقیق (عرض عکس = عرض کارت منهای padding) نسخه‌ی ۳۰۰w را می‌گیرد. content-visibility آزموده
+      شد و جلوی این بار را نگرفت. موبایل: ردیف افقی کشیدنی با دو
+      کارت و نیم در دید (الگوی دیجی‌کالا) تا معلوم باشد ادامه دارد؛ از sm شبکه‌ی ۳ و از lg ۴ ستونه. */}
+  {[
+    ...(deals.length > 0 ? [{ id: 'deals', title: storefront.onSale.length > 0 ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/?stock=in', more: 'همه‌ی کالاهای موجود ←', items: deals }] : []),
+    ...shelves.map((sh) => ({ id: sh.cat.slug, title: sh.cat.name, href: categoryPath(sh.cat), more: `همه‌ی ${sh.cat.name} ←`, items: sh.items.slice(0, 8) })),
+    ...(popular.length >= 3 ? [{ id: 'popular', title: 'پربازدیدترین قطعات', href: '/products/?sort=popular', more: 'همه به ترتیب بازدید ←', items: popular }] : []),
+  ].map((shelf, n) => (
+    <section class:list={['px-4 py-7 md:py-9 border-b border-steel-300', n % 2 ? 'bg-steel-50' : 'bg-white']} aria-labelledby={`shelf-${shelf.id}`}>
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
+          <h2 id={`shelf-${shelf.id}`} class="text-xl md:text-2xl font-bold text-steel-900">{shelf.title}</h2>
+          <a href={shelf.href} class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">{shelf.more}</a>
+        </div>
+        <ul class="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 no-scrollbar" role="list">
+          {shelf.items.map((product) => <li class="w-[42vw] max-w-56 sm:w-auto sm:max-w-none shrink-0 snap-start"><ProductCard product={product} sizes="(max-width: 639px) calc(42vw - 1rem), (max-width: 1023px) 33vw, 25vw" /></li>)}
+        </ul>
+      </div>
+    </section>
+  ))}
+
 
   <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="silos-heading">
     <div class="max-w-7xl mx-auto">

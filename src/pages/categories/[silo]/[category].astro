@@ -265,7 +265,7 @@ const contact = await getContact();
           </div>
 
           {/* نمای کارت — با جابه‌جایی نما. ⚠️ hidden تا اسکریپت؛ تصویرهای lazy داخل display:none بار نمی‌شوند. */}
-          <ul data-cat-view="grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" role="list">
+          <ul data-cat-view="grid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4" role="list">
             {/* ⚠️ اولین کارت eager (۲۰ آذر ۱۴۰۵): با افزوده‌شدن L6B عکس کارت اول عنصر LCP موبایل شد و چون lazy بود،
                 LCP به ۳٫۷ ثانیه و امتیاز به ۰٫۹۸ رسید — همه‌ی deployها از ۱۸ آذر در Lighthouse ماندند. */}
             {products.map((product, i) => (
