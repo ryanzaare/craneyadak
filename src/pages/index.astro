@@ -413,9 +413,12 @@ const jsonLd = {
       شد و جلوی این بار را نگرفت. موبایل: ردیف افقی کشیدنی با دو
       کارت و نیم در دید (الگوی دیجی‌کالا) تا معلوم باشد ادامه دارد؛ از sm شبکه‌ی ۳ و از lg ۴ ستونه. */}
   {[
-    ...(deals.length > 0 ? [{ id: 'deals', title: storefront.onSale.length > 0 ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/?stock=in', more: 'همه‌ی کالاهای موجود ←', items: deals }] : []),
+    ...(deals.length > 0 ? [{ id: 'deals', title: storefront.onSale.length > 0 ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/', more: 'همه‌ی قطعات ←', items: deals }] : []),
     ...(latest.length >= 3 ? [{ id: 'latest', title: 'تازه‌ترین قطعات', href: '/products/', more: 'همه‌ی قطعات ←', items: latest }] : []),
-    ...(popular.length >= 3 ? [{ id: 'popular', title: 'پربازدیدترین قطعات', href: '/products/?sort=popular', more: 'همه به ترتیب بازدید ←', items: popular }] : []),
+    // ⚠️ پیوند قفسه‌ها بی پرس‌وجو (۲۱ آذر ۱۴۰۵): «?sort=popular» تله‌ی خزش است و check-crawl-traps deploy را رد کرد. خطا
+    // پنهان بود تا روزی که سه محصول بازدید گرفتند و این قفسه نخستین بار ساخته شد؛ «?stock=in» قفسه‌ی پیشنهاد هم با
+    // اولین قیمت همین می‌شد.
+    ...(popular.length >= 3 ? [{ id: 'popular', title: 'پربازدیدترین قطعات', href: '/products/', more: 'همه‌ی قطعات ←', items: popular }] : []),
   ].map((shelf, n) => (
     <section class:list={['px-4 py-7 md:py-9 border-b border-steel-300', n % 2 ? 'bg-steel-50' : 'bg-white']} aria-labelledby={`shelf-${shelf.id}`}>
       <div class="max-w-7xl mx-auto">
