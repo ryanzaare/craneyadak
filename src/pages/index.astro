@@ -34,6 +34,7 @@ import Layout from '../layouts/Layout.astro';
 import { getFaultGroups } from '../lib/faults';
 import AuthorityBlock from '../components/AuthorityBlock.astro';
 import ProductCard from '../components/ProductCard.astro';
+import RemoteImage from '../components/RemoteImage.astro';
 import { mobileLine } from '../components/contact-mobile';
 import { SITE } from '../data/site';
 import { TRUST_BADGES, ENAMAD } from '../data/trust';
@@ -76,6 +77,8 @@ const popular = storefront.popular.slice(0, 4);
 // قفسه‌ی عمومی «تازه‌ترین»: وقتی کالای پرداخت‌پذیر نیست (امروز هیچ قیمتی ثبت نشده)، صفحه‌ی اصلی بی هیچ کارت کالا
 // نماند — همان ضعفی که کارفرما گفت («نشان نمی‌دهد فروشگاهیم»). عنوانش دسته‌ای نیست و به /products/ می‌رود.
 const latest = deals.length === 0 ? storefront.latest.slice(0, 4) : [];
+// سه کارت بادبزنی هیرو: تازه‌ترین کالاهای عکس‌دار. کمتر از سه تا، بادبزن ساخته نمی‌شود (نه کارت خالی).
+const heroFan = [...storefront.latest, ...allProducts].filter((p, i, arr) => p.images[0] && arr.findIndex((x) => x.slug === p.slug) === i).slice(0, 3);
 const remoteCat = ALL_CATEGORIES.find((c) => c.slug === 'remote-control');
 const specOf = (p: CraneProduct, labels: string[]) => labels.map((l) => p.technicalSpecs.find((s) => s.label.trim() === l)?.value.trim()).find(Boolean) ?? '—';
 const remoteSets = allProducts
@@ -96,12 +99,12 @@ const ADVANTAGE_ICONS = [
   'M11 19a8 8 0 100-16 8 8 0 000 16z M21 21l-4.3-4.3 M11 8v6 M8 11h6',
 ];
 const GENERIC_ADVANTAGE_ICON = 'M5 13l4 4L19 7';
-/* چهار مرحله‌ی خرید سازمانی + آیکن خطی هر مرحله (استعلام، پیش‌فاکتور، فاکتور مالیاتی، ارسال). */
+/* چهار مرحله‌ی خرید سازمانی (استعلام، پیش‌فاکتور، فاکتور مالیاتی، ارسال). */
 const STEPS = [
-  ['استعلام فنی', 'کد فنی، عکس پلاک یا فهرست اقلام را بفرستید؛ سازگاری پیش از قیمت‌دهی بررسی می‌شود.', 'M11 19a8 8 0 100-16 8 8 0 000 16z M21 21l-4.3-4.3'],
-  ['پیش‌فاکتور رسمی', 'قیمت روز و وضعیت تأمین هر قلم در یک پیش‌فاکتور.', 'M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6'],
-  ['تایید و فاکتور مالیاتی', 'پس از تایید و پرداخت، فاکتور رسمی و مالیاتی در صورت درخواست صادر می‌شود.', 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6 M9 16h3'],
-  ['ارسال سریع', 'ارسال در سریع‌ترین زمان ممکن.', 'M3 8h11v9H3z M14 11h4l3 3v3h-7z M7 20a2 2 0 100-4 2 2 0 000 4z M17 20a2 2 0 100-4 2 2 0 000 4z'],
+  ['استعلام فنی', 'کد فنی، عکس پلاک یا فهرست اقلام را بفرستید؛ سازگاری پیش از قیمت‌دهی بررسی می‌شود.'],
+  ['پیش‌فاکتور رسمی', 'قیمت روز و وضعیت تأمین هر قلم در یک پیش‌فاکتور.'],
+  ['تایید و فاکتور مالیاتی', 'پس از تایید و پرداخت، فاکتور رسمی و مالیاتی در صورت درخواست صادر می‌شود.'],
+  ['ارسال سریع', 'ارسال در سریع‌ترین زمان ممکن.'],
 ];
 // اعتماد: فقط ادعای verified (trust.ts — همان قاعده‌ی JSON-LD)؛ نشان وابسته به اصالت روی صفحه‌ی اصلی معنا ندارد.
 const trust = TRUST_BADGES.filter((b) => b.verified && !b.onlyIfAuthenticity);
@@ -250,76 +253,61 @@ const jsonLd = {
 ---
 
 <Layout title={title} description={description} jsonLd={jsonLd} explore={{ skipProducts: true, skipCatalog: true }}>
-  {/* ════════════════════ ۱) هیرو — بازطراحی ۶ آذر ۱۴۰۵ ════════════════════
-      کارفرما: «هیرو از نظر ظاهر و تجربه ضعیف است؛ خیلی قدیمی به نظر می‌رسد و شلوغ است». نسخه‌ی قبل («بنتو») در یک قاب
-      ۱۲ عنصر داشت: عنوان، زیرعنوان، پاراگراف، دو دکمه، چیپ دسته‌ها، سه تعهد، جعبه‌ی واتساپ با دکمه‌ی تماس، و فرم
-      چندقلمی — و «ارسال عکس پلاک» سه بار (دکمه، جعبه‌ی واتساپ، و بخش ابزارها).
-      حالا: سطح گرافیتی پیوسته با هدر (یک بلوک تیره‌ی یکپارچه، نه قاب سفید روی سفید)، یک پیام، دو عمل:
-        • «جستجوی قطعه» — همان ورودی هدر را فوکوس می‌کند (یک جستجو در کل سایت، O32).
-        • «عکس پلاک در واتساپ» — برای کسی که کد را ندارد (پیوند مستقیم؛ نسخه‌ی کامل در قطعه‌یاب).
-      زیر آن سه عدد/تعهد واقعی (اعداد از تاکسونومی، نه حدس) و چیپ دسته‌های پرکاربرد. فرم چندقلمی به صفحه‌ی تماس رفت
-      (همان فرم که پارامتر parts را می‌خواند) و یک پیوند متنی جایش ماند؛ تماس تلفنی در نوار پایین موبایل و هدر هست.
-      ⚠️ سرعت: بی تصویر و بی انیمیشن — عنصر LCP همان متن است (صفحه‌ی اصلی روی مرز ۰٫۹۹، O23). شبکه‌ی پس‌زمینه گرادیان
-      CSS است (بی درخواست). */}
-  <section class="cy-hero bg-steel-900 text-white" aria-labelledby="hero-heading">
-    <div class="max-w-7xl mx-auto px-4 md:px-6 pt-8 pb-8 md:pt-14 md:pb-12 lg:grid lg:grid-cols-12 lg:gap-10 lg:items-center">
-      <div class="lg:col-span-7">
-        {/* شعار برند، اولین چیزی که بازدیدکننده می‌بیند (کارفرما، ۲۰ آذر ۱۴۰۵). p است نه heading: H1 صفحه عبارت هدف سئو
-            را نگه می‌دارد. جای برچسب قبلی «تامین قطعات اصل جرثقیل سقفی» را گرفت؛ هم‌اندازه‌ی متن بدنه تا از H1 نبرد. */}
-        <p class="inline-flex items-center gap-2 text-base md:text-xl font-bold text-accent mb-3">
-          <span class="w-2 h-2 rounded-full bg-accent shrink-0" aria-hidden="true"></span>{SITE.slogan}
+  {/* ════════════════════ ۱) هیرو — بازطراحی ۲۳ آذر ۱۴۰۵ ════════════════════
+      کارفرما پس از چهار ماکت (docs/backlog.md O42) حالت «مرکزی» را انتخاب کرد: تیتر و جستجو وسط، سه کارت عکس قطعه
+      بادبزنی زیرش، و اسکله‌ی گروه‌ها روی لبه‌ی پایین. نسخه‌ی ۶ آذر (دو ستون + جعبه‌ی ۲×۲ عدد) کنار رفت: کارفرما آن را
+      «بی‌روح» و «قالب ماشینی» دید.
+      ⚠️ جستجو: فرم ساده‌ی GET به /search/ است و بی جاوااسکریپت کار می‌کند. جستجوی فوری (O32) هنوز فقط به ورودی هدر
+      وصل است؛ برای همین فرم هدر در این صفحه پنهان است (Header.astro، isHome) تا دو کادر جستجو در یک صفحه‌ی اول نباشد.
+      ⚠️ چیپ‌ها «دسته‌های پرکاربرد» واقعی‌اند (popular-searches.ts)، نه «پرجستجو»: آمار جستجو نداریم (قاعده‌ی ۲).
+      ⚠️ سرعت: پس‌زمینه گرادیان است و عکس کارت‌ها lazy و کوچک (۳۰۰w)؛ عنصر LCP باید همان تیتر متنی بماند. */}
+  <section class="cy-hero text-white" aria-labelledby="hero-heading">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 pt-8 md:pt-14 text-center">
+      {/* شعار برند، اولین چیزی که بازدیدکننده می‌بیند (کارفرما، ۲۰ آذر ۱۴۰۵). p است نه heading: H1 عبارت هدف سئو را دارد. */}
+      <p class="text-sm md:text-base font-bold text-accent mb-3">{SITE.slogan}</p>
+      {/* ⚠️ عبارت هدف صفحه‌ی اصلی «قطعات یدکی جرثقیل سقفی» عیناً در H1 می‌ماند (سئو اولویت اول). */}
+      <h1 id="hero-heading">قطعات یدکی جرثقیل سقفی، با کد فنی درست</h1>
+      <p class="mt-3 mb-7 mx-auto max-w-2xl text-base md:text-xl text-steel-300 leading-8 md:leading-9">کد فنی یا عکس پلاک کافی است؛ سازگاری را پیش از پیش‌فاکتور بررسی می‌کنیم.</p>
+      <form action="/search/" method="get" role="search" class="cy-hero-search">
+        <label for="hero-search" class="sr-only">جستجوی کد فنی، مدل یا نام قطعه</label>
+        <input id="hero-search" name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="کد فنی، مدل یا نام قطعه" />
+        <button type="submit">جستجو</button>
+      </form>
+      {quickSuggestions.length > 0 && (
+        <p class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-steel-300">
+          <span>{QUICK_LINKS_LABEL}</span>
+          {quickSuggestions.map((item) => (
+            <a href={item.href} class="inline-flex items-center min-h-10 px-3.5 rounded-full border border-steel-600 font-bold text-white hover:border-accent hover:text-accent">{item.label}</a>
+          ))}
         </p>
-        <h1 id="hero-heading" class="text-3xl md:text-4xl font-black leading-[1.45] text-white [text-wrap:balance]">
-          {/* ⚠️ عبارت هدف صفحه‌ی اصلی «قطعات یدکی جرثقیل سقفی» عیناً در H1 می‌ماند (سئو اولویت اول؛ H1 قبلی هم همین را
-              داشت). نیمه‌ی دوم پیام است، نه کلیدواژه. */}
-          قطعات یدکی جرثقیل سقفی، <span class="text-accent">با کد فنی درست</span>
-        </h1>
-        <p class="mt-4 text-base md:text-xl text-steel-300 leading-8 md:leading-9 max-w-2xl">
-          کد فنی یا عکس پلاک کافی است؛ سازگاری را <strong class="font-bold text-white">پیش از پیش‌فاکتور</strong> بررسی می‌کنیم.
-        </p>
-        <div class="mt-6 flex flex-col sm:flex-row gap-3">
-          <button type="button" data-focus-search class="inline-flex items-center justify-center gap-2 min-h-14 px-6 rounded-md bg-action text-on-action text-base md:text-xl font-bold hover:bg-action-hover">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" /></svg>
-            جستجوی قطعه با کد یا نام
-          </button>
-          {waPlate ? (
-            <a href={waPlate} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 min-h-14 px-6 rounded-md border-2 border-steel-600 text-base md:text-xl font-bold text-white hover:border-white">
-              <svg class="w-6 h-6 text-whatsapp" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316zM16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" /></svg>
-              عکس پلاک در واتساپ
-            </a>
-          ) : (
-            <a href="/part-finder/" class="inline-flex items-center justify-center gap-2 min-h-14 px-6 rounded-md border-2 border-steel-600 text-base md:text-xl font-bold text-white hover:border-white">ارسال عکس پلاک</a>
-          )}
-        </div>
-        <p class="mt-4 text-sm text-steel-300">فهرست چندقلمی دارید؟ <a href="/contact/" class="font-bold text-white underline underline-offset-4 hover:text-accent">یک‌جا بفرستید، یک پیش‌فاکتور بگیرید</a></p>
-      </div>
-
-      {/* سه عدد/تعهد واقعی — اعداد از تاکسونومی (ALL_CATEGORIES، BRANDS)، تعهدها متن تأییدشده‌ی کارفرما (۳ آبان ۱۴۰۵). */}
-      <ul class="mt-8 lg:mt-0 lg:col-span-5 grid grid-cols-2 gap-px bg-steel-700 rounded-lg overflow-hidden border border-steel-700" role="list">
-        {[
-          { big: fa(ALL_CATEGORIES.length), small: 'دسته قطعه' },
-          { big: fa(BRANDS.length), small: 'برند جرثقیل و کنترل' },
-          { big: 'اصل', small: 'ضمانت تطابق با کد سفارش' },
-          { big: 'رسمی', small: 'پیش‌فاکتور و فاکتور مالیاتی' },
-        ].map((x) => (
-          <li class="bg-steel-800 p-4 md:p-5">
-            <span class="block text-2xl md:text-3xl font-black text-white tabular-nums">{x.big}</span>
-            <span class="block mt-1 text-sm text-steel-300 leading-6">{x.small}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-    {/* دسته‌های پرکاربرد — ردیف قابل‌کشیدن موبایل، از md شکستنی. */}
-    <div class="border-t border-steel-800">
-      <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex flex-nowrap md:flex-wrap items-center gap-2 text-sm overflow-x-auto md:overflow-visible whitespace-nowrap no-scrollbar">
-        <span class="text-steel-300 shrink-0">{QUICK_LINKS_LABEL}</span>
-        {quickSuggestions.map((item) => (
-          <a href={item.href} class="shrink-0 inline-flex items-center min-h-10 px-3 rounded-full border border-steel-700 text-steel-200 hover:border-steel-400 hover:text-white">{item.label}</a>
-        ))}
-        <a href="/categories/" class="shrink-0 inline-flex items-center min-h-10 px-3 font-bold text-white underline underline-offset-4 hover:text-accent">همه‌ی دسته‌ها ←</a>
-      </div>
+      )}
+      <p class="mt-4 text-sm text-steel-300">
+        کد را ندارید؟{' '}
+        <a href={waPlate ?? '/part-finder/'} {...(waPlate ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="font-bold text-white underline underline-offset-4 hover:text-accent">عکس پلاک را بفرستید</a>
+        {' '}یا{' '}
+        <a href="/contact/" class="font-bold text-white underline underline-offset-4 hover:text-accent">فهرست چندقلمی را یک‌جا بدهید</a>
+      </p>
+      {heroFan.length === 3 && (
+        <ul class="cy-fan" role="list">
+          {heroFan.map((p) => (
+            <li>
+              <a href={productPath(p)}>
+                <RemoteImage src={p.images[0]!.url} alt={p.images[0]!.altText || p.name} width={300} height={300} sizes="(max-width: 767px) 38vw, 265px" quality={50} />
+                <b>{p.name}</b>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   </section>
+
+  {/* اسکله‌ی گروه‌های فنی: میان‌بر به صفحه‌ی هر گروه. نام‌ها از تاکسونومی وردپرس. ۳۱ دسته پایین‌تر در بخش خودشان‌اند. */}
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <nav class="cy-dock" aria-label="گروه‌های قطعه">
+      {presence.all.map(({ silo }) => <a href={siloPath(silo)}>{silo.name}</a>)}
+    </nav>
+  </div>
 
   {/* ════════════════════ ۲) ۷ گروه فنی و ۳۱ دسته ════════════════════
       هر ۳۱ دسته، زیر گروه خودش، در شبکه‌ی خط مو. صفحه‌ی اصلی به تمام صفحات دسته لینک مستقیم دارد (عمق خزش ۲) و هر نام
@@ -329,10 +317,10 @@ const jsonLd = {
       سه بخش بلند جدا (قطعه‌یاب ۱۰۷۱px، یابنده‌ی خرابی ۸۹۹px، کاتالوگ در موبایل) به یک بخش با چهار کارت هم‌اندازه رفت:
       هر ابزار عنوان، توضیح یک‌خطی و دکمه‌ی خودش را دارد (خواسته‌ی ۳۰ آبان: «جای خودش، با عنوان و توضیح») — ولی چشم یک‌جا
       همه را می‌بیند. هم‌نوع‌خواری نه: متن هیچ نشانه‌ی خرابی یا مرحله‌ای از صفحه‌ی مقصد تکرار نمی‌شود. */}
-  <section class="bg-white px-4 py-10 md:py-14 border-b border-steel-300" aria-labelledby="tools-heading">
+  <section class="bg-white px-4 pt-12 pb-10 md:pt-20 md:pb-16" aria-labelledby="tools-heading">
     <div class="max-w-7xl mx-auto">
-      <h2 id="tools-heading" class="text-2xl md:text-3xl font-black text-steel-900">قطعه‌ی درست را سریع پیدا کنید</h2>
-      <p class="mt-2 mb-6 text-base md:text-xl text-steel-600 leading-8 max-w-3xl">چهار ابزار کرین یدک برای خریدار قطعه‌ی جرثقیل — از کد پلاک تا نشانه‌ی خرابی.</p>
+      <h2 id="tools-heading" class="text-2xl md:text-3xl font-black text-steel-900">کد قطعه را نمی‌دانید؟</h2>
+      <p class="mt-2 mb-6 text-base md:text-xl text-steel-600 leading-8 max-w-3xl">لازم نیست کد را بدانید. یکی از این چهار راه شما را به قطعه می‌رساند.</p>
       {/* موبایل: شبکه‌ی ۲×۲ آیکن‌دار بی توضیح (الگوی میان‌برهای دیجی‌کالا) — یک ستونِ چهار کارت ۱۲۳۳px بود و ابزار چهارم
           زیر سه اسکرول گم می‌شد. توضیح از sm به بعد. */}
       <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" role="list">
@@ -343,13 +331,13 @@ const jsonLd = {
           { href: '/catalogs/', title: 'کاتالوگ و دفترچه', body: 'PDF اصلی سازندگان، به تفکیک برند — دانلود مستقیم.', cta: 'دانلود کاتالوگ', icon: 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z' },
         ].map((t) => (
           <li>
-            <a href={t.href} class="group flex h-full flex-col gap-2 sm:gap-3 rounded-lg border-2 border-steel-200 bg-steel-50 p-4 sm:p-5 md:p-6 hover:border-action hover:bg-white transition-colors">
-              <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-md bg-action text-on-action grid place-items-center" aria-hidden="true">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={t.icon} /></svg>
-              </span>
+            {/* ۲۳ آذر ۱۴۰۵: مربع نارنجی آیکن و فلش ته پیوند برداشته شد (امضای «قالب ماشینی» که کارفرما از آن خسته بود). آیکن
+                خطی ساده ماند تا چهار کاشی موبایل (که توضیح ندارند) از هم جدا شوند. */}
+            <a href={t.href} class="group flex h-full flex-col gap-2 sm:gap-3 rounded-2xl border border-steel-200 bg-white p-4 sm:p-5 md:p-6 hover:border-steel-900 hover:bg-steel-100 transition-colors">
+              <svg class="w-8 h-8 text-accent-ink" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={t.icon} /></svg>
               <h3 class="text-base sm:text-xl font-black text-steel-900">{t.title}</h3>
               <p class="hidden sm:block text-base text-steel-700 leading-8">{t.body}</p>
-              <span class="mt-auto inline-flex items-center gap-1 text-sm sm:text-base font-bold text-accent-ink group-hover:underline">{t.cta} ←</span>
+              <span class="mt-auto text-sm sm:text-base font-bold text-accent-ink group-hover:underline underline-offset-4">{t.cta}</span>
             </a>
           </li>
         ))}
@@ -364,23 +352,23 @@ const jsonLd = {
       مقایسه‌ی صفحه‌های محصول). پیوندها با نام محصول به صفحه‌ی محصول می‌روند و «همه‌ی ریموت‌ها» به دسته.
       ⚠️ این بخش فقط برای ریموت است؛ با رسیدن دسته‌ی دوم، جایش باید بازبینی شود (backlog O53). */}
   {remoteCat && remoteSets.length >= 2 && (
-    <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="remotes-heading">
+    <section class="bg-steel-100 px-4 py-10 md:py-16" aria-labelledby="remotes-heading">
       <div class="max-w-7xl mx-auto">
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-2">
-          <h2 id="remotes-heading" class="text-xl md:text-2xl font-bold text-steel-900">کدام ست؟ کلید، برد و حفاظت، کنار هم</h2>
-          <a href={categoryPath(remoteCat)} class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه‌ی ریموت‌ها ←</a>
+          <h2 id="remotes-heading" class="text-2xl md:text-3xl font-black text-steel-900">کدام ست؟ کلید، برد و حفاظت، کنار هم</h2>
+          <a href={categoryPath(remoteCat)} class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه‌ی ریموت‌ها</a>
         </div>
         <p class="mb-4 text-sm md:text-base text-steel-700 leading-7 max-w-3xl">تعداد کلید یعنی تعداد حرکت جرثقیل؛ هر ست فرستنده و گیرنده را با هم دارد. اگر فقط دستک یا فقط گیرنده لازم است، از صفحه‌ی همان مدل بخرید.</p>
-        <div class="overflow-x-auto rounded-md border border-steel-300 bg-white">
+        <div class="overflow-x-auto rounded-2xl border border-steel-200 bg-white">
           <table class="w-full min-w-[40rem] text-sm md:text-base">
             <caption class="sr-only">ست‌های فرستنده و گیرنده‌ی موجود بر اساس کلید، برد، حفاظت و قیمت</caption>
-            <thead class="bg-steel-100 text-steel-800">
+            <thead class="bg-steel-50 text-steel-600 text-sm">
               <tr>
-                <th scope="col" class="text-start font-bold px-3 py-2.5">مدل</th>
-                <th scope="col" class="text-start font-bold px-3 py-2.5">کلیدها</th>
-                <th scope="col" class="text-start font-bold px-3 py-2.5">برد</th>
-                <th scope="col" class="text-start font-bold px-3 py-2.5">حفاظت</th>
-                <th scope="col" class="text-start font-bold px-3 py-2.5">قیمت</th>
+                <th scope="col" class="text-start font-bold px-4 py-3.5 md:px-5">مدل</th>
+                <th scope="col" class="text-start font-bold px-4 py-3.5 md:px-5">کلیدها</th>
+                <th scope="col" class="text-start font-bold px-4 py-3.5 md:px-5">برد</th>
+                <th scope="col" class="text-start font-bold px-4 py-3.5 md:px-5">حفاظت</th>
+                <th scope="col" class="text-start font-bold px-4 py-3.5 md:px-5">قیمت</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-steel-200">
@@ -388,11 +376,11 @@ const jsonLd = {
                 const pr = computePrice(p);
                 return (
                   <tr>
-                    <th scope="row" class="text-start px-3 py-2.5 font-bold"><a href={productPath(p)} class="text-accent-ink hover:underline underline-offset-4">{p.name}</a></th>
-                    <td class="px-3 py-2.5 text-steel-800">{specOf(p, ['کلیدهای حرکت', 'تعداد نقاط فرمان'])}</td>
-                    <td class="px-3 py-2.5 text-steel-800 whitespace-nowrap">{specOf(p, ['برد موثر'])}</td>
-                    <td class="px-3 py-2.5 text-steel-800 whitespace-nowrap">{specOf(p, ['درجه حفاظت'])}</td>
-                    <td class="px-3 py-2.5 font-bold text-steel-900 whitespace-nowrap tabular-nums">{pr.payable && pr.effective !== null ? `${fa(pr.effective)} تومان` : 'استعلام'}</td>
+                    <th scope="row" class="text-start px-4 py-3.5 md:px-5 font-bold"><a href={productPath(p)} class="text-accent-ink hover:underline underline-offset-4">{p.name}</a></th>
+                    <td class="px-4 py-3.5 md:px-5 text-steel-800">{specOf(p, ['کلیدهای حرکت', 'تعداد نقاط فرمان'])}</td>
+                    <td class="px-4 py-3.5 md:px-5 text-steel-800 whitespace-nowrap">{specOf(p, ['برد موثر'])}</td>
+                    <td class="px-4 py-3.5 md:px-5 text-steel-800 whitespace-nowrap">{specOf(p, ['درجه حفاظت'])}</td>
+                    <td class="px-4 py-3.5 md:px-5 font-bold text-steel-900 whitespace-nowrap tabular-nums">{pr.payable && pr.effective !== null ? `${fa(pr.effective)} تومان` : 'استعلام'}</td>
                   </tr>
                 );
               })}
@@ -413,17 +401,17 @@ const jsonLd = {
       شد و جلوی این بار را نگرفت. موبایل: ردیف افقی کشیدنی با دو
       کارت و نیم در دید (الگوی دیجی‌کالا) تا معلوم باشد ادامه دارد؛ از sm شبکه‌ی ۳ و از lg ۴ ستونه. */}
   {[
-    ...(deals.length > 0 ? [{ id: 'deals', title: storefront.onSale.length > 0 ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/', more: 'همه‌ی قطعات ←', items: deals }] : []),
-    ...(latest.length >= 3 ? [{ id: 'latest', title: 'تازه‌ترین قطعات', href: '/products/', more: 'همه‌ی قطعات ←', items: latest }] : []),
+    ...(deals.length > 0 ? [{ id: 'deals', title: storefront.onSale.length > 0 ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/', more: 'همه‌ی قطعات', items: deals }] : []),
+    ...(latest.length >= 3 ? [{ id: 'latest', title: 'تازه‌ترین قطعات', href: '/products/', more: 'همه‌ی قطعات', items: latest }] : []),
     // ⚠️ پیوند قفسه‌ها بی پرس‌وجو (۲۱ آذر ۱۴۰۵): «?sort=popular» تله‌ی خزش است و check-crawl-traps deploy را رد کرد. خطا
     // پنهان بود تا روزی که سه محصول بازدید گرفتند و این قفسه نخستین بار ساخته شد؛ «?stock=in» قفسه‌ی پیشنهاد هم با
     // اولین قیمت همین می‌شد.
-    ...(popular.length >= 3 ? [{ id: 'popular', title: 'پربازدیدترین قطعات', href: '/products/', more: 'همه‌ی قطعات ←', items: popular }] : []),
+    ...(popular.length >= 3 ? [{ id: 'popular', title: 'پربازدیدترین قطعات', href: '/products/', more: 'همه‌ی قطعات', items: popular }] : []),
   ].map((shelf, n) => (
-    <section class:list={['px-4 py-7 md:py-9 border-b border-steel-300', n % 2 ? 'bg-steel-50' : 'bg-white']} aria-labelledby={`shelf-${shelf.id}`}>
+    <section class:list={['px-4 py-10 md:py-16', n % 2 ? 'bg-steel-100' : 'bg-white']} aria-labelledby={`shelf-${shelf.id}`}>
       <div class="max-w-7xl mx-auto">
         <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
-          <h2 id={`shelf-${shelf.id}`} class="text-xl md:text-2xl font-bold text-steel-900">{shelf.title}</h2>
+          <h2 id={`shelf-${shelf.id}`} class="text-2xl md:text-3xl font-black text-steel-900">{shelf.title}</h2>
           <a href={shelf.href} class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">{shelf.more}</a>
         </div>
         <ul class="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 no-scrollbar" role="list">
@@ -434,14 +422,14 @@ const jsonLd = {
   ))}
 
 
-  <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="silos-heading">
+  <section class="bg-steel-100 px-4 py-10 md:py-16" aria-labelledby="silos-heading">
     <div class="max-w-7xl mx-auto">
       <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
         <div>
-          <h2 id="silos-heading" class="text-xl md:text-2xl font-bold text-steel-900">دسته‌بندی قطعات جرثقیل سقفی</h2>
+          <h2 id="silos-heading" class="text-2xl md:text-3xl font-black text-steel-900">دسته‌بندی قطعات جرثقیل سقفی</h2>
           <p class="mt-1 text-sm text-steel-600 leading-7">{fa(ALL_CATEGORIES.length)} دسته قطعه در {fa(SILOS.length)} گروه فنی — از روی گروه پیش بروید یا مستقیم کد فنی را جستجو کنید.</p>
         </div>
-        <a href="/categories/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">فهرست کامل ←</a>
+        <a href="/categories/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">فهرست کامل</a>
       </div>
       <ul class={hairlineGrid(presence.all.length)} role="list">
         {presence.all.map(({ silo, categories }, i) => (
@@ -477,18 +465,14 @@ const jsonLd = {
   {/* ════════════════════ ۵) مزیت‌های تامین (وردپرس) ════════════════════
       «ماتریس مشخصات»: هر مزیت یک خانه با ریل ۴px و شماره‌ی مونو — متن از پنل، شکل از طراحی. */}
   {advantages.length > 0 && (
-    <section class="bg-steel-50 px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="advantages-heading">
+    <section class="bg-steel-100 px-4 py-10 md:py-16" aria-labelledby="advantages-heading">
       <div class="max-w-7xl mx-auto">
-        <h2 id="advantages-heading" class="text-xl md:text-2xl font-bold text-steel-900 mb-4">چرا کرین یدک — مزیت‌های تامین</h2>
+        <h2 id="advantages-heading" class="text-2xl md:text-3xl font-black text-steel-900 mb-6">چرا کرین یدک — مزیت‌های تامین</h2>
         <ul class={hairlineGrid(advantages.length)} role="list">
           {advantages.map((item, i) => (
-            <li class={`${hairlineCell(i, advantages.length)} border-s-4 border-s-action p-4 md:p-5`}>
-              <span class="flex items-center justify-between mb-2" aria-hidden="true">
-                <span class="w-10 h-10 rounded bg-steel-100 border border-steel-200 grid place-items-center">
-                  <svg class="w-6 h-6 text-action" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={ADVANTAGE_ICONS[i] ?? GENERIC_ADVANTAGE_ICON} /></svg>
-                </span>
-                <span class="font-mono text-xs text-steel-600 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-              </span>
+            {/* ۲۳ آذر ۱۴۰۵: ریل نارنجی و شماره‌ی مونو «۰۱…» برداشته شد؛ مزیت‌ها ترتیبی نیستند که شماره بخواهند. */}
+            <li class={`${hairlineCell(i, advantages.length)} p-5 md:p-6`}>
+              <svg class="w-7 h-7 mb-3 text-accent-ink" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={ADVANTAGE_ICONS[i] ?? GENERIC_ADVANTAGE_ICON} /></svg>
               <h3 class="font-bold text-steel-900 leading-7">{item.title}</h3>
               <p class="mt-1 text-sm text-steel-700 leading-7">{item.body}</p>
             </li>
@@ -501,19 +485,19 @@ const jsonLd = {
   {/* ════════════════════ ۶) برندها ════════════════════
       سه کلاس (سازنده‌ی بدنه / سیستم کنترل / تجهیزات برقی)، هر کدام یک شبکه‌ی خط مو.
       ⚠️ لوگوی جعلی کشیده نمی‌شود (علامت تجاری — توضیح کامل در تاریخچه‌ی همین فایل): پلاک تایپوگرافیک نام لاتین. */}
-  <section class="bg-white px-4 py-8 md:py-10 border-b border-steel-300" aria-labelledby="brands-heading">
+  <section class="bg-white px-4 py-10 md:py-16" aria-labelledby="brands-heading">
     <div class="max-w-7xl mx-auto">
       <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
         <div>
-          <h2 id="brands-heading" class="text-xl md:text-2xl font-bold text-steel-900">برندهای تحت پوشش</h2>
+          <h2 id="brands-heading" class="text-2xl md:text-3xl font-black text-steel-900">برندهای تحت پوشش</h2>
           <p class="mt-1 text-sm text-steel-600 leading-7">روی یک جرثقیل معمولاً بدنه، سیستم کنترل و تجهیزات برقی از سه سازنده‌ی متفاوت‌اند.</p>
         </div>
-        <a href="/brands/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه برندها ←</a>
+        <a href="/brands/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4">همه‌ی برندها</a>
       </div>
       {/* یک شبکه‌ی فشرده به‌جای سه گروه با عنوان (کارفرما، ۲ آذر ۱۴۰۵ — بخش ۹۲۱px). نوع برند زیر نام هر کاشی هست. */}
       <ul class="cy-brand-tile flex sm:grid overflow-x-auto sm:overflow-visible snap-x sm:grid-cols-3 lg:grid-cols-6 gap-3 -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 no-scrollbar" role="list">
         {(['oem', 'control', 'electrical'] as const).flatMap((c) => brandsByClass(c)).map((brand) => (
-          <li class="w-40 sm:w-auto shrink-0 snap-start bg-white border border-steel-200 rounded-md overflow-hidden">
+          <li class="w-40 sm:w-auto shrink-0 snap-start bg-white border border-steel-200 rounded-2xl overflow-hidden">
             <a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}>
               <span><b dir="ltr">{brand.logoText}</b><i>{brand.country}</i></span>
               <span>{brand.nameFa}</span>
@@ -529,31 +513,27 @@ const jsonLd = {
       ⚠️ بدون زمان یا عدد: «ارسال سریع» همان ادعای verified است؛ هیچ «۲۴ ساعته»ای ساخته نشد (قاعده‌ی ۲).
       ⚠️ کنتراست: نشان مرحله bg-action + on-action (۶٫۶:۱)؛ زیرعنوان accent روی
       steel-900 (۴٫۸:۱). ریل با border-s (منطقی = راست در RTL). */}
-  <section class="bg-steel-900 text-white px-4 py-10 md:py-12 border-y border-steel-800" aria-labelledby="process-heading">
+  {/* ۲۳ آذر ۱۴۰۵ (ماکت v4): شماره‌ی هر مرحله در دایره‌ی نارنجی با رقم فارسی — این‌جا شماره درست است چون مسیر واقعاً
+      ترتیبی است. ریل نارنجی و آیکن دوم هر کارت برداشته شد. خط ویژه یک نوار نارنجی کامل با شماره‌ی بزرگ شد: برای کسی
+      که جرثقیلش خوابیده، شماره مهم‌ترین چیز این بخش است. */}
+  <section class="cy-buy bg-steel-900 text-white px-4 py-12 md:py-20" aria-labelledby="process-heading">
     <div class="max-w-7xl mx-auto">
-      <p class="text-sm font-bold text-accent mb-1">از استعلام تا تحویل</p>
-      <h2 id="process-heading" class="text-xl md:text-2xl font-bold">فرآیند تامین و خرید سازمانی</h2>
-      <p class="mt-2 mb-5 max-w-3xl text-sm text-steel-300 leading-7">مسیری که واحد خرید سازمان شما با آن آشناست: از اولین استعلام تا رسیدن قطعه، هر مرحله مستند است — پیش‌فاکتور با اعتبار مشخص، فاکتور رسمی در صورت درخواست، و پیگیری سفارش با کد رهگیری.</p>
-      <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {STEPS.map(([step, text, icon], i) => (
-          <li class="bg-steel-800/90 border border-steel-700 border-s-4 border-s-action p-5 rounded-md">
-            <span class="flex items-center justify-between mb-3" aria-hidden="true">
-              <span class="font-mono text-sm font-black bg-action text-on-action px-2 py-0.5 rounded tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-              <svg class="w-7 h-7 text-steel-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={icon} /></svg>
-            </span>
-            <h3 class="font-bold text-white leading-7">{step}</h3>
+      <h2 id="process-heading" class="text-2xl md:text-3xl font-black">از استعلام تا تحویل</h2>
+      <p class="mt-2 mb-7 max-w-3xl text-base text-steel-300 leading-8">مسیری که واحد خرید سازمان شما با آن آشناست: از اولین استعلام تا رسیدن قطعه، هر مرحله مستند است — پیش‌فاکتور با اعتبار مشخص، فاکتور رسمی در صورت درخواست، و پیگیری سفارش با کد رهگیری.</p>
+      <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+        {STEPS.map(([step, text], i) => (
+          <li class="rounded-2xl border border-white/10 bg-white/5 p-5 md:p-6">
+            <span class="grid place-items-center w-10 h-10 mb-4 rounded-full bg-action text-on-action text-xl font-black" aria-hidden="true">{fa(i + 1)}</span>
+            <h3 class="text-xl font-bold text-white leading-8">{step}</h3>
             <p class="mt-1 text-sm text-steel-300 leading-7">{text}</p>
           </li>
         ))}
       </ol>
       {mobile && (
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border border-steel-700 rounded-md px-4 py-3">
-          <p class="text-sm text-steel-200 leading-7"><strong class="text-white">جرثقیل خط تولید از کار افتاده؟</strong> مستقیم با خط ویژه‌ی تامین تماس بگیرید.</p>
-          <a href={mobile.href} class="inline-flex items-center gap-2 min-h-11 px-4 rounded-md bg-action text-on-action text-sm font-bold hover:bg-action-hover">
-            <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
-            <span class="tabular-nums" dir="ltr">{mobile.display}</span>
-          </a>
-        </div>
+        <a href={mobile.href} class="mt-8 md:mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-3xl bg-action text-on-action px-6 py-5 md:px-8 md:py-6 hover:bg-action-hover">
+          <span class="text-xl md:text-2xl font-black leading-9">جرثقیل خط تولید از کار افتاده؟<span class="block text-sm md:text-base font-bold">مستقیم با خط ویژه‌ی تامین تماس بگیرید.</span></span>
+          <span class="text-3xl md:text-4xl font-black tabular-nums" dir="ltr">{mobile.display}</span>
+        </a>
       )}
     </div>
   </section>
@@ -561,7 +541,7 @@ const jsonLd = {
   {/* ════════════════════ ۸) یک نوار اعتماد ════════════════════
       فقط نشان‌های verified در trust.ts؛ اینماد با نماد واقعی (نسخه‌ی محلی، lazy). ⚠️ قطعه‌کد رسمی کامل اینماد
       (referrerpolicy/code) در فوتر است؛ این‌جا فقط پیوند به صفحه‌ی تأیید. */}
-  <section class="bg-white px-4 py-8 border-b border-steel-300" aria-labelledby="trust-heading">
+  <section class="bg-white px-4 py-10 md:py-14" aria-labelledby="trust-heading">
     <div class="max-w-7xl mx-auto">
       <h2 id="trust-heading" class="sr-only">تضمین‌ها</h2>
       <ul class={hairlineGrid(trust.length)} role="list">
@@ -592,7 +572,7 @@ const jsonLd = {
   {faqs.length > 0 && (
   <section class="bg-steel-50 px-4 py-8 md:py-10" aria-labelledby="faq-heading">
     <div class="max-w-4xl mx-auto">
-      <h2 id="faq-heading" class="text-xl md:text-2xl font-bold text-steel-900 mb-4">پرسش‌های متداول فنی</h2>
+      <h2 id="faq-heading" class="text-2xl md:text-3xl font-black text-steel-900 mb-6">پرسش‌های متداول فنی</h2>
       {/* فهرست خط مو (فاز ۴)؛ ظاهر در global.css (.cy-faq). فوکوس = :focus-visible سراسری. */}
       <div class="cy-faq">
         {faqs.map((faq) => (

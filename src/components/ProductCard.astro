@@ -57,7 +57,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
       جایگزینِ بی‌عکس هم شکل کاتالوگ فنی دارد. ⚠️ بی backdrop-blur و بی scale روی عکس (قفل سرعت).
     • هاور لمسی: بالا رفتن ۲px + قاب action + سایه‌ی نرم — فقط transform/box-shadow (بی‌پرش چیدمان؛ کاهش حرکت سراسری خاموشش می‌کند).
     • پیوند کل کارت با ::before روی عنوان؛ دکمه‌های عمل relative z-10 روی آن. data-*های سبد = قرارداد §7. */}
-<article class="@container h-full bg-white rounded-md border border-steel-300 overflow-hidden flex flex-col relative transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
+<article class="@container h-full bg-white rounded-2xl border border-steel-200 overflow-hidden flex flex-col relative transition-all duration-150 hover:-translate-y-0.5 hover:border-steel-400 hover:shadow-[0_26px_50px_-30px_rgba(14,23,41,0.55)]">
   {/* ⚠️ قاب مربع در همه‌ی عرض‌ها (کارفرما، ۲۹ آبان ۱۴۰۵ — دو اسکرین‌شات: موبایل «محصولات مرتبط» و دسکتاپ «تازه‌ترین
       قطعات»): همه‌ی عکس‌های کاتالوگ مربع‌اند و قاب ۴:۳ آن‌ها را با دو نوار خالی وسط قاب می‌نشاند («عکس جا نمی‌شود»).
       این تصمیم ۴ آبان (۴:۳ تا کارت کوتاه بماند) را کنار می‌گذارد؛ p-2 به‌جای p-4 تا عکس قاب را پر کند. */}
@@ -120,9 +120,11 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
       ) : (
         <div class:list={['grid gap-2', inquiryHref ? 'grid-cols-1 @[15rem]:grid-cols-2' : 'grid-cols-1']}>
           {inquiryHref && (
-            <a href={inquiryHref} target="_blank" rel="noopener noreferrer" class={`${btn} bg-action text-on-action hover:bg-action-hover`} aria-label={`استعلام قیمت ${product.name} در واتساپ`}>واتساپ</a>
+            /* ۲۳ آذر ۱۴۰۵: واتساپ سبز خودش را گرفت و «+ استعلام» سرمه‌ای پر شد. پیش‌تر واتساپ نارنجی بود و دو دکمه‌ی
+               هم‌وزن نارنجی کنار هم کارت را شلوغ می‌کرد (نقد کارفرما). نارنجی فقط برای «+ سبد» پرداخت‌پذیر ماند. */
+            <a href={inquiryHref} target="_blank" rel="noopener noreferrer" class={`${btn} bg-whatsapp text-steel-950 hover:bg-whatsapp-strong`} aria-label={`استعلام قیمت ${product.name} در واتساپ`}>واتساپ</a>
           )}
-          <button type="button" class={`${btn} ${inquiryHref ? 'border border-action text-accent-ink bg-white hover:bg-accent-soft' : 'bg-action text-on-action hover:bg-action-hover'}`}
+          <button type="button" class={`${btn} bg-steel-900 text-white hover:bg-steel-800`}
             data-quote-add={product.slug} data-quote-mode="rfq" {...basket} aria-label={`افزودن ${product.name} به سبد استعلام`}>
             <span data-basket-label class="truncate">+ استعلام</span>
           </button>

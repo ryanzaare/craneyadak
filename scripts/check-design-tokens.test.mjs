@@ -22,8 +22,9 @@ hits('متغیر gray پیش‌فرض Tailwind', 'border-color: var(--color-gray
 // orange-* پیش‌فرض Tailwind نسخه‌ی دوم همان accent است (orange-800 دقیقاً #9A3412 = accent-ink): نارنجی فقط از
 // راه توکن (§5: «نارنجی فقط برای عمل، فوکوس و حالت فعال»).
 hits('orange-* پیش‌فرض', '<a class="hover:bg-orange-800 border-orange-100 shadow-orange-500/20">', ['hover:bg-orange-800', 'border-orange-100', 'shadow-orange-500/20']);
-hits('rounded-2xl و rounded-3xl', '<div class="rounded-2xl md:rounded-3xl">', ['rounded-2xl', 'md:rounded-3xl']);
-hits('گوشه‌ی جهت‌دار', '<div class="rounded-t-3xl rounded-se-2xl">', ['rounded-t-3xl', 'rounded-se-2xl']);
+hits('rounded-2xl و rounded-3xl مجازند (۲۳ آذر ۱۴۰۵)', '<div class="rounded-2xl md:rounded-3xl rounded-t-3xl">', []);
+hits('rounded با اندازه‌ی دلخواه', '<div class="rounded-[10px] md:rounded-t-[1.25rem]">', ['rounded-[10px]', 'md:rounded-t-[1.25rem]']);
+hits('گوشه‌ی جهت‌دار xl', '<div class="rounded-t-xl rounded-se-xl">', ['rounded-t-xl', 'rounded-se-xl']);
 hits('rounded-xl (۱۲px — بیرون از قاعده‌ی ۴ و ۶–۸px)', '<div class="rounded-xl">', ['rounded-xl']);
 hits('class:list / رشته‌ی TS', "const c = ok ? 'text-gray-500' : 'text-steel-600';", ['text-gray-500']);
 // مقیاس تایپ ۱۲/۱۴/۱۶/۲۰/۲۴/۳۲/۴۰ و وزن‌های ۴۰۰/۷۰۰/۹۰۰ (docs/frontend-v2.md §5).
@@ -56,7 +57,8 @@ hits('CSS مجاز', '.a{font-weight:700} .b{font-weight: 900} .c{font-size: 0.8
 // SVG: ویژگی font-size="46" (مختصات viewBox) یک اندازه‌ی تایپ نیست.
 // @font-face فونت متغیر: «font-weight: 100 900» بازه‌ی محور است، نه وزن مصرفی.
 hits('بازه‌ی وزن در @font-face', '@font-face { font-weight: 100 900; }', []);
-hits('گوشه‌ی CSS بزرگ‌تر از ۸px', '.a{border-radius: 0.75rem} .b{border-radius:1rem} .c{border-radius: 0 0 0.75rem 0.75rem}', ['border-radius: 0.75rem', 'border-radius:1rem', 'border-radius: 0 0 0.75rem 0.75rem']);
+hits('گوشه‌ی CSS بیرون از مقیاس', '.a{border-radius: 0.75rem} .b{border-radius:1.25rem} .c{border-radius: 0 0 0.75rem 0.75rem}', ['border-radius: 0.75rem', 'border-radius:1.25rem', 'border-radius: 0 0 0.75rem 0.75rem']);
+hits('گوشه‌ی CSS ۱۶ و ۲۴px مجاز', '.a{border-radius: 1rem} .b{border-radius: 1.5rem 1.5rem 0 0} .c{border-radius: 16px}', []);
 hits('گوشه‌ی CSS مجاز', '.a{border-radius: 0.5rem} .b{border-radius: 4px} .c{border-radius: 999px} .d{border-radius: 50%} .e{border-radius: 0}', []);
 hits('ویژگی SVG', '<text font-size="46" font-weight="900">', []);
 

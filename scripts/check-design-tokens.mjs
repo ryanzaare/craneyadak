@@ -9,6 +9,9 @@
 //     (چیپ، جدول) و ۶–۸px (کارت، دکمه، ورودی) است؛ rounded-full برای قرص/آواتار مجاز است.
 //   ⚠️ rounded-xl (۱۲px) عمداً هم گرفته می‌شود، گرچه متن handover فقط 2xl/3xl را نام برده: قاعده‌ی
 //     §4b «فقط ۴ و ۶–۸px» است و نگهبانی که xl را رها کند، همان هرج‌ومرج را یک پله پایین‌تر نگه می‌دارد.
+//   ⚠️ ۲۳ آذر ۱۴۰۵ — دو پله افزوده شد: ۱۶px (rounded-2xl: کارت و پنل) و ۲۴px (rounded-3xl: نوار بزرگ). کارفرما
+//     طرح تیز ۸px را «قالب ماشینی» دید و ماکت گوشه‌نرم home-o42-v4 را تأیید کرد. مقیاس حالا ۴ / ۶–۸ / ۱۶ / ۲۴ است.
+//     rounded-xl (۱۲px) هنوز ممنوع است: پله‌ی میانی همان هرج‌ومرجی است که این نگهبان برایش ساخته شد.
 //
 // مهاجرت یک بار انجام شد؛ این نگهبان جلوی برگشت بی‌صدا را می‌گیرد. حافظه و «یادم می‌ماند» تضمین نیست.
 //
@@ -34,8 +37,8 @@ const PATTERNS = [
   // orange-* پیش‌فرض Tailwind = نسخه‌ی دوم accent (orange-800 دقیقاً #9A3412 = accent-ink). نارنجی فقط از راه
   // توکن (§5). ⚠️ رنگ‌های وضعیت (red/emerald/amber/sky) عمداً آزادند تا توکن معنایی وضعیت ساخته شود (backlog).
   new RegExp(String.raw`(?<![\w-])${VARIANTS}[a-z]+(?:-[a-z]+)*-orange-\d{2,3}(?:\/\d{1,3})?(?![\w-])`, 'g'),
-  // rounded-xl / 2xl / 3xl، با جهت اختیاری (t، se، bl …)
-  new RegExp(String.raw`(?<![\w-])${VARIANTS}rounded(?:-(?:[tlrbxyse]|tl|tr|bl|br|ss|se|es|ee))?-(?:xl|2xl|3xl)(?![\w-])`, 'g'),
+  // rounded-xl (۱۲px) و هر اندازه‌ی دلخواه rounded-[…]، با جهت اختیاری (t، se، bl …). 2xl و 3xl مجازند (بالا).
+  new RegExp(String.raw`(?<![\w-])${VARIANTS}rounded(?:-(?:[tlrbxyse]|tl|tr|bl|br|ss|se|es|ee))?-(?:xl|\[[^\]]+\])(?![\w-])`, 'g'),
   // مقیاس تایپ: ۱۲/۱۴/۱۶/۲۰/۲۴/۳۲/۴۰ = xs/sm/base/xl/2xl/3xl/4xl (۳xl و ۴xl در @theme بازتعریف شده‌اند).
   // ⚠️ text-lg و text-5xl…9xl در @theme حذف شده‌اند: کلاس باقی‌مانده هیچ CSS نمی‌سازد و *بی‌صدا* بی‌اثر
   // می‌شود — دقیقاً همان شکستی که فقط نگهبان می‌بیند، نه بازبین.
@@ -50,10 +53,10 @@ const PATTERNS = [
   // دیده می‌شود چون ترتیب کلاس‌ها آزاد است؛ واریانت یکسان (hover: با hover:) هم گرفته می‌شود.
   [/(["'`])(?:(?!\1)[^\n])*?\1/g, (str) => [...str.matchAll(/(?<![\w-])((?:[\w\[\]&>*@.-]+:)*)bg-action(?:-hover)?(?![\w-])/g)]
     .some(([, v]) => new RegExp(String.raw`(?<![\w:-])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}text-white(?![\w-])`).test(str))],
-  // گوشه‌ی CSS دستی بزرگ‌تر از ۸px (0.5rem). ≥۱۰۰px یا درصد = قرص/دایره، مجاز.
+  // گوشه‌ی CSS دستی: تا ۸px آزاد، بالاتر فقط ۱۶px و ۲۴px. ≥۱۰۰px یا درصد = قرص/دایره، مجاز.
   [/border-radius:\s*[^;}\n]+/g, (decl) => [...decl.matchAll(/([\d.]+)(rem|px)/g)].some(([, n, u]) => {
     const px = u === 'rem' ? +n * 16 : +n;
-    return px > 8 && px < 100;
+    return px > 8 && px < 100 && px !== 16 && px !== 24;
   })],
 ];
 
@@ -94,7 +97,7 @@ function main() {
     console.error(`❌ ${problems.length} توکن طراحی قدیمی در ${roots.join(', ')} (رنگ gray-*/crane-*، گوشه‌ی xl+، اندازه/وزن بیرون از مقیاس، متن سفید روی action):`);
     for (const p of problems.slice(0, 40)) console.error('   ' + p);
     if (problems.length > 40) console.error(`   … و ${problems.length - 40} مورد دیگر`);
-    console.error('   جایگزین: steel-* / accent / accent-ink؛ روی bg-action فقط text-on-action؛ گوشه: rounded (۴px) یا rounded-md/lg (۶–۸px)؛ اندازه: xs/sm/base/xl/2xl/3xl/4xl؛ وزن: normal/bold/black. docs/frontend-v2.md §5');
+    console.error('   جایگزین: steel-* / accent / accent-ink؛ روی bg-action فقط text-on-action؛ گوشه: rounded (۴px)، rounded-md/lg (۶–۸px)، rounded-2xl (۱۶px)، rounded-3xl (۲۴px)؛ اندازه: xs/sm/base/xl/2xl/3xl/4xl؛ وزن: normal/bold/black. docs/frontend-v2.md §5');
     process.exit(1);
   }
   console.log(`✅ توکن‌های طراحی یکدست — ${files} فایل، بدون رنگ/گوشه/اندازه/وزن قدیمی.`);

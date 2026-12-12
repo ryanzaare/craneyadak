@@ -77,23 +77,25 @@
      هر دو در کاربرد خودشان استاندارد WCAG AA را پاس می‌کنند.
   ------------------------------------------------------------------------- */
 
-  /* سطوح — «گرافیت سرد» (پالت الف، تصمیم کارفرما ۲۱ آذر ۱۴۰۵ از روی ماکت docs/research/mockups/home-o42.html).
-     ⚠️ تاریخچه: فولادی سرد (#171B1F…) ← «سنگی گرم» (پالت ب، ۶ آذر: #1C1917…) ← همین. سنگی گرم کنار نارنجی تیره در
-     کل صفحه قهوه‌ای خوانده می‌شد. نام توکن‌ها steel-* ماند تا ۶۰۰+ کاربرد دست نخورد.
-     کنتراست سنجیده (WCAG AA): ۵۰۰ روی سفید ۵٫۸، روی ۱۰۰ ۵٫۳، روی ۲۰۰ ۴٫۶؛ ۳۰۰ روی ۷۰۰ ۸٫۶؛ accent روی ۹۰۰ ۶٫۶، روی ۸۰۰ ۶٫۰. */
-  --color-steel-950: #0A0B0D;
-  --color-steel-900: #111315;
-  --color-steel-800: #1A1D21;
-  --color-steel-700: #30353C;
-  --color-steel-600: #4C525C;
+  /* سطوح — «سرمه‌ای» (کارفرما، ۲۳ آذر ۱۴۰۵، از روی ماکت docs/research/mockups/home-o42-v4.html).
+     ⚠️ تاریخچه: فولادی سرد (#171B1F…) ← «سنگی گرم» (۶ آذر: #1C1917…) ← «گرافیت سرد» (۲۱ آذر: #111315…، هرگز منتشر
+     نشد) ← همین. سرمه‌ای همان رنگ نوار پایین عکس‌های محصول است؛ عکس و سایت یک خانواده می‌شوند.
+     ⚠️ کامنت بالاتر می‌گوید سرمه‌ای «شرکتی-مالی» است و برای همین کنار رفت. آن استدلال دستیار بود، نه خواسته‌ی
+     کارفرما؛ کارفرما پس از دیدن چهار ماکت همین را انتخاب کرد. نام توکن‌ها steel-* ماند تا ۶۰۰+ کاربرد دست نخورد.
+     کنتراست سنجیده (WCAG AA): ۵۰۰ روی سفید ۵٫۹، روی ۱۰۰ ۵٫۴، روی ۲۰۰ ۴٫۷؛ ۳۰۰ روی ۹۰۰ ۱۲٫۱؛ accent روی ۹۰۰ ۶٫۵. */
+  --color-steel-950: #080E1B;
+  --color-steel-900: #0E1729;
+  --color-steel-800: #18243D;
+  --color-steel-700: #2A3852;
+  --color-steel-600: #4A5670;
   /* ۲۰۰/۴۰۰/۵۰۰ برای جایگزینی gray-* افزوده شدند (فاز ۰). ⚠️ steel-400 (۲٫۵:۱ روی سفید) فقط برای آیکن/جداکننده یا
-     متن روی گرافیت. */
-  --color-steel-500: #5F6672;
-  --color-steel-400: #9CA3AE;
-  --color-steel-300: #D3D7DD;
-  --color-steel-200: #E4E6EA;
-  --color-steel-100: #F4F5F7;
-  --color-steel-50:  #F9FAFB;
+     متن روی سرمه‌ای. */
+  --color-steel-500: #5B6474;
+  --color-steel-400: #9BA5B5;
+  --color-steel-300: #D0D6DF;
+  --color-steel-200: #E3E6EB;
+  --color-steel-100: #F3F5F8;
+  --color-steel-50:  #F9FAFC;
 
   /* سبز رسمی واتساپ (کارفرما، ۴ آبان ۱۴۰۵: «دقیقاً همان سبز آیکن واتساپ»). ⚠️ متن روی آن steel-950 است، نه سفید:
      سفید روی #25D366 فقط ۲:۱ است (زیر AA و گیت a11y=1 لایت‌هاوس)؛ steel-950 حدود ۹:۱. */
@@ -114,7 +116,7 @@
      hover روشن‌تر می‌شود (۷٫۸:۱)، نه تیره‌تر: متن تیره روی نارنجی تیره زیر AA می‌افتد. */
   --color-action: #F97316;
   --color-action-hover: #FB8A3C;
-  --color-on-action: #111315;
+  --color-on-action: #0E1729;
   /* hover پیوند متنی نارنجی (text-accent-ink → تیره‌تر). فقط متن؛ پس‌زمینه‌ی دکمه action-hover است. */
   --color-accent-strong: #9A3412;
 
@@ -871,14 +873,53 @@
   .cy-search-inner { height: auto; max-height: min(70vh, 40rem); }
 }
 
-/* ---- هیرو صفحه‌ی اصلی (۶ آذر ۱۴۰۵) ----
-   شبکه‌ی ۳۲px خط مو + یک هاله‌ی نارنجی کم‌رنگ از گوشه — فقط گرادیان CSS (بی درخواست، بی CLS). عمق می‌دهد بی آن‌که با
-   متن رقابت کند؛ متن همیشه روی steel-900 خالص خوانده می‌شود (هاله در گوشه‌ی دور از متن است). */
+/* ---- هیرو صفحه‌ی اصلی (۲۳ آذر ۱۴۰۵؛ ماکت docs/research/mockups/home-o42-v4.html، حالت «مرکزی» انتخاب کارفرما) ----
+   تیتر و جستجو وسط، سه کارت عکس قطعه بادبزنی زیرش، و «اسکله»‌ی گروه‌ها که روی لبه‌ی پایین هیرو می‌نشیند.
+   ⚠️ سرعت: پس‌زمینه فقط گرادیان CSS است (بی درخواست، بی filter). در ماکت عکس محو محصول بود؛ این‌جا همان حال‌وهوا
+   با دو هاله ساخته شد تا هیچ تصویری پیش از LCP متنی بار نشود.
+   ⚠️ اندازه‌ی تیتر این‌جاست، نه کلاس Tailwind: مقیاس تایپ سایت تا ۴۰px است (docs/frontend-v2.md §5) و تیتر هیرو تنها
+   استثناست. */
 .cy-hero {
   background-color: var(--color-steel-900);
   background-image:
-    radial-gradient(60rem 30rem at 0% 0%, rgb(234 88 12 / 0.14), transparent 60%),
-    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-  background-size: auto, 32px 32px, 32px 32px;
+    radial-gradient(46rem 26rem at 18% 100%, rgb(249 115 22 / 0.20), transparent 70%),
+    radial-gradient(52rem 30rem at 85% 0%, #24365C, transparent 70%);
+  padding-bottom: 5.5rem; /* جای اسکله که ۳٫۵rem بالا می‌آید */
 }
+.cy-hero h1 { font-size: clamp(2rem, 4.6vw, 4rem); font-weight: 900; line-height: 1.3; text-wrap: balance; }
+.cy-hero-search { display: flex; max-width: 47.5rem; margin-inline: auto; padding: 0.4375rem; border-radius: 1rem; background: #fff; box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.7); }
+.cy-hero-search:focus-within { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.cy-hero-search input { flex: 1; min-width: 0; height: 3.5rem; padding: 0 1rem; border: 0; background: none; font-size: 1rem; color: var(--color-steel-900); }
+.cy-hero-search input:focus { outline: none; }
+.cy-hero-search input::placeholder { color: var(--color-steel-500); }
+.cy-hero-search button { padding: 0 1.875rem; border-radius: 0.5rem; background: var(--color-action); color: var(--color-on-action); font-weight: 900; }
+.cy-hero-search button:hover { background: var(--color-action-hover); }
+/* بادبزن سه کارت: کارت وسط جلو و بزرگ‌تر، دو کارت کنار کمی چرخیده. فقط transform (بی‌پرش چیدمان). */
+.cy-fan { display: flex; justify-content: center; margin-top: 2.75rem; }
+.cy-fan a { display: block; width: 15.625rem; padding: 0.625rem 0.625rem 0.875rem; border-radius: 1rem; background: #fff; color: var(--color-steel-900); text-align: start; box-shadow: 0 30px 60px -24px #000; transition: transform 150ms; }
+.cy-fan img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 0.5rem; }
+.cy-fan b { display: block; margin: 0.625rem 0.375rem 0; font-size: 0.875rem; line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cy-fan li:nth-child(1) a { transform: rotate(5deg) translate(-26px, 18px); }
+.cy-fan li:nth-child(2) { position: relative; z-index: 1; }
+.cy-fan li:nth-child(2) a { transform: translateY(-8px) scale(1.06); }
+.cy-fan li:nth-child(3) a { transform: rotate(-5deg) translate(26px, 18px); }
+.cy-fan li:hover { position: relative; z-index: 2; }
+.cy-fan li a:hover { transform: translateY(-14px) scale(1.06); }
+/* اسکله‌ی گروه‌ها. خط‌ها با سایه‌ی ۰٫۵px هر خانه ساخته می‌شوند (دو همسایه = ۱px)، پس ردیف آخر ناقص لکه نمی‌سازد
+   (دام شبکه‌ی gap-px در hairline.ts). */
+.cy-dock { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, 1fr); margin-top: -3.5rem; border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -34px rgb(14 23 41 / 0.6), 0 0 0 1px var(--color-steel-200); }
+.cy-dock a { display: flex; align-items: center; min-height: 3.5rem; padding: 0.75rem 1rem; font-weight: 700; font-size: 0.875rem; line-height: 1.6; color: var(--color-steel-900); box-shadow: 0 0 0 0.5px var(--color-steel-200); }
+.cy-dock a:hover { background: var(--color-steel-100); color: var(--color-accent-ink); }
+@media (max-width: 767px) {
+  .cy-fan { margin-top: 2rem; }
+  .cy-fan a { width: 38vw; padding: 0.375rem 0.375rem 0.5rem; border-radius: 0.5rem; }
+  .cy-fan b { font-size: 0.75rem; margin: 0.375rem 0.125rem 0; }
+  .cy-fan li:nth-child(1) a { transform: rotate(5deg) translate(-8px, 12px); }
+  .cy-fan li:nth-child(3) a { transform: rotate(-5deg) translate(8px, 12px); }
+  .cy-hero-search input { height: 3rem; font-size: 1rem; padding: 0 0.625rem; }
+  .cy-hero-search button { padding: 0 1.125rem; }
+}
+@media (min-width: 768px) { .cy-dock { grid-template-columns: repeat(4, 1fr); } .cy-dock a { min-height: 4.25rem; padding: 1rem 1.25rem; font-size: 1rem; } }
+@media (min-width: 1024px) { .cy-dock { grid-template-columns: repeat(5, 1fr); } }
+/* هاله‌ی نارنجی گوشه‌ی بخش «از استعلام تا تحویل» — همان زبان هیرو، فقط گرادیان. */
+.cy-buy { background-image: radial-gradient(44rem 26rem at 12% 100%, rgb(249 115 22 / 0.22), transparent 70%); }

@@ -37,6 +37,9 @@ const mobile = mobileLine(await getContact());
 const wpBase = (import.meta.env.WP_GRAPHQL_URL as string | undefined)?.replace(/\/+$/, '') ?? '';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// صفحه‌ی اصلی جستجوی بزرگ خودش را در هیرو دارد (index.astro)؛ فرم هدر آن‌جا پنهان می‌شود تا دو کادر جستجو در یک
+// صفحه‌ی اول نباشد. ⚠️ ورودی در DOM می‌ماند (فقط display:none) تا اسکریپت پایین که #header-search را می‌خواهد نشکند.
+const isHome = path === '/';
 const isActive = (href: string) => path === href.replace(/\/$/, '');
 const inSection = (prefix: string) => path.startsWith(prefix);
 
@@ -108,8 +111,8 @@ const navLinks = [
         (حداقل ۱۱rem)، برچسب «خط ویژه تامین:» به خواست کارفرما حذف شد. در xl (۱۲۸۰ تا ۱۵۳۵px) شعار زیر نام برند و نام
         حساب (فقط آیکن می‌ماند) پنهان‌اند تا جستجو جا داشته باشد (اندازه‌گیری: بی‌این دو، ورودی ۶۱px بود)؛ از 2xl ظرف ۹۶rem
         است و همه دیده می‌شوند. */}
-    <div class="order-last basis-full flex items-center gap-2 xl:order-none xl:basis-0 xl:flex-1 xl:min-w-[11rem] xl:max-w-md print:hidden">
-    <form action="/search/" method="get" role="search" class="min-w-0 flex-1">
+    <div class:list={["order-last basis-full flex items-center gap-2 xl:order-none xl:basis-0 xl:flex-1 xl:min-w-[11rem] xl:max-w-md print:hidden", isHome && "max-xl:hidden"]}>
+    <form action="/search/" method="get" role="search" class:list={["min-w-0 flex-1", isHome && "hidden"]}>
       <label for="header-search" class="sr-only">جستجوی کد فنی، نام قطعه یا برند</label>
       <div class="flex items-stretch h-11 rounded-md border border-steel-700 bg-steel-800 focus-within:border-steel-400">
         <input
