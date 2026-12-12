@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ماکت صفحه‌ی اصلی — O42 نسخه‌ی ۳ (سه جهت برای انتخاب)</title>
+<!--
+  ماکت ثابت O42، نسخه‌ی ۳ (۲۲ آذر ۱۴۰۵).
+  پیشینه: نسخه‌ی ۱ بازسازی کانسپت Gemini بود و رد شد («نخواستم کپی کنی»). نسخه‌ی ۲ نقشه‌ی خطی جرثقیل بود و کارفرما
+  گفت «کاملاً بدم می‌آید». درس نسخه‌ی ۲: طرح خطی و خالی به چشم کارفرما قالب نیمه‌کاره است، نه فروشگاه. او عکس واقعی،
+  عمق و پرداخت می‌خواهد.
+  این صفحه سه «صفحه‌ی اول» متفاوت را زیر هم نشان می‌دهد تا کارفرما پیش از طراحی باقی صفحه یکی را انتخاب کند:
+    الف) تیره و عکس‌محور   ب) روشن و ویترینی   ج) قطعه‌یاب در مرکز
+  رنگ: سرمه‌ای و نارنجی همان رنگ نوار پایین عکس‌های محصول است، تا عکس و سایت یک خانواده باشند.
+  همه‌ی متن‌ها، کدها و نام‌ها از سایت زنده‌اند (قاعده‌ی ۲). عکس‌ها همان عکس‌های منتشرشده‌ی محصول‌اند.
+  ⚠️ فقط ریموت‌ها عکس دارند؛ کاشی عکس‌دار برای گروه‌های دیگر تا رسیدن عکس واقعی ساخته نمی‌شود (قاعده‌ی ۹).
+-->
+<style>
+@font-face { font-family: "Vazirmatn"; src: url("../../../public/fonts/Vazirmatn-fa-400-900.woff2") format("woff2-variations"); font-weight: 400 900; font-display: swap; }
+:root {
+  --navy: #101A2E;       /* سرمه‌ای نوار پایین عکس‌های محصول */
+  --navy-2: #1B2842;
+  --ink: #131A26;
+  --mute: #5B6474;       /* ۵٫۹:۱ روی سفید */
+  --line: #E3E6EB;
+  --mist: #F3F5F8;
+  --orange: #F97316;     /* فقط دکمه و چیز کلیک‌شدنی؛ متن رویش سرمه‌ای */
+  --orange-ink: #C2410C; /* متن نارنجی روی سفید، ۵٫۲:۱ */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Vazirmatn", Tahoma, sans-serif; color: var(--ink); background: #fff; line-height: 1.8; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+ul { list-style: none; }
+button, input, select { font: inherit; }
+.w { max-width: 1280px; margin-inline: auto; padding-inline: 32px; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+:focus-visible { outline: 3px solid var(--orange-ink); outline-offset: 3px; }
+
+/* برچسب هر گزینه — مال ماکت است، نه سایت */
+.tag { background: #FFF7D6; border-block: 1px solid #E8D98A; padding: 12px 0; font-size: 15px; }
+.tag b { font-weight: 900; font-size: 18px; margin-inline-end: 10px; }
+
+/* اجزای مشترک */
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo svg { width: 44px; height: 44px; flex: none; }
+.logo b { display: block; font-size: 22px; font-weight: 900; line-height: 1.2; }
+.logo small { display: block; font-size: 12px; line-height: 1.4; opacity: .75; }
+.bar { display: flex; align-items: center; gap: 28px; min-height: 80px; }
+.nav { display: flex; gap: 24px; font-weight: 700; font-size: 15px; margin-inline-start: 16px; }
+.nav a:hover { color: var(--orange); }
+.phone { margin-inline-start: auto; font-weight: 900; font-size: 18px; }
+.cta { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 10px; background: var(--orange); color: var(--navy); font-weight: 900; font-size: 15px; white-space: nowrap; }
+.cta:hover { background: #FB8A3C; }
+.search { display: flex; background: #fff; border-radius: 14px; padding: 7px; box-shadow: 0 18px 40px -18px rgba(8,14,28,.55); }
+.search input { flex: 1; min-width: 0; border: 0; background: none; height: 54px; padding: 0 16px; font-size: 17px; color: var(--ink); }
+.search input::placeholder { color: var(--mute); }
+.search button { border: 0; border-radius: 10px; background: var(--orange); color: var(--navy); font-weight: 900; font-size: 16px; padding: 0 28px; cursor: pointer; }
+.search button:hover { background: #FB8A3C; }
+.stock { color: #15803D; font-weight: 700; }
+
+/* ============ الف: تیره و عکس‌محور ============ */
+.a { background: var(--navy); color: #fff; position: relative; overflow: hidden; }
+.a::before { content: ""; position: absolute; inset: 0; background: radial-gradient(900px 520px at 22% 62%, rgba(249,115,22,.20), transparent 70%), radial-gradient(700px 500px at 85% 0%, #24365C, transparent 70%); }
+.a > * { position: relative; }
+.a .bar { border-bottom: 1px solid rgba(255,255,255,.10); }
+.a-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: center; padding-block: 56px 72px; }
+.a h1 { font-size: clamp(36px, 4.6vw, 64px); font-weight: 900; line-height: 1.3; text-wrap: balance; }
+.a .lead { font-size: 19px; color: #C5CCD9; margin: 14px 0 30px; max-width: 30em; }
+.a .hot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; font-size: 14px; color: #AEB7C7; }
+.a .hot a { border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 3px 14px; color: #fff; font-weight: 700; }
+.a .hot a:hover { border-color: var(--orange); color: var(--orange); }
+.a .also { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 34px; font-weight: 700; font-size: 15px; }
+.a .also a { border-bottom: 2px solid var(--orange); padding-bottom: 2px; }
+.a-shot { position: relative; justify-self: start; width: min(100%, 470px); }
+.a-shot img.big { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 22px; box-shadow: 0 40px 80px -30px #000; }
+.a-card { position: absolute; inset-inline-end: -64px; bottom: 34px; background: #fff; color: var(--ink); border-radius: 16px; padding: 16px 18px; width: 268px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); }
+.a-card b { display: block; font-size: 16px; line-height: 1.6; }
+.a-card p { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); margin: 4px 0 12px; }
+.a-card .cta { width: 100%; height: 42px; }
+
+/* ============ ب: روشن و ویترینی ============ */
+.b { background: var(--mist); padding-bottom: 40px; }
+.b .bar { color: var(--ink); }
+.b .phone { color: var(--navy); }
+.b-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.tile { background: #fff; border-radius: 24px; overflow: hidden; position: relative; }
+.b-main { grid-column: span 7; padding: 48px 44px; display: flex; flex-direction: column; justify-content: center; min-height: 440px; }
+.b h1 { font-size: clamp(32px, 3.9vw, 54px); font-weight: 900; line-height: 1.32; text-wrap: balance; color: var(--navy); }
+.b .lead { font-size: 18px; color: var(--mute); margin: 12px 0 26px; }
+.b .search { border: 2px solid var(--navy); box-shadow: none; }
+.b .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.b .chips a { background: var(--mist); border-radius: 999px; padding: 5px 16px; font-size: 14px; font-weight: 700; }
+.b .chips a:hover { background: var(--navy); color: #fff; }
+.b-photo { grid-column: span 5; min-height: 440px; color: #fff; }
+.b-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.b-photo div { position: absolute; inset: auto 0 0 0; padding: 70px 28px 24px; background: linear-gradient(transparent, rgba(8,14,28,.88)); }
+.b-photo b { display: block; font-size: 22px; font-weight: 900; line-height: 1.5; }
+.b-photo span { font-size: 15px; color: #D5DAE3; }
+.b-prod { grid-column: span 3; padding: 14px 14px 18px; display: flex; flex-direction: column; }
+.b-prod img { border-radius: 14px; aspect-ratio: 1; object-fit: cover; width: 100%; }
+.b-prod b { font-size: 15px; line-height: 1.7; margin-top: 12px; }
+.b-prod p { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); margin-top: 2px; }
+.b-prod:hover { box-shadow: 0 20px 40px -24px rgba(16,26,46,.45); }
+.b-help { grid-column: span 3; background: var(--navy); color: #fff; padding: 28px 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.b-help b { font-size: 24px; font-weight: 900; line-height: 1.5; }
+.b-help span { color: #C5CCD9; font-size: 15px; }
+
+/* ============ ج: قطعه‌یاب در مرکز ============ */
+.c-top { background: var(--navy); color: #fff; padding-bottom: 150px; position: relative; overflow: hidden; }
+.c-top::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 55%, rgba(249,115,22,.16) 55% 70%, transparent 70%), linear-gradient(115deg, transparent 74%, rgba(255,255,255,.05) 74% 82%, transparent 82%); }
+.c-top > * { position: relative; }
+.c-top .bar { border-bottom: 1px solid rgba(255,255,255,.10); }
+.c-head { text-align: center; padding-top: 56px; }
+.c-head h1 { font-size: clamp(34px, 4.4vw, 60px); font-weight: 900; line-height: 1.3; text-wrap: balance; }
+.c-head p { font-size: 19px; color: #C5CCD9; margin-top: 10px; }
+.c-find { background: #fff; border-radius: 24px; padding: 26px 28px 28px; margin-top: -112px; position: relative; box-shadow: 0 30px 70px -30px rgba(16,26,46,.55); }
+.c-tabs { display: flex; gap: 6px; background: var(--mist); border-radius: 12px; padding: 5px; width: fit-content; font-weight: 700; font-size: 15px; }
+.c-tabs span { padding: 7px 20px; border-radius: 9px; cursor: pointer; }
+.c-tabs .on { background: var(--navy); color: #fff; }
+.c-row { display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; gap: 14px; margin-top: 18px; align-items: end; }
+.c-row label { display: block; font-size: 13px; font-weight: 700; color: var(--mute); margin-bottom: 4px; }
+.c-row select, .c-row input { width: 100%; height: 56px; border: 2px solid var(--line); border-radius: 12px; padding: 0 14px; background: #fff; color: var(--ink); font-size: 16px; }
+.c-row select:hover, .c-row input:hover { border-color: var(--navy); }
+.c-row .cta { height: 56px; padding: 0 34px; font-size: 17px; border: 0; cursor: pointer; }
+.c-find > p { margin-top: 14px; font-size: 14px; color: var(--mute); }
+.c-find > p a { color: var(--orange-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.c-prods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; padding-block: 44px 64px; }
+.c-prods a { display: block; }
+.c-prods img { border-radius: 16px; border: 1px solid var(--line); aspect-ratio: 1; object-fit: cover; width: 100%; transition: transform .2s; }
+.c-prods a:hover img { transform: translateY(-4px); }
+.c-prods b { display: block; font-size: 15px; line-height: 1.7; margin-top: 12px; }
+.c-prods p { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); }
+
+.end { padding: 36px 0; text-align: center; color: var(--mute); font-size: 14px; }
+
+@media (max-width: 1080px) { .nav { display: none; } .a-card { inset-inline-end: -20px; } }
+@media (max-width: 860px) {
+  .w { padding-inline: 18px; }
+  .bar { min-height: 66px; gap: 12px; }
+  .logo small, .bar .cta { display: none; }
+  .phone { font-size: 16px; }
+  .a-grid { grid-template-columns: 1fr; gap: 36px; padding-block: 32px 48px; }
+  .a .lead { font-size: 17px; margin-bottom: 22px; }
+  .a-shot { justify-self: center; width: 100%; }
+  .a-shot img.big { aspect-ratio: 4/5; }
+  .a-card { position: static; width: auto; margin-top: -60px; margin-inline: 14px; position: relative; }
+  .search input { height: 48px; font-size: 16px; padding: 0 10px; }
+  .search button { padding: 0 18px; }
+  .b-main, .b-photo { grid-column: span 12; }
+  .b-main { padding: 30px 22px; min-height: 0; }
+  .b-photo { min-height: 380px; }
+  .b-prod, .b-help { grid-column: span 6; }
+  .b-grid { gap: 12px; }
+  .b-prod b { font-size: 14px; }
+  .b-help { padding: 20px 18px; } .b-help b { font-size: 19px; }
+  .c-top { padding-bottom: 130px; } .c-head { padding-top: 34px; }
+  .c-head p { font-size: 17px; }
+  .c-find { padding: 18px; border-radius: 18px; }
+  .c-row { grid-template-columns: 1fr; }
+  .c-prods { grid-template-columns: 1fr 1fr; gap: 14px; padding-block: 32px 44px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- لوگو یک بار تعریف می‌شود -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 100 100" fill="none"><path d="M50 5L90 28V72L50 95L10 72V28L50 5Z" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M55 25V35C62 36 67 41 67 48C67 56 61 63 53 63C46 63 41 58 40 52H32C33 63 42 71 53 71C64 71 75 62 75 48C75 36 67 27 55 25ZM45 42C45 37 49 33 54 33V42H45Z" fill="#F97316"/><circle cx="50" cy="18" r="4" fill="currentColor"/></symbol></svg>
+
+<!-- ===================== الف ===================== -->
+<p class="tag"><span class="w" style="display:block"><b>گزینه‌ی الف</b>تیره و عکس‌محور: عکس واقعی قطعه بزرگ‌ترین چیز صفحه است.</span></p>
+<section class="a">
+  <header class="w bar">
+    <a class="logo" href="#"><svg><use href="#mark"/></svg><span><b>کرین یدک</b><small>فروشگاه قطعات جرثقیل سقفی</small></span></a>
+    <nav class="nav"><a href="#">دسته‌بندی قطعات</a><a href="#">فروشگاه</a><a href="#">قطعه‌یاب</a><a href="#">برندها</a><a href="#">تماس با ما</a></nav>
+    <a class="phone" href="#"><bdo dir="ltr">۰۹۱۲ ۲۸۹ ۲۲۵۳</bdo></a>
+    <a class="cta" href="#">استعلام قیمت</a>
+  </header>
+  <div class="w a-grid">
+    <div>
+      <h1>قطعات یدکی جرثقیل سقفی، با کد فنی درست</h1>
+      <p class="lead">کد فنی یا عکس پلاک کافی است؛ سازگاری را پیش از پیش‌فاکتور بررسی می‌کنیم.</p>
+      <form class="search" onsubmit="return false"><input type="search" placeholder="کد فنی، مدل یا نام قطعه" aria-label="جستجوی قطعه"><button type="submit">جستجو</button></form>
+      <p class="hot">پرجستجو: <a class="ltr" href="#">SAGA1-L8B</a><a class="ltr" href="#">SAGA1-L10</a><a class="ltr" href="#">SAGA1-L12</a><a class="ltr" href="#">SAGA1-L6B</a></p>
+      <p class="also"><a href="#">کد را ندارید؟ عکس پلاک بفرستید</a><a href="#">یابنده‌ی خرابی</a><a href="#">همه‌ی دسته‌ها</a></p>
+    </div>
+    <div class="a-shot">
+      <img class="big" src="home-o42/hero-l8b.jpg" alt="ست ریموت کنترل ساگا L8B: گیرنده و فرستنده‌ی ۶ کلید">
+      <div class="a-card"><b>ریموت کنترل ساگا L8B تک سرعته ۶ کلید</b><p><span class="ltr">SAGA1-L8B</span><span class="stock">موجود در انبار</span></p><a class="cta" href="#">دیدن قطعه</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ب ===================== -->
+<p class="tag"><span class="w" style="display:block"><b>گزینه‌ی ب</b>روشن و ویترینی: صفحه‌ی اول خودش قفسه‌ی فروشگاه است.</span></p>
+<section class="b">
+  <header class="w bar">
+    <a class="logo" href="#" style="color:var(--navy)"><svg><use href="#mark"/></svg><span><b>کرین یدک</b><small>فروشگاه قطعات جرثقیل سقفی</small></span></a>
+    <nav class="nav"><a href="#">دسته‌بندی قطعات</a><a href="#">فروشگاه</a><a href="#">قطعه‌یاب</a><a href="#">برندها</a><a href="#">تماس با ما</a></nav>
+    <a class="phone" href="#"><bdo dir="ltr">۰۹۱۲ ۲۸۹ ۲۲۵۳</bdo></a>
+    <a class="cta" href="#">استعلام قیمت</a>
+  </header>
+  <div class="w b-grid">
+    <div class="tile b-main">
+      <h1>قطعات یدکی جرثقیل سقفی، با کد فنی درست</h1>
+      <p class="lead">کد فنی یا عکس پلاک کافی است؛ سازگاری را پیش از پیش‌فاکتور بررسی می‌کنیم.</p>
+      <form class="search" onsubmit="return false"><input type="search" placeholder="کد فنی، مدل یا نام قطعه" aria-label="جستجوی قطعه"><button type="submit">جستجو</button></form>
+      <p class="chips"><a href="#">کنترل و فرمان</a><a href="#">ترمز و متعلقات</a><a href="#">وینچ و بالابر</a><a href="#">سیستم برق‌رسانی</a><a href="#">تابلو برق</a><a href="#">همه‌ی ۱۰ گروه</a></p>
+    </div>
+    <a class="tile b-photo" href="#">
+      <img src="home-o42/hand-l6b.jpg" alt="فرستنده‌ی ریموت ساگا L6B در دست اپراتور در کارگاه">
+      <div><b>ریموت کنترل ساگا L6B</b><span>دو سرعته، ۴ کلید. موجود در انبار.</span></div>
+    </a>
+    <a class="tile b-prod" href="#"><img src="../../../content/products/saga-saga1-l8b/images/saga1-l8b-saga-studio-01.jpg" alt="" loading="lazy"><b>ریموت کنترل ساگا L8B تک سرعته ۶ کلید</b><p><span class="ltr">SAGA1-L8B</span><span class="stock">موجود</span></p></a>
+    <a class="tile b-prod" href="#"><img src="../../../content/products/saga-saga1-l10/images/saga1-l10-studio-01.jpg" alt="" loading="lazy"><b>ریموت کنترل ساگا L10 دو سرعته ۸ کلید</b><p><span class="ltr">SAGA1-L10</span><span class="stock">موجود</span></p></a>
+    <a class="tile b-prod" href="#"><img src="../../../content/products/saga-saga1-l12/images/saga1-l12-saga-studio-01.jpg" alt="" loading="lazy"><b>ریموت کنترل ساگا L12 دو سرعته ۱۲ کاناله</b><p><span class="ltr">SAGA1-L12</span><span class="stock">موجود</span></p></a>
+    <div class="tile b-help"><div><b>کد قطعه را نمی‌دانید؟</b><span>عکس پلاک را در واتساپ بفرستید؛ قطعه را ما پیدا می‌کنیم.</span></div><a class="cta" href="#">فرستادن عکس پلاک</a></div>
+  </div>
+</section>
+
+<!-- ===================== ج ===================== -->
+<p class="tag"><span class="w" style="display:block"><b>گزینه‌ی ج</b>قطعه‌یاب در مرکز: مثل فروشگاه قطعه‌ی خودرو، اول برند و گروه را انتخاب می‌کنید.</span></p>
+<section class="c">
+  <div class="c-top">
+    <header class="w bar">
+      <a class="logo" href="#"><svg><use href="#mark"/></svg><span><b>کرین یدک</b><small>فروشگاه قطعات جرثقیل سقفی</small></span></a>
+      <nav class="nav"><a href="#">دسته‌بندی قطعات</a><a href="#">فروشگاه</a><a href="#">قطعه‌یاب</a><a href="#">برندها</a><a href="#">تماس با ما</a></nav>
+      <a class="phone" href="#"><bdo dir="ltr">۰۹۱۲ ۲۸۹ ۲۲۵۳</bdo></a>
+      <a class="cta" href="#">استعلام قیمت</a>
+    </header>
+    <div class="w c-head">
+      <h1>قطعات یدکی جرثقیل سقفی، با کد فنی درست</h1>
+      <p>کد فنی یا عکس پلاک کافی است؛ سازگاری را پیش از پیش‌فاکتور بررسی می‌کنیم.</p>
+    </div>
+  </div>
+  <div class="w">
+    <form class="c-find" onsubmit="return false">
+      <div class="c-tabs"><span class="on">با برند و گروه</span><span>با کد فنی</span></div>
+      <div class="c-row">
+        <div><label for="c-b">برند جرثقیل یا قطعه</label><select id="c-b"><option>همه‌ی برندها</option><option>DEMAG — دماگ</option><option>STAHL — اشتال</option><option>KONECRANES — کونه کرینز</option><option>ABUS — آبوس</option><option>PODEM — پودم</option><option>TELECRANE — تله کرین</option><option>SAGA — ساگا</option></select></div>
+        <div><label for="c-g">گروه قطعه</label><select id="c-g"><option>همه‌ی گروه‌ها</option><option>کنترل و فرمان</option><option>سنسور و حفاظت</option><option>تابلو برق</option><option>وینچ و بالابر</option><option>لوازم یدکی وینچ</option><option>ترمز و متعلقات</option><option>محرکه‌ها</option><option>سیستم برق‌رسانی</option><option>باربرداری و اتصالات</option><option>ریل و سازه</option></select></div>
+        <div><label for="c-q">مدل یا کد (اختیاری)</label><input id="c-q" type="search" placeholder="مثلاً SAGA1-L8B"></div>
+        <button class="cta" type="submit">یافتن قطعه</button>
+      </div>
+      <p>کد را ندارید؟ <a href="#">عکس پلاک را در واتساپ بفرستید</a></p>
+    </form>
+    <div class="c-prods">
+      <a href="#"><img src="../../../content/products/saga-saga1-l8b/images/saga1-l8b-saga-studio-01.jpg" alt="" loading="lazy"><b>ریموت کنترل ساگا L8B تک سرعته ۶ کلید</b><p><span class="ltr">SAGA1-L8B</span><span class="stock">موجود</span></p></a>
+      <a href="#"><img src="../../../content/products/saga-saga1-l10/images/saga1-l10-studio-01.jpg" alt="" loading="lazy"><b>ریموت کنترل ساگا L10 دو سرعته ۸ کلید</b><p><span class="ltr">SAGA1-L10</span><span class="stock">موجود</span></p></a>
+      <a href="#"><img src="../../../content/products/saga-saga1-l12/images/saga1-l12-saga-studio-01.jpg" alt="" loading="lazy"><b>ریموت کنترل ساگا L12 دو سرعته ۱۲ کاناله</b><p><span class="ltr">SAGA1-L12</span><span class="stock">موجود</span></p></a>
+      <a href="#"><img src="../../../content/products/saga-saga1-l8b-receiver/images/saga1-l8b-receiver-studio-01.jpg" alt="" loading="lazy"><b>گیرنده ریموت ساگا L8B (رسیور)</b><p><span class="ltr">SAGA1-L8B RX</span><span class="stock">موجود</span></p></a>
+    </div>
+  </div>
+</section>
+
+<p class="end">این فقط صفحه‌ی اول هر گزینه است. باقی صفحه پس از انتخاب طراحی می‌شود.</p>
+</body>
+</html>
