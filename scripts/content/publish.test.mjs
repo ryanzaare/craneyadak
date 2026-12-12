@@ -25,7 +25,7 @@ const payload = { _source: 'x', _assets: [], products: { p: { blocks: [{ type: '
 const read = () => Buffer.from('img');
 
 /** سرور ساختگی: وضعیت هر نام از statuses؛ همه‌ی درخواست‌ها ثبت می‌شوند. */
-function server(statuses, { importStatus = 200 } = {}) {
+function server(statuses, { importStatus = 200, importOk = true, drafts = {}, promoteTo = 'publish' } = {}) {
   const calls = [];
   let id = 100;
   const fetch = async (url, init) => {
@@ -37,7 +37,10 @@ function server(statuses, { importStatus = 200 } = {}) {
     }
     if (url.endsWith('/wp/v2/media')) return reply(201, { id: ++id, source_url: `https://wp/up-${id}.jpg` });
     if (url.endsWith('/content/media-meta')) return reply(200, { url: `https://wp/meta-${JSON.parse(init.body).id}.jpg` });
-    if (url.endsWith('/content/import')) return reply(importStatus, importStatus < 400 ? { ok: true, sent: JSON.parse(init.body) } : { message: 'دسترسی ندارید' });
+    if (url.endsWith('/content/import')) return reply(importStatus, importStatus < 400 ? { ok: importOk, sent: JSON.parse(init.body) } : { message: 'دسترسی ندارید' });
+    const list = url.match(/\/wp\/v2\/(product|brand|posts)\?slug=([^&]+)&status=draft/);
+    if (list) return reply(200, drafts[list[2]] ? [{ id: drafts[list[2]], slug: list[2], status: 'draft' }] : []);
+    if (/\/wp\/v2\/(product|brand|posts)\/\d+$/.test(url)) return reply(200, { status: promoteTo });
     return reply(404, {});
   };
   return { fetch, calls };
@@ -91,6 +94,29 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
   const wet = await publishDoc(gdoc, gpay, { fetch: server({ 'new.jpg': 'missing', 'old.jpg': 'exists' }).fetch, base, auth: 'x', read, apply: true });
   ok(wet.sent.payload.products.p._product.gallery.length === 2, 'apply: گالری کامل (تصویر تازه پیش از ورود بارگذاری شده)');
   ok(gpay.products.p._product.gallery.length === 2, 'payload ورودی دست نخورد (کپی، نه جهش)');
+}
+
+{
+  // پیش‌نویس ← منتشر (۲۱ آذر ۱۴۰۵): فرستنده‌ی L6B پس از برداشتن status: draft پیش‌نویس ماند و همه‌چیز سبز بود.
+  const nodoc = { assets: [] };
+  const pay = (status) => ({ products: { tx: { _post: { title: 'ت', status }, blocks: [] } } });
+  const run = async (status, srv, extra = {}) => {
+    const s = server({}, srv);
+    const r = await publishDoc(nodoc, pay(status), { fetch: s.fetch, base, auth: 'x', read, apply: true, ...extra });
+    return { r, promos: s.calls.filter((c) => /\/wp\/v2\/product\/\d+$/.test(c.url)), imports: s.calls.filter((c) => c.url.endsWith('/content/import')) };
+  };
+  let t = await run('publish', { drafts: { tx: 558 } });
+  ok(t.promos.length === 1 && t.promos[0].url.endsWith('/product/558') && JSON.parse(t.promos[0].init.body).status === 'publish', 'فایل publish و وردپرس پیش‌نویس = منتشر می‌شود');
+  ok(t.imports.length === 2 && JSON.parse(t.imports[0].init.body).force === false && JSON.parse(t.imports[1].init.body).force === true, 'پس از انتشار، زمان همگام‌سازی تازه می‌شود (وگرنه انتشار بعدی «ویرایش پنل» می‌بیند)');
+  t = await run('publish', { drafts: {} });
+  ok(t.promos.length === 0 && t.imports.length === 1, 'از پیش منتشرشده = هیچ درخواست اضافه‌ی نوشتنی');
+  t = await run('draft', { drafts: { tx: 558 } });
+  ok(t.promos.length === 0, 'فایل status: draft = پیش‌نویس می‌ماند');
+  t = await run('publish', { drafts: { tx: 558 } }, { apply: false });
+  ok(t.promos.length === 0, 'dry-run چیزی منتشر نمی‌کند');
+  t = await run('publish', { drafts: { tx: 558 }, importOk: false });
+  ok(t.promos.length === 0 && t.r.ok === false, 'ورود ردشده (ویرایش پنل) = منتشر نمی‌شود');
+  await rejects(run('publish', { drafts: { tx: 558 }, promoteTo: 'pending' }), /پیش‌نویس ماند/, 'وردپرس منتشر نکرد = خطا، نه سبز');
 }
 
 if (failed) {

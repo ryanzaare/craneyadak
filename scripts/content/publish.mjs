@@ -7,6 +7,7 @@
 //        conflict (هم‌نام، محتوای دیگر) ← توقف: نسخه‌ی تازه = نام تازه (قاعده‌ی ۴).
 //   ۲. نشانگرهای {{asset:…}} در بدنه‌ی بلوک‌ها ← نشانی واقعی وردپرس.
 //   ۳. POST /crane-yadak/v1/content/import — پیش‌فرض dry-run؛ نوشتن فقط با apply.
+//   ۴. apply: نوشته‌ای که فایلش «publish» می‌گوید ولی در وردپرس پیش‌نویس مانده ← /wp/v2/<نوع>/<id> منتشر می‌شود.
 //
 // احراز: «رمز برنامه»ی وردپرس (Application Password) از متغیرهای محیطی WP_APP_USER / WP_APP_PASSWORD — در GitHub
 // Secrets، هرگز در مخزن و هرگز در خروجی چاپ نمی‌شود. fetch تزریق‌پذیر است تا بدون شبکه آزموده شود.
@@ -14,6 +15,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+
+/** ریشه‌ی payload ← مسیر REST نوع نوشته. دسته ترم است و وضعیت ندارد. */
+const REST_TYPE = { products: 'product', brands: 'brand', articles: 'posts' };
 
 const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif' };
 
@@ -130,5 +134,34 @@ export async function publishDoc(doc, payload, opt) {
 
   // ── ۳. ورود ──
   const { _source, _assets, ...body } = resolved;
-  return call(f, `${base}/crane-yadak/v1/content/import`, { method: 'POST', headers: json, body: JSON.stringify({ payload: body, apply, create, force }) }, 'ورود محتوا');
+  const importBody = (forced) => ({ method: 'POST', headers: json, body: JSON.stringify({ payload: body, apply, create, force: forced }) });
+  const result = await call(f, `${base}/crane-yadak/v1/content/import`, importBody(force), 'ورود محتوا');
+  if (!apply || !result.ok) return result;
+
+  // ── ۴. پیش‌نویس ← منتشر ──
+  // ⚠️ (۲۱ آذر ۱۴۰۵) import افزونه status را فقط هنگام *ساختن* می‌نویسد. فرستنده‌ی L6B با «status: draft» ساخته شد؛ پس از
+  // برداشتن آن خط، import «نوشته شد» گفت، workflow و deploy سبز شدند، ولی نوشته پیش‌نویس ماند و صفحه ۴۰۴ بود — و صفحه‌ی ست
+  // به آن لینک زنده داشت. پس هر موجودیتی که فایلش «publish» می‌گوید و در وردپرس هنوز پیش‌نویس است، این‌جا منتشر می‌شود.
+  // برعکسش (publish ← draft) عمداً انجام نمی‌شود: برداشتن صفحه‌ی زنده از سایت تصمیم انسان در پنل است.
+  // امن نسبت به ویرایش پنل: import بالا مالکیت را سنجیده و در صورت ویرایش دستی با ok=false برگشته است.
+  let promoted = 0;
+  for (const [root, type] of Object.entries(REST_TYPE)) {
+    for (const [slug, entity] of Object.entries(body[root] ?? {})) {
+      if (entity?._post?.status !== 'publish') continue;
+      const found = await call(f, `${base}/wp/v2/${type}?slug=${encodeURIComponent(slug)}&status=draft&context=edit`, { headers: json }, `وضعیت ${slug}`);
+      const draft = Array.isArray(found) ? found.find((x) => x.slug === slug) : null;
+      if (!draft) continue;
+      const done = await call(f, `${base}/wp/v2/${type}/${draft.id}`, { method: 'POST', headers: json, body: JSON.stringify({ status: 'publish' }) }, `انتشار ${slug}`);
+      if (done?.status !== 'publish') throw new Error(`«${slug}» پیش‌نویس ماند (وضعیت: ${done?.status ?? 'نامعلوم'})`);
+      log(`   🚀 ${slug} — از پیش‌نویس به منتشرشده (#${draft.id})`);
+      promoted++;
+    }
+  }
+  // ⚠️ تغییر وضعیت post_modified را جلو می‌برد و قفل مالکیت آن را «ویرایش در پنل» می‌بیند؛ انتشار بعدی بی force رد می‌شد.
+  // ورود دوباره‌ی همان محتوا زمان همگام‌سازی را تازه می‌کند. force این‌جا چیزی را بازنویسی نمی‌کند که بالا نوشته نشده باشد.
+  if (promoted) {
+    const again = await call(f, `${base}/crane-yadak/v1/content/import`, importBody(true), 'همگام‌سازی پس از انتشار');
+    if (!again.ok) return again;
+  }
+  return result;
 }
