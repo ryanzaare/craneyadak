@@ -7,15 +7,13 @@
 <title>ماکت صفحه‌ی اصلی — O42 نسخه‌ی ۴ (جهت تیره، صفحه‌ی کامل)</title>
 <!--
   ماکت ثابت O42، نسخه‌ی ۴ (۲۳ آذر ۱۴۰۵).
-  پیشینه: نسخه‌ی ۱ (کپی کانسپت Gemini) و نسخه‌ی ۲ (نقشه‌ی خطی جرثقیل) رد شدند. در نسخه‌ی ۳ از سه «صفحه‌ی اول»،
-  کارفرما گفت: «الف بهتر است، ولی هنوز انتخاب من نیست». پس جهت تیره و عکس‌محور می‌ماند و پیش‌تر برده می‌شود.
-  دو تغییر نسبت به نسخه‌ی ۳:
-    ۱) صفحه کامل است، نه فقط صفحه‌ی اول؛ با یک صفحه‌ی اول نمی‌شود درباره‌ی یک سایت داوری کرد.
-    ۲) هیرو سه حالت دارد که با دکمه‌های نوار زرد بالا عوض می‌شود (نوار زرد مال ماکت است، نه سایت):
-       سینمایی (عکس تا لبه‌ی صفحه)، مرکزی (جستجو وسط، سه قطعه زیرش)، کارتی (همان گزینه‌ی الف نسخه‌ی ۳).
+  پیشینه: نسخه‌ی ۱ (کپی کانسپت Gemini) و نسخه‌ی ۲ (نقشه‌ی خطی جرثقیل) رد شدند. در نسخه‌ی ۳ کارفرما جهت تیره و
+  عکس‌محور را «بهتر» دانست. در همین نسخه از سه حالت هیرو (سینمایی، مرکزی، کارتی) «مرکزی» را انتخاب کرد؛ دو حالت
+  دیگر حذف شدند.
+  هیرو: تیتر و جستجو وسط، کدهای پرجستجو زیرش، سه کارت عکس قطعه بادبزنی روی لبه. پس‌زمینه‌ی محو همان عکس محصول است
+  که با CSS محو شده.
   رنگ: سرمه‌ای و نارنجی نوار پایین عکس‌های محصول. متن‌ها، کدها و عددها از سایت زنده‌اند (قاعده‌ی ۲).
   ⚠️ فقط ریموت‌ها عکس دارند؛ برای همین گروه‌ها کاشی عکس‌دار ندارند (قاعده‌ی ۹).
-  سرعت: پس‌زمینه‌ی محو هیرو همان عکس اصلی است که با CSS محو شده؛ درخواست دوم نمی‌سازد.
 -->
 <style>
 @font-face { font-family: "Vazirmatn"; src: url("../../../public/fonts/Vazirmatn-fa-400-900.woff2") format("woff2-variations"); font-weight: 400 900; font-display: swap; }
@@ -34,15 +32,6 @@ button, input { font: inherit; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
 :focus-visible { outline: 3px solid var(--orange-ink); outline-offset: 3px; }
 .dark :focus-visible { outline-color: var(--orange); }
-
-/* ---- نوار ماکت: انتخاب حالت هیرو ---- */
-.pick { position: sticky; top: 0; z-index: 50; background: #FFF7D6; border-bottom: 1px solid #E8D98A; font-size: 14px; }
-.pick .w { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-block: 8px; }
-.pick label { border: 2px solid var(--ink); border-radius: 999px; padding: 2px 16px; font-weight: 700; cursor: pointer; }
-input[name=h] { position: absolute; opacity: 0; pointer-events: none; }
-#h1:checked ~ .pick label[for=h1], #h2:checked ~ .pick label[for=h2], #h3:checked ~ .pick label[for=h3] { background: var(--ink); color: #fff; }
-.hero { display: none; }
-#h1:checked ~ .top .hero-1, #h2:checked ~ .top .hero-2, #h3:checked ~ .top .hero-3 { display: block; }
 
 /* ---- بخش تیره‌ی بالا: هدر + هیرو ---- */
 .top { background: var(--navy); color: #fff; position: relative; overflow: hidden; isolation: isolate; }
@@ -72,16 +61,6 @@ input[name=h] { position: absolute; opacity: 0; pointer-events: none; }
 h1 { font-weight: 900; line-height: 1.28; text-wrap: balance; }
 .lead { color: var(--dim); }
 
-/* هیرو ۱ — سینمایی: عکس تا لبه‌ی صفحه می‌رود و در سرمه‌ای محو می‌شود */
-.hero-1 { position: relative; min-height: 640px; padding-bottom: 96px; }
-.hero-1 .shot { position: absolute; inset-block: -84px 0; inset-inline-end: 0; width: 46vw; max-width: 760px; }
-.hero-1 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; -webkit-mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 22%, #000 78%, rgba(0,0,0,.25)); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 22%, #000 78%, rgba(0,0,0,.25)); mask-composite: intersect; }
-.hero-1 .txt { position: relative; max-width: 620px; padding-top: 64px; }
-.hero-1 h1 { font-size: clamp(38px, 4.8vw, 68px); }
-.hero-1 .lead { font-size: 19px; margin: 14px 0 30px; }
-.hero-1 .tagp { position: absolute; inset-inline-end: 32px; bottom: 120px; background: rgba(14,23,41,.78); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 10px 16px; font-size: 14px; }
-.hero-1 .tagp b { display: block; font-size: 15px; }
-
 /* هیرو ۲ — مرکزی: جستجو وسط، سه قطعه زیرش */
 .hero-2 { text-align: center; padding: 56px 0 0; }
 .hero-2 h1 { font-size: clamp(36px, 4.6vw, 64px); }
@@ -96,17 +75,6 @@ h1 { font-weight: 900; line-height: 1.28; text-wrap: balance; }
 .fan a:nth-child(2) { z-index: 1; transform: translateY(-8px) scale(1.06); }
 .fan a:nth-child(3) { transform: rotate(-5deg) translate(26px, 18px); }
 .fan a:hover { transform: translateY(-14px) scale(1.06); z-index: 2; }
-
-/* هیرو ۳ — کارتی (گزینه‌ی الف نسخه‌ی ۳) */
-.hero-3 .g { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: center; padding-block: 48px 120px; }
-.hero-3 h1 { font-size: clamp(36px, 4.6vw, 64px); }
-.hero-3 .lead { font-size: 19px; margin: 14px 0 30px; }
-.hero-3 .shot { position: relative; justify-self: start; width: min(100%, 460px); }
-.hero-3 .shot img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 22px; box-shadow: 0 40px 80px -30px #000; }
-.card3 { position: absolute; inset-inline-end: -60px; bottom: 34px; background: #fff; color: var(--ink); border-radius: 16px; padding: 16px 18px; width: 268px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.7); }
-.card3 b { display: block; font-size: 16px; line-height: 1.6; }
-.card3 p { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); margin: 4px 0 12px; }
-.card3 .cta { width: 100%; height: 42px; }
 
 /* ---- اسکله‌ی گروه‌ها: روی لبه‌ی هیرو می‌نشیند ---- */
 .dock { position: relative; z-index: 2; margin-top: -56px; background: #fff; border-radius: 20px; box-shadow: 0 30px 60px -34px rgba(14,23,41,.6); display: grid; grid-template-columns: repeat(5, 1fr); overflow: hidden; }
@@ -182,7 +150,7 @@ td:last-child a { color: var(--orange-ink); font-weight: 700; }
 
 .foot { background: var(--navy); color: var(--dim); padding: 40px 0; font-size: 14px; text-align: center; }
 
-@media (max-width: 1080px) { .nav { display: none; } .card3 { inset-inline-end: -16px; } .marks { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1080px) { .nav { display: none; } .marks { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 860px) {
   .w { padding-inline: 18px; }
   .bar { min-height: 66px; gap: 12px; }
@@ -190,24 +158,13 @@ td:last-child a { color: var(--orange-ink); font-weight: 700; }
   .phone { font-size: 16px; }
   .search input { height: 48px; font-size: 16px; padding: 0 10px; }
   .search button { padding: 0 18px; }
-  .hero-1 { min-height: 0; padding-bottom: 84px; flex-direction: column; }
-  #h1:checked ~ .top .hero-1 { display: flex; }
-  .hero-1 .shot { order: 2; }
-  .hero-1 .txt { padding-top: 28px; }
-  .hero-1 .shot { position: relative; inset: auto; width: auto; max-width: none; margin: 28px -18px 0; height: 360px; }
-  .hero-1 .shot img { -webkit-mask-image: linear-gradient(to top, transparent, #000 30%, #000 80%, transparent); mask-image: linear-gradient(to top, transparent, #000 30%, #000 80%, transparent); -webkit-mask-composite: source-over; mask-composite: add; }
-  .hero-1 .tagp { inset-inline-end: 18px; bottom: 100px; }
-  .hero-1 .lead, .hero-2 .lead, .hero-3 .lead { font-size: 17px; margin-bottom: 22px; }
+  .hero-2 .lead { font-size: 17px; margin-bottom: 22px; }
   .hero-2 { padding-top: 30px; }
   .fan { margin-top: 34px; padding-bottom: 88px; }
   .fan a { width: 38vw; padding: 6px 6px 8px; border-radius: 12px; }
   .fan a b { font-size: 11px; margin: 6px 2px 0; }
   .fan a:nth-child(1) { transform: rotate(5deg) translate(-8px, 12px); }
   .fan a:nth-child(3) { transform: rotate(-5deg) translate(8px, 12px); }
-  .hero-3 .g { grid-template-columns: 1fr; gap: 32px; padding-block: 28px 96px; }
-  .hero-3 .shot { justify-self: center; width: 100%; }
-  .hero-3 .shot img { aspect-ratio: 4/5; }
-  .card3 { position: relative; inset: auto; width: auto; margin: -60px 14px 0; }
   .dock { grid-template-columns: 1fr 1fr; margin-top: -48px; border-radius: 16px; }
   .dock a { padding: 14px; font-size: 14px; border-bottom: 1px solid var(--line) !important; }
   .dock a:nth-child(5n) { border-inline-end: 1px solid var(--line); }
@@ -233,8 +190,6 @@ td:last-child a { color: var(--orange-ink); font-weight: 700; }
   <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 000-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.3 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.4-.3z"/></symbol>
 </svg>
 
-<input type="radio" name="h" id="h1" checked><input type="radio" name="h" id="h2"><input type="radio" name="h" id="h3">
-<div class="pick"><div class="w"><b>ماکت — حالت هیرو:</b><label for="h1">۱. سینمایی</label><label for="h2">۲. مرکزی</label><label for="h3">۳. کارتی (قبلی)</label><span>باقی صفحه در هر سه یکی است.</span></div></div>
 
 <div class="top dark">
   <header class="w bar">
@@ -244,18 +199,7 @@ td:last-child a { color: var(--orange-ink); font-weight: 700; }
     <a class="cta" href="#">استعلام قیمت</a>
   </header>
 
-  <section class="hero hero-1">
-    <div class="shot"><img src="home-o42/hero-l8b.jpg" alt="ست ریموت کنترل ساگا L8B: گیرنده و فرستنده‌ی ۶ کلید"></div>
-    <div class="w"><div class="txt">
-      <h1>قطعات یدکی جرثقیل سقفی، با کد فنی درست</h1>
-      <p class="lead">کد فنی یا عکس پلاک کافی است؛ سازگاری را پیش از پیش‌فاکتور بررسی می‌کنیم.</p>
-      <form class="search" onsubmit="return false"><input type="search" placeholder="کد فنی، مدل یا نام قطعه" aria-label="جستجوی قطعه"><button type="submit">جستجو</button></form>
-      <p class="hot">پرجستجو: <a class="ltr" href="#">SAGA1-L8B</a><a class="ltr" href="#">SAGA1-L10</a><a class="ltr" href="#">SAGA1-L12</a><a class="ltr" href="#">SAGA1-L6B</a></p>
-    </div></div>
-    <a class="tagp" href="#"><b>ریموت کنترل ساگا L8B</b>تک سرعته، ۶ کلید. موجود در انبار.</a>
-  </section>
-
-  <section class="hero hero-2">
+  <section class="hero-2">
     <div class="w">
       <h1>قطعات یدکی جرثقیل سقفی، با کد فنی درست</h1>
       <p class="lead">کد فنی یا عکس پلاک کافی است؛ سازگاری را پیش از پیش‌فاکتور بررسی می‌کنیم.</p>
@@ -269,20 +213,6 @@ td:last-child a { color: var(--orange-ink); font-weight: 700; }
     </div>
   </section>
 
-  <section class="hero hero-3">
-    <div class="w g">
-      <div>
-        <h1>قطعات یدکی جرثقیل سقفی، با کد فنی درست</h1>
-        <p class="lead">کد فنی یا عکس پلاک کافی است؛ سازگاری را پیش از پیش‌فاکتور بررسی می‌کنیم.</p>
-        <form class="search" onsubmit="return false"><input type="search" placeholder="کد فنی، مدل یا نام قطعه" aria-label="جستجوی قطعه"><button type="submit">جستجو</button></form>
-        <p class="hot">پرجستجو: <a class="ltr" href="#">SAGA1-L8B</a><a class="ltr" href="#">SAGA1-L10</a><a class="ltr" href="#">SAGA1-L12</a><a class="ltr" href="#">SAGA1-L6B</a></p>
-      </div>
-      <div class="shot">
-        <img src="home-o42/hero-l8b.jpg" alt="ست ریموت کنترل ساگا L8B: گیرنده و فرستنده‌ی ۶ کلید">
-        <div class="card3"><b>ریموت کنترل ساگا L8B تک سرعته ۶ کلید</b><p><span class="ltr">SAGA1-L8B</span><span class="stock">موجود در انبار</span></p><a class="cta" href="#">دیدن قطعه</a></div>
-      </div>
-    </div>
-  </section>
 </div>
 
 <div class="w">
