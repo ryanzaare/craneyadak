@@ -278,7 +278,7 @@ const jsonLd = {
           کد فنی یا عکس پلاک کافی است؛ سازگاری را <strong class="font-bold text-white">پیش از پیش‌فاکتور</strong> بررسی می‌کنیم.
         </p>
         <div class="mt-6 flex flex-col sm:flex-row gap-3">
-          <button type="button" data-focus-search class="inline-flex items-center justify-center gap-2 min-h-14 px-6 rounded-md bg-action text-white text-base md:text-xl font-bold hover:bg-accent-ink">
+          <button type="button" data-focus-search class="inline-flex items-center justify-center gap-2 min-h-14 px-6 rounded-md bg-action text-on-action text-base md:text-xl font-bold hover:bg-action-hover">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" /></svg>
             جستجوی قطعه با کد یا نام
           </button>
@@ -344,7 +344,7 @@ const jsonLd = {
         ].map((t) => (
           <li>
             <a href={t.href} class="group flex h-full flex-col gap-2 sm:gap-3 rounded-lg border-2 border-steel-200 bg-steel-50 p-4 sm:p-5 md:p-6 hover:border-action hover:bg-white transition-colors">
-              <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-md bg-action text-white grid place-items-center" aria-hidden="true">
+              <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-md bg-action text-on-action grid place-items-center" aria-hidden="true">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={t.icon} /></svg>
               </span>
               <h3 class="text-base sm:text-xl font-black text-steel-900">{t.title}</h3>
@@ -527,7 +527,7 @@ const jsonLd = {
   {/* ════════════════════ ۷) فرآیند تامین و خرید سازمانی — لنگر تیره ════════════════════
       (کارفرما، ۳ آبان ۱۴۰۵) تنها بخش گرافیت صفحه: یکنواختی سفید-روی-سفید را می‌شکند. مسیر واقعی B2B (پیش‌فاکتور → فاکتور).
       ⚠️ بدون زمان یا عدد: «ارسال سریع» همان ادعای verified است؛ هیچ «۲۴ ساعته»ای ساخته نشد (قاعده‌ی ۲).
-      ⚠️ کنتراست: نشان مرحله bg-action + سفید (۵٫۲:۱)، نه متن نارنجی روی steel-800 (۴٫۱:۱ — زیر AA)؛ زیرعنوان accent روی
+      ⚠️ کنتراست: نشان مرحله bg-action + on-action (۶٫۶:۱)؛ زیرعنوان accent روی
       steel-900 (۴٫۸:۱). ریل با border-s (منطقی = راست در RTL). */}
   <section class="bg-steel-900 text-white px-4 py-10 md:py-12 border-y border-steel-800" aria-labelledby="process-heading">
     <div class="max-w-7xl mx-auto">
@@ -538,7 +538,7 @@ const jsonLd = {
         {STEPS.map(([step, text, icon], i) => (
           <li class="bg-steel-800/90 border border-steel-700 border-s-4 border-s-action p-5 rounded-md">
             <span class="flex items-center justify-between mb-3" aria-hidden="true">
-              <span class="font-mono text-sm font-black bg-action text-white px-2 py-0.5 rounded tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <span class="font-mono text-sm font-black bg-action text-on-action px-2 py-0.5 rounded tabular-nums">{String(i + 1).padStart(2, '0')}</span>
               <svg class="w-7 h-7 text-steel-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={icon} /></svg>
             </span>
             <h3 class="font-bold text-white leading-7">{step}</h3>
@@ -549,7 +549,7 @@ const jsonLd = {
       {mobile && (
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border border-steel-700 rounded-md px-4 py-3">
           <p class="text-sm text-steel-200 leading-7"><strong class="text-white">جرثقیل خط تولید از کار افتاده؟</strong> مستقیم با خط ویژه‌ی تامین تماس بگیرید.</p>
-          <a href={mobile.href} class="inline-flex items-center gap-2 min-h-11 px-4 rounded-md bg-action text-white text-sm font-bold hover:bg-accent-strong">
+          <a href={mobile.href} class="inline-flex items-center gap-2 min-h-11 px-4 rounded-md bg-action text-on-action text-sm font-bold hover:bg-action-hover">
             <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
             <span class="tabular-nums" dir="ltr">{mobile.display}</span>
           </a>

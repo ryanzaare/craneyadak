@@ -208,7 +208,7 @@ const recentThumb = product.images[0]
 const mobile = mobileLine(contact);
 // نوار پایین: برچسب کوتاه قیمت + همان عمل اصلی ردیف ۱ جعبه‌ی خرید (معماری «۱ + ۲»، فاز ۳ — جای تصمیم ۴ را گرفت).
 const barPriceLabel = price.payable && price.effective !== null ? formatPrice(price.effective) : 'فروش استعلامی';
-const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 rounded-md bg-action text-white text-sm font-bold whitespace-nowrap hover:bg-accent-strong';
+const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 rounded-md bg-action text-on-action text-sm font-bold whitespace-nowrap hover:bg-action-hover';
 
 ---
 
@@ -287,7 +287,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
               </button>
               {/* مقایسه (O8، ایده‌ی دیجی‌کالا): فهرست در localStorage (src/scripts/compare.ts)؛ «مشاهده‌ی مقایسه» برگه‌ی رو باز می‌کند. */}
               <button type="button" data-compare-toggle={product.slug} aria-pressed="false"
-                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border-2 border-action bg-white text-sm font-bold text-accent-ink hover:bg-accent-soft aria-pressed:bg-action aria-pressed:text-white">
+                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border-2 border-action bg-white text-sm font-bold text-accent-ink hover:bg-accent-soft aria-pressed:bg-action aria-pressed:text-on-action">
                 <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v16M15 4v16M4 9h5M15 15h5" /></svg>
                 <span data-compare-label>افزودن به مقایسه</span>
               </button>
@@ -444,7 +444,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
               </span>
               {/* دانلود مستقیم (کارفرما، ۱ آذر ۱۴۰۵): پیوند هم‌دامنه + download — روی فایل admin.craneyadak.com مرورگر فقط باز می‌کرد. */}
               <span class="grid grid-cols-2 gap-2">
-                <a href={c.localUrl} download={`${c.title}.pdf`} class="inline-flex items-center justify-center min-h-11 rounded-md bg-action text-white text-sm font-bold hover:bg-accent-strong">دانلود PDF</a>
+                <a href={c.localUrl} download={`${c.title}.pdf`} class="inline-flex items-center justify-center min-h-11 rounded-md bg-action text-on-action text-sm font-bold hover:bg-action-hover">دانلود PDF</a>
                 <a href={c.localUrl} target="_blank" rel="noopener" class="inline-flex items-center justify-center min-h-11 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">مشاهده</a>
               </span>
             </li>

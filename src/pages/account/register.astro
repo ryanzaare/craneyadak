@@ -29,33 +29,33 @@ const description = 'ساخت حساب کاربری برای پیگیری سفا
       <form id="register-form" class="bg-white border border-steel-300 border-s-4 border-s-action rounded-md p-5 space-y-3">
         <div>
           <label for="reg-name" class="block text-sm font-bold text-steel-900 mb-1">نام و نام خانوادگی</label>
-          <input id="reg-name" name="name" required class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent/40" />
+          <input id="reg-name" name="name" required class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent-ink/40" />
         </div>
         <div>
           <label for="reg-email" class="block text-sm font-bold text-steel-900 mb-1">ایمیل</label>
-          <input id="reg-email" name="email" type="email" required dir="ltr" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent/40" />
+          <input id="reg-email" name="email" type="email" required dir="ltr" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent-ink/40" />
           <p class="text-xs text-steel-600 mt-1">برای بازیابی رمز عبور لازم است — بدون آن نمی‌توانید رمز فراموش‌شده را بازیابی کنید.</p>
         </div>
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
             <label for="reg-phone" class="block text-sm font-bold text-steel-900 mb-1">شماره موبایل</label>
-            <input id="reg-phone" name="phone" type="tel" required maxlength="11" data-digits inputmode="tel" dir="ltr" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent/40" />
+            <input id="reg-phone" name="phone" type="tel" required maxlength="11" data-digits inputmode="tel" dir="ltr" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent-ink/40" />
           </div>
           <div>
             <label for="reg-company" class="block text-sm font-bold text-steel-900 mb-1">نام شرکت (اختیاری)</label>
-            <input id="reg-company" name="company" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent/40" />
+            <input id="reg-company" name="company" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent-ink/40" />
           </div>
         </div>
         <div>
           <label for="reg-password" class="block text-sm font-bold text-steel-900 mb-1">رمز عبور</label>
-          <input id="reg-password" name="password" type="password" required minlength="8" dir="ltr" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent/40" />
+          <input id="reg-password" name="password" type="password" required minlength="8" dir="ltr" class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent-ink/40" />
           <p class="text-xs text-steel-600 mt-1">حداقل ۸ کاراکتر، شامل حرف و عدد انگلیسی (0-9). رمزهای رایج و نام ایمیل پذیرفته نمی‌شوند.</p>
         </div>
 
         {/* هانی‌پات — ربات‌ساده پر می‌کند، کاربر واقعی نمی‌بیند. */}
         <input type="text" name="website" readonly data-1p-ignore data-lpignore="true" data-bwignore tabindex="-1" autocomplete="off" class="cyh-honeypot" aria-hidden="true" />
 
-        <button type="submit" id="register-submit" class="w-full bg-action text-white py-3 rounded-md font-bold hover:bg-accent-strong transition-colors focus:outline-none focus:ring-4 focus:ring-accent/40 min-h-[48px]">
+        <button type="submit" id="register-submit" class="w-full bg-action text-on-action py-3 rounded-md font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[48px]">
           ساخت حساب
         </button>
         <p id="register-msg" class="text-sm leading-7" role="status" aria-live="polite"></p>

@@ -45,6 +45,11 @@ const PATTERNS = [
   // CSS دستی (global.css، <style>): وزن و اندازه‌ی بیرون از همان مقیاس. واحد pt (فقط چاپ) و em (نسبی) آزاد است.
   /font-weight:\s*(?:[1-35-68]00)\b(?!\s*\d)/g, // «100 900» در @font-face = بازه‌ی محور فونت متغیر، نه وزن
   /font-size:\s*(?!(?:0\.75|0\.875|1|1\.25|1\.5|2|2\.5)rem\b|(?:12|14|16|20|24|32|40)px\b)[\d.]+(?:rem|px)\b/g,
+  // ⚠️ متن سفید روی نارنجی روشن (پالت الف، ۲۱ آذر ۱۴۰۵): #F97316 + سفید = ۲٫۸:۱. تا پیش از آن action تیره بود و
+  // «bg-action text-white» عادت ۶۰ قالب؛ اولین کپی از حافظه، دکمه‌ی ناخوانا می‌سازد. کل رشته‌ی کلاس (میان دو گیومه)
+  // دیده می‌شود چون ترتیب کلاس‌ها آزاد است؛ واریانت یکسان (hover: با hover:) هم گرفته می‌شود.
+  [/(["'`])(?:(?!\1)[^\n])*?\1/g, (str) => [...str.matchAll(/(?<![\w-])((?:[\w\[\]&>*@.-]+:)*)bg-action(?:-hover)?(?![\w-])/g)]
+    .some(([, v]) => new RegExp(String.raw`(?<![\w:-])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}text-white(?![\w-])`).test(str))],
   // گوشه‌ی CSS دستی بزرگ‌تر از ۸px (0.5rem). ≥۱۰۰px یا درصد = قرص/دایره، مجاز.
   [/border-radius:\s*[^;}\n]+/g, (decl) => [...decl.matchAll(/([\d.]+)(rem|px)/g)].some(([, n, u]) => {
     const px = u === 'rem' ? +n * 16 : +n;
@@ -86,10 +91,10 @@ function main() {
     }
   }
   if (problems.length) {
-    console.error(`❌ ${problems.length} توکن طراحی قدیمی در ${roots.join(', ')} (رنگ gray-*/crane-*، گوشه‌ی xl+، اندازه/وزن بیرون از مقیاس):`);
+    console.error(`❌ ${problems.length} توکن طراحی قدیمی در ${roots.join(', ')} (رنگ gray-*/crane-*، گوشه‌ی xl+، اندازه/وزن بیرون از مقیاس، متن سفید روی action):`);
     for (const p of problems.slice(0, 40)) console.error('   ' + p);
     if (problems.length > 40) console.error(`   … و ${problems.length - 40} مورد دیگر`);
-    console.error('   جایگزین: steel-* / accent / accent-ink؛ گوشه: rounded (۴px) یا rounded-md/lg (۶–۸px)؛ اندازه: xs/sm/base/xl/2xl/3xl/4xl؛ وزن: normal/bold/black. docs/frontend-v2.md §5');
+    console.error('   جایگزین: steel-* / accent / accent-ink؛ روی bg-action فقط text-on-action؛ گوشه: rounded (۴px) یا rounded-md/lg (۶–۸px)؛ اندازه: xs/sm/base/xl/2xl/3xl/4xl؛ وزن: normal/bold/black. docs/frontend-v2.md §5');
     process.exit(1);
   }
   console.log(`✅ توکن‌های طراحی یکدست — ${files} فایل، بدون رنگ/گوشه/اندازه/وزن قدیمی.`);

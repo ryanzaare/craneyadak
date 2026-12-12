@@ -153,7 +153,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
             <li>
               <button
                 type="button"
-                class="gallery-thumb aspect-square w-full bg-steel-50 rounded-lg border-2 overflow-hidden transition-colors focus:outline-none focus:ring-4 focus:ring-accent/30 aria-[current=true]:border-accent border-steel-100 hover:border-steel-300"
+                class="gallery-thumb aspect-square w-full bg-steel-50 rounded-lg border-2 overflow-hidden transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/30 aria-[current=true]:border-accent-ink border-steel-100 hover:border-steel-300"
                 data-index={index}
                 data-source={image.source}
                 aria-current={index === 0 ? 'true' : 'false'}
@@ -179,7 +179,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
                 <li>
                   <button
                     type="button"
-                    class="gallery-thumb aspect-square w-full bg-steel-50 rounded-lg border-2 overflow-hidden transition-colors focus:outline-none focus:ring-4 focus:ring-accent/30 aria-[current=true]:border-accent border-accent/30 hover:border-accent"
+                    class="gallery-thumb aspect-square w-full bg-steel-50 rounded-lg border-2 overflow-hidden transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/30 aria-[current=true]:border-accent-ink border-accent-ink/30 hover:border-accent-ink"
                     data-index={index}
                     data-source={image.source}
                     aria-current="false"
@@ -240,7 +240,8 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
       const active = document.querySelector<HTMLElement>(`.gallery-thumb[data-index="${index}"]`);
       const isField = active?.dataset.source === 'field';
       badge.textContent = isField ? 'نصب واقعی روی دستگاه مشتری' : 'عکس رسمی سازنده';
-      badge.className = badge.className.replace(/bg-\S+/, isField ? 'bg-action' : 'bg-steel-900');
+      // رنگ متن هم با زمینه عوض شود: سفید روی action روشن ۲٫۸:۱ است (زیر AA).
+      badge.className = badge.className.replace(/\bbg-\S+/, isField ? 'bg-action' : 'bg-steel-900').replace(/\btext-(?:white|on-action)\b/, isField ? 'text-on-action' : 'text-white');
     }
 
     document.querySelectorAll<HTMLButtonElement>('.gallery-thumb, .gallery-dot').forEach((thumb) => {

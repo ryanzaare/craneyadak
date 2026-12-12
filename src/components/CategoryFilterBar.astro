@@ -180,7 +180,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
 
     {/* پایین برگه‌ی موبایل — فیلترها زنده‌اند؛ این دکمه فقط می‌بندد و شمار را نشان می‌دهد. */}
     <div class="lg:hidden p-3 border-t border-steel-300 bg-white">
-      <button type="button" data-cat-apply class="w-full min-h-12 rounded-md bg-action text-white text-base font-bold hover:bg-accent-ink">
+      <button type="button" data-cat-apply class="w-full min-h-12 rounded-md bg-action text-on-action text-base font-bold hover:bg-action-hover">
         نمایش <span data-cat-count-btn class="tabular-nums">{fa(products.length)}</span> کالا
       </button>
     </div>
@@ -192,7 +192,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       <button type="button" data-cat-open aria-controls="cat-panel" aria-expanded="false"
         class="lg:hidden inline-flex items-center gap-2 min-h-11 px-4 rounded-md border-2 border-steel-900 bg-white text-sm font-bold text-steel-900">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12M10 19h4" /></svg>
-        فیلترها<span data-cat-badge hidden class="min-w-5 h-5 px-1 rounded-full bg-action text-white text-xs grid place-items-center tabular-nums"></span>
+        فیلترها<span data-cat-badge hidden class="min-w-5 h-5 px-1 rounded-full bg-action text-on-action text-xs grid place-items-center tabular-nums"></span>
       </button>
       <p class="hidden lg:block text-base text-steel-700"><strong data-cat-count class="text-steel-900 font-bold tabular-nums">{fa(products.length)}</strong> کالا</p>
       <label class="ms-auto inline-flex items-center gap-2 text-sm font-bold text-steel-700">

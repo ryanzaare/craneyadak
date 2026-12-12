@@ -35,7 +35,14 @@ hits('وزن بیرون از ۴۰۰/۷۰۰/۹۰۰', '<b class="font-medium md:fo
 hits('وزن در CSS', '.x { font-weight: 800; } .y { font-weight: 600 }', ['font-weight: 800', 'font-weight: 600']);
 hits('اندازه در CSS بیرون از مقیاس', '.x { font-size: 0.9375rem; } .y{font-size:13px}', ['font-size: 0.9375rem', 'font-size:13px']);
 
+hits('متن سفید روی action', '<a class="bg-action px-4 text-white">', ['"bg-action px-4 text-white"']);
+hits('ترتیب برعکس', '<b class="text-white font-bold bg-action">', ['"text-white font-bold bg-action"']);
+hits('واریانت یکسان', '<a class="hover:bg-action hover:text-white">', ['"hover:bg-action hover:text-white"']);
+
 console.log('── نباید بگیرد (ورودی سالم)');
+hits('on-action روی action', '<a class="bg-action text-on-action hover:bg-action-hover">', []);
+hits('سفید روی گرافیت، action فقط در hover', '<a class="bg-steel-900 text-white hover:bg-action hover:text-on-action">', []);
+hits('سفید در رشته‌ی دیگر', "ok ? 'bg-action' : 'bg-steel-900 text-white'", []);
 hits('توکن‌های جدید', '<div class="bg-steel-50 text-accent-ink border-steel-300 rounded-lg rounded-md rounded-full">', []);
 // ⚠️ اسلاگ‌ها و کلیدهای ذخیره با «crane-» شروع می‌شوند (crane-hook، crane-wheel، crane-yadak-quote…).
 // اگر نگهبان این‌ها را بگیرد، مهاجرت را به تغییر اسلاگ/کلید ذخیره هل می‌دهد = شکستن URL و سبد کاربر.

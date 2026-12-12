@@ -113,16 +113,16 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
         <PriceTag price={price} />
       </div>
       {price.payable ? (
-        <button type="button" class={`${btn} w-full bg-action text-white hover:bg-accent-strong`}
+        <button type="button" class={`${btn} w-full bg-action text-on-action hover:bg-action-hover`}
           data-cart-add={product.slug} {...basket} data-guard-until={price.validUntil} data-payable-only aria-label={`افزودن ${product.name} به سبد خرید`}>
           <span data-basket-label>+ سبد</span>
         </button>
       ) : (
         <div class:list={['grid gap-2', inquiryHref ? 'grid-cols-1 @[15rem]:grid-cols-2' : 'grid-cols-1']}>
           {inquiryHref && (
-            <a href={inquiryHref} target="_blank" rel="noopener noreferrer" class={`${btn} bg-action text-white hover:bg-accent-strong`} aria-label={`استعلام قیمت ${product.name} در واتساپ`}>واتساپ</a>
+            <a href={inquiryHref} target="_blank" rel="noopener noreferrer" class={`${btn} bg-action text-on-action hover:bg-action-hover`} aria-label={`استعلام قیمت ${product.name} در واتساپ`}>واتساپ</a>
           )}
-          <button type="button" class={`${btn} ${inquiryHref ? 'border border-action text-accent-ink bg-white hover:bg-accent-soft' : 'bg-action text-white hover:bg-accent-strong'}`}
+          <button type="button" class={`${btn} ${inquiryHref ? 'border border-action text-accent-ink bg-white hover:bg-accent-soft' : 'bg-action text-on-action hover:bg-action-hover'}`}
             data-quote-add={product.slug} data-quote-mode="rfq" {...basket} aria-label={`افزودن ${product.name} به سبد استعلام`}>
             <span data-basket-label class="truncate">+ استعلام</span>
           </button>

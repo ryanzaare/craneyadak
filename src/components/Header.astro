@@ -221,7 +221,7 @@ const navLinks = [
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
         </svg>
-        <span id="cart-count" class="absolute -top-0.5 -left-0.5 bg-action text-white rounded-full min-w-[1.25rem] h-5 px-1 flex items-center justify-center tabular-nums text-xs font-bold">0</span>
+        <span id="cart-count" class="absolute -top-0.5 -left-0.5 bg-action text-on-action rounded-full min-w-[1.25rem] h-5 px-1 flex items-center justify-center tabular-nums text-xs font-bold">0</span>
       </button>
       <a
         id="account-link"
@@ -313,7 +313,7 @@ const navLinks = [
           <div class="min-w-0">
             <a
               href={siloPath(silo)}
-              class="flex items-center gap-2 font-bold text-steel-900 hover:text-accent-ink transition-colors mb-3 pb-2 border-b border-steel-100 focus:outline-none focus:ring-2 focus:ring-accent rounded"
+              class="flex items-center gap-2 font-bold text-steel-900 hover:text-accent-ink transition-colors mb-3 pb-2 border-b border-steel-100 focus:outline-none focus:ring-2 focus:ring-accent-ink rounded"
             >
               <span class="w-7 h-7 shrink-0 text-accent-ink" aria-hidden="true">
                 <svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={silo.icon} /></svg>
@@ -331,7 +331,7 @@ const navLinks = [
       </div>
 
       <div class="mt-8 pt-5 border-t border-steel-100 flex flex-wrap items-center gap-4">
-        <a href="/categories/" class="text-sm font-bold text-accent-ink hover:underline focus:outline-none focus:ring-2 focus:ring-accent rounded">مشاهده نقشه کامل کاتالوگ ←</a>
+        <a href="/categories/" class="text-sm font-bold text-accent-ink hover:underline focus:outline-none focus:ring-2 focus:ring-accent-ink rounded">مشاهده نقشه کامل کاتالوگ ←</a>
         <a href="/part-finder/" class="text-sm font-bold text-steel-900 hover:text-accent-ink transition-colors focus:outline-none focus:ring-2 focus:ring-steel-900 rounded">قطعه را پیدا نکردید؟ قطعه‌یاب: کد یا عکس پلاک</a>
       </div>
     </div>

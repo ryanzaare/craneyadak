@@ -131,7 +131,9 @@ view.
 
 - **Surfaces:** light reading surface (`steel-50`/white) for content; graphite (`steel-900/950`) only for header and footer.
   (Decision A.)
-- **Colour:** orange (`accent`) is reserved for primary actions, focus and active states; `accent-ink` for links and orange text on
+- **Colour (palette A, 2026-12-12):** orange is reserved for primary actions, focus and active states. `bg-action` (#F97316) always carries
+  `text-on-action` (graphite, 6.6:1), never `text-white` (2.8:1; guarded by `check-design-tokens.mjs`); its hover is the lighter
+  `action-hover`. Focus rings on light surfaces use `accent-ink`, because `accent` on white is only 2.8:1. `accent-ink` for links and orange text on
   light. No orange decoration. (Decision B.)
 - **Type:** Vazirmatn stays (self-hosted). A strict scale (12/14/16/20/24/32/40) and three weights (400/700/900). Part codes and model
   numbers in a self-hosted **monospace subset** (Latin letters, digits, `-/._`; e.g. JetBrains Mono or IBM Plex Mono; ≤ 20 KB woff2,

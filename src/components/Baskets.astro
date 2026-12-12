@@ -38,11 +38,11 @@ const panelClass = 'absolute inset-y-0 left-0 w-full max-w-md bg-white shadow-2x
 const headClass = 'flex items-center justify-between gap-3 px-4 min-h-16 border-b border-steel-300 shrink-0';
 const closeClass = 'w-11 h-11 grid place-items-center rounded-full text-steel-700 hover:bg-steel-100';
 const switchClass = 'flex-1 min-h-11 rounded-md text-sm font-bold text-steel-700 aria-pressed:bg-white aria-pressed:text-steel-900 aria-pressed:shadow';
-const inputClass = 'w-full min-h-12 text-base text-steel-900 bg-white border border-steel-300 rounded-md px-3 focus:outline-none focus:border-action focus:ring-2 focus:ring-accent/30';
+const inputClass = 'w-full min-h-12 text-base text-steel-900 bg-white border border-steel-300 rounded-md px-3 focus:outline-none focus:border-action focus:ring-2 focus:ring-accent-ink/30';
 const labelClass = 'block text-sm font-bold text-steel-800 mb-1';
 const noteClass = 'text-sm leading-7 text-steel-700 bg-steel-50 border border-steel-200 rounded-md p-3';
 const warnClass = 'text-sm leading-7 text-amber-900 bg-amber-50 border border-amber-200 rounded-md p-3 mb-4';
-const primaryClass = 'flex items-center justify-center w-full min-h-12 bg-action text-white rounded-md text-base font-bold hover:bg-accent-strong focus:outline-none focus:ring-4 focus:ring-accent/40';
+const primaryClass = 'flex items-center justify-center w-full min-h-12 bg-action text-on-action rounded-md text-base font-bold hover:bg-action-hover focus:outline-none focus:ring-4 focus:ring-accent-ink/40';
 const emptyClass = 'text-base text-steel-700 leading-8 text-center py-10';
 const x = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>';
 const head = (kind: 'cart' | 'quote', title: string) => `<div class="${headClass}"><h2 id="${kind}-title" class="text-xl font-bold text-steel-900">${title}</h2>` +
