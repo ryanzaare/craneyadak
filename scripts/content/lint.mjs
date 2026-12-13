@@ -15,6 +15,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { KINDS, plainText } from './compile.mjs';
+import { lintCatalog } from './catalog.mjs';
 
 /* ───────── «هرگز تکرار» (کارفرما، ۲۹ آبان ۱۴۰۵) ─────────
    «هیچ چیز تکرار نشود؛ عکس‌هایی که داخل متن آمده‌اند از گالری محصول بروند» و «اگر تضمین کنی تکراری نباشد، ریموت،
@@ -71,6 +72,10 @@ export const PHOTO_DEBT = new Set([
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
 
 export const SITE_SUFFIX = ' | کرین یدک';
+/** آغاز H1 صفحه‌ی برند — همان رشته‌ی src/pages/brands/[slug].astro (content.test.mjs هر دو را با هم می‌سنجد). */
+export const BRAND_H1_PREFIX = 'قطعات ';
+/** فیلدهای هویت برند که فایل محتوا حق نوشتنشان را دارد (گروه ACF «هویت برند»؛ publish.mjs گام ۴). */
+export const BRAND_FIELDS = ['name_en', 'seo_anchor', 'seo_desc', 'country', 'founded_year', 'headquarters', 'official_url'];
 export const TITLE_MAX = 60;
 export const DESC_MIN = 70;
 export const DESC_MAX = 158;
@@ -93,10 +98,12 @@ const includesKw = (hay, kw) => norm(hay).includes(norm(kw));
 
 /**
  * @param {ReturnType<import('./compile.mjs').compileContent>} doc
- * @param {{ registry?: {slug:string, kind:string, primaryKeyword:string, file:string}[], routes?: Set<string> }} [ctx]
+ * @param {{ registry?: {slug:string, kind:string, primaryKeyword:string, file:string, products?: string[]}[], routes?: Set<string> }} [ctx]
  * @returns {{ level: 'error'|'warn', rule: string, msg: string }[]}
  */
 export function lintDoc(doc, ctx = {}) {
+  // کاتالوگ PDF صفحه و متن ندارد؛ قاعده‌های سئو و عکس برایش بی‌معناست (catalog.mjs).
+  if (doc.meta?.kind === 'catalog') return lintCatalog(doc, ctx);
   const out = [];
   const err = (rule, msg) => out.push({ level: 'error', rule, msg });
   const warn = (rule, msg) => out.push({ level: 'warn', rule, msg });
@@ -123,7 +130,10 @@ export function lintDoc(doc, ctx = {}) {
   const kw = m.primaryKeyword;
   if (!kw) err('keyword', 'primaryKeyword ندارد');
   else {
-    if (m.title && !includesKw(m.title, kw)) err('keyword-title', `کلیدواژه‌ی اصلی «${kw}» در title نیست`);
+    // ⚠️ برند: title فایل = *نام* برند در وردپرس (کارت، منو و نان‌ریزه همان را نشان می‌دهند)، ولی H1 و <title> صفحه
+    // «قطعات {نام} (EN)» است (src/pages/brands/[slug].astro). پس کلیدواژه با H1 ساخته‌شده سنجیده می‌شود، نه با نام تنها.
+    const heading = m.kind === 'brand' && m.title ? `${BRAND_H1_PREFIX}${m.title}` : m.title;
+    if (heading && !includesKw(heading, kw)) err('keyword-title', `کلیدواژه‌ی اصلی «${kw}» در title نیست`);
     if (desc && !includesKw(desc, kw)) warn('keyword-excerpt', `کلیدواژه‌ی اصلی «${kw}» در excerpt نیست`);
     const firstText = doc.blocks.find((b) => b.type === 'text' && b.body)?.body.replace(/<[^>]+>/g, ' ') ?? '';
     const first100 = firstText.split(/\s+/).filter(Boolean).slice(0, 100).join(' ');
@@ -200,7 +210,7 @@ export function lintDoc(doc, ctx = {}) {
   if (missing.length) (VISUAL_DEBT.has(page) ? warn : err)('visuals', `صفحه این‌ها را ندارد: ${missing.join('، ')} — قاعده‌ی ۱۴`);
 
   // ── عکس‌های هر صفحه (قاعده‌ی ۱۵) ──
-  if (['product', 'article'].includes(m.kind)) {
+  if (['product', 'article', 'brand'].includes(m.kind)) {
     const lastBlock = doc.blocks[doc.blocks.length - 1];
     const lastBody = lastBlock?.body ?? '';
     const endAd = [...lastBody.matchAll(/<img [^>]*src="\{\{asset:([^}]+)\}\}"/g)].map((x) => x[1]).filter((f) => !CHART_FILE.test(f));
@@ -234,10 +244,32 @@ export function lintDoc(doc, ctx = {}) {
   const text = plainText(doc);
   if (/🔶/.test(text)) err('unverified', 'نشان 🔶 (مورد تأییدنشده) در متن مانده — پیش از انتشار تأیید یا حذف شود');
   for (const re of FORBIDDEN) if (re.test(text) || re.test(m.title ?? '') || re.test(desc)) err('dealer-claim', 'ادعای نمایندگی رسمی/مجاز (CLAUDE.md قاعده‌ی ۳)');
-  if (['product', 'article'].includes(m.kind) && !(Array.isArray(m.sources) && m.sources.length)) err('sources', 'sources (منبع اعداد و ادعاها) خالی است — قاعده‌ی ۲');
+  if (['product', 'article', 'brand'].includes(m.kind) && !(Array.isArray(m.sources) && m.sources.length)) err('sources', 'sources (منبع اعداد و ادعاها) خالی است — قاعده‌ی ۲');
+
+  // ── برند ──
+  // seo_desc برند هم متن زیر H1 است و هم توضیح متا؛ excerpt برند در سایت نشان داده نمی‌شود. پس همان سقف و همان راستی.
+  if (m.kind === 'brand' && m.brandFields !== undefined) {
+    const bf = m.brandFields && typeof m.brandFields === 'object' && !Array.isArray(m.brandFields) ? m.brandFields : null;
+    if (!bf) err('brand-fields', 'brandFields باید فهرست کلید: مقدار باشد');
+    for (const [k, v] of Object.entries(bf ?? {})) {
+      if (!BRAND_FIELDS.includes(k)) err('brand-fields', `brandFields.${k} شناخته نیست — مجاز: ${BRAND_FIELDS.join('، ')}`);
+      else if (typeof v !== 'string' || !v.trim()) err('brand-fields', `brandFields.${k} باید متن پر باشد (عدد را در گیومه بنویسید؛ مقدار خالی = فیلد وردپرس پاک می‌شد)`);
+      for (const re of FORBIDDEN) if (re.test(String(v))) err('dealer-claim', `brandFields.${k}: ادعای نمایندگی رسمی/مجاز (CLAUDE.md قاعده‌ی ۳)`);
+    }
+    const sd = String(bf?.seo_desc ?? '');
+    if (sd.length > DESC_MAX) err('brand-fields', `brandFields.seo_desc ${sd.length} نویسه است (> ${DESC_MAX}) — گوگل می‌بُرد`);
+    if (bf?.official_url && !/^https:\/\//.test(bf.official_url)) err('brand-fields', 'brandFields.official_url باید با https:// شروع شود');
+  }
 
   // ── محصول ──
   if (m.kind === 'product') {
+    // ── متن نباید بگوید قیمت هست یا نیست (کارفرما، ۲۲ آذر ۱۴۰۵) ──
+    // ⚠️ شکست واقعی: پنج صفحه نوشته بودند «قیمتی روی صفحه نمی‌گذاریم» و بخشی به نام «استعلام» داشتند. کارفرما در پنل قیمت
+    // گذاشت و همان صفحه هم قیمت را نشان داد و هم گفت قیمت ندارد. قیمت و حالت خرید فیلد وردپرس‌اند و هر روز عوض می‌شوند؛
+    // فقط جعبه‌ی خرید (BuyBox) حق گفتنشان را دارد. متن به همان جعبه ارجاع می‌دهد.
+    const navs = doc.blocks.map((b) => b.nav_label ?? '').join(' ');
+    if (/استعلام/.test(`${text} ${desc} ${navs}`)) err('price-state', 'واژه‌ی «استعلام» در متن محصول — قیمت و حالت خرید از وردپرس می‌آید و عوض می‌شود؛ بنویسید «قیمت در جعبه‌ی خرید بالای صفحه» یا «پیش از سفارش بپرسید»');
+    if (/قیمت[^.؛؟\n]{0,40}(?:روی صفحه نیست|نمی ?گذاریم|ندارد)/.test(norm(text))) err('price-state', 'متن می‌گوید صفحه قیمت ندارد — با اولین قیمت وردپرس دروغ می‌شود');
     if (!m.sku) warn('product', 'sku ندارد');
     // برچسب اصالت (۲۹ آبان ۱۴۰۵): ادعای تجاری کارفرما؛ فقط دو مقدار افزونه (cyh_authenticity_choices). نبودش = هشدار، چون
     // کارت و صفحه‌ی محصول بی برچسب «اصلی» منتشر می‌شود (فرستنده و گیرنده‌ی L12).
@@ -258,6 +290,10 @@ export function lintDoc(doc, ctx = {}) {
     // با چند جدول ولی بی هیچ تصویر داخل متن منتشر شد — قاعده فقط «یک عنصر بصری» می‌خواست. حالا محصول هر دو را لازم دارد.
     if (!inline.length) err('product-visual', 'محصول هیچ تصویر یا نمودار داخل متن ندارد — دست‌کم یکی کنار بخش مربوط');
     if (!hasTable) err('product-visual', 'محصول هیچ جدولی در متن ندارد — دست‌کم یک جدول (مقایسه، سازگاری، ترمینال…)');
+    // ── کاتالوگ سازنده (کارفرما، ۲۲ آذر ۱۴۰۵: «چرا کاتالوگ محصولات را فراموش کردی؟») ──
+    // هر محصول یا در products یک کاتالوگ (content/catalogs/) هست یا دلیل نبودنش در frontmatter نوشته شده. سکوت = خطا.
+    if (ctx.registry && !ctx.registry.some((o) => o.kind === 'catalog' && (o.products ?? []).includes(m.slug)) && String(m.noCatalog ?? '').trim().length < 10)
+      err('catalog', 'به هیچ کاتالوگ یا دفترچه‌ای وصل نیست — slug را به products یک فایل در content/catalogs/ بیفزایید، یا با noCatalog بنویسید چرا ندارد');
     for (const s of m.specs ?? []) if (!s?.label || !s?.value) err('specs', `ردیف مشخصه‌ی ناقص: ${JSON.stringify(s)}`);
   }
 

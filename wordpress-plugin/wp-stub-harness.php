@@ -2885,6 +2885,21 @@ $co_check(
 	'فاکتور اصالت: ' . substr_count( $au_inv, 'اصالت کالا:' )
 );
 
+// ستون قیمت فهرست محصولات: ریال + تومان، استعلامی بی عدد، جای ستون کنار اصالت
+$pc_cols = cyh_product_price_column( cyh_product_authenticity_column( [ 'cb' => 'x', 'title' => 't', 'date' => 'd' ] ) );
+ob_start(); cyh_product_price_column_content( 'cyh_price', $mk( 'pc-ok', [ 'price' => 5000000 ] ) ); $pc_ok = ob_get_clean();
+ob_start(); cyh_product_price_column_content( 'cyh_price', $mk( 'pc-rfq', [ 'buy_mode' => 'rfq', 'price' => 5000000 ] ) ); $pc_rfq = ob_get_clean();
+ob_start(); cyh_product_price_column_content( 'cyh_price', $mk( 'pc-none', [] ) ); $pc_none = ob_get_clean();
+ob_start(); cyh_product_price_column_content( 'other', $co_id ); $pc_x = ob_get_clean();
+$co_check(
+	[ 'cb', 'title', 'cyh_authenticity', 'cyh_price', 'date' ] === array_keys( $pc_cols )
+		&& false !== strpos( $pc_ok, '5,000,000</strong> ریال' ) && false !== strpos( $pc_ok, '500,000 تومان' )
+		&& false !== strpos( $pc_rfq, 'استعلامی' ) && false === strpos( $pc_rfq, '5,000,000' )
+		&& false !== strpos( $pc_none, 'بی قیمت' ) && '' === $pc_x,
+	'ستون قیمت: ریال و تومان؛ استعلامی بی عدد؛ بی قیمت هشدار',
+	'ستون قیمت: ' . wp_json_encode( [ array_keys( $pc_cols ), $pc_ok, $pc_rfq, $pc_none, $pc_x ] )
+);
+
 // ۱۰۳: ستون فهرست محصولات پنل
 $au_cols = cyh_product_authenticity_column( [ 'cb' => 'x', 'title' => 't', 'date' => 'd' ] );
 update_field( 'authenticity', 'original', $co_id );

@@ -1,6 +1,6 @@
 // scripts/build-audit.test.mjs — node scripts/build-audit.test.mjs
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): اگر ممیزی چیزی را نگیرد، این‌جا قرمز می‌شود.
-import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, shrinkageProblems, emptyListingProblems, sitemapLastmod, addSitemapLastmod, SITE_ORIGIN } from './build-audit.mjs';
+import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, shrinkageProblems, emptyListingProblems, selfLinkProblems, sitemapLastmod, addSitemapLastmod, SITE_ORIGIN } from './build-audit.mjs';
 
 let failed = 0;
 const eq = (name, got, want) => {
@@ -98,6 +98,21 @@ has('هاب با لینک فقط به دسته‌ی noindex', emptyListingProble
 has('هاب با لینک به دسته‌ی ایندکس‌پذیرِ بی‌محصول (خودش خطاست) هم رد می‌شود', emptyListingProblems([readyProduct, P('/categories/a/b/'), P('/categories/', { body: lnk('/categories/a/b/') })]), '/categories/:');
 has('یک گام فقط: هاب → سیلو → دسته کافی نیست', emptyListingProblems([readyProduct, goodCat, P('/categories/a/', { robots: 'noindex', body: lnk('/categories/a/b/') }), P('/categories/', { body: lnk('/categories/a/') })]), '/categories/:');
 has('دسته‌ی برگ (سطح سوم) همچنان لینک مستقیم محصول می‌خواهد', emptyListingProblems([readyProduct, goodCat, P('/categories/x/y/', { body: lnk('/categories/a/b/') })]), '/categories/x/y/');
+
+// ۲۲ آذر ۱۴۰۵: برند بی محصول ولی با پروفایل کامل ایندکس‌پذیر است؛ همان متن در قالب یا در دسته کافی نیست.
+const profile = (n, attr = ' data-content-block', imgs = 3) => `<section id="a"${attr} class="x"><p>${'واژه '.repeat(n)}</p>${'<img src="a">'.repeat(imgs)}</section>`;
+eq('برند بی محصول با پروفایل ۱۵۰ واژه‌ای سالم است', emptyListingProblems([readyProduct, P('/brands/konecranes/', { body: profile(150) })]), []);
+has('برند با ۱۴۹ واژه رد می‌شود', emptyListingProblems([readyProduct, P('/brands/konecranes/', { body: profile(149) })]), '/brands/konecranes/');
+has('برند با متن بلند ولی دو عکس رد می‌شود (دماگ)', emptyListingProblems([readyProduct, P('/brands/demag/', { body: profile(900, undefined, 2) })]), '/brands/demag/');
+has('متن قالب (بی نشان بلوک محتوا) شمرده نمی‌شود', emptyListingProblems([readyProduct, P('/brands/konecranes/', { body: profile(900, '') })]), '/brands/konecranes/');
+has('دسته با همان متن همچنان محصول می‌خواهد', emptyListingProblems([readyProduct, P('/categories/a/b/', { body: profile(900) })]), '/categories/a/b/');
+has('هاب /brands/ با متن کافی نیست', emptyListingProblems([P('/brands/', { body: profile(900) })]), '/brands/:');
+
+console.log('── لینک صفحه به خودش');
+const block = (href) => `<section data-content-block class="x"><p><a class="y" href="${href}">x</a></p></section>`;
+has('متن به خود صفحه لینک می‌دهد', selfLinkProblems([P('/brands/konecranes/', { body: block('/brands/konecranes/') })]), '/brands/konecranes/');
+has('همان بی «/» پایانی (شکل واقعی باگ)', selfLinkProblems([P('/brands/konecranes/', { body: block('/brands/konecranes') })]), '/brands/konecranes/');
+eq('لینک به صفحه‌ی دیگر، لنگر همین صفحه و منو سالم است', selfLinkProblems([P('/brands/konecranes/', { body: `${block('/brands/demag/')}${block('#price')}<nav><a href="/brands/konecranes/">x</a></nav>` })]), []);
 
 console.log('── کوچک‌شدن بی‌صدا');
 const prev = Array.from({ length: 40 }, (_, i) => `/p${i}/`);

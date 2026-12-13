@@ -418,3 +418,81 @@ function cyh_prices_render() {
 	</script>
 	<?php
 }
+
+/* -------------------- ستون قیمت در فهرست محصولات -------------------- */
+
+function cyh_product_price_column( $columns ) {
+	$out = [];
+	foreach ( $columns as $key => $label ) {
+		$out[ $key ] = $label;
+		// کنار «اصالت»؛ اولویت ۲۰ تضمین می‌کند آن ستون پیش از این ساخته شده باشد.
+		if ( 'cyh_authenticity' === $key ) {
+			$out['cyh_price'] = 'قیمت';
+		}
+	}
+	return isset( $out['cyh_price'] ) ? $out : $out + [ 'cyh_price' => 'قیمت' ];
+}
+add_filter( 'manage_product_posts_columns', 'cyh_product_price_column', 20 );
+
+function cyh_product_price_column_content( $column, $post_id = 0 ) {
+	if ( 'cyh_price' !== $column ) {
+		return;
+	}
+	$p = cyh_product_pricing( $post_id );
+	// ⚠️ حالت «استعلام» سایت هیچ قیمتی نشان نمی‌دهد؛ ستون هم نباید وانمود کند که دارد.
+	if ( 'cart' !== $p['buy_mode'] ) {
+		echo '<span style="color:#646970">استعلامی</span>';
+		return;
+	}
+	if ( ! $p['effective'] ) {
+		echo '<span style="color:#d63638;font-weight:700">بی قیمت</span>';
+		return;
+	}
+	if ( $p['on_sale'] ) {
+		printf( '<del style="color:#646970">%s</del><br>', esc_html( number_format( $p['base'] ) ) );
+	}
+	printf(
+		'<strong>%s</strong> ریال<br><small style="color:#646970">%s تومان</small>',
+		esc_html( number_format( $p['effective'] ) ),
+		esc_html( number_format( round( $p['effective'] / 10 ) ) )
+	);
+	if ( null === $p['valid_until'] || $p['valid_until'] < time() ) {
+		echo '<br><small style="color:#b32d2e;font-weight:700">منقضی</small>';
+	}
+}
+add_action( 'manage_product_posts_custom_column', 'cyh_product_price_column_content', 10, 2 );
+
+/* ---------------- معادل تومان زنده در ویرایش محصول ---------------- */
+
+/** زیرنویس تومان زیر دو فیلد قیمت ACF — ریال/تومان رایج‌ترین خطای ۱۰ برابری است. */
+function cyh_price_toman_hint_script() {
+	global $typenow;
+	if ( 'product' !== $typenow ) {
+		return;
+	}
+	?>
+	<script>
+	(function () {
+		var sel = '.acf-field[data-name="price"] input[type="number"], .acf-field[data-name="sale_price"] input[type="number"]';
+		var paint = function (input) {
+			var box = input.closest('.acf-input');
+			var out = box.querySelector('.cyh-toman');
+			if (!out) {
+				out = document.createElement('p');
+				out.className = 'cyh-toman description';
+				box.appendChild(out);
+			}
+			var n = Number(input.value);
+			out.textContent = n > 0 ? '= ' + Math.round(n / 10).toLocaleString('fa-IR') + ' تومان' : '';
+		};
+		// واگذاری رویداد: ACF فیلدها را پس از بارگذاری هم می‌سازد/نشان می‌دهد.
+		document.addEventListener('input', function (e) {
+			if (e.target.matches && e.target.matches(sel)) paint(e.target);
+		});
+		document.querySelectorAll(sel).forEach(paint);
+	})();
+	</script>
+	<?php
+}
+add_action( 'admin_footer-post.php', 'cyh_price_toman_hint_script' );
+add_action( 'admin_footer-post-new.php', 'cyh_price_toman_hint_script' );

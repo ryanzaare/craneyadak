@@ -162,6 +162,7 @@ const rail = (b: ContentBlock): string =>
       {blocks.map((b, i) => (
         <section
           id={b.anchor}
+          data-content-block
           class={`px-4 py-16 border-t border-steel-100 scroll-mt-(--anchor-off) ${band(i)} ${flag(b.needsReview)}`}
           aria-labelledby={b.heading ? `${b.anchor}-h` : undefined}
         >

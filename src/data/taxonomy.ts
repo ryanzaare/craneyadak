@@ -129,6 +129,12 @@ export interface Brand {
   country: string;
   /** توضیح کوتاه و دقیق درباره‌ی تخصص برند. */
   seoDesc: string;
+  /**
+   * املاهای دیگر نام برند در بازار — فقط برای جستجوی داخلی (قاعده‌ی ۱۱)، مثل `aka` دسته.
+   * ⚠️ ۲۲ آذر ۱۴۰۵: «کنه کرین» (رایج‌ترین املای بازار) در کادر جستجو اول «تله کرین» را پیشنهاد می‌داد، چون هر دو یک
+   * حرف با «کونه کرین» و «تله کرین» فاصله دارند. همین گونه‌ها باید در متن مرئی صفحه‌ی همان برند هم باشند.
+   */
+  aka?: string[];
 }
 
 export const BRAND_CLASSES: Record<BrandClass, { name: string; slug: string; intro: string }> = {
@@ -156,7 +162,7 @@ export const BRANDS: Brand[] = [
   // --- سازندگان جرثقیل و بالابر ---
   { slug: 'demag', nameFa: 'دماگ', nameEn: 'Demag', logoText: 'DEMAG', brandClass: 'oem', country: 'آلمان', seoDesc: 'جرثقیل سقفی و بالابرهای دماگ' },
   { slug: 'stahl', nameFa: 'اشتال', nameEn: 'Stahl', logoText: 'STAHL', brandClass: 'oem', country: 'آلمان', seoDesc: 'وینچ و بالابرهای اشتال' },
-  { slug: 'konecranes', nameFa: 'کونه‌کرین', nameEn: 'Konecranes', logoText: 'KONECRANES', brandClass: 'oem', country: 'فنلاند', seoDesc: 'جرثقیل و تجهیزات بالابری کونه‌کرین' },
+  { slug: 'konecranes', nameFa: 'کونه‌کرین', nameEn: 'Konecranes', logoText: 'KONECRANES', brandClass: 'oem', country: 'فنلاند', seoDesc: 'جرثقیل و تجهیزات بالابری کونه‌کرین', aka: ['کنه کرین', 'کونه کرینز', 'کونکرین', 'Kone Cranes'] },
   { slug: 'abus', nameFa: 'آبوس', nameEn: 'ABUS', logoText: 'ABUS', brandClass: 'oem', country: 'آلمان', seoDesc: 'جرثقیل سقفی و بالابرهای آبوس' },
   { slug: 'kito', nameFa: 'کیتو', nameEn: 'Kito', logoText: 'KITO', brandClass: 'oem', country: 'ژاپن', seoDesc: 'بالابرهای زنجیری و برقی کیتو' },
   { slug: 'verlinde', nameFa: 'ورلینده', nameEn: 'Verlinde', logoText: 'VERLINDE', brandClass: 'oem', country: 'فرانسه', seoDesc: 'بالابر و تجهیزات جابه‌جایی ورلینده' },

@@ -26,15 +26,17 @@ content/<نوع>/<اسلاگ>/index.md  +  images/*.jpg
 
 ```markdown
 ---
-kind: product | category | brand | article
+kind: product | category | brand | article | catalog
 slug: saga-saga1-l12
 intent: transactional | informational | commercial | navigational
 title: …                       # H1 و عنوان صفحه؛ با « | کرین یدک» ≤ ۶۰ نویسه
 primaryKeyword: …              # یکتا در کل مخزن — نگهبان هم‌نوع‌خواری
 secondaryKeywords: [ … ]
 excerpt: …                     # توضیح متا، ۷۰ تا ۱۵۸ نویسه
-sources: [ { title, url } ]    # الزامی برای محصول و مقاله (قاعده‌ی ۲)
+sources: [ { title, url } ]    # الزامی برای محصول، مقاله و برند (قاعده‌ی ۲)
 # فقط محصول: sku، brand، categories، gallery [{file, alt}]، specs [{label, value}]
+# فقط برند: title = نام برند (H1 را قالب می‌سازد: «قطعات {نام} (EN)»)، brandFields {seo_desc, seo_anchor, country,
+#   founded_year, headquarters, official_url, name_en} — seo_desc هم متن زیر H1 است و هم توضیح متا؛ عدد در گیومه
 ---
 متن مقدمه (کلیدواژه‌ی اصلی در ۱۰۰ واژه‌ی اول)
 
@@ -79,8 +81,20 @@ sources: [ { title, url } ]    # الزامی برای محصول و مقاله 
 | `keyword-visible`: هر `secondaryKeywords` در متن مرئی | CLAUDE.md قاعده‌ی ۱۳ |
 | `variants`: محصول بی `aka` (دست‌کم ۲ گونه‌ی نوشتاری) یا aka‌ی غایب از متن | CLAUDE.md قاعده‌ی ۱۱ |
 | `photos`: ≥۲ عکس گالری، ≥۲ عکس میان متن، یک عکس تبلیغاتی پایانی | CLAUDE.md قاعده‌ی ۱۵ |
+| `catalog`: محصولی که در `products` هیچ فایل `content/catalogs/` نیست (یا دلیلش در `noCatalog` نوشته نشده) | کارفرما، ۲۲ آذر ۱۴۰۵ |
+| `price-state`: واژه‌ی «استعلام» یا «قیمت روی صفحه نیست» در متن محصول؛ قیمت و حالت خرید را فقط جعبه‌ی خرید می‌گوید | کارفرما، ۲۲ آذر ۱۴۰۵ |
 
 آزمون: `npm run test:content` — هر قاعده روی ورودی خراب قرمز و روی ورودی سالم سبز.
+
+## کاتالوگ و دفترچه‌ی PDF (۲۲ آذر ۱۴۰۵)
+
+`content/catalogs/<پوشه>/index.md` + PDF کنارش (`scripts/content/catalog.mjs`). فقط frontmatter: `slug`، `title`، `file`، `docType`
+(catalog | manual | datasheet)، `language` (fa | en | other)، `brand`، `products` (اسلاگ محصول‌ها). انتشار با همان workflow؛ PDF
+بارگذاری و نوشته‌ی «کاتالوگ‌ها» ساخته یا به‌روز می‌شود و در `/catalogs/` و جعبه‌ی دانلود هر محصول می‌آید.
+
+- **محصول تازه:** slug آن را به `products` کاتالوگ مربوط بیفزایید؛ lint بی این کار (یا `noCatalog: دلیل`) رد می‌کند.
+- کاتالوگ ساخته‌ی پنل هم فایل می‌گیرد، بی `file` (نمونه: `saga-radio-remotes` برای نوشته‌ی «426»).
+- پیوندها فقط اضافه می‌شوند؛ برداشتن پیوند، تغییر عنوان و حذف در پنل.
 
 ## هم‌نوع‌خواری — قرارداد
 
@@ -117,6 +131,10 @@ GitHub Action (`.github/workflows/content.yml`) روی push به `content/` در
   پیش از این با graphql_types غلط سبز می‌شد.
 - **پیش‌نویس ← منتشر** (۲۱ آذر ۱۴۰۵): خط `status: draft` را از فایل بردارید؛ `publish.mjs` نوشته‌ی پیش‌نویس را در وردپرس منتشر
   می‌کند. برعکسش (برداشتن صفحه‌ی زنده) فقط در پنل.
+- **برند** (۲۲ آذر ۱۴۰۵): import افزونه برای برند فقط عنوان و بلوک‌ها را می‌نویسد؛ `brandFields` فایل را `publish.mjs` پس از
+  ورود موفق با `/wp/v2/brand/<id>` در گروه ACF «هویت برند» می‌نویسد (فقط فیلد تغییرکرده؛ رنگ و گروه برند دست نمی‌خورد) و پاسخ
+  را می‌سنجد. برندی که در پنل ساخته شده بار اول فقط با force منتشر می‌شود (قفل مالکیت)، پس اجرای خودکار push برایش قرمز است و
+  workflow «Content» دستی با `apply` و `force` اجرا می‌شود.
 - `scripts/content/publish.mjs` + آزمون‌ها با سرور ساختگی: dry-run بارگذاری نمی‌کند، فقط تصویر ناموجود بارگذاری می‌شود، اثر انگشت
   و alt ثبت می‌شود، نشانگر حل‌نشده یا پاسخ ناشناخته‌ی سرور = توقف پیش از نوشتن.
 - workflow «Content»: push ← فقط پوشه‌های تغییرکرده؛ فهرست خالی = هیچ (نه همه)؛ force فقط دستی.

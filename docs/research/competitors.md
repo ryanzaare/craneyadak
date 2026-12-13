@@ -13,6 +13,7 @@ Search Console خودمان داده‌ی واقعی SERP می‌دهد.
 | sadeghgroup.com | ۲۷ آبان | قطعات یدکی L12 جدا (فرستنده، قاب، امرجنسی) با قیمت |
 | gholizadehcranes.com، vaznehshop.com، pouya-electric.com | ۲۷ آبان | صفحه‌ی L12 ندارند |
 | vaznehcrane.com | CLAUDE.md | مرجع عنوان و ساختار؛ صفحه‌ی L8B با لینک دفترچه |
+| konecrane.ir، aryan-crane.com، zinan.ir | کارفرما، ۲۲ آذر | برند کونه‌کرین؛ مقایسه‌ی صفحه‌به‌صفحه: `konecranes.md` §۱ |
 | azandautomation.com، saga1.ir، dabirzadehmachinery.com | کارفرما، ۱۷ آذر | `saga1-l8b.md` §۲ |
 
 ## craneset.com — خوانده‌شده ۲۸ آبان ۱۴۰۵

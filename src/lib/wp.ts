@@ -628,7 +628,7 @@ const ALL_PRODUCTS_QUERY = `
           buyMode
           stockStatus
           brand { nodes { ... on CraneBrand { title slug brandFields { nameEn } } } }
-          gallery { nodes { sourceUrl altText mediaDetails { width height } } }
+          gallery(first: 50) { nodes { sourceUrl altText mediaDetails { width height } } }
           oemCrossReference { oemBrand oemPartNumber }
           compatibleModels { craneBrand modelName }
           technicalSpecs { specLabel specValue }

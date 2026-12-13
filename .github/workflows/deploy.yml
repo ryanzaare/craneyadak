@@ -11,7 +11,7 @@
 # ⚠️ Secrets لازم (Settings ← Secrets and variables ← Actions): راهنمای گام‌به‌گام در
 # docs/deployment-guide.md «انتشار خودکار با GitHub Actions».
 #   WP_GRAPHQL_URL, PUBLIC_WP_API_URL, FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_SERVER_DIR
-# Variables (اختیاری): FTP_PROTOCOL (ftps | ftp؛ پیش‌فرض ftps)، INDEX_EMPTY_CATEGORIES (1 = دسته‌های
+# Variables (اختیاری): FTP_PROTOCOL (ftps | ftp؛ پیش‌فرض ftps)، FTP_CONNECTIONS (پیش‌فرض ۶)، FTP_CERT_NAME، INDEX_EMPTY_CATEGORIES (1 = دسته‌های
 # بدون محصول هم ایندکس‌پذیر شوند؛ فقط پس از نهایی‌شدن محتوا — نگاه کنید به CLAUDE.md).
 # ---------------------------------------------------------------------------
 name: Deploy
@@ -23,22 +23,31 @@ on:
         description: 'حذف عمدی صفحه‌ها (ALLOW_SHRINK=1) — فقط وقتی ریزش صفحه‌ها عمدی است'
         type: boolean
         default: false
+      dry_run:
+        description: 'آزمایشی: فقط بگو چه فایل‌هایی آپلود می‌شد (سایت زنده دست نمی‌خورد)'
+        type: boolean
+        default: false
   repository_dispatch:
     types: [wp-content-changed]
   schedule:
     - cron: '30 2 * * *' # 02:30 UTC ≈ 06:00 تهران
 
-# یک انتشار در هر لحظه؛ انتشار تازه‌تر جایگزین صف می‌شود، ولی انتشار در حال آپلود قطع نمی‌شود.
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
+# زمان انتشار (۲۲ آذر ۱۴۰۵، کارفرما: «زمان انتشار خیلی طولانی است»؛ اندازه‌گیری اجرای 49103581484: Lighthouse ۶۳۹ ثانیه، آپلود
+# ۲۷۰، build ۵۰): اگر فقط محتوا عوض شده، Lighthouse پس از آپلود و در job جدا اجرا می‌شود (gateTiming در
+# scripts/lhci-changed.mjs). اگر کد عوض شده، مثل همیشه گیتِ پیش از آپلود است.
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # یک انتشار در هر لحظه؛ انتشار تازه‌تر جایگزین صف می‌شود، ولی انتشار در حال آپلود قطع نمی‌شود.
+    # ⚠️ روی job و نه کل workflow: وگرنه انتشار بعدی تا پایان Lighthouseِ پس از آپلود در صف می‌ماند.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    outputs:
+      lighthouse: ${{ steps.gate.outputs.when }}
     # ⚠️ ۲۰ دقیقه کم بود (O43): وقتی صفحه‌های زیادی عوض می‌شوند، Lighthouse به‌تنهایی ~۱۰ دقیقه است و اجرا وسط
     # آپلود FTP لغو می‌شد (سایت نیمه‌آپلود). ۱۷ آذر ۱۴۰۵ پس از جابه‌جایی دسته‌ها دوباره تا مرز رفت.
     timeout-minutes: 35
@@ -73,8 +82,8 @@ jobs:
           restore-keys: astro-assets-
 
       # مانیفست آخرین Lighthouse سبز: فقط صفحه‌های تغییرکرده دوباره سنجیده می‌شوند (scripts/lhci-changed.mjs).
-      # فقط پس از اجرای موفق کش می‌شود — صفحه‌ی شکست‌خورده هرگز «سنجیده» ثبت نمی‌شود.
-      - uses: actions/cache@v4
+      # فقط پس از Lighthouse سبز کش می‌شود (گام‌های cache/save) — صفحه‌ی شکست‌خورده هرگز «سنجیده» ثبت نمی‌شود.
+      - uses: actions/cache/restore@v4
         with:
           path: .astro/lhci-passed.json
           key: lhci-passed-${{ github.run_id }}
@@ -88,24 +97,80 @@ jobs:
           INDEX_EMPTY_CATEGORIES: ${{ vars.INDEX_EMPTY_CATEGORIES }}
           ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
 
+      - name: When to run Lighthouse
+        id: gate
+        run: node scripts/run-lhci.mjs --when
+
       # گیت کیفیت پیش از آپلود: Lighthouse روی همین dist (دسکتاپ+موبایل). قرمز = انتشار انجام نمی‌شود.
       - name: Lighthouse CI (quality gate)
+        if: steps.gate.outputs.when == 'before' && !inputs.dry_run
         run: npm run lighthouse
         env:
           LHCI_ONLY_CHANGED: '1'
+      - uses: actions/cache/save@v4
+        if: steps.gate.outputs.when == 'before' && !inputs.dry_run
+        with:
+          path: .astro/lhci-passed.json
+          key: lhci-passed-${{ github.run_id }}-${{ github.run_attempt }}
 
       # dist/ شامل فایل مخفی .htaccess است (۳۰۱ واقعی، HTTPS، ۴۰۴) — باید آپلود شود.
+      # چند اتصال هم‌زمان؛ فقط فایل تغییرکرده. جزئیات و ضمانت‌ها: scripts/ftp-sync.mjs.
       - name: Upload dist/ to cPanel
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./dist/
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          dangerous-clean-slate: false
+        run: node scripts/ftp-sync.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          FTP_CONNECTIONS: ${{ vars.FTP_CONNECTIONS }}
+          # نام سرور هاست در گواهی TLS (با نشانی سایت یکی نیست؛ دلیل در ftp-sync.mjs).
+          FTP_CERT_NAME: ${{ vars.FTP_CERT_NAME || 'linux24.centraldnserver.com' }}
 
       # رفتار واقعی سرور (۳۰۱، HTTPS، ۴۰۴، فایل‌های داخلی بسته) — نه فقط «آپلود شد».
       - name: Verify live behaviour
+        if: ${{ !inputs.dry_run }}
         run: node scripts/verify-deploy.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.when == 'after' && !inputs.dry_run
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+          compression-level: 0
+
+  # فقط برای انتشار محتوایی. سایت از پیش به‌روز است؛ قرمز یعنی محتوای تازه صفحه‌ای را کند یا ناقص کرده و باید درست شود.
+  # انتشار تازه‌تر سنجش قبلی را لغو می‌کند: مانیفست فقط با سبز جلو می‌رود، پس هیچ صفحه‌ای از قلم نمی‌افتد.
+  lighthouse:
+    needs: deploy
+    if: needs.deploy.outputs.lighthouse == 'after' && !inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: lighthouse
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/cache/restore@v4
+        with:
+          path: .astro/lhci-passed.json
+          key: lhci-passed-${{ github.run_id }}
+          restore-keys: lhci-passed-
+      - name: Lighthouse CI (after publish)
+        run: npm run lighthouse
+        env:
+          LHCI_ONLY_CHANGED: '1'
+      - uses: actions/cache/save@v4
+        with:
+          path: .astro/lhci-passed.json
+          key: lhci-passed-${{ github.run_id }}-${{ github.run_attempt }}

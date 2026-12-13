@@ -5,7 +5,8 @@
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): این آزمون پیش از جابه‌جایی منطق به search-score.ts نوشته و
 // روی stub قرمز دیده شد.
 // ---------------------------------------------------------------------------
-import { normalizeFa, partCodeKey, productEntry, suggest, suggestAlways, swapLayout, type SuggestEntry } from './search-score.ts';
+import { readFileSync } from 'node:fs';
+import { normalizeFa, partCodeKey, productEntry, brandEntry, suggest, suggestAlways, swapLayout, type SuggestEntry } from './search-score.ts';
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -85,6 +86,22 @@ eq('«ریموت ساگا ال۱۲» ⇒ L12 اول', top('ریموت ساگا �
 const l10 = productEntry({ slug: 'saga-saga1-l10', name: 'ریموت کنترل ساگا L10', sku: 'SAGA1-L10', brandNameFa: 'ساگا', brandNameEn: 'Saga', oemPartNumbers: [] });
 eq('«ساگا ال ۱۰» ⇒ L10 اول، نه L12', suggest([saga, l10, magnet, category], 'ساگا ال ۱۰', 3)[0]?.href, '/products/saga-saga1-l10/');
 eq('«ساگا ال ۱۲» ⇒ L12 اول، نه L10', suggest([l10, saga, magnet, category], 'ساگا ال ۱۲', 3)[0]?.href, '/products/saga-saga1-l12/');
+
+console.log('── گونه‌های نوشتاری برند (۲۲ آذر ۱۴۰۵: «کنه کرین» اول تله‌کرین را می‌آورد)');
+// aka از خود taxonomy.ts خوانده می‌شود (import آن در node بدون bundler ممکن نیست) تا حذفش از آنجا همین آزمون را بیندازد.
+const akaOf = (slug: string): string[] => {
+  const line = readFileSync(new URL('../data/taxonomy.ts', import.meta.url), 'utf8').split('\n').find((l) => l.includes(`slug: '${slug}'`)) ?? '';
+  return [...(/aka: \[([^\]]*)\]/.exec(line)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+};
+const brandOf = (slug: string, nameFa: string, nameEn: string, aka?: string[]) => brandEntry({ slug, nameFa, nameEn, logoText: nameEn.toUpperCase(), country: '', aka });
+const telecrane = brandOf('telecrane', 'تله‌کرین', 'Telecrane');
+const brands = [brandOf('konecranes', 'کونه‌کرین', 'Konecranes', akaOf('konecranes')), telecrane];
+const firstBrand = (list: SuggestEntry[], q: string) => suggest(list, q, 3)[0]?.href ?? null;
+for (const q of ['کونه کرین', 'کنه کرین', 'کنه‌کرین', 'کونه‌كرينز', 'کونکرین', 'قطعات کنه کرین', 'konecranes', 'kone cranes', 'KONECRANES']) {
+  eq(`«${q}» → کونه‌کرین اول`, firstBrand(brands, q), '/brands/konecranes');
+}
+eq('«تله کرین» هنوز تله‌کرین اول است', firstBrand(brands, 'تله کرین'), '/brands/telecrane');
+eq('ورودی خراب: بی aka همان باگ برمی‌گردد (آزمون کور نیست)', firstBrand([telecrane, brandOf('konecranes', 'کونه‌کرین', 'Konecranes')], 'کنه کرین') === '/brands/konecranes', false);
 
 if (failed) {
   console.error(`\n❌ ${failed} آزمون جستجو شکست خورد.`);

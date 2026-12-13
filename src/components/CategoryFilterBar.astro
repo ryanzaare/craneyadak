@@ -21,6 +21,7 @@ import type { ResolvedFacet } from '../data/filters';
 import { BRANDS } from '../data/taxonomy';
 import { computePrice, type CraneProduct } from '../lib/wp';
 import { hasIp65 } from '../lib/filter-attrs';
+import { valueDir } from '../lib/text-dir';
 
 interface Props {
   products: CraneProduct[];
@@ -99,7 +100,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       {/* بازه‌ی قیمت (۴ آذر ۱۴۰۵، الگوی دیجی‌کالا). ⚠️ همیشه دیده می‌شود تا خریدار بداند هست؛ وقتی هیچ کالای این
           فهرست قیمت آنلاین ندارد، ورودی‌ها غیرفعال‌اند و دلیلش نوشته شده — فیلتری که همه را حذف کند بدتر از نبودنش است. */}
       <details class={group} open>
-        <summary class={summary}><span>محدوده‌ی قیمت <span class="text-sm font-normal text-steel-600">(تومان)</span></span><Fragment set:html={chev} /></summary>
+        <summary class={summary}><span>محدوده‌ی قیمت <span class="text-sm font-normal text-steel-600">(ریال)</span></span><Fragment set:html={chev} /></summary>
         <div class="px-4 pb-4">
           <div class="grid grid-cols-2 gap-2">
             <label class="text-sm font-bold text-steel-700">از<input type="text" inputmode="numeric" data-cat-pmin disabled={!prices.length} placeholder={pmin !== null ? fa(pmin) : '—'} class={`${priceInput} mt-1`} /></label>
@@ -159,7 +160,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
               facet.values.map((value) => (
                 <label class={opt}>
                   <input type="checkbox" data-cat-spec={facet.id} data-label={facet.label} value={value} class={box} />
-                  <span class="flex-1 text-base text-steel-800 leading-7 text-right" dir="auto">{value}</span>
+                  <span class="flex-1 text-base text-steel-800 leading-7 text-right" dir={valueDir(value)}>{value}</span>
                   <span class="text-sm text-steel-600 tabular-nums">{fa(facet.valueCounts[value] ?? 0)}</span>
                 </label>
               ))
@@ -326,7 +327,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       if (qEl?.value.trim()) on.push({ label: `جستجو: ${qEl.value.trim()}`, off: () => (qEl.value = '') });
       const lo = money(pminEl?.value), hi = money(pmaxEl?.value);
       if (lo !== null || hi !== null) on.push({
-        label: `قیمت: ${lo !== null ? `از ${fa(lo)}` : ''}${lo !== null && hi !== null ? ' ' : ''}${hi !== null ? `تا ${fa(hi)}` : ''} تومان`,
+        label: `قیمت: ${lo !== null ? `از ${fa(lo)}` : ''}${lo !== null && hi !== null ? ' ' : ''}${hi !== null ? `تا ${fa(hi)}` : ''} ریال`,
         off: () => { if (pminEl) pminEl.value = ''; if (pmaxEl) pmaxEl.value = ''; },
       });
       for (const b of [...catBoxes, ...brandBoxes]) if (b.checked) on.push({ label: textOf(b), off: () => (b.checked = false) });

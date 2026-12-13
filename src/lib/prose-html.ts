@@ -28,7 +28,31 @@ export function wrapProseTables(html: string): string {
   if (!html || !html.includes('<table')) return html;
   return html.replace(
     /<div class="table-scroll">\s*(<table[\s\S]*?<\/table>)\s*<\/div>|(<table[\s\S]*?<\/table>)/g,
-    (_m, wrapped, bare) => `<div class="table-scroll">${wrapped ?? bare}</div>`,
+    (_m, wrapped, bare) => `<div class="table-scroll">${labelTableCells(wrapped ?? bare)}</div>`,
+  );
+}
+
+/**
+ * عنوان ستون را روی هر خانه‌ی جدول `cy-compare` می‌نویسد (`data-label`) تا در موبایل دیده شود.
+ *
+ * ⚠️ چرا (۲۲ آذر ۱۴۰۵): در موبایل هر ردیف این جدول‌ها یک کارت می‌شود و سرستون پنهان است؛ global.css عنوان را از data-label
+ * می‌خواند، ولی هیچ‌کس آن را نمی‌نوشت. نتیجه روی *همه‌ی* صفحه‌های محتوا: جدول ظرفیت CXT در موبایل «۱ تن، ۲ تن، ندارد» بود، بی
+ * تعداد رشته — در سایت قطعه‌ی جرثقیل یعنی خطر. این‌جا و نه در compile.mjs، تا محتوای از پیش منتشرشده هم بی انتشار دوباره درست شود.
+ * جدول با colspan/rowspan دست نمی‌خورد: شماره‌ی خانه دیگر شماره‌ی ستون نیست و عنوان غلط بدتر از نبودنش است.
+ */
+export function labelTableCells(table: string): string {
+  if (!/^<table\b[^>]*\bcy-compare\b/i.test(table) || /\b(?:col|row)span\s*=/i.test(table)) return table;
+  const head = /<thead\b[^>]*>([\s\S]*?)<\/thead>/i.exec(table)?.[1];
+  if (!head) return table;
+  const labels = [...head.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/gi)].map((m) => m[1]!.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().replace(/"/g, '&quot;'));
+  return table.replace(/<tbody\b[^>]*>[\s\S]*<\/tbody>/i, (body) =>
+    body.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (row) => {
+      let i = -1;
+      return row.replace(/<(td|th)\b([^>]*)>/gi, (cell, tag: string, attrs: string) => {
+        i++;
+        return !labels[i] || /\bdata-label\s*=/i.test(attrs) ? cell : `<${tag}${attrs} data-label="${labels[i]}">`;
+      });
+    }),
   );
 }
 

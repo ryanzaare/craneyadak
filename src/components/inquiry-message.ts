@@ -1,6 +1,6 @@
 // src/components/inquiry-message.ts
 // ---------------------------------------------------------------------------
-// پیام از پیش پرشده‌ی واتساپ برای قلم «استعلامی» (تصمیم ۴ کارفرما، docs/frontend-v2.md §10).
+// پیام از پیش پرشده‌ی واتساپ: قلم استعلامی «استعلام قیمت: …» (تصمیم ۴ کارفرما، docs/frontend-v2.md §10)، قلم قیمت‌دار «پرسش درباره‌ی …».
 //
 // چرا نام *و* کد فنی: فروشنده در واتساپ ده‌ها پیام «قیمت؟» با عکس مبهم می‌گیرد. پیامی که نام دقیق
 // و کد فنی را از خود صفحه دارد، یک دور رفت‌وبرگشت «کدام قطعه؟» را حذف می‌کند و جلوی اشتباه گرفتن
@@ -18,11 +18,16 @@ export interface InquiryItem {
   sku: string | null | undefined;
   /** نشانی canonical صفحه — جایگزین کد فنی وقتی کدی نیست. */
   url: string;
+  /**
+   * قلم قیمت دارد و آنلاین خریدنی است. ⚠️ (کارفرما، ۲۲ آذر ۱۴۰۵: «قیمت واقعی گذاشتم؛ استعلام دیگر بی‌فایده است»): کسی که
+   * قیمت را روی صفحه می‌بیند استعلام قیمت نمی‌کند؛ پرسشش سازگاری، ولتاژ یا ارسال است.
+   */
+  priced?: boolean;
 }
 
-export function inquiryText({ name, sku, url }: InquiryItem): string {
+export function inquiryText({ name, sku, url, priced = false }: InquiryItem): string {
   const code = (sku ?? '').trim();
-  return `استعلام قیمت: ${name.trim()} — ${code ? `کد فنی ${code}` : url}`;
+  return `${priced ? 'پرسش درباره‌ی' : 'استعلام قیمت:'} ${name.trim()} — ${code ? `کد فنی ${code}` : url}`;
 }
 
 export function whatsappInquiryHref(whatsappHref: string | null | undefined, item: InquiryItem): string | null {

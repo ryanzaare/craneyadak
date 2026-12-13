@@ -5,9 +5,9 @@
  * Description:       بک‌اند Headless برای فرانت‌اند Astro سایت کرین یدک. CPTهای محصول و برند
  *                     را با پشتیبانی WPGraphQL ثبت می‌کند، فیلدهای ACF Pro را از طریق Local JSON همگام
  *                     نگه می‌دارد، و یک اندپوینت REST امن برای فرم استعلام قیمت فراهم می‌کند.
- * Version:           3.36.0
+ * Version:           3.38.0
  * Requires PHP:      8.0
- * Requires Plugins:  advanced-custom-fields-pro, wp-graphql
+ * Requires Plugins:  wp-graphql
  * Author:            Crane Yadak Engineering
  * Text Domain:       crane-yadak-headless
  *
@@ -60,7 +60,7 @@ if ( defined( 'CYH_VERSION' ) ) {
 	return;
 }
 
-define( 'CYH_VERSION', '3.36.0' );
+define( 'CYH_VERSION', '3.38.0' );
 define( 'CYH_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CYH_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -70,11 +70,16 @@ define( 'CYH_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
  * دو افزونه، هیچ‌کدام از CPTها یا فیلدها در گراف‌کیوال قابل مشاهده نخواهند
  * بود و دیباگ آن بدون این پیام هشدار بسیار زمان‌بر خواهد بود.
  */
+//
+// ⚠️ چرا ACF در سرآیند «Requires Plugins» نیست (۲۲ آذر ۱۴۰۵): آن سرآیند نام *پوشه* را می‌خواهد و «advanced-custom-fields-pro»
+// نوشته بود. نسخه‌ی ACF Pro روی سرور با ionCube غیرمجاز رمز شده بود و هر درخواست وردپرس را ۵۰۰ می‌کرد؛ جایگزین رسمی و رایگان،
+// Secure Custom Fields، پوشه‌ی دیگری دارد و با آن سرآیند وردپرس اجازه‌ی فعال‌سازی دوباره‌ی همین افزونه را نمی‌داد. هر دو کلاس
+// `ACF` را تعریف می‌کنند، پس بررسی زیر با هر کدام درست است.
 function cyh_check_dependencies() {
 	$missing = [];
 
 	if ( ! class_exists( 'ACF' ) ) {
-		$missing[] = 'Advanced Custom Fields PRO';
+		$missing[] = 'Secure Custom Fields (یا ACF Pro با لایسنس معتبر)';
 	}
 
 	if ( ! class_exists( 'WPGraphQL' ) ) {

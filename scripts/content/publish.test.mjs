@@ -25,7 +25,7 @@ const payload = { _source: 'x', _assets: [], products: { p: { blocks: [{ type: '
 const read = () => Buffer.from('img');
 
 /** سرور ساختگی: وضعیت هر نام از statuses؛ همه‌ی درخواست‌ها ثبت می‌شوند. */
-function server(statuses, { importStatus = 200, importOk = true, drafts = {}, promoteTo = 'publish' } = {}) {
+function server(statuses, { importStatus = 200, importOk = true, drafts = {}, promoteTo = 'publish', brands = {}, dropAcf = [] } = {}) {
   const calls = [];
   let id = 100;
   const fetch = async (url, init) => {
@@ -40,6 +40,11 @@ function server(statuses, { importStatus = 200, importOk = true, drafts = {}, pr
     if (url.endsWith('/content/import')) return reply(importStatus, importStatus < 400 ? { ok: importOk, sent: JSON.parse(init.body) } : { message: 'دسترسی ندارید' });
     const list = url.match(/\/wp\/v2\/(product|brand|posts)\?slug=([^&]+)&status=draft/);
     if (list) return reply(200, drafts[list[2]] ? [{ id: drafts[list[2]], slug: list[2], status: 'draft' }] : []);
+    const b = url.match(/\/wp\/v2\/brand\?slug=([^&]+)&context=edit$/);
+    if (b) return reply(200, brands[b[1]] ? [{ id: 61, slug: b[1], acf: brands[b[1]] }] : []);
+    const acf = init.body && JSON.parse(init.body).acf;
+    // وردپرس کلید ناشناخته را بی‌صدا نادیده می‌گیرد و ۲۰۰ می‌دهد (dropAcf همان را شبیه می‌سازد)
+    if (/\/wp\/v2\/brand\/61$/.test(url) && acf) return reply(200, { acf: Object.fromEntries(Object.entries(acf).filter(([k]) => !dropAcf.includes(k))) });
     if (/\/wp\/v2\/(product|brand|posts)\/\d+$/.test(url)) return reply(200, { status: promoteTo });
     return reply(404, {});
   };
@@ -117,6 +122,28 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
   t = await run('publish', { drafts: { tx: 558 }, importOk: false });
   ok(t.promos.length === 0 && t.r.ok === false, 'ورود ردشده (ویرایش پنل) = منتشر نمی‌شود');
   await rejects(run('publish', { drafts: { tx: 558 }, promoteTo: 'pending' }), /پیش‌نویس ماند/, 'وردپرس منتشر نکرد = خطا، نه سبز');
+}
+
+{
+  // هویت برند (۲۲ آذر ۱۴۰۵): import فقط عنوان و بلوک‌ها را می‌نویسد؛ توضیح متا در ACF است.
+  const pay = { _source: 'x', _assets: [], _brandFields: { kc: { seo_desc: 'نو', country: 'فنلاند' } }, brands: { kc: { _post: { title: 'ک', status: 'publish' }, blocks: [] } } };
+  const run = async (srv, extra = {}) => {
+    const s = server({}, srv);
+    const r = await publishDoc({ assets: [] }, pay, { fetch: s.fetch, base, auth: 'x', read, apply: true, ...extra });
+    return { r, writes: s.calls.filter((c) => /\/brand\/61$/.test(c.url)), imports: s.calls.filter((c) => c.url.endsWith('/content/import')) };
+  };
+  let t = await run({ brands: { kc: { seo_desc: 'کهنه', country: 'فنلاند', brand_color: '#ffcc00' } } });
+  ok(t.writes.length === 1 && t.writes[0].init.body === JSON.stringify({ acf: { seo_desc: 'نو' } }), 'هویت برند: فقط فیلد تغییرکرده نوشته می‌شود؛ رنگ پنل دست نمی‌خورد');
+  ok(t.imports.length === 2 && JSON.parse(t.imports[1].init.body).force === true, 'پس از هویت برند، زمان همگام‌سازی تازه می‌شود');
+  ok(!('_brandFields' in t.r.sent.payload), 'کلید داخلی _brandFields به import نمی‌رود');
+  t = await run({ brands: { kc: { seo_desc: 'نو', country: 'فنلاند' } } });
+  ok(t.writes.length === 0 && t.imports.length === 1, 'هویت برند بی تغییر = هیچ نوشتنی');
+  t = await run({ brands: { kc: { seo_desc: 'کهنه' } } }, { apply: false });
+  ok(t.writes.length === 0, 'dry-run هویت برند را نمی‌نویسد');
+  t = await run({ brands: { kc: { seo_desc: 'کهنه' } }, importOk: false });
+  ok(t.writes.length === 0, 'ورود ردشده (ویرایش پنل) = هویت برند هم نوشته نمی‌شود');
+  await rejects(run({ brands: { kc: { seo_desc: 'کهنه' } }, dropAcf: ['seo_desc'] }), /نوشته نشد: seo_desc/, 'وردپرس فیلد را بی‌صدا نادیده گرفت = خطا، نه سبز');
+  await rejects(run({}), /پیدا نشد/, 'برند ناموجود = خطا');
 }
 
 if (failed) {

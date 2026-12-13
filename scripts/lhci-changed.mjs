@@ -29,3 +29,31 @@ export function pickChangedUrls(urls, hashes, prev, configHash) {
   const changed = urls.filter((u) => !hashes[u] || p.pages[u] !== hashes[u]);
   return { urls: changed, reason: changed.length ? `${changed.length} صفحه از ${urls.length} تغییر کرده` : 'هیچ صفحه‌ی سنجیدنی تغییر نکرده' };
 }
+
+/**
+ * این انتشار کِی Lighthouse بخورد؟ (۲۲ آذر ۱۴۰۵، کارفرما: «زمان انتشار خیلی طولانی است»)
+ * گیت پیش از آپلود برای رگرسیون *کد* است (CLS، JS بلاک‌کننده). یک تغییر قیمت در وردپرس هم هر ۸ صفحه را عوض می‌کند (کارت‌های
+ * «ادامه‌ی مسیر» قیمت دارند) و ۱۰ دقیقه پشت گیت می‌ماند، با همان کدی که قبلاً سبز شده بود.
+ * - before: کد عوض شده یا نمی‌دانیم ⇒ مثل همیشه، قرمز = انتشار انجام نمی‌شود.
+ * - after: فقط محتوا عوض شده ⇒ اول آپلود، بعد سنجش در job جدا؛ قرمز آنجا اجرا را قرمز می‌کند ولی سایت از پیش به‌روز است.
+ * - none: هیچ صفحه‌ی سنجیدنی عوض نشده.
+ * @param {unknown} prev
+ * @param {{ configHash: string, codeHash: string, changed: number }} now
+ * @returns {'before' | 'after' | 'none'}
+ */
+export function gateTiming(prev, { configHash, codeHash, changed }) {
+  const p = /** @type {any} */ (prev);
+  if (!codeHash || !p || typeof p !== 'object' || p.configHash !== configHash || p.codeHash !== codeHash) return 'before';
+  return changed === 0 ? 'none' : 'after';
+}
+
+/**
+ * صفحه‌هایی که در اجرای اول رد شدند (assertion-results.json خود lhci). ⚠️ گزارش خراب یا بی نشانی آشنا = همه‌ی صفحه‌ها.
+ * @param {unknown} results
+ * @param {string[]} urls
+ */
+export function failedPaths(results, urls) {
+  const bad = new Set(Array.isArray(results) ? results.filter((r) => r && r.passed === false && r.level !== 'warn').map((r) => String(r.url ?? '').replace(/^https?:\/\/[^/]+/, '')) : []);
+  const hit = urls.filter((u) => bad.has(u));
+  return hit.length ? hit : [...urls];
+}

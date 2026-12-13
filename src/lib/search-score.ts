@@ -141,6 +141,17 @@ export function productEntry(p: ProductSearchInput): SuggestEntry {
   };
 }
 
+/** مدخل جستجوی یک برند. این‌جا و نه در search-index.ts، تا همان نسخه‌ی سایت آزموده شود (search-score.test.mts). */
+export function brandEntry(b: { slug: string; nameFa: string; nameEn: string; logoText: string; country: string; aka?: string[] }): SuggestEntry {
+  return {
+    label: b.nameFa,
+    kind: 'brand',
+    href: `/brands/${b.slug}`,
+    context: `برند ${b.nameEn} — ${b.country}`,
+    haystack: variants([b.nameFa, b.nameEn, b.slug, b.logoText, ...(b.aka ?? [])]),
+  };
+}
+
 /* -------------------------------------------------------------------------
    امتیازدهی — همان منطق روی سرور (تست) و مرورگر (اجرا).
 ------------------------------------------------------------------------- */
