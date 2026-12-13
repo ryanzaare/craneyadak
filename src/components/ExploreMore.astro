@@ -12,6 +12,8 @@
 //   ۳) بازدیدهای اخیر شما — localStorage همین مرورگر (ایده‌ی دیجی‌کالا)؛ بی جاوااسکریپت یا بی سابقه پنهان. صفحه‌ی
 //      محصول خودش را ثبت می‌کند (`recordSelf`). هیچ داده‌ای به سرور نمی‌رود.
 //   ۴) مرور دسته‌ها — فقط دسته‌های دارای کالا + قطعه‌یاب.
+// ⚠️ data-pagefind-ignore (۲۲ آذر ۱۴۰۵): این بخش روی همه‌ی صفحه‌هاست. بی آن، ۱۰۱ از ۱۱۳ سند جستجوی داخلی متن همین کارت‌ها و
+//    قیمت‌ها را داشت: جستجوی «L6B» صفحه‌ی حریم خصوصی را هم می‌آورد و هر تغییر قیمت ~۱۰۰ فایل ایندکس را عوض و دوباره آپلود می‌کرد.
 // ⚠️ هرگز تکرار: فهرست‌ها فقط این‌جا؛ ستون کناری (ContentRail) فقط عمل سریع دارد (سفارش، قطعه‌یاب).
 // ---------------------------------------------------------------------------
 import ProductCard from './ProductCard.astro';
@@ -66,7 +68,7 @@ const cats = presence.silos.flatMap((s) => s.categories.map((c) => ({ href: cate
 const selfAttr = recordSelf ? JSON.stringify(recordSelf) : undefined;
 ---
 
-<section class="bg-white border-t border-steel-300 px-4 md:px-6 py-10 print:hidden" aria-labelledby="explore-h" data-explore data-recent-self={selfAttr}>
+<section class="bg-white border-t border-steel-300 px-4 md:px-6 py-10 print:hidden" aria-labelledby="explore-h" data-pagefind-ignore="all" data-explore data-recent-self={selfAttr}>
   <div class="max-w-7xl mx-auto space-y-10">
     <p id="explore-h" class="sr-only">ادامه‌ی مسیر در کرین یدک</p>
 

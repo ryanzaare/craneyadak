@@ -52,8 +52,9 @@ const head = (kind: 'cart' | 'quote', title: string) => `<div class="${headClass
   `<button type="button" class="${switchClass}" data-basket-switch="quote" aria-pressed="${kind === 'quote'}">سبد استعلام (<span data-basket-n="quote">۰</span>)</button></div>`;
 ---
 
+{/* ⚠️ data-pagefind-ignore: متن کشوهای سبد در همه‌ی صفحه‌هاست و در جستجوی داخلی نویز بود (دلیل کامل: ExploreMore.astro). */}
 {/* ═══ سبد خرید ═══ */}
-<div id="cart-drawer" hidden class={drawerClass} role="dialog" aria-modal="true" aria-labelledby="cart-title" data-basket-drawer="cart">
+<div id="cart-drawer" hidden class={drawerClass} role="dialog" aria-modal="true" aria-labelledby="cart-title" data-basket-drawer="cart" data-pagefind-ignore="all">
   <div class="absolute inset-0 bg-steel-900/60" data-basket-close></div>
   <div class={panelClass}>
     <Fragment set:html={head('cart', 'سبد خرید')} />
@@ -80,7 +81,7 @@ const head = (kind: 'cart' | 'quote', title: string) => `<div class="${headClass
 </div>
 
 {/* ═══ سبد استعلام ═══ */}
-<div id="quote-drawer" hidden class={drawerClass} role="dialog" aria-modal="true" aria-labelledby="quote-title" data-basket-drawer="quote">
+<div id="quote-drawer" hidden class={drawerClass} role="dialog" aria-modal="true" aria-labelledby="quote-title" data-basket-drawer="quote" data-pagefind-ignore="all">
   <div class="absolute inset-0 bg-steel-900/60" data-basket-close></div>
   <div class={panelClass}>
     <Fragment set:html={head('quote', 'سبد استعلام')} />
