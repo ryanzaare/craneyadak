@@ -121,7 +121,7 @@ export async function publishCatalog(doc, opt) {
   const now = existing?.acf ?? {};
   const union = (a, b) => [...new Set([...(Array.isArray(a) ? a : []).map(Number), ...b])];
   const target = {
-    ...(fileId ? { file: fileId } : {}),
+    ...(fileId ?? now.file ? { file: fileId ?? now.file } : {}),
     doc_type: m.docType,
     language: m.language,
     brand: union(now.brand, [brand.id]),
@@ -132,15 +132,17 @@ export async function publishCatalog(doc, opt) {
   const summary = existing ? `به‌روز: ${Object.keys(changed).join('، ')} (${target.products.length} محصول)` : `ساخته می‌شود (${want.length} محصول)`;
   if (!apply) return { ok: true, written: 0, rows: [row('—', summary)] };
 
+  // ⚠️ به‌روزرسانی هم همه‌ی فیلدها را می‌فرستد، نه فقط تغییرکرده‌ها: file، doc_type، language و brand در ACF اجباری‌اند و REST
+  // acf ناقص را با ۴۰۰ «پارامتر نامعتبر: acf» رد می‌کند (اولین انتشار «426»، ۲۲ آذر ۱۴۰۵). برند فیلد اجباری ندارد؛ برای همین
+  // publish.mjs با فیلد تنها کار می‌کند.
   const done = await call(
     f,
     `${base}/wp/v2/cyh_catalog${existing ? `/${existing.id}` : ''}`,
-    { method: 'POST', headers: json, body: JSON.stringify(existing ? { acf: changed } : { title: m.title, slug, status: 'publish', acf: target }) },
+    { method: 'POST', headers: json, body: JSON.stringify(existing ? { acf: target } : { title: m.title, slug, status: 'publish', acf: target }) },
     `کاتالوگ ${slug}`,
   );
   // ⚠️ پاسخ سنجیده می‌شود: وردپرس کلید ناشناخته‌ی acf را بی‌صدا نادیده می‌گیرد و ۲۰۰ می‌دهد (درس هویت برند، publish.mjs).
-  const expect = existing ? changed : target;
-  const lost = Object.entries(expect).filter(([k, v]) => (Array.isArray(v) ? v.some((id) => !union(done?.acf?.[k], []).includes(id)) : String(done?.acf?.[k] ?? '') !== String(v))).map(([k]) => k);
+  const lost = Object.entries(target).filter(([k, v]) => (Array.isArray(v) ? v.some((id) => !union(done?.acf?.[k], []).includes(id)) : String(done?.acf?.[k] ?? '') !== String(v))).map(([k]) => k);
   if (lost.length) throw new Error(`کاتالوگ «${slug}» نوشته نشد: ${lost.join('، ')}`);
   if (done.slug !== slug) throw new Error(`کاتالوگ با نشانی «${done.slug}» ساخته شد، نه «${slug}»`);
   return { ok: true, written: 1, rows: [row('—', summary)] };

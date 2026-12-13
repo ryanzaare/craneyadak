@@ -75,6 +75,8 @@ function server({ products = { a: 11, b: 12 }, existing = null, media = 'missing
     if (url.endsWith('/content/media-meta')) return reply(200, {});
     if (/\/wp\/v2\/cyh_catalog(\/\d+)?$/.test(url)) {
       const b = JSON.parse(init.body);
+      // همان رفتار ACF زنده: acf بی فیلد اجباری = ۴۰۰، حتی هنگام به‌روزرسانی.
+      if (['file', 'doc_type', 'language', 'brand'].some((k) => b.acf?.[k] === undefined)) return reply(400, { message: 'پارامتر(های) نامعتبر: acf' });
       return reply(200, { id: 5, slug: slugBack ?? b.slug ?? existing?.slug, acf: Object.fromEntries(Object.entries({ ...existing?.acf, ...b.acf }).filter(([k]) => !dropAcf.includes(k))) });
     }
     return reply(404, {});
@@ -97,12 +99,12 @@ const run = async (srv, opt = {}, doc = make()) => {
 
   const existing = { id: 5, slug: 'l-manual', acf: { file: 900, doc_type: 'manual', language: 'en', brand: [71], products: [99, 11] } };
   t = await run({ existing, media: 'exists' });
-  ok(JSON.stringify(t.entry.body) === JSON.stringify({ acf: { products: [99, 11, 12] } }), 'موجود: فقط محصول تازه اضافه می‌شود و پیوند پنل (۹۹) پاک نمی‌شود');
+  ok(JSON.stringify(t.entry.body) === JSON.stringify({ acf: { file: 900, doc_type: 'manual', language: 'en', brand: [71], products: [99, 11, 12] } }), 'موجود: محصول تازه اضافه می‌شود، پیوند پنل (۹۹) پاک نمی‌شود و فیلدهای اجباری همراه‌اند');
   t = await run({ existing: { ...existing, acf: { ...existing.acf, products: [12, 11] } }, media: 'exists' });
   ok(t.r.written === 0 && !t.entry, 'بی تغییر = هیچ نوشتنی');
   const noFile = make('file: good.pdf\n', '');
   t = await run({ existing }, {}, noFile);
-  ok(JSON.stringify(t.entry.body) === JSON.stringify({ acf: { products: [99, 11, 12] } }), 'کاتالوگ ساخته‌ی پنل (بی PDF در مخزن): فایلش دست نمی‌خورد');
+  ok(t.entry.body.acf.file === 900 && JSON.stringify(t.entry.body.acf.products) === '[99,11,12]' && !t.s.calls.some((c) => c.url.endsWith('/wp/v2/media')), 'کاتالوگ ساخته‌ی پنل (بی PDF در مخزن): فایلش همان می‌ماند');
   await rejects(run({}, {}, noFile), /PDF هم در مخزن ندارد/, 'ناموجود و بی PDF = خطا');
   await rejects(run({ products: { a: 11 } }), /در وردپرس نیستند: b/, 'apply با محصول ناموجود = خطا، نه پیوند ناقص');
   t = await run({ products: { a: 11 } }, { apply: false });
