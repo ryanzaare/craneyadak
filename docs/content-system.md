@@ -26,7 +26,7 @@ content/<نوع>/<اسلاگ>/index.md  +  images/*.jpg
 
 ```markdown
 ---
-kind: product | category | brand | article
+kind: product | category | brand | article | catalog
 slug: saga-saga1-l12
 intent: transactional | informational | commercial | navigational
 title: …                       # H1 و عنوان صفحه؛ با « | کرین یدک» ≤ ۶۰ نویسه
@@ -81,8 +81,20 @@ sources: [ { title, url } ]    # الزامی برای محصول، مقاله �
 | `keyword-visible`: هر `secondaryKeywords` در متن مرئی | CLAUDE.md قاعده‌ی ۱۳ |
 | `variants`: محصول بی `aka` (دست‌کم ۲ گونه‌ی نوشتاری) یا aka‌ی غایب از متن | CLAUDE.md قاعده‌ی ۱۱ |
 | `photos`: ≥۲ عکس گالری، ≥۲ عکس میان متن، یک عکس تبلیغاتی پایانی | CLAUDE.md قاعده‌ی ۱۵ |
+| `catalog`: محصولی که در `products` هیچ فایل `content/catalogs/` نیست (یا دلیلش در `noCatalog` نوشته نشده) | کارفرما، ۲۲ آذر ۱۴۰۵ |
+| `price-state`: واژه‌ی «استعلام» یا «قیمت روی صفحه نیست» در متن محصول؛ قیمت و حالت خرید را فقط جعبه‌ی خرید می‌گوید | کارفرما، ۲۲ آذر ۱۴۰۵ |
 
 آزمون: `npm run test:content` — هر قاعده روی ورودی خراب قرمز و روی ورودی سالم سبز.
+
+## کاتالوگ و دفترچه‌ی PDF (۲۲ آذر ۱۴۰۵)
+
+`content/catalogs/<پوشه>/index.md` + PDF کنارش (`scripts/content/catalog.mjs`). فقط frontmatter: `slug`، `title`، `file`، `docType`
+(catalog | manual | datasheet)، `language` (fa | en | other)، `brand`، `products` (اسلاگ محصول‌ها). انتشار با همان workflow؛ PDF
+بارگذاری و نوشته‌ی «کاتالوگ‌ها» ساخته یا به‌روز می‌شود و در `/catalogs/` و جعبه‌ی دانلود هر محصول می‌آید.
+
+- **محصول تازه:** slug آن را به `products` کاتالوگ مربوط بیفزایید؛ lint بی این کار (یا `noCatalog: دلیل`) رد می‌کند.
+- کاتالوگ ساخته‌ی پنل هم فایل می‌گیرد، بی `file` (نمونه: `saga-radio-remotes` برای نوشته‌ی «426»).
+- پیوندها فقط اضافه می‌شوند؛ برداشتن پیوند، تغییر عنوان و حذف در پنل.
 
 ## هم‌نوع‌خواری — قرارداد
 
