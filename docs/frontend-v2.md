@@ -230,3 +230,16 @@ CLS 0.000 on every run. The temporary live-data CI (`branch-build.yml`) was dele
 6. **About page:** unverified "central warehouses / immediate dispatch" wording removed (done 29 Mehr).
 7. **Manufacturer logos on brand pages:** allowed strictly as factual brand identification; never wording or layout that implies official
    dealership (rule 3).
+
+## 11. Homepage redesign O42 (25 Azar 1405, branch `home-o42`, awaiting client approval)
+
+- **Radius tokens:** `--radius-2xl` (1rem) and `--radius-3xl` (1.5rem) exist in `global.css`. They were `initial` at first, so every
+  `rounded-2xl/3xl` class silently produced no CSS. `check-design-tokens.mjs` now rejects a radius class whose token is `initial`.
+- **CSS is inlined in every page.** Homepage-only rules live in `src/styles/home.css` and the brand wall in `src/styles/brand-wall.css`;
+  never put them in `global.css`.
+- **Category list:** one markup. On phones each group is a `<details>` row that shows its part names while closed; from 768px the
+  same details are always open and drawn as pills.
+- **Hero links** are «پربازدیدترین کالاها» from WordPress view counts. "Best-selling" or "most searched" is not claimed: no such data exists.
+- **All homepage text comes from WordPress** (`src/lib/home-content.ts`) with no fallback copy. A missing plugin stops the build.
+- **Motion:** CSS only, transform/opacity only, never on the LCP element, off under `prefers-reduced-motion`. Keep `animation-timeline` in
+  a separate rule with a different selector: the minifier merges it into the `animation` shorthand, which browsers reject.

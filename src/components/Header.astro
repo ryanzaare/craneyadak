@@ -76,7 +76,7 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
         جدا می‌افتادند: هدر چسبان ۱۸۱px به‌جای ۱۲۴px — ۲۲٪ از صفحه‌ی گوشی، روی همه‌ی صفحه‌ها (اندازه‌گیری روی
         preview در ۳۷۵px). با flex-1 پیوند نشان باقی‌مانده‌ی ردیف را می‌گیرد و شعار با «…» کوتاه می‌شود — همان
         رفتاری که کامنت min-w-0 پایین از اول قصدش را داشت. */}
-    <a href="/" class="flex max-lg:flex-1 min-w-0 items-center gap-3 rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-accent" aria-label={`صفحه اصلی ${SITE.name}`}>
+    <a href="/" class="flex max-lg:flex-1 lg:shrink-0 min-w-0 items-center gap-3 rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-accent" aria-label={`صفحه اصلی ${SITE.name}`}>
       {/* چینش راست‌به‌چپ: `items-start` به‌جای `items-end`.
           در ظرف flex عمودی، محور متقاطع همان محور افقی است و با dir="rtl"
           مقدار `start` یعنی سمت راست. نسخه‌ی قبل `items-end` بود که در
@@ -103,7 +103,7 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
         («دسته‌بندی / قطعات»)؛ با ردیف جستجو و flex-wrap، ناوبری به ردیف سوم می‌رفت (هدر چسبان ۱۸۹px). زیر lg همان
         منوی همبرگری موبایل. */}
     <nav class="hidden lg:block xl:me-auto" aria-label="منوی اصلی">
-      <ul class="flex items-center gap-8 text-base font-normal whitespace-nowrap">
+      <ul class="flex items-center gap-6 2xl:gap-8 text-base font-normal whitespace-nowrap">
         {/* «صفحه اصلی» از ناوبری دسکتاپ رفت (فاز ۳): لوگو همان پیوند است و ۹۰px آن برای قرص «خط ویژه تامین» لازم بود. */}
 
         <li id="mega-wrap" class="static">

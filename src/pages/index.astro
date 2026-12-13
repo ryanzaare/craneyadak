@@ -327,7 +327,7 @@ const jsonLd = {
 
   {/* اسکله: از هر گروه فنی یک نام قطعه + خانه‌ی «همه‌ی دسته‌ها» (توضیح در frontmatter، const dock). */}
   <div class="max-w-7xl mx-auto px-4 md:px-6">
-    <nav class="cy-dock" aria-label="دسته‌های پرمراجعه">
+    <nav class="cy-dock" aria-label="یک قطعه از هر گروه فنی">
       {dock.map((d) => <a href={d.href}><b>{d.label}</b><small>{d.group}</small></a>)}
       <a href="/categories/" class="cy-dock-all"><b>همه‌ی {fa(presence.totalCategories)} دسته</b><small>فهرست کامل قطعات</small></a>
     </nav>

@@ -93,6 +93,7 @@ Offer/پرداخت نمی‌شود و قلم به سبد استعلام می‌�
 | Brand Fields | `brandFields` | CPT `brand` | `acf-json/group_cyh_brand_fields.json` |
 | بلوک‌های محتوا | `contentBlocks` | برند، دسته، محصول | `acf-json/group_cyh_content_blocks.json` |
 | پروفایل کارشناس | `authorProfile` | کاربر وردپرس (E-E-A-T) | `acf-json/group_cyh_author_profile.json` |
+| متن‌های صفحه‌ی اصلی، شعار و نشان‌های اعتماد | `homeContentFields` | همان صفحه‌ی تنظیمات | `acf-json/group_cyh_home.json` |
 | تنظیمات سراسری سایت | `siteOptionsFields` | صفحه‌ی تنظیمات (`craneSiteSettings`) | `acf-json/group_cyh_site_options.json` |
 | کاتالوگ | `catalogFields` | CPT `cyh_catalog` | `acf-json/group_cyh_catalog_fields.json` |
 | نشانه‌ی خرابی | `faultFields` | CPT `cyh_fault` | `acf-json/group_cyh_fault_fields.json` |

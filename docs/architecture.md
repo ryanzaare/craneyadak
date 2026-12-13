@@ -325,6 +325,7 @@
 `productFields` (هویت محصول: کد فنی، برند، دسته — نه محتوا) ·
 `brandFields` (هویت برند: نام لاتین، لوگو) ·
 `siteOptionsFields` (تنظیمات سایت) ·
+`homeContentFields` (متن‌های صفحه‌ی اصلی و نشان‌های اعتماد) ·
 `authorProfile` (E-E-A-T) ·
 `contentBlocks` (تمام محتوا) ·
 `categoryMeta` (هویت دسته: عبارت کلیدی، آیکون، فیلترهای فنی — در PHP ثبت می‌شود، `includes/class-category-meta.php`) ·
