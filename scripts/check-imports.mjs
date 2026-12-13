@@ -24,7 +24,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { globSync } from 'node:fs';
 import path from 'node:path';
 
@@ -96,6 +96,12 @@ for (const file of files) {
   }
 
   for (const m of src.matchAll(/import\s+\w+\s+from\s+['"](\.[^'"]+)['"]/g)) {
+    // تصویر (astro:assets) ماژول کد نیست و در exportsOf نمی‌آید؛ وجود خود فایل بررسی می‌شود. بی این شاخه، نخستین
+    // import تصویر (عکس پلاک صفحه‌ی اصلی، ۲۵ آذر ۱۴۰۵) «missing module» می‌گرفت با این‌که فایل سر جایش بود.
+    if (/\.(jpe?g|png|webp|avif|svg)$/i.test(m[1])) {
+      if (!existsSync(path.join(path.dirname(file), m[1]))) problems.push(`${file} → missing image '${m[1]}'`);
+      continue;
+    }
     if (resolve(file, m[1]) === false) problems.push(`${file} → missing module '${m[1]}'`);
   }
 }

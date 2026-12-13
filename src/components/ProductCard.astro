@@ -119,13 +119,16 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
           <span data-basket-label>+ سبد</span>
         </button>
       ) : (
-        <div class:list={['grid gap-2', inquiryHref ? 'grid-cols-1 @[15rem]:grid-cols-2' : 'grid-cols-1']}>
+        <div class="flex items-center gap-2">
           {inquiryHref && (
             /* ۲۳ آذر ۱۴۰۵: واتساپ سبز خودش را گرفت و «+ استعلام» سرمه‌ای پر شد. پیش‌تر واتساپ نارنجی بود و دو دکمه‌ی
                هم‌وزن نارنجی کنار هم کارت را شلوغ می‌کرد (نقد کارفرما). نارنجی فقط برای «+ سبد» پرداخت‌پذیر ماند. */
-            <a href={inquiryHref} target="_blank" rel="noopener noreferrer" class={`${btn} bg-whatsapp text-steel-950 hover:bg-whatsapp-strong`} aria-label={`استعلام قیمت ${product.name} در واتساپ`}>واتساپ</a>
+            <a href={inquiryHref} target="_blank" rel="noopener noreferrer" class="relative z-10 shrink-0 grid place-items-center w-11 h-11 rounded-full bg-whatsapp text-white hover:bg-whatsapp-strong" aria-label={`استعلام قیمت ${product.name} در واتساپ`}>
+              {/* کارفرما، ۲۵ آذر ۱۴۰۵: «دکمه‌ی واتساپ گرد با خود نشان واتساپ». نام دسترس‌پذیر در aria-label است. */}
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.523 0-10 4.477-10 10 0 1.766.46 3.484 1.335 5L2 22l5.13-1.345A9.96 9.96 0 0012.04 22c5.523 0 10-4.477 10-10s-4.477-10-10-10zm5.87 14.13c-.245.69-1.42 1.32-1.96 1.4-.5.08-1.13.11-1.82-.115-.42-.135-.96-.315-1.65-.615-2.9-1.25-4.79-4.17-4.94-4.365-.145-.195-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.585-.36.78-.36.195 0 .39 0 .56.01.18.01.42-.07.655.5.245.585.83 2.015.9 2.16.07.15.115.32.02.515-.095.195-.145.315-.29.485-.145.17-.305.38-.435.51-.145.145-.295.305-.125.6.17.295.755 1.245 1.62 2.015 1.115.995 2.055 1.3 2.35 1.445.295.145.465.12.635-.075.17-.195.73-.85.925-1.145.195-.295.39-.245.655-.145.265.095 1.68.79 1.965.935.285.145.475.215.545.335.07.12.07.69-.175 1.38z" /></svg>
+            </a>
           )}
-          <button type="button" class={`${btn} bg-steel-900 text-white hover:bg-steel-800`}
+          <button type="button" class={`${btn} flex-1 min-w-0 bg-steel-900 text-white hover:bg-steel-800`}
             data-quote-add={product.slug} data-quote-mode="rfq" {...basket} aria-label={`افزودن ${product.name} به سبد استعلام`}>
             <span data-basket-label class="truncate">+ استعلام</span>
           </button>
