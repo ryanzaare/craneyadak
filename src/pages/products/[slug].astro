@@ -237,7 +237,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
       تبلت و دسکتاپ (md+): دو ستون — هویت و خرید در ستون راست (شروع RTL)، گالری چسبان در ستون چپ. ⚠️ از md، نه lg:
       در ۷۶۸px تک‌ستونی، قاب ۴:۳ تمام‌عرض ~۵۴۰px بلند بود و قیمت را زیر خط تا می‌برد (اسکرین‌شات فاز ۱). همان DOM، فقط
       جای ستون‌ها با grid عوض می‌شود؛ ترتیب خواندن صفحه‌خوان همان ترتیب موبایل می‌ماند. */}
-  {/* O42 (۲۵ آذر ۱۴۰۵): بالای صفحه‌ی محصول همان نوار سرمه‌ای بقیه‌ی صفحه‌هاست؛ عکس، جعبه‌ی خرید و مشخصات کلیدی
+  {/* O42 (۲۲ آذر ۱۴۰۵): بالای صفحه‌ی محصول همان نوار سرمه‌ای بقیه‌ی صفحه‌هاست؛ عکس، جعبه‌ی خرید و مشخصات کلیدی
       کارت‌های سفید روی آن‌اند (cy-on-light = متن تیره می‌ماند؛ توضیح در global.css، .cy-pagehead). */}
   <div class="cy-pagehead">
     <div class="max-w-7xl mx-auto px-4 md:px-6">
@@ -263,7 +263,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
                 </a>
               )}
             </div>
-            <div class="flex flex-wrap items-center divide-x divide-steel-300 [&>*]:px-3 [&>*:first-child]:ps-0 [&>*:last-child]:pe-0">
+            <div class="flex flex-wrap items-center gap-2">
               {product.authenticity && <AuthenticityBadge authenticity={product.authenticity} full />}
               <StockPill status={product.stockStatus} />
             </div>

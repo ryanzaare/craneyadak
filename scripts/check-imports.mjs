@@ -97,7 +97,7 @@ for (const file of files) {
 
   for (const m of src.matchAll(/import\s+\w+\s+from\s+['"](\.[^'"]+)['"]/g)) {
     // تصویر (astro:assets) ماژول کد نیست و در exportsOf نمی‌آید؛ وجود خود فایل بررسی می‌شود. بی این شاخه، نخستین
-    // import تصویر (عکس پلاک صفحه‌ی اصلی، ۲۵ آذر ۱۴۰۵) «missing module» می‌گرفت با این‌که فایل سر جایش بود.
+    // import تصویر (عکس پلاک صفحه‌ی اصلی، ۲۲ آذر ۱۴۰۵) «missing module» می‌گرفت با این‌که فایل سر جایش بود.
     if (/\.(jpe?g|png|webp|avif|svg)$/i.test(m[1])) {
       if (!existsSync(path.join(path.dirname(file), m[1]))) problems.push(`${file} → missing image '${m[1]}'`);
       continue;

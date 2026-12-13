@@ -45,7 +45,7 @@ const radii = (name, css, src, want) => {
   console.log(`  ${ok ? '✓' : '✗'} ${name}`);
   if (!ok) failed++;
 };
-radii('کلاس گوشه با توکن خاموش (خرابی واقعی ۲۵ آذر ۱۴۰۵)', '--radius-2xl: initial;', '<div class="rounded-2xl">', ['2xl']);
+radii('کلاس گوشه با توکن خاموش (خرابی واقعی ۲۲ آذر ۱۴۰۵)', '--radius-2xl: initial;', '<div class="rounded-2xl">', ['2xl']);
 radii('توکن روشن', '--radius-2xl: 1rem;', '<div class="rounded-2xl">', []);
 
 console.log('── نباید بگیرد (ورودی سالم)');

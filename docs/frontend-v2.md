@@ -231,7 +231,7 @@ CLS 0.000 on every run. The temporary live-data CI (`branch-build.yml`) was dele
 7. **Manufacturer logos on brand pages:** allowed strictly as factual brand identification; never wording or layout that implies official
    dealership (rule 3).
 
-## 11. Homepage redesign O42 (25 Azar 1405, branch `home-o42`, awaiting client approval)
+## 11. Homepage redesign O42 (22 Azar 1405, branch `home-o42`, awaiting client approval)
 
 - **Radius tokens:** `--radius-2xl` (1rem) and `--radius-3xl` (1.5rem) exist in `global.css`. They were `initial` at first, so every
   `rounded-2xl/3xl` class silently produced no CSS. `check-design-tokens.mjs` now rejects a radius class whose token is `initial`.

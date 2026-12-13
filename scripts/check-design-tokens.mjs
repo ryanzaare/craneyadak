@@ -75,7 +75,7 @@ export function findLegacyTokens(text) {
 }
 
 /** کلاس گوشه‌ای که توکنش در @theme خاموش است (`--radius-2xl: initial`): Tailwind بی‌خطا هیچ CSS نمی‌سازد و گوشه صفر می‌ماند.
- *  ۲۵ آذر ۱۴۰۵ همین ۶۴ کلاس را بی‌اثر کرده بود و این نگهبان، که فقط نام کلاس را می‌دید، سبز بود. */
+ *  ۲۲ آذر ۱۴۰۵ همین ۶۴ کلاس را بی‌اثر کرده بود و این نگهبان، که فقط نام کلاس را می‌دید، سبز بود. */
 export function findDeadRadii(themeCss, source) {
   const dead = [...themeCss.matchAll(/--radius-([\w]+):\s*initial/g)].map((m) => m[1]);
   return dead.filter((size) => new RegExp(String.raw`(?<![\w-])rounded(?:-(?:[tlrbxyse]|tl|tr|bl|br|ss|se|es|ee))?-${size}(?![\w-])`).test(source));
