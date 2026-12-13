@@ -1,0 +1,186 @@
+/* سبک‌های ویژه‌ی صفحه‌ی اصلی — فقط index.astro واردش می‌کند.
+   ⚠️ چرا جدا از global.css: CSS این سایت داخل HTML هر صفحه می‌نشیند. تا ۲۵ آذر ۱۴۰۵ همین قاعده‌ها در global.css بودند و
+   ~۱٫۵KB gzip روی هر صفحه‌ی محصول می‌رفت؛ Lighthouse موبایل L12 در دو اجرا از چهار ۰٫۹۸ شد. سبک تک‌صفحه‌ای این‌جا بیاید. */
+/* ---- هیرو صفحه‌ی اصلی (۲۳ آذر ۱۴۰۵؛ ماکت docs/research/mockups/home-o42-v4.html، حالت «مرکزی» انتخاب کارفرما) ----
+   تیتر و جستجو وسط، سه کارت عکس قطعه بادبزنی زیرش، و «اسکله»‌ی گروه‌ها که روی لبه‌ی پایین هیرو می‌نشیند.
+   ⚠️ سرعت: پس‌زمینه فقط گرادیان CSS است (بی درخواست، بی filter). در ماکت عکس محو محصول بود؛ این‌جا همان حال‌وهوا
+   با دو هاله ساخته شد تا هیچ تصویری پیش از LCP متنی بار نشود.
+   ⚠️ اندازه‌ی تیتر این‌جاست، نه کلاس Tailwind: مقیاس تایپ سایت تا ۴۰px است (docs/frontend-v2.md §5) و تیتر هیرو تنها
+   استثناست. */
+.cy-hero {
+  background-color: var(--color-steel-900);
+  background-image:
+    radial-gradient(46rem 26rem at 18% 100%, rgb(249 115 22 / 0.20), transparent 70%),
+    radial-gradient(52rem 30rem at 85% 0%, #24365C, transparent 70%);
+  padding-bottom: 5.5rem; /* جای اسکله که ۳٫۵rem بالا می‌آید */
+  /* ⚠️ کارت‌های کناری بادبزن در موبایل ۳×۳۸vw = ۱۱۴vw‌اند و با چرخش از لبه بیرون می‌زنند: بی این خط صفحه ۲۶px اسکرول
+     افقی داشت (سنجیده در ۳۷۵px، ۲۴ آذر ۱۴۰۵). clip و نه hidden: ظرف اسکرول تازه نمی‌سازد. */
+  overflow-x: clip;
+}
+.cy-hero h1 { font-size: clamp(2rem, 4.6vw, 4rem); font-weight: 900; line-height: 1.3; text-wrap: balance; }
+.cy-hero-search { display: flex; max-width: 47.5rem; margin-inline: auto; padding: 0.4375rem; border-radius: 1rem; background: #fff; box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.7); }
+.cy-hero-search:focus-within { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.cy-hero-search input { flex: 1; min-width: 0; height: 3.5rem; padding: 0 1rem; border: 0; background: none; font-size: 1rem; color: var(--color-steel-900); }
+.cy-hero-search input:focus { outline: none; }
+.cy-hero-search input::placeholder { color: var(--color-steel-500); }
+.cy-hero-search button { padding: 0 1.875rem; border-radius: 0.5rem; background: var(--color-action); color: var(--color-on-action); font-weight: 900; }
+.cy-hero-search button:hover { background: var(--color-action-hover); }
+/* بادبزن سه کارت: کارت وسط جلو و بزرگ‌تر، دو کارت کنار کمی چرخیده. فقط transform (بی‌پرش چیدمان). */
+.cy-fan { display: flex; justify-content: center; margin-top: 2.75rem; }
+/* ⚠️ زیر ۶۴۰px بادبزن نیست (۲۵ آذر ۱۴۰۵): سه عکسش در اولین صفحه‌ی گوشی‌اند، پس lazy بودنشان بی‌اثر است و هم‌زمان با
+   فونت و HTML بار می‌شدند. Lighthouse موبایل صفحه‌ی اصلی: LCP متن هیرو ۲٫۰ تا ۲٫۳ ثانیه و امتیاز ۰٫۹۸ در دو اجرا از
+   چهار. کارفرما: «افت سرعت به هیچ وجه پذیرفته نیست». display:none جلوی بار عکس lazy را می‌گیرد؛ در گوشی اسکله‌ی
+   گروه‌ها جای بادبزن بالا می‌آید. پیوند همین سه کالا در قفسه‌ی «تازه‌ترین» پایین‌تر هست. */
+@media (max-width: 639px) { .cy-fan { display: none; } }
+.cy-fan a { display: block; width: 15.625rem; padding: 0.625rem 0.625rem 0.875rem; border-radius: 1rem; background: #fff; color: var(--color-steel-900); text-align: start; box-shadow: 0 30px 60px -24px #000; transition: transform 150ms; }
+.cy-fan img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 0.5rem; }
+.cy-fan b { display: block; margin: 0.625rem 0.375rem 0; font-size: 0.875rem; line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cy-fan li:nth-child(1) a { transform: rotate(5deg) translate(-26px, 18px); }
+.cy-fan li:nth-child(2) { position: relative; z-index: 1; }
+.cy-fan li:nth-child(2) a { transform: translateY(-8px) scale(1.06); }
+.cy-fan li:nth-child(3) a { transform: rotate(-5deg) translate(26px, 18px); }
+.cy-fan li:hover { position: relative; z-index: 2; }
+.cy-fan li a:hover { transform: translateY(-14px) scale(1.06); }
+/* اسکله‌ی گروه‌ها. خط‌ها با سایه‌ی ۰٫۵px هر خانه ساخته می‌شوند (دو همسایه = ۱px)، پس ردیف آخر ناقص لکه نمی‌سازد
+   (دام شبکه‌ی gap-px در hairline.ts). */
+.cy-dock { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, 1fr); margin-top: -3.5rem; border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -34px rgb(14 23 41 / 0.6), 0 0 0 1px var(--color-steel-200); }
+.cy-dock a { display: flex; align-items: center; min-height: 3.5rem; padding: 0.75rem 1rem; font-weight: 700; font-size: 0.875rem; line-height: 1.6; color: var(--color-steel-900); box-shadow: 0 0 0 0.5px var(--color-steel-200); }
+.cy-dock a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.125rem; min-height: 4.25rem; }
+.cy-dock b { font-weight: 900; font-size: 1rem; line-height: 1.6; }
+.cy-dock small { font-size: 0.75rem; font-weight: 400; color: var(--color-steel-600); line-height: 1.6; }
+.cy-dock .cy-dock-all b { color: var(--color-accent-ink); }
+/* خانه‌ی «همه‌ی دسته‌ها» ردیف آخر را پر می‌کند تا با ۱۰ خانه‌ی دیگر جای خالی در شبکه نماند (۲، ۴ و ۵ ستون). */
+.cy-dock .cy-dock-all { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: center; gap: 0.625rem; min-height: 3.25rem; background: var(--color-steel-50); }
+@media (min-width: 768px) and (max-width: 1023px) { .cy-dock .cy-dock-all { grid-column: span 2; flex-direction: column; align-items: flex-start; gap: 0.125rem; } }
+.cy-dock a:hover { background: var(--color-steel-100); color: var(--color-accent-ink); }
+@media (max-width: 767px) {
+  .cy-fan { margin-top: 2rem; }
+  .cy-fan a { width: 38vw; padding: 0.375rem 0.375rem 0.5rem; border-radius: 0.5rem; }
+  .cy-fan b { font-size: 0.75rem; margin: 0.375rem 0.125rem 0; }
+  .cy-fan li:nth-child(1) a { transform: rotate(5deg) translate(-8px, 12px); }
+  .cy-fan li:nth-child(3) a { transform: rotate(-5deg) translate(8px, 12px); }
+  .cy-hero-search input { height: 3rem; font-size: 1rem; padding: 0 0.625rem; }
+  .cy-hero-search button { padding: 0 1.125rem; }
+}
+@media (min-width: 768px) { .cy-dock { grid-template-columns: repeat(4, 1fr); } .cy-dock a { min-height: 4.25rem; padding: 1rem 1.25rem; font-size: 1rem; } }
+@media (min-width: 1024px) { .cy-dock { grid-template-columns: repeat(5, 1fr); } }
+/* هاله‌ی نارنجی گوشه‌ی بخش «از استعلام تا تحویل» — همان زبان هیرو، فقط گرادیان. */
+.cy-buy { background-image: radial-gradient(44rem 26rem at 12% 100%, rgb(249 115 22 / 0.22), transparent 70%); }
+
+/* ---- بخش‌های صفحه‌ی اصلی — بازسازی دوم O42 (۲۵ آذر ۱۴۰۵) ----
+   کارفرما: «این بخش‌ها هنوز طرح قبلی‌اند». هر بخش چیدمان خودش را گرفت، نه همان شبکه‌ی خط مو با رنگ تازه.
+   ⚠️ چرا CSS و نه کلاس: رشته‌ی کلاس تکراری روی ۳۳ دسته، ۱۹ برند و ۱۱ پرسش ~۱۰KB به HTML صفحه‌ی اصلی می‌افزود. */
+
+/* «کدام ست؟»: رادیوهای بومی، بی جاوااسکریپت. هر گزینه = ورودی + برچسب + پنل پشت هم؛ در گوشی پنل زیر برچسب خودش
+   باز می‌شود، از lg پنل‌ها همه روی هم در ستون دوم می‌نشینند. ⚠️ پنل‌های بسته display:none اند، پس عکسشان (lazy) بار نمی‌شود. */
+.cy-sets { display: grid; gap: 0.5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.cy-sets input { position: absolute; opacity: 0; pointer-events: none; }
+.cy-sets label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.75rem; padding: 0.75rem 1.25rem; border-radius: 1rem; background: #fff; cursor: pointer; transition: background-color 150ms; }
+.cy-sets label b { display: block; font-size: 1.25rem; font-weight: 900; line-height: 1.7; color: var(--color-steel-900); }
+.cy-sets label small { font-size: 0.875rem; color: var(--color-steel-600); }
+.cy-sets label i { font-style: normal; font-size: 0.875rem; font-weight: 700; white-space: nowrap; color: var(--color-steel-700); }
+.cy-sets label:hover { background: var(--color-steel-200); }
+.cy-sets input:checked + label { background: var(--color-steel-900); }
+.cy-sets input:checked + label :is(b, small, i) { color: #fff; }
+.cy-sets input:focus-visible + label { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.cy-set { display: none; padding: 1.25rem; border-radius: 1.5rem; background: #fff; }
+.cy-sets input:checked + label + .cy-set { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 1rem; align-items: start; } /* در گوشی عکس کوچک کنار متن: با عکس تمام‌عرض، گزینه‌های بعدی ~۹۰۰px پایین‌تر می‌افتادند و دیده نمی‌شدند. */
+.cy-set img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 1rem; }
+.cy-set dl { display: grid; gap: 0.75rem; margin: 1rem 0 1.25rem; }
+.cy-set dt { font-size: 0.875rem; color: var(--color-steel-600); }
+.cy-set dd { font-weight: 700; line-height: 1.8; color: var(--color-steel-900); }
+@media (min-width: 1024px) {
+  .cy-sets { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); column-gap: 1.25rem; }
+  .cy-sets label { grid-column: 1; }
+  .cy-set { grid-column: 2; grid-row: 1 / calc(var(--n) + 1); padding: 1.75rem; }
+  .cy-sets input:checked + label + .cy-set { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem; align-items: center; }
+}
+
+/* فهرست همه‌ی دسته‌ها. گوشی: یک پنل با ۱۰ ردیف بازشونده؛ خط درشت هر ردیف نام قطعه‌هاست و نام گروه برچسب ریز بالایش.
+   دسکتاپ: هر گروه یک ردیف، قطعه‌ها قرص (details همیشه باز، summary پنهان). */
+.cy-parts { border-radius: 1.5rem; background: var(--color-steel-100); overflow: hidden; }
+.cy-parts > li + li { border-top: 1px solid var(--color-steel-200); }
+.cy-parts h3 { display: none; }
+.cy-parts svg { width: 1.75rem; height: 1.75rem; flex-shrink: 0; color: var(--color-accent-ink); }
+.cy-parts summary { display: flex; align-items: center; gap: 0.875rem; min-height: 4.75rem; padding: 0.75rem 1rem; cursor: pointer; list-style: none; }
+.cy-parts summary::-webkit-details-marker { display: none; }
+.cy-parts summary > span { flex: 1; min-width: 0; }
+.cy-parts summary small { display: block; font-size: 0.75rem; line-height: 1.6; color: var(--color-steel-600); }
+.cy-parts summary b { display: block; font-size: 1rem; font-weight: 700; line-height: 1.7; color: var(--color-steel-900); }
+.cy-parts summary i { width: 0.5rem; height: 0.5rem; flex-shrink: 0; border: solid var(--color-steel-600); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 150ms; }
+.cy-parts details[open] { background: #fff; }
+.cy-parts details[open] summary b { display: none; }
+.cy-parts details[open] summary small { font-size: 1rem; font-weight: 900; color: var(--color-steel-900); }
+.cy-parts details[open] summary i { transform: rotate(225deg); }
+.cy-parts details > ul { padding: 0 3.625rem 0.75rem 1rem; }
+.cy-parts li li a { display: flex; align-items: center; min-height: 3rem; font-weight: 700; color: var(--color-steel-900); }
+.cy-parts li li + li a { border-top: 1px solid var(--color-steel-100); }
+.cy-parts li li a[data-n]::after { content: attr(data-n); margin-inline-start: auto; padding: 0.125rem 0.625rem; border-radius: 999px; background: var(--color-steel-900); color: #fff; font-size: 0.75rem; }
+.cy-parts li li span { display: none; }
+@media (min-width: 768px) {
+  .cy-parts { border-radius: 0; background: none; overflow: visible; }
+  .cy-parts > li { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: center; padding: 0.875rem 0; }
+  .cy-parts h3 { display: block; font-size: 1.25rem; font-weight: 900; color: var(--color-steel-900); }
+  .cy-parts h3 a { display: flex; align-items: center; gap: 0.75rem; }
+  .cy-parts h3 a:hover { color: var(--color-accent-ink); }
+  .cy-parts summary { display: none; }
+  .cy-parts details > ul { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; }
+  .cy-parts li li a { gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 1.125rem; border-radius: 999px; background: var(--color-steel-100); transition: background-color 150ms; }
+  .cy-parts li li + li a { border: 0; }
+  .cy-parts li li a:hover { background: var(--color-steel-900); color: #fff; }
+  .cy-parts li li a[data-n] { background: var(--color-steel-900); color: #fff; }
+  .cy-parts li li a[data-n]:hover { background: var(--color-steel-700); }
+  .cy-parts li li a[data-n]::after { margin: 0; padding: 0; background: none; color: var(--color-accent); }
+  .cy-parts li li span { display: inline; margin-inline-start: -0.25rem; }
+}
+
+/* قطعات مصرفی روی نقشه‌ی ساده‌ی جرثقیل: شماره‌ی ردیف = شماره‌ی روی نقشه. */
+.cy-crane { display: block; width: 100%; height: auto; }
+.cy-crane .s { fill: var(--color-steel-300); }
+.cy-crane .d { fill: var(--color-steel-700); }
+.cy-crane .n { fill: var(--color-steel-900); }
+.cy-crane .w { fill: #fff; stroke: var(--color-steel-700); stroke-width: 3; }
+.cy-crane .l { fill: none; stroke: var(--color-steel-700); stroke-width: 4; stroke-linecap: round; }
+.cy-crane .k { stroke: var(--color-action); stroke-width: 2.5; }
+.cy-crane .t { fill: var(--color-action); }
+.cy-crane .p { fill: var(--color-action); r: 21px; }
+.cy-crane text { font-size: 1.5rem; font-weight: 900; fill: var(--color-on-action); text-anchor: middle; dominant-baseline: central; }
+@media (max-width: 639px) { .cy-crane .p { r: 29px; } .cy-crane text { font-size: 2rem; } }
+.cy-wear { counter-reset: w; }
+.cy-wear a { display: flex; align-items: center; gap: 1rem; min-height: 4rem; padding: 0.5rem 0.75rem; border-radius: 1rem; transition: background-color 150ms; }
+.cy-wear a:hover { background: var(--color-steel-100); }
+.cy-wear i { display: grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--color-action); color: var(--color-on-action); font-style: normal; font-weight: 900; }
+.cy-wear b { display: block; font-weight: 900; line-height: 1.7; color: var(--color-steel-900); }
+.cy-wear small { display: block; font-size: 0.875rem; line-height: 1.7; color: var(--color-steel-600); }
+
+/* پرسش‌ها: هر پرسش کارت جدا؛ باز = سفید با سایه، بسته = روشن. علامت + با باز شدن به − می‌چرخد. */
+.cy-faq { display: grid; gap: 0.625rem; }
+.cy-faq details { border-radius: 1rem; background: #fff; }
+.cy-faq details[open] { box-shadow: 0 24px 48px -30px rgb(14 23 41 / 0.5); }
+.cy-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding: 0.875rem 1.25rem; cursor: pointer; list-style: none; font-weight: 700; line-height: 1.75rem; color: var(--color-steel-900); border-radius: 1rem; }
+.cy-faq summary::-webkit-details-marker { display: none; }
+.cy-faq summary svg { width: 2rem; height: 2rem; padding: 0.5rem; flex-shrink: 0; border-radius: 999px; background: var(--color-steel-100); color: var(--color-steel-900); transition: transform 150ms; }
+.cy-faq details[open] summary svg { transform: rotate(45deg); background: var(--color-action); color: var(--color-on-action); }
+.cy-faq details > div { padding: 0 1.25rem 1.25rem; line-height: 2rem; text-align: right; color: var(--color-steel-700); }
+@media (min-width: 768px) { .cy-faq summary { padding-inline: 1.5rem; font-size: 1.25rem; line-height: 2rem; } .cy-faq details > div { padding: 0 1.5rem 1.5rem; } }
+
+
+/* ---- حرکت (۲۵ آذر ۱۴۰۵؛ کارفرما: «اختیاری؛ سرعت مهم‌تر است») ----
+   فقط transform و opacity، بی جاوااسکریپت و بی کتابخانه: روی کامپوزیتور می‌رود و LCP/CLS/TBT را تکان نمی‌دهد. مرورگر
+   بی پشتیبانی یا کاربر «کاهش حرکت» همان حالت پایانی را ثابت می‌بیند. عنصر LCP (تیتر هیرو) عمداً هیچ حرکتی ندارد. */
+@media (prefers-reduced-motion: no-preference) {
+  /* سه کارت هیرو از پشت کارت وسط باز می‌شوند. زیر ۶۴۰px بادبزن نیست. */
+  .cy-fan li:nth-child(1) { animation: cy-deal-r 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .cy-fan li:nth-child(3) { animation: cy-deal-l 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  @keyframes cy-deal-r { from { transform: translateX(-60%); } }
+  @keyframes cy-deal-l { from { transform: translateX(60%); } }
+  .cy-sets input:checked + label + .cy-set { animation: cy-in 220ms ease-out; }
+  @keyframes cy-in { from { opacity: 0; transform: translateY(8px); } }
+  /* قلاب نقشه‌ی جرثقیل با اسکرول پایین می‌آید. */
+  @supports (animation-timeline: view()) {
+    .cy-hook, .cy-rope { animation: cy-lower linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
+    .cy-rope { animation-name: cy-pay-out; transform-origin: 0 256px; }
+    @keyframes cy-lower { from { transform: translateY(-100px); } }
+    @keyframes cy-pay-out { from { transform: scaleY(0.315); } }
+  }
+}

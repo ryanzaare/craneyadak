@@ -10,7 +10,7 @@ const LG_SPAN = ['', 'lg:col-span-1', 'lg:col-span-2', 'lg:col-span-3', 'lg:col-
 
 /** کلاس ظرف: ۱ ستون موبایل، ۲ از sm، تا ۴ از lg. */
 export function hairlineGrid(n: number): string {
-  return ['grid gap-px bg-steel-200 border border-steel-200 rounded-md overflow-hidden', n >= 2 ? 'sm:grid-cols-2' : '', LG_COLS[Math.min(Math.max(n, 1), 4)]].join(' ');
+  return ['grid gap-px bg-steel-200 border border-steel-200 rounded-2xl overflow-hidden', n >= 2 ? 'sm:grid-cols-2' : '', LG_COLS[Math.min(Math.max(n, 1), 4)]].join(' ');
 }
 
 /** کلاس خانه‌ی i از n: آخرین خانه بقیه‌ی ردیف ناقص را پر می‌کند. */

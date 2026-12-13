@@ -14,13 +14,16 @@
 // ---------------------------------------------------------------------------
 import { getHighWearParts } from '../lib/site-options';
 import { findCategory, categoryPath } from '../data/taxonomy';
-import { hairlineGrid, hairlineCell } from './hairline';
+import { fa } from './catalog-presence';
 
 interface Props {
+  /** عنوان و متن از وردپرس (src/lib/home-content.ts). */
+  title: string;
+  lead: string;
   class?: string;
 }
 
-const { class: className = '' } = Astro.props;
+const { title, lead, class: className = '' } = Astro.props;
 
 const highWearParts = await getHighWearParts();
 const missing: string[] = [];
@@ -42,39 +45,77 @@ if (missing.length > 0) {
       `\n  اسلاگ‌ها را در پنل ← تنظیمات کرین یدک ← قطعات مصرفی و پرتعویض با دسته‌های وردپرس هم‌خوان کنید.\n`
   );
 }
+
+/* جای هر قطعه روی نقشه‌ی ساده‌ی جرثقیل: [نوک نشانه، مرکز شماره] در viewBox ‏۸۰۰×۵۴۰. طراحی است، نه محتوا — مثل آیکن:
+   فهرست و ترتیب از وردپرس می‌آید و شماره‌ی روی نقشه همان شماره‌ی ردیف است. دسته‌ای که این‌جا جا نداشته باشد در فهرست
+   می‌ماند و فقط شماره‌اش روی نقشه نمی‌آید (حدس زده نمی‌شود). */
+const PIN: Record<string, [number, number, number, number]> = {
+  'brake-wheel-disc': [214, 232, 160, 330],
+  'brake-magnet': [190, 214, 150, 226],
+  'rope-guide': [338, 222, 280, 330],
+  'current-collector': [250, 72, 250, 28],
+  'wire-rope': [428, 330, 500, 350],
+  contactor: [652, 196, 700, 290],
+  microswitch: [572, 222, 590, 320],
+  bearing: [95, 160, 122, 420],
+};
 ---
 
-{/* فاز ۴ (کارفرما، ۳ آبان ۱۴۰۵ — بازگشت به صفحه‌ی اصلی): شبکه‌ی خط مو با شماره‌ی مونو «۰۱، ۰۲…» به‌جای کارت گرد.
-    فاز ۵: آیکن دسته + هاور قاب نارنجی درونی (ring-inset) که در شبکه‌ی خط مو مرز همسایه را نمی‌شکند. */}
+{/* ۲۵ آذر ۱۴۰۵ (کارفرما: «این بخش هنوز طرح قبلی است»): کارت‌های هم‌اندازه رفت؛ هر قطعه روی نقشه‌ی جرثقیل شماره دارد تا
+    مدیر نگهداری جای سایش را ببیند. ⚠️ نقشه شماتیک است و زیرش نوشته شده؛ هیچ اندازه یا مدل خاصی را نشان نمی‌دهد (قاعده‌ی ۲). */}
 {
   items.length > 0 && (
-    <section class={`bg-white px-4 py-10 md:py-16 ${className}`} aria-labelledby="wear-heading">
+    <section class={`bg-white px-4 py-12 md:py-20 ${className}`} aria-labelledby="wear-heading">
       <div class="max-w-7xl mx-auto">
-        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-4">
-          <div class="min-w-0">
-            <h2 id="wear-heading" class="text-2xl md:text-3xl font-black text-steel-900">قطعات مصرفی و پرتعویض جرثقیل سقفی</h2>
-            <p class="mt-1 text-sm text-steel-600 leading-7 max-w-3xl">
-              قطعاتی که بر اساس سایش، حرارت یا خستگی مکانیکی عمر محدود دارند و در برنامه‌ی نگهداری پیشگیرانه دوره‌ای تعویض
-              می‌شوند — همان اقلامی که بهتر است همیشه در انبار موجود باشند.
-            </p>
-          </div>
-          <a href="/categories/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline underline-offset-4 shrink-0">همه‌ی دسته‌ها</a>
+        <h2 id="wear-heading" class="text-2xl md:text-3xl font-black text-steel-900">{title}</h2>
+        <p class="mt-2 mb-6 md:mb-8 text-base text-steel-700 leading-8 max-w-3xl">{lead}</p>
+        <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          <figure class="lg:col-span-7 rounded-3xl bg-steel-100 p-3 md:p-8">
+            <svg class="cy-crane" viewBox="0 0 800 540" role="img" aria-label="نقشه‌ی ساده‌ی جرثقیل سقفی با جای قطعات مصرفی">
+              <path class="s" d="M20 130h34v410H20zM746 130h34v410h-34zM20 176h94v14H20zM686 176h94v14h-94z" />
+              <path class="l" d="M112 66h576" />
+              <path class="d" d="M240 64h20v22h-20z" />
+              <path class="n" d="M108 86h584v50H108zM66 116h60v34H66zM674 116h60v34h-60z" />
+              <circle class="w" cx="95" cy="160" r="15" /><circle class="w" cx="705" cy="160" r="15" />
+              <path class="l" d="M350 136v56M470 136v56" />
+              <path class="d" d="M236 196h82v52h-82zM506 180h46v84h-46z" />
+              <path class="n" d="M182 200h16v44h-16zM204 194h20v56h-20zM560 206h24v32h-24z" />
+              <path class="d" d="M622 136h8v16h-8zM672 136h8v16h-8z" /><rect class="w" x="610" y="152" width="84" height="88" rx="6" />
+              <path class="l" d="M630 176h44M630 196h44M630 216h24" />
+              <rect class="w" x="320" y="188" width="184" height="68" rx="8" />
+              <path class="l" d="M352 192v60M368 192v60M384 192v60M400 192v60M416 192v60M432 192v60M448 192v60M464 192v60M480 192v60" />
+              <path class="n" d="M328 184h20v76h-20z" />
+              <path class="l cy-rope" d="M392 256v146M428 256v146" />
+              <g class="cy-hook">
+              <rect class="t" x="368" y="400" width="84" height="46" rx="10" />
+              <path d="M410 446v18a27 27 0 1 1-27 27" fill="none" stroke="var(--color-steel-900)" stroke-width="13" stroke-linecap="round" />
+              </g>
+              {items.map(({ category }, i) => {
+                const pin = PIN[category.slug];
+                return pin && (
+                  <g>
+                    <line class="k" x1={pin[0]} y1={pin[1]} x2={pin[2]} y2={pin[3]} />
+                    <circle class="t" cx={pin[0]} cy={pin[1]} r="6" />
+                    <circle class="p" cx={pin[2]} cy={pin[3]} r="21" />
+                    <text x={pin[2]} y={pin[3]}>{fa(i + 1)}</text>
+                  </g>
+                );
+              })}
+            </svg>
+            <figcaption class="mt-3 text-sm text-steel-600 leading-7 text-center">شکل ساده‌شده است؛ جای قطعه‌ها در دستگاه شما فرق می‌کند.</figcaption>
+          </figure>
+          <ol class="cy-wear lg:col-span-5" role="list">
+            {items.map(({ category, reason }, i) => (
+              <li>
+                <a href={categoryPath(category)}>
+                  <i aria-hidden="true">{fa(i + 1)}</i>
+                  {/* دلیل فنی — همان چیزی که این ادعا را قابل ارزیابی می‌کند و از یک برچسب تبلیغاتی جدا. */}
+                  <span><b>{category.name}</b><small>{reason}</small></span>
+                </a>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ul class={hairlineGrid(items.length)} role="list">
-          {items.map(({ category, reason }, i) => (
-            <li class={`${hairlineCell(i, items.length)} relative transition-all duration-150 hover:ring-2 hover:ring-inset hover:ring-action hover:z-10`}>
-              <a href={categoryPath(category)} class="group h-full flex flex-col gap-2 p-4">
-                <span class="flex items-center gap-3">
-                  {/* ۲۳ آذر ۱۴۰۵: شماره‌ی مونو «۰۱…» و مربع دور آیکن برداشته شد؛ این فهرست ترتیبی نیست. */}
-                  <svg class="w-6 h-6 shrink-0 text-accent-ink" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={category.icon} /></svg>
-                  <span class="min-w-0 flex-1 font-bold text-steel-900 text-base leading-7 group-hover:text-accent-ink">{category.name}</span>
-                </span>
-                {/* دلیل فنی — همان چیزی که این ادعا را قابل ارزیابی می‌کند و از یک برچسب تبلیغاتی جدا. */}
-                <span class="text-xs text-steel-600 leading-6 mt-auto pt-2 border-t border-steel-200">{reason}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   )

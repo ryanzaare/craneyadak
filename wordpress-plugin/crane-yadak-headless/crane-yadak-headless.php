@@ -397,6 +397,7 @@ require_once CYH_PLUGIN_DIR . 'includes/class-stock-review.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-product-views.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-quote-requests.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-site-options-graphql.php';
+require_once CYH_PLUGIN_DIR . 'includes/class-home-content.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-inquiry-uploads.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-customer-accounts.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-checkout.php';

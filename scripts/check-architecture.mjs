@@ -314,6 +314,7 @@ const ALLOWED_GROUPS = {
   authorProfile: 'E-E-A-T نویسنده',
   catalogFields: 'کاتالوگ و دفترچه‌ی PDF سازنده (/catalogs/ و دکمه‌ی دانلود محصول)',
   faultFields: 'یابنده‌ی خرابی — هر نشانه با منبع و بند (قاعده‌ی ۱۰، ۷ آذر ۱۴۰۵)',
+  craneHomeContent: 'متن‌های صفحه‌ی اصلی و نشان‌های اعتماد (قاعده‌ی ۱۰، ۲۵ آذر ۱۴۰۵)',
   faultGroupFields: 'ترتیب گروه‌های یابنده‌ی خرابی',
 };
 
@@ -700,8 +701,7 @@ const DATA_ALLOWED = {
   'site.ts': 'پیکربندی سایت (نشانی، نام)؛ تماس از وردپرس',
   'taxonomy.ts': 'لایه‌ی خواندن تاکسونومی',
   'taxonomy.generated.ts': 'خروجی build از وردپرس',
-  'popular-searches.ts': 'بدهی O37 — محتوا، باید به وردپرس برود',
-  'trust.ts': 'بدهی O37 — محتوا، باید به وردپرس برود',
+  'trust.ts': 'قطعه‌کد اینماد، آیکن نشان‌ها، شکل نویسنده؛ متن نشان‌ها از وردپرس (craneHomeContent)',
   'warranty.ts': 'بدهی O37 — محتوا، باید به وردپرس برود',
   'warranty.test.mts': 'آزمون (بدهی O37)',
 };

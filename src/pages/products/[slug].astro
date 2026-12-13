@@ -32,7 +32,7 @@ import BuyBox from '../../components/BuyBox.astro';
 import ActionBar from '../../components/ActionBar.astro';
 import SpecTable from '../../components/SpecTable.astro';
 import { mobileLine } from '../../components/contact-mobile';
-import { compactTrustBadges } from '../../data/trust';
+import { productTrustBadges } from '../../lib/home-content';
 import { warrantyFor } from '../../data/warranty';
 import Community from '../../components/Community.astro';
 import ContentBlocks from '../../components/ContentBlocks.astro';
@@ -184,7 +184,7 @@ const heroImage = product.images[0] ?? null;
 
 /* Frontend v2 (فاز ۱) — داده‌های نمایشی سرصفحه، اعتماد و نوار پایین. */
 const keySpecs = product.technicalSpecs.slice(0, 4);
-const hasTrust = compactTrustBadges(product.authenticity).length > 0;
+const hasTrust = (await productTrustBadges(product.authenticity)).length > 0;
 const hasWarranty = !!warrantyFor(product.categorySlugs);
 
 // تاریخ به‌روزرسانی واقعی از وردپرس — سیگنال تازگی برای کاربر و موتور
@@ -414,7 +414,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
     <section class="cv-below bg-white px-4 md:px-6 py-8 border-b border-steel-300 print:hidden" aria-labelledby="trust-h">
       <h2 id="trust-h" class="max-w-7xl mx-auto text-xl md:text-2xl font-black text-steel-900 mb-4">تضمین‌های خرید</h2>
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-3 items-start">
-        <TrustBadges variant="cards" authenticity={product.authenticity} />
+        <TrustBadges authenticity={product.authenticity} />
         <WarrantyNotice categorySlugs={product.categorySlugs} bare />
       </div>
     </section>

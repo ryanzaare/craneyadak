@@ -74,6 +74,13 @@ export function findLegacyTokens(text) {
   return out.sort((a, b) => a.index - b.index).map(({ token, line }) => ({ token, line }));
 }
 
+/** کلاس گوشه‌ای که توکنش در @theme خاموش است (`--radius-2xl: initial`): Tailwind بی‌خطا هیچ CSS نمی‌سازد و گوشه صفر می‌ماند.
+ *  ۲۵ آذر ۱۴۰۵ همین ۶۴ کلاس را بی‌اثر کرده بود و این نگهبان، که فقط نام کلاس را می‌دید، سبز بود. */
+export function findDeadRadii(themeCss, source) {
+  const dead = [...themeCss.matchAll(/--radius-([\w]+):\s*initial/g)].map((m) => m[1]);
+  return dead.filter((size) => new RegExp(String.raw`(?<![\w-])rounded(?:-(?:[tlrbxyse]|tl|tr|bl|br|ss|se|es|ee))?-${size}(?![\w-])`).test(source));
+}
+
 const EXT = new Set(['.astro', '.ts', '.mts', '.mjs', '.js', '.css', '.html']);
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -87,10 +94,13 @@ function main() {
   const roots = process.argv.slice(2).length ? process.argv.slice(2) : ['src'];
   const problems = [];
   let files = 0;
+  const theme = readFileSync('src/styles/global.css', 'utf8');
   for (const root of roots) {
     for (const f of walk(root)) {
       files++;
-      for (const h of findLegacyTokens(readFileSync(f, 'utf8'))) problems.push(`${f}:${h.line}  ${h.token}`);
+      const text = readFileSync(f, 'utf8');
+      for (const h of findLegacyTokens(text)) problems.push(`${f}:${h.line}  ${h.token}`);
+      if (/\.(astro|html)$/.test(f)) for (const r of findDeadRadii(theme, text)) problems.push(`${f}  rounded-${r} بی‌اثر است: --radius-${r} در global.css «initial» است`);
     }
   }
   if (problems.length) {

@@ -164,10 +164,13 @@
   --font-weight-semibold: initial;
   --font-weight-extrabold: initial;
 
-  /* گوشه‌ها: فقط ۴px (چیپ، جدول) و ۶–۸px (کارت، دکمه، ورودی) + full برای قرص. xl/2xl/3xl حذف شدند. */
+  /* گوشه‌ها: ۴px (چیپ)، ۶–۸px (دکمه، ورودی)، ۱۶px (کارت، پنل)، ۲۴px (نوار و عکس بزرگ) + full برای قرص.
+     ⚠️ تا ۲۵ آذر ۱۴۰۵ دو توکن 2xl و 3xl این‌جا «initial» بودند در حالی که نگهبان کلاسشان را مجاز می‌دانست: Tailwind برای
+     ۶۴ کلاس rounded-2xl/3xl هیچ CSS نمی‌ساخت و همه‌ی کارت‌ها بی‌صدا گوشه‌ی صفر داشتند. check-design-tokens.mjs حالا
+     کلاسی را که توکنش خاموش است رد می‌کند. */
   --radius-xl: initial;
-  --radius-2xl: initial;
-  --radius-3xl: initial;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
 }
 
 /* زیرمجموعه‌ی مونو برای کد فنی. font-display: optional (مثل Vazirmatn): اگر در ~۱۰۰ms نرسید، همان بازدید با
@@ -733,27 +736,6 @@
 .cy-spec tbody th > span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-steel-500); font-variant-numeric: tabular-nums; margin-inline-end: 0.5rem; }
 .cy-spec tbody td > span { display: inline-block; color: var(--color-steel-900); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 
-/* ---- کاشی برند و FAQ صفحه‌ی اصلی (index.astro، فاز ۴) ----
-   ⚠️ همان دلیل .cy-spec: رشته‌ی کلاس تکراری روی ۱۹ کاشی و ۱۱ پرسش ~۱۰KB به HTML صفحه‌ی اصلی می‌افزود (build زنده‌ی
-   3a44360: ۲۲۵٬۶۰۶ بایت). قاعده‌ی §6: کلاس تکراری هر قلم یک‌بار در CSS. */
-.cy-brand-tile a { position: relative; display: flex; flex-direction: column; height: 100%; transition: box-shadow 150ms; }
-/* پلاک دوطبقه (فاز ۵): بالا نشان لاتین مونو + قرص کشور روی steel-50، پایین نام فارسی. هاور = قاب نارنجی درونی (ring
-   inset) تا شبکه‌ی خط مو نشکند. */
-.cy-brand-tile a:hover { z-index: 10; box-shadow: inset 0 0 0 2px var(--color-action); }
-.cy-brand-tile a > span:first-child { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.875rem 1rem; background: color-mix(in oklab, var(--color-steel-50) 70%, transparent); border-bottom: 1px solid var(--color-steel-200); }
-.cy-brand-tile b { font-family: var(--font-mono); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-steel-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cy-brand-tile i { font-style: normal; flex-shrink: 0; font-size: 0.75rem; padding: 0.125rem 0.375rem; border-radius: 0.25rem; background: #fff; border: 1px solid var(--color-steel-200); color: var(--color-steel-600); }
-.cy-brand-tile a > span:last-child { padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 700; color: var(--color-steel-800); }
-@media (min-width: 768px) { .cy-brand-tile b { font-size: 1.25rem; } }
-.cy-faq { background: #fff; border: 1px solid var(--color-steel-200); border-radius: 0.375rem; }
-.cy-faq details + details { border-top: 1px solid var(--color-steel-200); }
-.cy-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; font-weight: 700; line-height: 1.75rem; color: var(--color-steel-900); }
-.cy-faq summary::-webkit-details-marker { display: none; }
-.cy-faq summary:hover { background: var(--color-steel-50); }
-.cy-faq summary svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; color: var(--color-accent-ink); transition: transform 150ms; }
-.cy-faq details[open] summary svg { transform: rotate(180deg); }
-.cy-faq details > div { padding: 0 1.25rem 1.25rem; line-height: 2rem; text-align: right; color: var(--color-steel-700); }
-
 /* ---- نوار داده‌ی درون‌متنی (نمودار میله‌ای فقط با CSS) ----
    عرض از متغیر --cy-bar می‌آید که در HTML ست می‌شود. */
 .cy-bar {
@@ -797,7 +779,6 @@
    می‌آیند و Tailwind فقط کلاس‌هایی را می‌سازد که در زمان build در کد
    دیده باشد. یک کلاس ساخته‌شده به‌صورت پویا هرگز کامپایل نمی‌شود.
 --------------------------------------------------------------------------- */
-/* (.cy-brand-card حذف شد — فاز ۵: کاشی برندها همه .cy-brand-tile‌اند؛ رنگ برند فقط .cy-brand-bar صفحه‌ی برند.) */
 /* ⚠️ نوار رنگی فقط وقتی رنگ برند *واقعاً* ثبت شده باشد.
    باگ نسخه‌ی قبل: این کلاس روی پلاک لوگوی کارت‌های تیره گذاشته شده بود و
    چون `var(--brand, accent)` در نبودِ رنگ به نارنجی برند سایت برمی‌گشت،
@@ -880,72 +861,6 @@
   .cy-search-panel { inset: var(--sp-top) var(--sp-right) auto auto; width: min(40rem, 92vw); border: 1px solid var(--color-steel-300); border-radius: 0.5rem; box-shadow: 0 20px 50px rgb(0 0 0 / 0.18); overflow: hidden; }
   .cy-search-inner { height: auto; max-height: min(70vh, 40rem); }
 }
-
-/* ---- هیرو صفحه‌ی اصلی (۲۳ آذر ۱۴۰۵؛ ماکت docs/research/mockups/home-o42-v4.html، حالت «مرکزی» انتخاب کارفرما) ----
-   تیتر و جستجو وسط، سه کارت عکس قطعه بادبزنی زیرش، و «اسکله»‌ی گروه‌ها که روی لبه‌ی پایین هیرو می‌نشیند.
-   ⚠️ سرعت: پس‌زمینه فقط گرادیان CSS است (بی درخواست، بی filter). در ماکت عکس محو محصول بود؛ این‌جا همان حال‌وهوا
-   با دو هاله ساخته شد تا هیچ تصویری پیش از LCP متنی بار نشود.
-   ⚠️ اندازه‌ی تیتر این‌جاست، نه کلاس Tailwind: مقیاس تایپ سایت تا ۴۰px است (docs/frontend-v2.md §5) و تیتر هیرو تنها
-   استثناست. */
-.cy-hero {
-  background-color: var(--color-steel-900);
-  background-image:
-    radial-gradient(46rem 26rem at 18% 100%, rgb(249 115 22 / 0.20), transparent 70%),
-    radial-gradient(52rem 30rem at 85% 0%, #24365C, transparent 70%);
-  padding-bottom: 5.5rem; /* جای اسکله که ۳٫۵rem بالا می‌آید */
-  /* ⚠️ کارت‌های کناری بادبزن در موبایل ۳×۳۸vw = ۱۱۴vw‌اند و با چرخش از لبه بیرون می‌زنند: بی این خط صفحه ۲۶px اسکرول
-     افقی داشت (سنجیده در ۳۷۵px، ۲۴ آذر ۱۴۰۵). clip و نه hidden: ظرف اسکرول تازه نمی‌سازد. */
-  overflow-x: clip;
-}
-.cy-hero h1 { font-size: clamp(2rem, 4.6vw, 4rem); font-weight: 900; line-height: 1.3; text-wrap: balance; }
-.cy-hero-search { display: flex; max-width: 47.5rem; margin-inline: auto; padding: 0.4375rem; border-radius: 1rem; background: #fff; box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.7); }
-.cy-hero-search:focus-within { outline: 3px solid var(--color-accent); outline-offset: 3px; }
-.cy-hero-search input { flex: 1; min-width: 0; height: 3.5rem; padding: 0 1rem; border: 0; background: none; font-size: 1rem; color: var(--color-steel-900); }
-.cy-hero-search input:focus { outline: none; }
-.cy-hero-search input::placeholder { color: var(--color-steel-500); }
-.cy-hero-search button { padding: 0 1.875rem; border-radius: 0.5rem; background: var(--color-action); color: var(--color-on-action); font-weight: 900; }
-.cy-hero-search button:hover { background: var(--color-action-hover); }
-/* بادبزن سه کارت: کارت وسط جلو و بزرگ‌تر، دو کارت کنار کمی چرخیده. فقط transform (بی‌پرش چیدمان). */
-.cy-fan { display: flex; justify-content: center; margin-top: 2.75rem; }
-/* ⚠️ زیر ۶۴۰px بادبزن نیست (۲۵ آذر ۱۴۰۵): سه عکسش در اولین صفحه‌ی گوشی‌اند، پس lazy بودنشان بی‌اثر است و هم‌زمان با
-   فونت و HTML بار می‌شدند. Lighthouse موبایل صفحه‌ی اصلی: LCP متن هیرو ۲٫۰ تا ۲٫۳ ثانیه و امتیاز ۰٫۹۸ در دو اجرا از
-   چهار. کارفرما: «افت سرعت به هیچ وجه پذیرفته نیست». display:none جلوی بار عکس lazy را می‌گیرد؛ در گوشی اسکله‌ی
-   گروه‌ها جای بادبزن بالا می‌آید. پیوند همین سه کالا در قفسه‌ی «تازه‌ترین» پایین‌تر هست. */
-@media (max-width: 639px) { .cy-fan { display: none; } }
-.cy-fan a { display: block; width: 15.625rem; padding: 0.625rem 0.625rem 0.875rem; border-radius: 1rem; background: #fff; color: var(--color-steel-900); text-align: start; box-shadow: 0 30px 60px -24px #000; transition: transform 150ms; }
-.cy-fan img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 0.5rem; }
-.cy-fan b { display: block; margin: 0.625rem 0.375rem 0; font-size: 0.875rem; line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.cy-fan li:nth-child(1) a { transform: rotate(5deg) translate(-26px, 18px); }
-.cy-fan li:nth-child(2) { position: relative; z-index: 1; }
-.cy-fan li:nth-child(2) a { transform: translateY(-8px) scale(1.06); }
-.cy-fan li:nth-child(3) a { transform: rotate(-5deg) translate(26px, 18px); }
-.cy-fan li:hover { position: relative; z-index: 2; }
-.cy-fan li a:hover { transform: translateY(-14px) scale(1.06); }
-/* اسکله‌ی گروه‌ها. خط‌ها با سایه‌ی ۰٫۵px هر خانه ساخته می‌شوند (دو همسایه = ۱px)، پس ردیف آخر ناقص لکه نمی‌سازد
-   (دام شبکه‌ی gap-px در hairline.ts). */
-.cy-dock { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, 1fr); margin-top: -3.5rem; border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -34px rgb(14 23 41 / 0.6), 0 0 0 1px var(--color-steel-200); }
-.cy-dock a { display: flex; align-items: center; min-height: 3.5rem; padding: 0.75rem 1rem; font-weight: 700; font-size: 0.875rem; line-height: 1.6; color: var(--color-steel-900); box-shadow: 0 0 0 0.5px var(--color-steel-200); }
-.cy-dock a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.125rem; min-height: 4.25rem; }
-.cy-dock b { font-weight: 900; font-size: 1rem; line-height: 1.6; }
-.cy-dock small { font-size: 0.75rem; font-weight: 400; color: var(--color-steel-600); line-height: 1.6; }
-.cy-dock .cy-dock-all b { color: var(--color-accent-ink); }
-/* خانه‌ی «همه‌ی دسته‌ها» ردیف آخر را پر می‌کند تا با ۱۰ خانه‌ی دیگر جای خالی در شبکه نماند (۲، ۴ و ۵ ستون). */
-.cy-dock .cy-dock-all { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: center; gap: 0.625rem; min-height: 3.25rem; background: var(--color-steel-50); }
-@media (min-width: 768px) and (max-width: 1023px) { .cy-dock .cy-dock-all { grid-column: span 2; flex-direction: column; align-items: flex-start; gap: 0.125rem; } }
-.cy-dock a:hover { background: var(--color-steel-100); color: var(--color-accent-ink); }
-@media (max-width: 767px) {
-  .cy-fan { margin-top: 2rem; }
-  .cy-fan a { width: 38vw; padding: 0.375rem 0.375rem 0.5rem; border-radius: 0.5rem; }
-  .cy-fan b { font-size: 0.75rem; margin: 0.375rem 0.125rem 0; }
-  .cy-fan li:nth-child(1) a { transform: rotate(5deg) translate(-8px, 12px); }
-  .cy-fan li:nth-child(3) a { transform: rotate(-5deg) translate(8px, 12px); }
-  .cy-hero-search input { height: 3rem; font-size: 1rem; padding: 0 0.625rem; }
-  .cy-hero-search button { padding: 0 1.125rem; }
-}
-@media (min-width: 768px) { .cy-dock { grid-template-columns: repeat(4, 1fr); } .cy-dock a { min-height: 4.25rem; padding: 1rem 1.25rem; font-size: 1rem; } }
-@media (min-width: 1024px) { .cy-dock { grid-template-columns: repeat(5, 1fr); } }
-/* هاله‌ی نارنجی گوشه‌ی بخش «از استعلام تا تحویل» — همان زبان هیرو، فقط گرادیان. */
-.cy-buy { background-image: radial-gradient(44rem 26rem at 12% 100%, rgb(249 115 22 / 0.22), transparent 70%); }
 
 /* ════ سرصفحه‌ی صفحه‌های داخلی (O42، ۲۵ آذر ۱۴۰۵) ════
    کارفرما: «هر بخش طرح تازه باید همان زبان بصری را داشته باشد» — نه هیروی سرمه‌ای در صفحه‌ی اصلی و نوار سفید ۶px در

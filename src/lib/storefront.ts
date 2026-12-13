@@ -1,4 +1,3 @@
-import { unverifiedTrustItems } from '../data/trust';
 // src/lib/storefront.ts
 // ---------------------------------------------------------------------------
 // انتخاب محصولات برای ویترین صفحه‌ی اصلی.
@@ -40,7 +39,6 @@ function byModifiedDesc(a: CraneProduct, b: CraneProduct): number {
  * مصرف‌کننده آن را رندر نمی‌کند.
  */
 export async function getStorefront(): Promise<StorefrontSections> {
-  warnAboutUnverifiedTrust();
   const all = await getAllProducts();
 
   const onSale = all.filter((p) => computePrice(p).onSale).sort(byModifiedDesc).slice(0, LIMIT);
@@ -65,48 +63,4 @@ export async function getStorefront(): Promise<StorefrontSections> {
     popular,
     hasAny: all.length > 0,
   };
-}
-
-// ---------------------------------------------------------------------------
-// هشدار جای‌گذارهای تاییدنشده — در هر build چاپ می‌شود.
-//
-// چرا این لازم است: ادعاهای اعتماد («۳۰ سال سابقه»، نام نویسنده، نشان
-// اینماد) عمداً به‌صورت جای‌گذار رندر می‌شوند تا چیدمان ارزیابی شود. خطر
-// واقعی این است که کسی فراموش کند آن‌ها را عوض کند و سایت با ادعای
-// اثبات‌نشده منتشر شود. این هشدار آن فراموشی را غیرممکن می‌کند.
-// عمداً هشدار است نه خطا: در فاز طراحی، بیلد باید کار کند.
-// ---------------------------------------------------------------------------
-let trustWarningShown = false;
-
-export function warnAboutUnverifiedTrust(): void {
-  if (trustWarningShown) return;
-  trustWarningShown = true;
-
-  const items = unverifiedTrustItems();
-  if (items.length === 0) return;
-
-  const byGroup = new Map<string, string[]>();
-  for (const item of items) {
-    const list = byGroup.get(item.group) ?? [];
-    list.push(`${item.id} — ${item.detail}`);
-    byGroup.set(item.group, list);
-  }
-
-  const lines = [...byGroup.entries()]
-    .map(([group, entries]) => `  ${group}:\n${entries.map((e) => `    • ${e}`).join('\n')}`)
-    .join('\n');
-
-  /* ⚠️ متن این هشدار اصلاح شد چون دیگر درست نبود.
-     نسخه‌ی قبل می‌گفت «روی سایت رندر می‌شود» و اضافه می‌کرد که «برچسب
-     جای‌گذار دارند». هر دو جمله از وقتی سنجه‌ها و نشان‌های تاییدنشده از
-     رندر حذف شدند، غلط شده‌اند. یک هشدار بیلد که واقعیت را اشتباه
-     گزارش کند، از نبودِ هشدار بدتر است — باعث می‌شود به بقیه‌ی خروجی
-     هم نشود اعتماد کرد. */
-  console.info(
-    `\n📌 ${items.length} قلم اعتماد هنوز تایید نشده و به همین دلیل *نمایش داده نمی‌شود*:\n${lines}\n` +
-      `  این‌ها نه روی صفحه می‌آیند و نه وارد JSON-LD می‌شوند — یعنی همین حالا\n` +
-      `  هیچ ادعای بی‌پشتوانه‌ای روی سایت نیست.\n` +
-      `  برای فعال کردن هرکدام: مقدار واقعی را در src/data/trust.ts بگذارید و\n` +
-      `  verified: true کنید. تا آن لحظه، جایشان روی صفحه خالی می‌ماند.\n`
-  );
 }

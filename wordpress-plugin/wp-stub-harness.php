@@ -3497,6 +3497,36 @@ if ( $ss_ok ) {
 	$errors[] = 'پاک‌سازی نشست‌ها درست کار نکرد';
 }
 
+// متن‌های صفحه‌ی اصلی (class-home-content.php): بذر یک‌باره، بی بازنویسی نوشته‌ی مدیر؛ خروجی گراف‌کیوال.
+$hc_acf  = json_decode( file_get_contents( __DIR__ . '/crane-yadak-headless/acf-json/group_cyh_home.json' ), true );
+$hc_names = array_column( $hc_acf['fields'], 'name', 'key' );
+$hc_ok   = $hc_names == CYH_HOME_NAMES; // کلید و نام در PHP و ACF یکی است، وگرنه بذر در فیلد نامرئی می‌نشیند
+foreach ( $hc_acf['fields'] as $hc_f ) { // زیرفیلدهای متن آغازین همان زیرفیلدهای ACF‌اند
+	if ( 'repeater' === $hc_f['type'] ) {
+		$hc_ok = $hc_ok && [] === array_diff( array_keys( cyh_home_initial()[ $hc_f['key'] ][0] ), array_column( $hc_f['sub_fields'], 'name' ) );
+	}
+}
+update_field( 'site_slogan', 'نوشته‌ی مدیر', 'option' );
+delete_option( CYH_HOME_SEEDED );
+cyh_home_seed();
+$hc_ok = $hc_ok && 'نوشته‌ی مدیر' === get_field( 'site_slogan', 'option' ) && 1 === get_option( CYH_HOME_SEEDED );
+foreach ( cyh_home_initial() as $hc_k => $hc_v ) { // stub نام و کلید را یکی نمی‌داند؛ ACF واقعی می‌داند
+	update_field( CYH_HOME_NAMES[ $hc_k ], $hc_v, 'option' );
+}
+$hc_out = cyh_home_resolve();
+$hc_ok  = $hc_ok && 11 === count( $hc_out['sections'] ) && 4 === count( $hc_out['tools'] ) && 4 === count( $hc_out['steps'] )
+	&& true === $hc_out['badges'][1]['onlyOriginal'] && false === $hc_out['badges'][0]['onProduct'];
+update_field( 'home_steps', [ [ 'title' => '', 'body' => 'x' ], 'خراب' ], 'option' ); // ورودی خراب
+$hc_ok = $hc_ok && [] === cyh_home_resolve()['steps'];
+update_field( 'home_steps', [], 'option' );
+cyh_home_seed(); // مدیر خالی کرده: دوباره پر نمی‌شود
+$hc_ok = $hc_ok && [] === cyh_home_resolve()['steps'];
+if ( $hc_ok ) {
+	echo "✓ متن‌های صفحه‌ی اصلی: بذر یک‌باره، نوشته‌ی مدیر دست‌نخورده، ردیف خراب کنار می‌رود\n";
+} else {
+	$errors[] = 'متن‌های صفحه‌ی اصلی (class-home-content.php) درست کار نکرد';
+}
+
 echo "\n----------------------------------------\n";
 if ( empty( $errors ) ) {
 	echo "✅ همه‌ی بررسی‌ها با موفقیت گذشت (بدون هیچ خطا).\n";

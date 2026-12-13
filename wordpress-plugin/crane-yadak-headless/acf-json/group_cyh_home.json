@@ -1,0 +1,218 @@
+{
+    "key": "group_cyh_home",
+    "title": "صفحه‌ی اصلی: متن‌ها و نشان‌های اعتماد",
+    "fields": [
+        {
+            "key": "field_cyh_home_slogan",
+            "label": "شعار برند",
+            "name": "site_slogan",
+            "type": "text",
+            "instructions": "بالای تیتر صفحه‌ی اصلی و در داده‌ی سازمان برای گوگل.",
+            "required": 0
+        },
+        {
+            "key": "field_cyh_home_tagline",
+            "label": "جمله‌ی زیر نام در هدر",
+            "name": "site_tagline",
+            "type": "text",
+            "instructions": "کوتاه؛ در موبایل کنار لوگو می‌آید.",
+            "required": 0
+        },
+        {
+            "key": "field_cyh_home_sections",
+            "label": "تیتر و متن بخش‌ها",
+            "name": "home_sections",
+            "type": "repeater",
+            "instructions": "هر بخش یک ردیف. بخشی که ردیف یا عنوان نداشته باشد روی سایت نمی‌آید (جز «عنوان گوگل» و «بالای صفحه» که لازم‌اند). شمارها خودکارند؛ این نشانه‌ها را نگه دارید: {categories} شمار دسته‌ها، {groups} گروه‌ها، {brands} برندها، {faults} نشانه‌های خرابی.",
+            "required": 0,
+            "layout": "block",
+            "button_label": "افزودن بخش",
+            "sub_fields": [
+                {
+                    "key": "field_cyh_home_sec_key",
+                    "label": "بخش",
+                    "name": "key",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "choices": {
+                        "meta": "عنوان و توضیح گوگل",
+                        "hero": "بالای صفحه (تیتر اصلی)",
+                        "tools": "کد قطعه را نمی‌دانید؟",
+                        "sets": "کدام ست؟",
+                        "categories": "دسته‌بندی قطعات",
+                        "wear": "قطعات مصرفی",
+                        "advantages": "چرا کرین یدک",
+                        "brands": "برندها",
+                        "process": "از استعلام تا تحویل",
+                        "urgent": "نوار تماس فوری",
+                        "faq": "پرسش‌های متداول"
+                    },
+                    "return_format": "value"
+                },
+                {
+                    "key": "field_cyh_home_sec_title",
+                    "label": "عنوان",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0
+                },
+                {
+                    "key": "field_cyh_home_sec_lead",
+                    "label": "متن زیر عنوان",
+                    "name": "lead",
+                    "type": "textarea",
+                    "instructions": "",
+                    "required": 0,
+                    "rows": 3,
+                    "new_lines": ""
+                }
+            ]
+        },
+        {
+            "key": "field_cyh_home_tools",
+            "label": "ابزارهای «کد قطعه را نمی‌دانید؟»",
+            "name": "home_tools",
+            "type": "repeater",
+            "instructions": "شمارها خودکارند؛ این نشانه‌ها را نگه دارید: {categories} شمار دسته‌ها، {groups} گروه‌ها، {brands} برندها، {faults} نشانه‌های خرابی.",
+            "required": 0,
+            "layout": "block",
+            "button_label": "افزودن ابزار",
+            "sub_fields": [
+                {
+                    "key": "field_cyh_home_tool_title",
+                    "label": "عنوان",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0
+                },
+                {
+                    "key": "field_cyh_home_tool_body",
+                    "label": "توضیح یک‌خطی",
+                    "name": "body",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0
+                },
+                {
+                    "key": "field_cyh_home_tool_link",
+                    "label": "نشانی داخلی",
+                    "name": "link",
+                    "type": "text",
+                    "instructions": "مثال: /part-finder/",
+                    "required": 0
+                }
+            ]
+        },
+        {
+            "key": "field_cyh_home_steps",
+            "label": "مرحله‌های خرید",
+            "name": "home_steps",
+            "type": "repeater",
+            "instructions": "به ترتیب؛ شماره خودکار است. زمان یا عدد ساختگی ننویسید.",
+            "required": 0,
+            "layout": "block",
+            "button_label": "افزودن مرحله",
+            "sub_fields": [
+                {
+                    "key": "field_cyh_home_step_title",
+                    "label": "عنوان",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0
+                },
+                {
+                    "key": "field_cyh_home_step_body",
+                    "label": "توضیح",
+                    "name": "body",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0
+                }
+            ]
+        },
+        {
+            "key": "field_cyh_home_badges",
+            "label": "نشان‌های اعتماد",
+            "name": "trust_badges",
+            "type": "repeater",
+            "instructions": "فقط ادعای درست و قابل اثبات. همین‌ها در صفحه‌ی اصلی و صفحه‌ی محصول می‌آیند.",
+            "required": 0,
+            "layout": "block",
+            "button_label": "افزودن نشان",
+            "sub_fields": [
+                {
+                    "key": "field_cyh_home_badge_key",
+                    "label": "نوع (آیکن)",
+                    "name": "key",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "choices": {
+                        "enamad": "اینماد",
+                        "oem-guarantee": "گارانتی اصالت",
+                        "invoice": "فاکتور رسمی",
+                        "secure-payment": "پرداخت امن"
+                    },
+                    "return_format": "value"
+                },
+                {
+                    "key": "field_cyh_home_badge_title",
+                    "label": "عنوان",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0
+                },
+                {
+                    "key": "field_cyh_home_badge_desc",
+                    "label": "توضیح",
+                    "name": "description",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0
+                },
+                {
+                    "key": "field_cyh_home_badge_orig",
+                    "label": "فقط برای کالای اصلی",
+                    "name": "only_original",
+                    "type": "true_false",
+                    "instructions": "در صفحه‌ی اصلی نمی‌آید؛ فقط روی کالایی با برچسب «اصلی».",
+                    "required": 0,
+                    "ui": 1
+                },
+                {
+                    "key": "field_cyh_home_badge_prod",
+                    "label": "در صفحه‌ی محصول هم بیاید",
+                    "name": "on_product",
+                    "type": "true_false",
+                    "instructions": "",
+                    "required": 0,
+                    "ui": 1
+                }
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "crane-site-settings"
+            }
+        ]
+    ],
+    "menu_order": 5,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "show_in_rest": 0,
+    "show_in_graphql": 0,
+    "graphql_field_name": "craneHomeContent",
+    "modified": 1797180000
+}

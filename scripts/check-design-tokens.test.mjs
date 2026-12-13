@@ -1,7 +1,7 @@
 // scripts/check-design-tokens.test.mjs — node scripts/check-design-tokens.test.mjs
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): نگهبانی که روی ورودی خراب سبز بماند، کور است.
 // این آزمون پیش از پیاده‌سازی نوشته و قرمز دیده شد (Frontend v2، فاز ۰، گام ۵).
-import { findLegacyTokens } from './check-design-tokens.mjs';
+import { findLegacyTokens, findDeadRadii } from './check-design-tokens.mjs';
 
 let failed = 0;
 const hits = (name, src, want) => {
@@ -39,6 +39,14 @@ hits('اندازه در CSS بیرون از مقیاس', '.x { font-size: 0.9375
 hits('متن سفید روی action', '<a class="bg-action px-4 text-white">', ['"bg-action px-4 text-white"']);
 hits('ترتیب برعکس', '<b class="text-white font-bold bg-action">', ['"text-white font-bold bg-action"']);
 hits('واریانت یکسان', '<a class="hover:bg-action hover:text-white">', ['"hover:bg-action hover:text-white"']);
+
+const radii = (name, css, src, want) => {
+  const ok = JSON.stringify(findDeadRadii(css, src)) === JSON.stringify(want);
+  console.log(`  ${ok ? '✓' : '✗'} ${name}`);
+  if (!ok) failed++;
+};
+radii('کلاس گوشه با توکن خاموش (خرابی واقعی ۲۵ آذر ۱۴۰۵)', '--radius-2xl: initial;', '<div class="rounded-2xl">', ['2xl']);
+radii('توکن روشن', '--radius-2xl: 1rem;', '<div class="rounded-2xl">', []);
 
 console.log('── نباید بگیرد (ورودی سالم)');
 hits('on-action روی action', '<a class="bg-action text-on-action hover:bg-action-hover">', []);
