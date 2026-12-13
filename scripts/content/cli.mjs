@@ -99,6 +99,7 @@ for (const file of targets) {
           blocks: doc.blocks,
         },
       },
+      ...(m.kind === 'brand' && m.brandFields ? { _brandFields: { [m.slug]: m.brandFields } } : {}),
       _assets: doc.assets.map((a) => ({ file: a.file, alt: a.alt, role: a.role })),
     };
     mkdirSync('.astro/content-out', { recursive: true });

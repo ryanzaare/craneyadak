@@ -8,6 +8,7 @@
 //   ۲. نشانگرهای {{asset:…}} در بدنه‌ی بلوک‌ها ← نشانی واقعی وردپرس.
 //   ۳. POST /crane-yadak/v1/content/import — پیش‌فرض dry-run؛ نوشتن فقط با apply.
 //   ۴. apply: نوشته‌ای که فایلش «publish» می‌گوید ولی در وردپرس پیش‌نویس مانده ← /wp/v2/<نوع>/<id> منتشر می‌شود.
+//   ۵. apply: هویت برند (brandFields فایل: توضیح متا، کشور، سال، دفتر، سایت) ← فیلدهای ACF همان برند با /wp/v2/brand/<id>.
 //
 // احراز: «رمز برنامه»ی وردپرس (Application Password) از متغیرهای محیطی WP_APP_USER / WP_APP_PASSWORD — در GitHub
 // Secrets، هرگز در مخزن و هرگز در خروجی چاپ نمی‌شود. fetch تزریق‌پذیر است تا بدون شبکه آزموده شود.
@@ -133,10 +134,14 @@ export async function publishDoc(doc, payload, opt) {
   }
 
   // ── ۳. ورود ──
-  const { _source, _assets, ...body } = resolved;
+  const { _source, _assets, _brandFields = {}, ...body } = resolved;
   const importBody = (forced) => ({ method: 'POST', headers: json, body: JSON.stringify({ payload: body, apply, create, force: forced }) });
   const result = await call(f, `${base}/crane-yadak/v1/content/import`, importBody(force), 'ورود محتوا');
-  if (!apply || !result.ok) return result;
+  if (!apply) {
+    for (const slug of Object.keys(_brandFields)) log(`   🏷  ${slug} — هویت برند در apply سنجیده و نوشته می‌شود: ${Object.keys(_brandFields[slug]).join('، ')}`);
+    return result;
+  }
+  if (!result.ok) return result;
 
   // ── ۴. پیش‌نویس ← منتشر ──
   // ⚠️ (۲۱ آذر ۱۴۰۵) import افزونه status را فقط هنگام *ساختن* می‌نویسد. فرستنده‌ی L6B با «status: draft» ساخته شد؛ پس از
@@ -144,7 +149,7 @@ export async function publishDoc(doc, payload, opt) {
   // به آن لینک زنده داشت. پس هر موجودیتی که فایلش «publish» می‌گوید و در وردپرس هنوز پیش‌نویس است، این‌جا منتشر می‌شود.
   // برعکسش (publish ← draft) عمداً انجام نمی‌شود: برداشتن صفحه‌ی زنده از سایت تصمیم انسان در پنل است.
   // امن نسبت به ویرایش پنل: import بالا مالکیت را سنجیده و در صورت ویرایش دستی با ok=false برگشته است.
-  let promoted = 0;
+  let touched = 0;
   for (const [root, type] of Object.entries(REST_TYPE)) {
     for (const [slug, entity] of Object.entries(body[root] ?? {})) {
       if (entity?._post?.status !== 'publish') continue;
@@ -154,12 +159,33 @@ export async function publishDoc(doc, payload, opt) {
       const done = await call(f, `${base}/wp/v2/${type}/${draft.id}`, { method: 'POST', headers: json, body: JSON.stringify({ status: 'publish' }) }, `انتشار ${slug}`);
       if (done?.status !== 'publish') throw new Error(`«${slug}» پیش‌نویس ماند (وضعیت: ${done?.status ?? 'نامعلوم'})`);
       log(`   🚀 ${slug} — از پیش‌نویس به منتشرشده (#${draft.id})`);
-      promoted++;
+      touched++;
     }
   }
-  // ⚠️ تغییر وضعیت post_modified را جلو می‌برد و قفل مالکیت آن را «ویرایش در پنل» می‌بیند؛ انتشار بعدی بی force رد می‌شد.
+
+  // ── ۵. هویت برند ──
+  // import افزونه برای برند فقط عنوان و بلوک‌ها را می‌نویسد. توضیح زیر H1 و توضیح متا از گروه ACF «هویت برند» می‌آید و بی این
+  // گام، صفحه‌ی کونه‌کرین با متن تازه ولی توضیح متای قدیمی منتشر می‌شد. گروه show_in_rest دارد؛ نسخه‌ی تازه‌ی افزونه لازم نیست.
+  // ⚠️ فقط کلیدهای همان فایل فرستاده می‌شوند (رنگ و گروه برند که در پنل تعیین شده دست نمی‌خورد) و پاسخ با خواسته مقایسه
+  // می‌شود: وردپرس کلید ناشناخته‌ی acf را بی‌صدا نادیده می‌گیرد و ۲۰۰ می‌دهد.
+  for (const [slug, want] of Object.entries(_brandFields)) {
+    const found = await call(f, `${base}/wp/v2/brand?slug=${encodeURIComponent(slug)}&context=edit`, { headers: json }, `هویت برند ${slug}`);
+    const post = Array.isArray(found) ? found.find((x) => x.slug === slug) : null;
+    if (!post) throw new Error(`هویت برند: «${slug}» در وردپرس پیدا نشد`);
+    const changed = Object.entries(want).filter(([k, v]) => String(post.acf?.[k] ?? '') !== v);
+    if (!changed.length) {
+      log(`   🏷  ${slug} — هویت برند از پیش همین است`);
+      continue;
+    }
+    const done = await call(f, `${base}/wp/v2/brand/${post.id}`, { method: 'POST', headers: json, body: JSON.stringify({ acf: Object.fromEntries(changed) }) }, `هویت برند ${slug}`);
+    const lost = changed.filter(([k, v]) => String(done?.acf?.[k] ?? '') !== v).map(([k]) => k);
+    if (lost.length) throw new Error(`هویت برند «${slug}» نوشته نشد: ${lost.join('، ')}`);
+    log(`   🏷  ${slug} — نوشته شد: ${changed.map(([k]) => k).join('، ')}`);
+    touched++;
+  }
+  // ⚠️ تغییر وضعیت یا هویت برند post_modified را جلو می‌برد و قفل مالکیت آن را «ویرایش در پنل» می‌بیند؛ انتشار بعدی بی force رد می‌شد.
   // ورود دوباره‌ی همان محتوا زمان همگام‌سازی را تازه می‌کند. force این‌جا چیزی را بازنویسی نمی‌کند که بالا نوشته نشده باشد.
-  if (promoted) {
+  if (touched) {
     const again = await call(f, `${base}/crane-yadak/v1/content/import`, importBody(true), 'همگام‌سازی پس از انتشار');
     if (!again.ok) return again;
   }

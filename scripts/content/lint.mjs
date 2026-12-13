@@ -71,6 +71,10 @@ export const PHOTO_DEBT = new Set([
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
 
 export const SITE_SUFFIX = ' | کرین یدک';
+/** آغاز H1 صفحه‌ی برند — همان رشته‌ی src/pages/brands/[slug].astro (content.test.mjs هر دو را با هم می‌سنجد). */
+export const BRAND_H1_PREFIX = 'قطعات ';
+/** فیلدهای هویت برند که فایل محتوا حق نوشتنشان را دارد (گروه ACF «هویت برند»؛ publish.mjs گام ۴). */
+export const BRAND_FIELDS = ['name_en', 'seo_anchor', 'seo_desc', 'country', 'founded_year', 'headquarters', 'official_url'];
 export const TITLE_MAX = 60;
 export const DESC_MIN = 70;
 export const DESC_MAX = 158;
@@ -123,7 +127,10 @@ export function lintDoc(doc, ctx = {}) {
   const kw = m.primaryKeyword;
   if (!kw) err('keyword', 'primaryKeyword ندارد');
   else {
-    if (m.title && !includesKw(m.title, kw)) err('keyword-title', `کلیدواژه‌ی اصلی «${kw}» در title نیست`);
+    // ⚠️ برند: title فایل = *نام* برند در وردپرس (کارت، منو و نان‌ریزه همان را نشان می‌دهند)، ولی H1 و <title> صفحه
+    // «قطعات {نام} (EN)» است (src/pages/brands/[slug].astro). پس کلیدواژه با H1 ساخته‌شده سنجیده می‌شود، نه با نام تنها.
+    const heading = m.kind === 'brand' && m.title ? `${BRAND_H1_PREFIX}${m.title}` : m.title;
+    if (heading && !includesKw(heading, kw)) err('keyword-title', `کلیدواژه‌ی اصلی «${kw}» در title نیست`);
     if (desc && !includesKw(desc, kw)) warn('keyword-excerpt', `کلیدواژه‌ی اصلی «${kw}» در excerpt نیست`);
     const firstText = doc.blocks.find((b) => b.type === 'text' && b.body)?.body.replace(/<[^>]+>/g, ' ') ?? '';
     const first100 = firstText.split(/\s+/).filter(Boolean).slice(0, 100).join(' ');
@@ -200,7 +207,7 @@ export function lintDoc(doc, ctx = {}) {
   if (missing.length) (VISUAL_DEBT.has(page) ? warn : err)('visuals', `صفحه این‌ها را ندارد: ${missing.join('، ')} — قاعده‌ی ۱۴`);
 
   // ── عکس‌های هر صفحه (قاعده‌ی ۱۵) ──
-  if (['product', 'article'].includes(m.kind)) {
+  if (['product', 'article', 'brand'].includes(m.kind)) {
     const lastBlock = doc.blocks[doc.blocks.length - 1];
     const lastBody = lastBlock?.body ?? '';
     const endAd = [...lastBody.matchAll(/<img [^>]*src="\{\{asset:([^}]+)\}\}"/g)].map((x) => x[1]).filter((f) => !CHART_FILE.test(f));
@@ -234,7 +241,22 @@ export function lintDoc(doc, ctx = {}) {
   const text = plainText(doc);
   if (/🔶/.test(text)) err('unverified', 'نشان 🔶 (مورد تأییدنشده) در متن مانده — پیش از انتشار تأیید یا حذف شود');
   for (const re of FORBIDDEN) if (re.test(text) || re.test(m.title ?? '') || re.test(desc)) err('dealer-claim', 'ادعای نمایندگی رسمی/مجاز (CLAUDE.md قاعده‌ی ۳)');
-  if (['product', 'article'].includes(m.kind) && !(Array.isArray(m.sources) && m.sources.length)) err('sources', 'sources (منبع اعداد و ادعاها) خالی است — قاعده‌ی ۲');
+  if (['product', 'article', 'brand'].includes(m.kind) && !(Array.isArray(m.sources) && m.sources.length)) err('sources', 'sources (منبع اعداد و ادعاها) خالی است — قاعده‌ی ۲');
+
+  // ── برند ──
+  // seo_desc برند هم متن زیر H1 است و هم توضیح متا؛ excerpt برند در سایت نشان داده نمی‌شود. پس همان سقف و همان راستی.
+  if (m.kind === 'brand' && m.brandFields !== undefined) {
+    const bf = m.brandFields && typeof m.brandFields === 'object' && !Array.isArray(m.brandFields) ? m.brandFields : null;
+    if (!bf) err('brand-fields', 'brandFields باید فهرست کلید: مقدار باشد');
+    for (const [k, v] of Object.entries(bf ?? {})) {
+      if (!BRAND_FIELDS.includes(k)) err('brand-fields', `brandFields.${k} شناخته نیست — مجاز: ${BRAND_FIELDS.join('، ')}`);
+      else if (typeof v !== 'string' || !v.trim()) err('brand-fields', `brandFields.${k} باید متن پر باشد (عدد را در گیومه بنویسید؛ مقدار خالی = فیلد وردپرس پاک می‌شد)`);
+      for (const re of FORBIDDEN) if (re.test(String(v))) err('dealer-claim', `brandFields.${k}: ادعای نمایندگی رسمی/مجاز (CLAUDE.md قاعده‌ی ۳)`);
+    }
+    const sd = String(bf?.seo_desc ?? '');
+    if (sd.length > DESC_MAX) err('brand-fields', `brandFields.seo_desc ${sd.length} نویسه است (> ${DESC_MAX}) — گوگل می‌بُرد`);
+    if (bf?.official_url && !/^https:\/\//.test(bf.official_url)) err('brand-fields', 'brandFields.official_url باید با https:// شروع شود');
+  }
 
   // ── محصول ──
   if (m.kind === 'product') {

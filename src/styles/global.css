@@ -706,6 +706,14 @@
     color: var(--color-steel-600);
     margin-bottom: 0.25rem;
   }
+  /* ⚠️ جدول داخل متن (۲۲ آذر ۱۴۰۵): min-width: 32rem بالا برای جدولِ اسکرول‌شونده است؛ روی کارت‌های موبایل ۵۱۲px در قاب
+     ۳۵۶px می‌ساخت و آخر جمله‌ها بریده می‌شد. عنوان ستون این‌جا هم‌خط مقدار است («۴ رشته: ۱۰ تن»): خانه‌ها کوتاه‌اند و
+     عنوانِ جدا، جدول هفت‌ردیفی CXT را دو برابر بلند می‌کرد. عنوان از labelTableCells (src/lib/prose-html.ts) می‌آید. */
+  .prose-crane .table-scroll table.cy-compare { min-width: 0; }
+  .prose-crane .table-scroll:has(> .cy-compare) { border: 0; }
+  .prose-crane .cy-compare td { padding: 0.5rem 0.875rem; }
+  .prose-crane .cy-compare tbody td:first-child { background: var(--color-steel-100); }
+  .prose-crane .cy-compare td[data-label]::before { content: attr(data-label) ': '; display: inline; margin: 0; font-size: inherit; }
 }
 
 /* ---- ردیف‌های جدول مشخصات (SpecTable.astro) ----

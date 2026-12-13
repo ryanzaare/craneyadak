@@ -61,8 +61,23 @@ export function parsePage(route, html) {
     productLinks: [...new Set([...html.matchAll(/href=["']\/products\/([^"'\/?#]+)\/["']/g)].map((m) => `/products/${m[1]}/`))],
     // لینک‌های داخلی به صفحه‌های فهرست (دسته/برند) — برای هاب‌ها که «یک گام» تا محصول فاصله دارند.
     listingLinks: [...new Set([...html.matchAll(/href=["'](\/(?:categories|brands)\/[^"'?#]*)["']/g)].map((m) => (m[1].endsWith('/') ? m[1] : `${m[1]}/`)))],
+    // واژه‌های متن واقعی صفحه (بلوک‌های محتوا)، نه قالب، منو یا کارت‌ها: ContentBlocks.astro هر بخش را با data-content-block نشان می‌زند.
+    contentWords: [...html.matchAll(/<section\b[^>]*\bdata-content-block\b[^>]*>([\s\S]*?)<\/section>/gi)]
+      .map((m) => squash(m[1].replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).split(' ').filter(Boolean).length)
+      .reduce((a, b) => a + b, 0),
+    contentImages: [...html.matchAll(/<section\b[^>]*\bdata-content-block\b[^>]*>([\s\S]*?)<\/section>/gi)].reduce((n, m) => n + (m[1].match(/<img\b/gi)?.length ?? 0), 0),
+    contentLinks: [...html.matchAll(/<section\b[^>]*\bdata-content-block\b[^>]*>([\s\S]*?)<\/section>/gi)].flatMap((m) => [...m[1].matchAll(/<a\b[^>]*\bhref=["'](\/[^"'?#]*)["']/gi)].map((x) => slash(x[1]))),
     authenticity: /data-authenticity=["'](original|non_original)["']/.exec(html)?.[1] ?? '',
   };
+}
+
+const slash = (h) => (h.endsWith('/') ? h : `${h}/`);
+/**
+ * ⚠️ متن هیچ صفحه‌ای به خودش لینک نمی‌دهد (۲۲ آذر ۱۴۰۵). محافظ src/lib/autolink.ts به‌خاطر یک «/» پایانی بی‌اثر بود و سه صفحه به
+ * خودشان لینک می‌دادند؛ چون روی خود تابع آزمونی نبود، این‌جا از خروجی واقعی سنجیده می‌شود. لنگر (#) مجاز است.
+ */
+export function selfLinkProblems(pages) {
+  return pages.filter((p) => !p.isRedirect && (p.contentLinks ?? []).includes(p.route)).map((p) => `${p.route}: متن صفحه به خود همین صفحه لینک می‌دهد`);
 }
 
 const UTILITY = ['/account/', '/checkout/', '/track/', '/search/', '/thank-you/', '/products/demo-'];
@@ -86,6 +101,14 @@ const LISTING = [/^\/brands\/$/, /^\/brands\/[^/]+\/$/, /^\/categories\/$/, /^\/
  */
 const HUB = [/^\/categories\/$/, /^\/brands\/$/, /^\/categories\/[^/]+\/$/];
 
+/**
+ * ⚠️ برند با پروفایل کامل (۲۲ آذر ۱۴۰۵، O18): /brands/<x>/ بدون محصول هم ایندکس‌پذیر است اگر *روی خود صفحه* دست‌کم این تعداد واژه و تصویر
+ * محتوا دیده شود. فقط برگ برند؛ دسته و هاب همچنان محصول می‌خواهند. عددها همان THRESHOLDS.brandWords و brandImages در src/lib/indexability.ts است.
+ */
+export const BRAND_PROFILE_WORDS = 150;
+export const BRAND_PROFILE_IMAGES = 3;
+const BRAND_LEAF = /^\/brands\/[^/]+\/$/;
+
 export function emptyListingProblems(pages, { allowEmpty = false } = {}) {
   if (allowEmpty) return [];
   const indexableProducts = new Set(pages.filter((p) => /^\/products\/[^/]+\/$/.test(p.route) && isIndexable(p) && !isUtility(p.route)).map((p) => p.route));
@@ -96,6 +119,7 @@ export function emptyListingProblems(pages, { allowEmpty = false } = {}) {
   for (const p of pages) {
     if (!isIndexable(p) || !LISTING.some((re) => re.test(p.route))) continue;
     if (direct(p)) continue;
+    if (BRAND_LEAF.test(p.route) && (p.contentWords ?? 0) >= BRAND_PROFILE_WORDS && (p.contentImages ?? 0) >= BRAND_PROFILE_IMAGES) continue;
     if (HUB.some((re) => re.test(p.route)) && (p.listingLinks ?? []).some((l) => l !== p.route && stocked.has(l))) continue;
     out.push(`${p.route}: ایندکس‌پذیر است ولی به هیچ صفحه‌ی محصولِ ایندکس‌پذیر لینک نمی‌دهد — صفحه‌ی خالی باید noindex باشد`);
   }

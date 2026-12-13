@@ -1,7 +1,7 @@
 // scripts/content/content.test.mjs — npm run test:content
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
-import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT } from './lint.mjs';
+import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT, BRAND_H1_PREFIX } from './lint.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 
 let failed = 0;
@@ -139,6 +139,23 @@ has('مدل L10 در عنوان بی «ال ۱۰» در aka = خطا', lintDoc(c
 hasNot('aka با «ال ۱۰» = بی خطای variants', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [ریموت ساگا ال ۱۰, SAGA L10]').replace(/title: .*/, 'title: ریموت ساگا L10'), { file: 'p.md' }), {}), 'variants');
 has('مدل L8B (پسوند حرف) بی «ال ۸» در aka = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [SAGA L8B, ریموت ساگا L8B]').replace(/title: .*/, 'title: ریموت ساگا L8B'), { file: 'p.md' }), {}), 'variants');
 has('برچسب اصالت ناشناخته = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\nauthenticity: genuine'), { file: 'p.md' }), {}), 'authenticity');
+
+console.log('── برند (۲۲ آذر ۱۴۰۵)');
+{
+  // title فایل برند نام برند است؛ کلیدواژه با H1 ساخته‌شده («قطعات {نام}») سنجیده می‌شود.
+  const BRAND = GOOD.replace('kind: article', 'kind: brand\nbrandFields: { seo_desc: قطعات ساگا با کد فنی., founded_year: "1994" }').replace(/title: .*/, 'title: ساگا').replace('primaryKeyword: جفت کردن ریموت ساگا', 'primaryKeyword: قطعات ساگا');
+  const brand = (...patch) => lintDoc(compileContent(patch.length ? BRAND.replace(...patch) : BRAND, { file: 'b.md' }), { registry: [] });
+  hasNot('کلیدواژه «قطعات ساگا» با title «ساگا» = سالم', brand(), 'keyword-title');
+  hasNot('brandFields درست = سالم', brand(), 'brand-fields');
+  has('کلیدواژه‌ی برند دیگر = خطا', brand('title: ساگا', 'title: دماگ'), 'keyword-title');
+  eq('پیشوند H1 همان است که صفحه‌ی برند چاپ می‌کند', new RegExp(`<h1[^>]*>\\s*${BRAND_H1_PREFIX}\\{brand\\.nameFa\\}`).test(readFileSync('src/pages/brands/[slug].astro', 'utf8')), true);
+  has('برند بی عکس پایانی (قاعده‌ی ۱۵)', brand('](/contact/)', '](/products/saga-saga1-l12/)'), 'photos');
+  has('برند بی منبع (قاعده‌ی ۲)', brand(/sources:\n.*\n/, ''), 'sources');
+  has('فیلد ناشناخته در brandFields', brand('founded_year', 'foundedYear'), 'brand-fields');
+  has('عدد بی گیومه در brandFields', brand('"1994"', '1994'), 'brand-fields');
+  has('seo_desc بلند', brand('قطعات ساگا با کد فنی.', 'الف '.repeat(60)), 'brand-fields');
+  has('ادعای نمایندگی در seo_desc (قاعده‌ی ۳)', brand('قطعات ساگا با کد فنی.', 'نمایندگی رسمی ساگا'), 'dealer-claim');
+}
 
 console.log('── هرگز تکرار (کارفرما، ۲۹ آبان ۱۴۰۵)');
 {

@@ -1,5 +1,5 @@
 // src/lib/indexability.test.mts — node --experimental-strip-types --no-warnings src/lib/indexability.test.mts
-import { productReadiness, categoryReadiness, brandReadiness, siloReadiness, blocksWordCount, THRESHOLDS, POLICY } from './indexability.ts';
+import { productReadiness, categoryReadiness, brandReadiness, siloReadiness, blocksWordCount, blocksImageCount, THRESHOLDS, POLICY } from './indexability.ts';
 
 let failed = 0;
 const t = (name: string, ok: boolean, extra = '') => {
@@ -32,16 +32,21 @@ console.log('── دسته و برند');
 t('خالی → noindex', !categoryReadiness({ readyProducts: 0, contentWords: 0 }).ready);
 t('یک محصول آماده → ایندکس', categoryReadiness({ readyProducts: 1, contentWords: 0 }).ready);
 t('محصول ناقص دسته را ایندکس نمی‌کند (readyProducts=0)', !categoryReadiness({ readyProducts: 0, contentWords: 10 }).ready);
-t('سیاست فعلی: محتوا به‌تنهایی ایندکس نمی‌کند', POLICY.contentAloneCanIndex === false);
+t('سیاست فعلی: محتوا به‌تنهایی برند را ایندکس می‌کند، دسته را نه', POLICY.brandByContent === true && POLICY.categoryByContent === false);
 t('محتوای ۳۰۰ کلمه‌ای و حتی ۵۰۰۰ کلمه‌ای بدون محصول → noindex', !categoryReadiness({ readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready && !categoryReadiness({ readyProducts: 0, contentWords: 5000 }).ready);
 t('(کلید روشن) محتوای نهایی ≥۳۰۰ کلمه → ایندکس', categoryReadiness({ readyProducts: 0, contentWords: THRESHOLDS.categoryWords, contentAlone: true }).ready);
 t('(کلید روشن) ۲۹۹ کلمه → noindex', !categoryReadiness({ readyProducts: 0, contentWords: THRESHOLDS.categoryWords - 1, contentAlone: true }).ready);
 t('بازنویسی عمدی', categoryReadiness({ readyProducts: 0, contentWords: 0, override: true }).ready);
-t('برند: ۱۵۰ کلمه بدون محصول → noindex (سیاست فعلی)', !brandReadiness({ readyProducts: 0, contentWords: THRESHOLDS.brandWords }).ready);
-t('برند (کلید روشن): ۱۵۰ کلمه → ایندکس', brandReadiness({ readyProducts: 0, contentWords: THRESHOLDS.brandWords, contentAlone: true }).ready);
-t('برند (کلید روشن): ۱۴۹ کلمه → noindex', !brandReadiness({ readyProducts: 0, contentWords: THRESHOLDS.brandWords - 1, contentAlone: true }).ready);
-t('برند با یک محصول کامل → ایندکس', brandReadiness({ readyProducts: 1, contentWords: 0 }).ready);
-t('برند خالی → noindex', !brandReadiness({ readyProducts: 0, contentWords: 0 }).ready);
+t('برند: ۱۵۰ کلمه بدون محصول → ایندکس (سیاست فعلی)', brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords }).ready);
+t('برند: ۱۴۹ کلمه بدون محصول → noindex (سیاست فعلی)', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords - 1 }).ready);
+t('برند (کلید خاموش): ۵۰۰۰ کلمه → noindex', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: 5000, contentAlone: false }).ready);
+t('برند با متن بلند ولی دو عکس → noindex (دماگ، ۲۲ آذر ۱۴۰۵)', !brandReadiness({ readyProducts: 0, contentWords: 5000, contentImages: THRESHOLDS.brandImages - 1 }).ready);
+t('برند بی عکس ولی با محصول کامل → ایندکس', brandReadiness({ readyProducts: 1, contentWords: 0, contentImages: 0 }).ready);
+t('شمارش تصویر: پیش‌نویس شمرده نمی‌شود', blocksImageCount([{ bodyHtml: '<img src="a"><p>x</p><IMG src="b">' }, { asideHtml: '<img src="c">' }, { needsReview: true, bodyHtml: '<img src="d">' }]) === 3 && blocksImageCount(undefined) === 0);
+t('برند (کلید روشن): ۱۵۰ کلمه → ایندکس', brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords, contentAlone: true }).ready);
+t('برند (کلید روشن): ۱۴۹ کلمه → noindex', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords - 1, contentAlone: true }).ready);
+t('برند با یک محصول کامل → ایندکس', brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 1, contentWords: 0 }).ready);
+t('برند خالی → noindex', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: 0 }).ready);
 
 console.log('── blocksWordCount');
 const w = (n: number) => Array.from({ length: n }, (_, i) => `کلمه${i}`).join(' ');

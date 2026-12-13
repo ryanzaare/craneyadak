@@ -26,7 +26,7 @@
 
 import { SILOS, BRANDS, ALL_CATEGORIES, categoryPath, siloPath } from '../data/taxonomy';
 import type { CraneProduct } from './wp';
-import { variants, productEntry, type SuggestEntry } from './search-score';
+import { variants, productEntry, brandEntry, type SuggestEntry } from './search-score';
 
 // منطق خالص (نرمال‌سازی، امتیاز، پیشنهاد) در search-score.ts است — یک نسخه برای سرور، آزمون و مرورگر.
 export { normalizeFa, despace, partCodeKey, boundedLevenshtein, scoreEntry, suggest, type SuggestEntry } from './search-score';
@@ -79,13 +79,7 @@ export function buildStructuralIndex(): SuggestEntry[] {
   }
 
   for (const brand of BRANDS) {
-    entries.push({
-      label: brand.nameFa,
-      kind: 'brand',
-      href: `/brands/${brand.slug}`,
-      context: `برند ${brand.nameEn} — ${brand.country}`,
-      haystack: variants([brand.nameFa, brand.nameEn, brand.slug, brand.logoText]),
-    });
+    entries.push(brandEntry(brand));
   }
 
   return entries;

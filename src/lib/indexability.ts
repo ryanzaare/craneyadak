@@ -8,8 +8,8 @@
 //   محصول : نام + برند + دست‌کم یک دسته + دست‌کم یک تصویر + متن توضیحی (خلاصه+متن) ≥ ۱۰۰ کاراکتر؛ و نمایشی نباشد.
 //           ⚠️ کد فنی (SKU) شرط *نیست*: کارفرما (۱۹ مهر ۱۴۰۵) گفت حدود نیمی از محصولات اصلاً کد فنی ندارند؛
 //           شرط‌گذاشتن روی آن نیمی از کاتالوگ را برای همیشه noindex نگه می‌داشت. کدِ ساختگی هم ممنوع است (قاعده‌ی ۲).
-//   دسته  : دست‌کم یک محصول *آماده*. (محتوای ≥ ۳۰۰ کلمه فقط وقتی POLICY.contentAloneCanIndex=true؛ فعلاً خاموش.)
-//   برند  : دست‌کم یک محصول *آماده*. (پروفایل ≥ ۱۵۰ کلمه فقط با همان کلید.)
+//   دسته  : دست‌کم یک محصول *آماده*. (محتوای ≥ ۳۰۰ کلمه فقط وقتی POLICY.categoryByContent=true؛ فعلاً خاموش.)
+//   برند  : دست‌کم یک محصول *آماده*، یا پروفایل کامل: ≥ ۱۵۰ کلمه *و* ≥ ۳ تصویر در متن (POLICY.brandByContent، از ۲۲ آذر ۱۴۰۵).
 //   سیلو  : دست‌کم یک دسته‌ی فرزندِ *آماده* (یعنی دارای محصول کامل). تصمیم کارفرما ۱۹ مهر: همه‌ی برند/دسته/سیلو noindex تا محصول کامل بیاید.
 // ⚠️ «محصول آماده» می‌شمرد، نه «هر محصولی»: محصول آزمایشی/ناقص یک دسته را ایندکس‌پذیر نمی‌کند.
 // آستانه‌ها اینجا و فقط اینجا عوض می‌شوند.
@@ -19,6 +19,12 @@ export const THRESHOLDS = {
   productTextChars: 100,
   categoryWords: 300,
   brandWords: 150,
+  /**
+   * ⚠️ کلمه به‌تنهایی «پروفایل کامل» را نمی‌سنجد (۲۲ آذر ۱۴۰۵): در build آزمایشی، دماگ هم با متن قدیمی وردپرس (۱۵۰۰ کلمه، بی منبع،
+   * بی عکس، با ظرفیت‌های تأییدنشده) همراه کونه‌کرین ایندکس‌پذیر شد. سه تصویر = قاعده‌ی ۱۵ (دو در متن + یکی پایانی)؛ هر برندی که
+   * از content/ منتشر شود lint همین را، و منبع را، از پیش تضمین کرده است.
+   */
+  brandImages: 3,
 } as const;
 
 export interface ProductLike {
@@ -89,25 +95,32 @@ export function blocksWordCount(blocks: readonly BlockLike[] | null | undefined)
   return n;
 }
 
+/** تصویرهای داخل متن بلوک‌های نهایی (نه پیش‌نویس). */
+export function blocksImageCount(blocks: readonly BlockLike[] | null | undefined): number {
+  return (blocks ?? []).filter((b) => !b.needsReview).reduce((n, b) => n + (`${b.bodyHtml ?? ''}${b.asideHtml ?? ''}`.match(/<img\b/gi)?.length ?? 0), 0);
+}
+
 /**
- * ⚠️ سیاست موقت کارفرما (۱۹ مهر ۱۴۰۵، «تا اطلاع ثانوی»): برند، دسته و سیلو *فقط با محصولِ کامل* ایندکس‌پذیرند.
- * محتوای تخصصی (حتی ≥ آستانه) یا فرزند دارای محتوا به‌تنهایی کافی نیست.
- * برای برداشتن: `contentAloneCanIndex` را true کن؛ آستانه‌های کلمه و آزمون‌هایش همان‌جا مانده‌اند (فقط پشت این کلید خاموش‌اند).
+ * ⚠️ آیا محتوا بی هیچ محصولی برای ایندکس کافی است؟ برای برند و دسته *جدا* تصمیم گرفته شده است:
+ *   • برند: بله (۲۲ آذر ۱۴۰۵، با پروفایل کونه‌کرین؛ تصمیم O18 که کارفرما مدیریتش را سپرد). صفحه‌ی برند بدون محصول هم پاسخ
+ *     خودِ جستجوست: «قطعات کونه کرین» یعنی معرفی، شناسایی مدل و استعلام با پلاک.
+ *   • دسته: نه (کارفرما، ۱۹ مهر ۱۴۰۵). کسی که نام کالا را جستجو می‌کند کالا می‌خواهد؛ دسته‌ی بی محصول پاسخش نیست.
+ * آستانه‌ی دسته و آزمون‌هایش مانده‌اند و فقط پشت کلید خودشان خاموش‌اند. سیلو تابع دسته‌های فرزند است.
  */
-export const POLICY = { contentAloneCanIndex: false } as const;
+export const POLICY = { brandByContent: true, categoryByContent: false } as const;
 
 export interface PageInput {
   readyProducts: number;
   contentWords: number;
-  /** برای آزمون؛ پیش‌فرض POLICY.contentAloneCanIndex. */
+  /** برای آزمون؛ پیش‌فرض کلید همان نوع صفحه در POLICY. */
   contentAlone?: boolean;
   /** بازنویسی عمدی کارفرما (INDEX_EMPTY_CATEGORIES=1 برای دسته). */
   override?: boolean;
 }
 
-function pageReadiness(input: PageInput, minWords: number): Readiness {
+function pageReadiness(input: PageInput, minWords: number, policy: boolean): Readiness {
   if (input.override) return { ready: true, missing: [] };
-  const contentAlone = input.contentAlone ?? POLICY.contentAloneCanIndex;
+  const contentAlone = input.contentAlone ?? policy;
   const ready = input.readyProducts > 0 || (contentAlone && input.contentWords >= minWords);
   return {
     ready,
@@ -115,8 +128,12 @@ function pageReadiness(input: PageInput, minWords: number): Readiness {
   };
 }
 
-export const categoryReadiness = (i: PageInput) => pageReadiness(i, THRESHOLDS.categoryWords);
-export const brandReadiness = (i: PageInput) => pageReadiness(i, THRESHOLDS.brandWords);
+export const categoryReadiness = (i: PageInput) => pageReadiness(i, THRESHOLDS.categoryWords, POLICY.categoryByContent);
+/** `contentImages` اجباری است تا هیچ فراخوانی بی‌صدا فقط کلمه را نسنجد. */
+export const brandReadiness = (i: PageInput & { contentImages: number }): Readiness => {
+  const enough = i.contentImages >= THRESHOLDS.brandImages;
+  return pageReadiness({ ...i, contentAlone: (i.contentAlone ?? POLICY.brandByContent) && enough }, THRESHOLDS.brandWords, false);
+};
 
 /**
  * سیلو (والد دسته‌ها). متن مقدمه‌ی عمومی سیلو «محتوا» حساب نمی‌شود — کارفرما: «محتوا ندارد، noindex».
