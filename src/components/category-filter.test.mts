@@ -2,7 +2,7 @@
 // فیلتر صفحه‌ی دسته (Frontend v2، فاز ۲ — تصمیم ۲ کارفرما، docs/frontend-v2.md §10): چیپ‌های «همه / موجود /
 // استعلامی» + برند + مشخصه، ترکیب‌پذیر و در URL. ورودی خراب عمداً هست (قاعده‌ی ۶)؛ پیش از پیاده‌سازی، روی
 // stub قرمز دیده شد.
-import { matches, parseState, toQuery, compareItems, money, EMPTY, type FilterState, type ItemData } from './category-filter.ts';
+import { matches, parseState, toQuery, compareItems, money, priceScale, EMPTY, type FilterState, type ItemData } from './category-filter.ts';
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -49,6 +49,15 @@ eq('URL خراب: pmin=abc ⇒ null', parseState(new URLSearchParams('pmin=abc&p
 
 eq('IP65', [matches(item({ ip65: false }), S({ ip65: true })), matches(item({ ip65: true }), S({ ip65: true })), matches(item({ ip65: false }), S({}))], [false, true, true]);
 eq('URL: ip65=1 رفت‌وبرگشت', parseState(new URLSearchParams(toQuery(S({ ip65: true })))).ip65, true);
+
+console.log('── مقیاس لغزنده‌ی قیمت (۲۲ آذر ۱۴۰۵)');
+const real = [179000001, 599999999, 949000011, 170000000];
+const sc = priceScale(real)!;
+eq('گام خوانا و کف/سقف مضرب گام', [sc.step, sc.min % sc.step, sc.max % sc.step], [10000000, 0, 0]);
+eq('ارزان‌ترین و گران‌ترین کالا داخل بازه‌اند', [sc.min <= 170000000, sc.max >= 949000011], [true, true]);
+eq('تعداد گام قابل کشیدن', (sc.max - sc.min) / sc.step >= 20 && (sc.max - sc.min) / sc.step <= 110, true);
+eq('بی قیمت یا تک‌قیمت ⇒ لغزنده نیست', [priceScale([]), priceScale([500]), priceScale([500, 500])], [null, null, null]);
+eq('اختلاف خیلی کم: گام کمتر از ۱ نمی‌شود', priceScale([100, 103]), { min: 100, max: 103, step: 1 });
 
 console.log('── دسته (آرشیو /products/ — فاز ۳)');
 eq('دسته: هرکدام از انتخاب‌ها', [matches(item({ categories: ['remote-control', 'x'] }), S({ cats: ['remote-control'] })), matches(item({ categories: ['brake'] }), S({ cats: ['remote-control'] }))], [true, false]);

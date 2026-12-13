@@ -22,6 +22,7 @@ import { BRANDS } from '../data/taxonomy';
 import { computePrice, type CraneProduct } from '../lib/wp';
 import { hasIp65 } from '../lib/filter-attrs';
 import { valueDir } from '../lib/text-dir';
+import { priceScale } from './category-filter';
 
 interface Props {
   products: CraneProduct[];
@@ -50,8 +51,7 @@ const discounted = products.filter((p) => { const st = computePrice(p); return s
 const usefulSpecs = facets.filter((f) => (f.kind === 'range' ? f.min !== f.max : f.values.length >= 2));
 
 const fa = (n: number) => n.toLocaleString('fa-IR');
-const pmin = prices.length ? Math.min(...prices) : null;
-const pmax = prices.length ? Math.max(...prices) : null;
+const scale = priceScale(prices);
 const priceInput = 'w-full min-h-11 rounded-md border border-steel-300 bg-white px-3 text-base text-steel-900 tabular-nums disabled:bg-steel-100 disabled:text-steel-500';
 const opt = 'flex items-center gap-3 min-h-11 px-1 cursor-pointer rounded hover:bg-steel-50';
 const box = 'w-5 h-5 shrink-0 accent-action';
@@ -98,16 +98,29 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       </div>
 
       {/* بازه‌ی قیمت (۴ آذر ۱۴۰۵، الگوی دیجی‌کالا). ⚠️ همیشه دیده می‌شود تا خریدار بداند هست؛ وقتی هیچ کالای این
-          فهرست قیمت آنلاین ندارد، ورودی‌ها غیرفعال‌اند و دلیلش نوشته شده — فیلتری که همه را حذف کند بدتر از نبودنش است. */}
+          فهرست قیمت آنلاین ندارد، لغزنده نیست و دلیلش نوشته شده — فیلتری که همه را حذف کند بدتر از نبودنش است. */}
       <details class={group} open>
-        <summary class={summary}><span>محدوده‌ی قیمت <span class="text-sm font-normal text-steel-600">(ریال)</span></span><Fragment set:html={chev} /></summary>
+        <summary class={summary}><span>محدوده‌ی قیمت</span><Fragment set:html={chev} /></summary>
         <div class="px-4 pb-4">
-          <div class="grid grid-cols-2 gap-2">
-            <label class="text-sm font-bold text-steel-700">از<input type="text" inputmode="numeric" data-cat-pmin disabled={!prices.length} placeholder={pmin !== null ? fa(pmin) : '—'} class={`${priceInput} mt-1`} /></label>
-            <label class="text-sm font-bold text-steel-700">تا<input type="text" inputmode="numeric" data-cat-pmax disabled={!prices.length} placeholder={pmax !== null ? fa(pmax) : '—'} class={`${priceInput} mt-1`} /></label>
-          </div>
+          {/* لغزنده‌ی دوسر (کارفرما ۲۲ آذر ۱۴۰۵: «هیچ‌کس بازه‌ی قیمت را با صفحه‌کلید نمی‌نویسد؛ مثل دیجی‌کالا»). دو range بومی روی
+              هم: لمس، ماوس، جهت‌نما و صفحه‌خوان بی کتابخانه. راست = ارزان، چپ = گران، هم‌جهت با متن. */}
+          {scale && (
+            <div data-cat-price>
+              <dl class="text-base text-steel-900">
+                <div class="flex items-baseline justify-between gap-2"><dt class="text-steel-600">از</dt><dd><strong data-cat-pmin-out class="text-base font-bold tabular-nums">{fa(scale.min)}</strong> <span class="text-sm text-steel-600">ریال</span></dd></div>
+                <div class="flex items-baseline justify-between gap-2"><dt class="text-steel-600">تا</dt><dd><strong data-cat-pmax-out class="text-base font-bold tabular-nums">{fa(scale.max)}</strong> <span class="text-sm text-steel-600">ریال</span></dd></div>
+              </dl>
+              <div class="price-slider" data-cat-price-track>
+                <span class="price-rail" aria-hidden="true"><span class="price-fill"></span></span>
+                <input type="range" data-cat-pmin aria-label="کمترین قیمت" aria-valuetext={`${fa(scale.min)} ریال`} min={scale.min} max={scale.max} step={scale.step} value={scale.min} autocomplete="off" />
+                <input type="range" data-cat-pmax aria-label="بیشترین قیمت" aria-valuetext={`${fa(scale.max)} ریال`} min={scale.min} max={scale.max} step={scale.step} value={scale.max} autocomplete="off" />
+              </div>
+              <p class="flex justify-between text-sm text-steel-600" aria-hidden="true"><span>ارزان‌ترین</span><span>گران‌ترین</span></p>
+            </div>
+          )}
+          {!scale && prices.length > 0 && <p class="text-sm text-steel-600 leading-7">همه‌ی کالاهای قیمت‌دار این فهرست {fa(prices[0]!)} ریال‌اند.</p>}
           {prices.length === 0 && <p class="mt-2 text-sm text-steel-600 leading-7">کالاهای این فهرست هنوز قیمت آنلاین ندارند و استعلامی‌اند؛ قیمت روز را با استعلام بگیرید.</p>}
-          {prices.length > 0 && rfq > 0 && <p class="mt-2 text-sm text-steel-600 leading-7">با بازه‌ی قیمت، کالاهای استعلامی (بی‌قیمت) کنار می‌روند.</p>}
+          {scale && rfq > 0 && <p class="mt-2 text-sm text-steel-600 leading-7">با تغییر بازه، کالاهای استعلامی (بی‌قیمت) کنار می‌روند.</p>}
         </div>
       </details>
 
@@ -222,7 +235,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
 </div>
 
 <script>
-  import { matches, parseState, toQuery, compareItems, money, EMPTY, type FilterState, type ItemData, type SortMode } from './category-filter';
+  import { matches, parseState, toQuery, compareItems, EMPTY, type FilterState, type ItemData, type SortMode } from './category-filter';
 
   const root = document.querySelector<HTMLElement>('[data-category-filters]');
   if (root) {
@@ -245,6 +258,24 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
     const qEl = root.querySelector<HTMLInputElement>('[data-cat-q]');
     const pminEl = root.querySelector<HTMLInputElement>('[data-cat-pmin]');
     const pmaxEl = root.querySelector<HTMLInputElement>('[data-cat-pmax]');
+    const track = root.querySelector<HTMLElement>('[data-cat-price-track]');
+    // دو سر لغزنده در انتها = «بی‌حد» (null): وگرنه بازه‌ی دست‌نخورده هم کالاهای استعلامی را حذف می‌کرد.
+    const priceOf = (el: HTMLInputElement | null, edge: 'min' | 'max') => (!el || el.value === el[edge] ? null : Number(el.value));
+    const paintPrice = () => {
+      if (!pminEl || !pmaxEl || !track) return;
+      const lo = Number(pminEl.value), hi = Number(pmaxEl.value), min = Number(pminEl.min), span = Number(pminEl.max) - min;
+      track.style.setProperty('--lo', String((lo - min) / span));
+      track.style.setProperty('--hi', String((hi - min) / span));
+      // ⚠️ هر دو دستگیره در انتهای گران روی هم می‌افتند؛ دستگیره‌ی رویی باید «از» باشد وگرنه هیچ‌کدام تکان نمی‌خورد.
+      pminEl.style.zIndex = lo - min > span / 2 ? '3' : '';
+      for (const [el, out] of [[pminEl, '[data-cat-pmin-out]'], [pmaxEl, '[data-cat-pmax-out]']] as const) {
+        const text = fa(Number(el.value));
+        el.setAttribute('aria-valuetext', `${text} ریال`);
+        const o = root.querySelector<HTMLElement>(out);
+        if (o) o.textContent = text;
+      }
+    };
+    const resetPrice = () => { if (pminEl) pminEl.value = pminEl.min; if (pmaxEl) pmaxEl.value = pmaxEl.max; paintPrice(); };
     const brandBoxes = [...root.querySelectorAll<HTMLInputElement>('[data-cat-brand]')];
     const specBoxes = [...root.querySelectorAll<HTMLInputElement>('[data-cat-spec]')];
     const ranges = [...root.querySelectorAll<HTMLInputElement>('[data-cat-range]')];
@@ -274,8 +305,8 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       catalog: !!docBox?.checked,
       ip65: !!ipBox?.checked,
       q: (qEl?.value ?? '').trim(),
-      pmin: pminEl?.disabled ? null : money(pminEl?.value),
-      pmax: pmaxEl?.disabled ? null : money(pmaxEl?.value),
+      pmin: priceOf(pminEl, 'min'),
+      pmax: priceOf(pmaxEl, 'max'),
       brands: brandBoxes.filter((b) => b.checked).map((b) => b.value),
       cats: catBoxes.filter((b) => b.checked).map((b) => b.value),
       specs: specBoxes.reduce<Record<string, string[]>>((acc, b) => { if (b.checked) (acc[b.dataset.catSpec!] ??= []).push(b.value); return acc; }, {}),
@@ -292,8 +323,11 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       if (docBox) docBox.checked = s.catalog;
       if (ipBox) ipBox.checked = s.ip65;
       if (qEl) qEl.value = s.q;
-      if (pminEl && !pminEl.disabled) pminEl.value = s.pmin === null ? '' : fa(s.pmin);
-      if (pmaxEl && !pmaxEl.disabled) pmaxEl.value = s.pmax === null ? '' : fa(s.pmax);
+      // خود range مقدار بیرون از بازه را به لبه می‌آورد؛ پیوند وارونه (از > تا) کل بازه را باز می‌کند.
+      if (pminEl) pminEl.value = s.pmin === null ? pminEl.min : String(s.pmin);
+      if (pmaxEl) pmaxEl.value = s.pmax === null ? pmaxEl.max : String(s.pmax);
+      if (pminEl && pmaxEl && Number(pminEl.value) > Number(pmaxEl.value)) resetPrice();
+      paintPrice();
       for (const b of brandBoxes) b.checked = s.brands.includes(b.value);
       for (const b of catBoxes) b.checked = s.cats.includes(b.value);
       for (const b of specBoxes) b.checked = (s.specs[b.dataset.catSpec!] ?? []).includes(b.value);
@@ -325,10 +359,10 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       const on: { label: string; off: () => void }[] = [];
       for (const b of [inStockBox, rfqBox, origBox, discBox, docBox, ipBox]) if (b?.checked) on.push({ label: textOf(b), off: () => (b.checked = false) });
       if (qEl?.value.trim()) on.push({ label: `جستجو: ${qEl.value.trim()}`, off: () => (qEl.value = '') });
-      const lo = money(pminEl?.value), hi = money(pmaxEl?.value);
+      const lo = priceOf(pminEl, 'min'), hi = priceOf(pmaxEl, 'max');
       if (lo !== null || hi !== null) on.push({
         label: `قیمت: ${lo !== null ? `از ${fa(lo)}` : ''}${lo !== null && hi !== null ? ' ' : ''}${hi !== null ? `تا ${fa(hi)}` : ''} ریال`,
-        off: () => { if (pminEl) pminEl.value = ''; if (pmaxEl) pmaxEl.value = ''; },
+        off: resetPrice,
       });
       for (const b of [...catBoxes, ...brandBoxes]) if (b.checked) on.push({ label: textOf(b), off: () => (b.checked = false) });
       for (const b of specBoxes) if (b.checked) on.push({ label: `${b.dataset.label}: ${b.value}`, off: () => (b.checked = false) });
@@ -393,11 +427,26 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
     inStockBox?.addEventListener('change', () => { if (inStockBox.checked && rfqBox) rfqBox.checked = false; apply(); });
     rfqBox?.addEventListener('change', () => { if (rfqBox.checked && inStockBox) inStockBox.checked = false; apply(); });
     for (const el of [origBox, discBox, docBox, ipBox, ...brandBoxes, ...specBoxes, ...catBoxes]) el?.addEventListener('change', () => apply());
-    // جستجو و قیمت: با تایپ (کمی درنگ) — هر کلید یک بار کل فهرست را نمی‌چیند.
+    // جستجو و قیمت: کمی درنگ — هر کلید یا هر پیکسلِ کشیدن یک بار کل فهرست را نمی‌چیند. عدد بالای لغزنده بی‌درنگ عوض می‌شود.
     let typing: number | undefined;
-    for (const el of [qEl, pminEl, pmaxEl]) el?.addEventListener('input', () => { clearTimeout(typing); typing = window.setTimeout(() => apply(), 250); });
-    // قیمت با جداکننده‌ی هزارگان فارسی پس از ترک فیلد: «۱۲۵۰۰۰۰۰» ⇒ «۱۲٬۵۰۰٬۰۰۰».
-    for (const el of [pminEl, pmaxEl]) el?.addEventListener('change', () => { const v = money(el.value); el.value = v === null ? '' : fa(v); apply(); });
+    const later = (ms: number) => { clearTimeout(typing); typing = window.setTimeout(() => apply(), ms); };
+    qEl?.addEventListener('input', () => later(250));
+    if (pminEl && pmaxEl && track) {
+      const step = Number(pminEl.step);
+      // دستگیره‌ها از هم رد نمی‌شوند و دست‌کم یک گام فاصله دارند.
+      pminEl.addEventListener('input', () => { pminEl.value = String(Math.min(Number(pminEl.value), Number(pmaxEl.value) - step)); paintPrice(); later(80); });
+      pmaxEl.addEventListener('input', () => { pmaxEl.value = String(Math.max(Number(pmaxEl.value), Number(pminEl.value) + step)); paintPrice(); later(80); });
+      // لمس خود خط: دستگیره‌ی نزدیک‌تر به همان‌جا می‌آید (range زیرین pointer-events ندارد، پس خودمان می‌سنجیم).
+      track.addEventListener('click', (e) => {
+        if (e.target instanceof HTMLInputElement) return;
+        const box = track.getBoundingClientRect(), thumb = 44;
+        const ratio = Math.min(1, Math.max(0, (box.right - thumb / 2 - e.clientX) / (box.width - thumb)));
+        const min = Number(pminEl.min), value = min + ratio * (Number(pminEl.max) - min);
+        const near = Math.abs(value - Number(pminEl.value)) <= Math.abs(value - Number(pmaxEl.value)) ? pminEl : pmaxEl;
+        near.value = String(value);
+        near.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
     sortEl?.addEventListener('change', () => apply());
     for (const r of ranges) r.addEventListener('input', () => {
       const out = root.querySelector<HTMLElement>(`[data-range-out="${r.dataset.catRange}"]`);
@@ -415,3 +464,23 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
     });
   }
 </script>
+
+<style>
+  /* لغزنده‌ی قیمت. دستگیره ۴۴px سطح لمس دارد ولی دایره‌ی دیده‌شونده ۲۶px است (گرادیان)، تا روی موبایل با شست گرفته شود.
+     ‎--lo/--hi: نسبت ۰ تا ۱ از کف بازه، از JS. بی JS هر دو پیش‌فرض کل بازه‌اند. */
+  .price-slider { position: relative; height: 44px; margin-inline: -9px; --lo: 0; --hi: 1; cursor: pointer; }
+  .price-rail { position: absolute; inset-inline: 9px; top: 20px; height: 4px; border-radius: 2px; background: var(--color-steel-300); }
+  .price-fill { position: absolute; inset-block: 0; border-radius: 2px; background: var(--color-action);
+    inset-inline-start: calc(13px + var(--lo) * (100% - 26px)); inset-inline-end: calc(13px + (1 - var(--hi)) * (100% - 26px)); }
+  .price-slider input { position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; background: none; appearance: none; pointer-events: none; z-index: 2; outline: none; touch-action: pan-y; }
+  .price-slider input::-webkit-slider-runnable-track { height: 44px; background: none; }
+  .price-slider input::-moz-range-track { height: 44px; background: none; }
+  .price-slider input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; border: 0; border-radius: 50%; pointer-events: auto; cursor: grab;
+    background: radial-gradient(circle, #fff 0 8.5px, var(--color-action) 9.5px 12.5px, transparent 13.5px); }
+  .price-slider input::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: 50%; pointer-events: auto; cursor: grab;
+    background: radial-gradient(circle, #fff 0 8.5px, var(--color-action) 9.5px 12.5px, transparent 13.5px); }
+  .price-slider input:active::-webkit-slider-thumb { cursor: grabbing; background: radial-gradient(circle, var(--color-action) 0 14px, transparent 15px); }
+  .price-slider input:active::-moz-range-thumb { cursor: grabbing; background: radial-gradient(circle, var(--color-action) 0 14px, transparent 15px); }
+  .price-slider input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--color-steel-900); outline-offset: -8px; }
+  .price-slider input:focus-visible::-moz-range-thumb { outline: 3px solid var(--color-steel-900); outline-offset: -8px; }
+</style>
