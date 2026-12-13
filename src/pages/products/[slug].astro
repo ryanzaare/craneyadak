@@ -16,6 +16,7 @@
 //
 // قاعده‌ی داده: هیچ فیلدی که مقدار واقعی ندارد ساخته یا حدس زده نمی‌شود.
 // ---------------------------------------------------------------------------
+import { valueDir } from '../../lib/text-dir';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ProductGallery from '../../components/ProductGallery.astro';
@@ -113,14 +114,17 @@ const title = buildTitle(productTitleParts(product.name, product.sku, SITE.name)
 const metaBrand = product.brandNameFa ? `برند ${product.brandNameFa}` : null;
 const metaSku = product.sku ? `کد فنی ${product.sku}` : null;
 
+// ⚠️ قلم قیمت‌دار «استعلام قیمت» نمی‌گوید (کارفرما، ۲۲ آذر ۱۴۰۵). خود عدد هم این‌جا نمی‌آید: گوگل توضیح کهنه را هفته‌ها نشان می‌دهد.
+const metaPrice = price.payable ? 'قیمت روز و خرید آنلاین' : 'استعلام قیمت';
+
 const description = buildDescription(
   product.summary,
   [
-    [metaBrand, metaSku, 'بررسی سازگاری فنی، استعلام قیمت و صدور فاکتور رسمی.']
+    [metaBrand, metaSku, `بررسی سازگاری فنی، ${metaPrice} و صدور فاکتور رسمی.`]
       .filter(Boolean)
       .join(' — '),
-    [metaBrand, metaSku, 'استعلام قیمت و فاکتور رسمی.'].filter(Boolean).join(' — '),
-    [metaSku, 'استعلام قیمت و فاکتور رسمی.'].filter(Boolean).join(' — '),
+    [metaBrand, metaSku, `${metaPrice} و فاکتور رسمی.`].filter(Boolean).join(' — '),
+    [metaSku, `${metaPrice} و فاکتور رسمی.`].filter(Boolean).join(' — '),
     metaSku ?? '',
   ],
   `/products/${product.slug}/`,
@@ -317,7 +321,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
               {keySpecs.map((spec, i) => (
                 <li class:list={['bg-white px-3 py-2 flex items-baseline justify-between gap-2', keySpecs.length % 2 === 1 && i === keySpecs.length - 1 && 'sm:col-span-2']}>
                   <span class="text-steel-600 text-xs shrink-0">{spec.label}</span>
-                  <span class="font-bold text-steel-900 text-sm" dir="auto">{spec.value}</span>
+                  <span class="font-bold text-steel-900 text-sm" dir={valueDir(spec.value)}>{spec.value}</span>
                 </li>
               ))}
             </ul>
@@ -482,7 +486,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
 
   {/* بلوک‌های محتوای اختیاری محصول — پس از توضیحات ویرایشگر و پیش از پرسش‌ها (محتوای تخصصی پیش از محتوای کاربر). */}
   <ContentBlocks blocks={otherBlocks} title={product.name} eyebrow="در این صفحه" coverImage={videoCover}>
-    <ContentRail slot="rail" product={{ name: product.name, sku: product.sku, image: product.images[0] ?? null }} />
+    <ContentRail slot="rail" product={{ name: product.name, sku: product.sku, url: canonical, price, image: product.images[0] ?? null }} />
   </ContentBlocks>
 
   <ViewBeacon slug={product.slug} wpBase={wpBase} />

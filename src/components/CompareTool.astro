@@ -77,6 +77,7 @@ const { embed = false } = Astro.props;
 </style>
 
 <script>
+  import { valueDir } from '../lib/text-dir';
   import { readCompare, writeCompare, COMPARE_MAX } from '../scripts/compare';
   type P = { slug: string; name: string; href: string; sku: string | null; brand: string | null; categories: string[]; image: string | null; specs: [string, string][] };
   // خط تیره‌ی نشکن در کد فنی داخل نام (U+2011) — همان دلیل Baskets.astro: «SAGA1-L12» سر خط نشکند و وارونه خوانده نشود.
@@ -161,7 +162,7 @@ const { embed = false } = Astro.props;
           const differs = sel.length > 1 && new Set(vals).size > 1;
           if (diffBox.checked && sel.length > 1 && !differs) return '';
           return `<div role="row" class="cmp-row"${differs ? ' data-diff' : ''}><div role="rowheader" class="cmp-label">${esc(l)}</div>
-            <div class="cmp-vals">${vals.map((v) => `<div role="cell" dir="auto">${esc(v)}</div>`).join('')}${full ? '' : '<div role="cell" aria-hidden="true"></div>'}</div></div>`;
+            <div class="cmp-vals">${vals.map((v) => `<div role="cell" dir="${valueDir(v)}">${esc(v)}</div>`).join('')}${full ? '' : '<div role="cell" aria-hidden="true"></div>'}</div></div>`;
         }).join('');
         grid.innerHTML = `<div role="table" aria-label="مقایسه‌ی ${sel.length.toLocaleString('fa-IR')} کالا" class="cmp-table bg-white rounded-lg border border-steel-300" style="--n:${n}">
           <div role="row" class="cmp-head"><div class="cmp-corner hidden md:flex items-end p-4 text-sm font-bold text-steel-600">${sel.length.toLocaleString('fa-IR')} کالا</div>

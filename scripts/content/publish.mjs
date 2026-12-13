@@ -32,7 +32,7 @@ export function restBase(siteUrl) {
   return `${String(siteUrl).replace(/\/+$/, '').replace(/\/(graphql|wp-json)$/, '')}/wp-json`;
 }
 
-async function call(fetchImpl, url, init, label) {
+export async function call(fetchImpl, url, init, label) {
   const res = await fetchImpl(url, init);
   let body = null;
   try {

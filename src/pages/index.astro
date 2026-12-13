@@ -43,7 +43,8 @@ import HighWearParts from '../components/HighWearParts.astro';
 import { getQuickSuggestions, QUICK_LINKS_LABEL } from '../data/popular-searches';
 import { getBrands } from '../lib/brands';
 import { getStorefront } from '../lib/storefront';
-import { computePrice, productPath, getAllProducts, type CraneProduct } from '../lib/wp';
+import { computePrice, productPath, getAllProducts, formatPrice, type CraneProduct } from '../lib/wp';
+import { without } from '../lib/shelves';
 import { getCatalogPresence, fa } from '../components/catalog-presence';
 import { hairlineGrid, hairlineCell } from '../components/hairline';
 
@@ -69,13 +70,15 @@ const allProducts = await getAllProducts();
 /* ════ قفسه‌ها (۲۰ آذر ۱۴۰۵) ════
    ⚠️ قفسه‌ی دسته حذف شد (کارفرما، ۲۰ آذر ۱۴۰۵: «سه بخش ریموت، فرستنده، گیرنده را بردار. مگر فقط ریموت می‌فروشیم؟»).
    با کاتالوگی که همه‌اش ریموت است، قفسه‌ی دسته صفحه‌ی اصلی را به ویترین یک دسته تبدیل می‌کرد. قفسه‌ی دسته را برنگردان
-   تا کاتالوگ چند دسته‌ی واقعی دارد و کارفرما خودش بخواهد (backlog O53). فقط قفسه‌های عمومی می‌مانند: «پیشنهاد»
-   (فقط با کالای پرداخت‌پذیر) و «پربازدیدترین» (≥۳ کالای بازدیدشده). */
-const deals = [...storefront.onSale, ...storefront.inStock].slice(0, 4);
+   تا کاتالوگ چند دسته‌ی واقعی دارد و کارفرما خودش بخواهد (backlog O53). فقط قفسه‌های عمومی می‌مانند: «تازه‌ترین»،
+   «پیشنهاد» (فقط با کالای پرداخت‌پذیر) و «پربازدیدترین» (≥۳ کالای بازدیدشده). */
+// «تازه‌ترین قطعات» همیشه هست (کارفرما، ۲۲ آذر ۱۴۰۵: «محصولات تازه را به صفحه‌ی اصلی اضافه کن»).
+// ⚠️ تا امروز فقط وقتی ساخته می‌شد که هیچ کالایی قیمت نداشت؛ پس با ورود اولین قیمت‌ها خودش بی‌صدا ناپدید شد.
+// قفسه‌ی «پیشنهاد» کالاهایی را نشان می‌دهد که بالاتر نیامده‌اند. عنوانش دسته‌ای نیست و به /products/ می‌رود.
+const latest = storefront.latest.slice(0, 4);
+const deals = without([...storefront.onSale, ...storefront.inStock], latest, 4);
+const dealsOnSale = deals.some((p) => computePrice(p).onSale);
 const popular = storefront.popular.slice(0, 4);
-// قفسه‌ی عمومی «تازه‌ترین»: وقتی کالای پرداخت‌پذیر نیست (امروز هیچ قیمتی ثبت نشده)، صفحه‌ی اصلی بی هیچ کارت کالا
-// نماند — همان ضعفی که کارفرما گفت («نشان نمی‌دهد فروشگاهیم»). عنوانش دسته‌ای نیست و به /products/ می‌رود.
-const latest = deals.length === 0 ? storefront.latest.slice(0, 4) : [];
 const remoteCat = ALL_CATEGORIES.find((c) => c.slug === 'remote-control');
 const specOf = (p: CraneProduct, labels: string[]) => labels.map((l) => p.technicalSpecs.find((s) => s.label.trim() === l)?.value.trim()).find(Boolean) ?? '—';
 const remoteSets = allProducts
@@ -392,7 +395,7 @@ const jsonLd = {
                     <td class="px-3 py-2.5 text-steel-800">{specOf(p, ['کلیدهای حرکت', 'تعداد نقاط فرمان'])}</td>
                     <td class="px-3 py-2.5 text-steel-800 whitespace-nowrap">{specOf(p, ['برد موثر'])}</td>
                     <td class="px-3 py-2.5 text-steel-800 whitespace-nowrap">{specOf(p, ['درجه حفاظت'])}</td>
-                    <td class="px-3 py-2.5 font-bold text-steel-900 whitespace-nowrap tabular-nums">{pr.payable && pr.effective !== null ? `${fa(pr.effective)} تومان` : 'استعلام'}</td>
+                    <td class="px-3 py-2.5 font-bold text-steel-900 whitespace-nowrap tabular-nums">{pr.payable && pr.effective !== null ? formatPrice(pr.effective) : 'استعلام'}</td>
                   </tr>
                 );
               })}
@@ -406,15 +409,15 @@ const jsonLd = {
   {/* ════════════════════ ۳) کالاهای واقعی ════════════════════
       ⚠️ تا ۲۰ آذر ۱۴۰۵ این‌جا یک ردیف ۳ کالایی بود با کارت همراه «قطعه‌ی شما نیست؟» برای کاتالوگ زیر ۳ کالا. با ۱۰ کالا
       جایش را قفسه‌های دسته گرفت؛ مسیر «عکس پلاک / فهرست چندقلمی» در هیرو هست. */}
-  {/* ════ قفسه‌ها: پیشنهاد (فقط با کالای پرداخت‌پذیر) → پربازدیدترین ════
+  {/* ════ قفسه‌ها: تازه‌ترین → پیشنهاد (فقط با کالای پرداخت‌پذیر) → پربازدیدترین ════
       کارت‌ها lazy‌اند (هیچ قفسه‌ای بالای تای اول نیست؛ LCP صفحه‌ی اصلی متن هیرو است). ⚠️ اما Chrome تصویر lazy را از ~۱۲۵۰px
       پیش از رسیدن بار می‌کند و قفسه‌ی اول در موبایل همان‌جاست: ۶ عکس با فونت و HTML هم‌زمان می‌آمد و LCP متن هیرو ۲٫۰ ←
       ۲٫۳ ثانیه شد (۰٫۹۸). sizes دقیق (عرض عکس = عرض کارت منهای padding) نسخه‌ی ۳۰۰w را می‌گیرد. content-visibility آزموده
       شد و جلوی این بار را نگرفت. موبایل: ردیف افقی کشیدنی با دو
       کارت و نیم در دید (الگوی دیجی‌کالا) تا معلوم باشد ادامه دارد؛ از sm شبکه‌ی ۳ و از lg ۴ ستونه. */}
   {[
-    ...(deals.length > 0 ? [{ id: 'deals', title: storefront.onSale.length > 0 ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/', more: 'همه‌ی قطعات ←', items: deals }] : []),
     ...(latest.length >= 3 ? [{ id: 'latest', title: 'تازه‌ترین قطعات', href: '/products/', more: 'همه‌ی قطعات ←', items: latest }] : []),
+    ...(deals.length > 0 ? [{ id: 'deals', title: dealsOnSale ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/', more: 'همه‌ی قطعات ←', items: deals }] : []),
     // ⚠️ پیوند قفسه‌ها بی پرس‌وجو (۲۱ آذر ۱۴۰۵): «?sort=popular» تله‌ی خزش است و check-crawl-traps deploy را رد کرد. خطا
     // پنهان بود تا روزی که سه محصول بازدید گرفتند و این قفسه نخستین بار ساخته شد؛ «?stock=in» قفسه‌ی پیشنهاد هم با
     // اولین قیمت همین می‌شد.

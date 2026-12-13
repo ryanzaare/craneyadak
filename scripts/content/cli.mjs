@@ -15,6 +15,7 @@ import { compileFile } from './compile.mjs';
 import { lintDoc, shingles, assetKey } from './lint.mjs';
 import { plainText } from './compile.mjs';
 import { publishDoc, authHeader, restBase } from './publish.mjs';
+import { publishCatalog } from './catalog.mjs';
 
 const ROOT = 'content';
 const ROOT_KEY = { product: 'products', category: 'categories', brand: 'brands', article: 'articles' };
@@ -45,9 +46,9 @@ if (cmd === 'publish') {
 }
 
 const all = globSync(`${ROOT}/**/index.md`).sort();
-const targets = args.length
-  ? args.flatMap((a) => (a.endsWith('.md') ? [a] : globSync(`${a.replace(/\/$/, '')}/**/index.md`)))
-  : all;
+// کاتالوگ‌ها آخر از همه: به شناسه‌ی محصول‌ها نیاز دارند و محصول تازه ممکن است در همین اجرا ساخته شود.
+const isCatalog = (f) => f.startsWith(`${ROOT}/catalogs/`);
+const targets = (args.length ? args.flatMap((a) => (a.endsWith('.md') ? [a] : globSync(`${a.replace(/\/$/, '')}/**/index.md`))) : [...all]).sort((a, b) => Number(isCatalog(a)) - Number(isCatalog(b)));
 // ⚠️ مسیرِ داده‌شده که هیچ فایلی پیدا نکند = خطا، نه سبز (۲۸ آبان ۱۴۰۵): اجرای دستی «Content» با مسیر
 // «content/products/saga-saga1-l12.» (نقطه‌ی اضافه) هیچ فایلی نیافت و سبز تمام شد — کارفرما آن را موفق دید.
 const unmatched = args.filter((a) => !(a.endsWith('.md') ? existsSync(a) : globSync(`${a.replace(/\/$/, '')}/**/index.md`).length));
@@ -64,7 +65,7 @@ const docs = all.map((f) => compileFile(f));
 // shingles و cover برای نگهبان «هرگز تکرار» (lint.mjs): متن و تصویر اول هر صفحه با همه‌ی صفحه‌های دیگر مقایسه می‌شود.
 const registry = docs.map((d) => {
   const g0 = d.meta.kind === 'product' ? d.assets.find((a) => a.role === 'gallery') : null;
-  return { file: d.file, kind: d.meta.kind, slug: d.meta.slug, primaryKeyword: d.meta.primaryKeyword, shingles: shingles(plainText(d)), cover: g0 ? assetKey(g0) : null };
+  return { file: d.file, kind: d.meta.kind, slug: d.meta.slug, primaryKeyword: d.meta.primaryKeyword, products: d.meta.kind === 'catalog' ? d.meta.products : undefined, shingles: shingles(plainText(d)), cover: g0 ? assetKey(g0) : null };
 });
 
 // نشانی‌های معتبر برای لینک داخلی: هر صفحه‌ی ساخته‌شده در dist/ + هر صفحه‌ای که در مخزن محتوا تعریف شده.
@@ -82,6 +83,21 @@ for (const file of targets) {
   console.log(`\n${e.length ? '❌' : '✅'} ${file} — ${doc.meta.kind ?? '?'}:${doc.meta.slug ?? '?'} · ${doc.blocks.length} بلوک · ${doc.assets.length} تصویر · ~${words} واژه`);
   for (const i of e) console.log(`   ✗ [${i.rule}] ${i.msg}`);
   for (const i of w) console.log(`   ⚠ [${i.rule}] ${i.msg}`);
+
+  if (doc.meta.kind === 'catalog') {
+    // کاتالوگ payload ندارد (نوشته‌ی CPT با REST هسته، نه import افزونه)؛ build برایش کاری نمی‌کند.
+    if (cmd === 'publish' && !e.length) {
+      try {
+        const res = await publishCatalog(doc, { fetch, ...wp, apply: flags.has('--apply'), create: flags.has('--create'), log: (s) => console.log(s) });
+        for (const [kind, slug, , msg] of res.rows) console.log(`   ${String(msg).startsWith('✗') ? '' : '•'} ${kind}:${slug} — ${msg}`);
+        if (!res.ok) errors += res.errors || 1;
+      } catch (ex) {
+        errors++;
+        console.error(`   ✗ انتشار: ${ex.message}`);
+      }
+    }
+    continue;
+  }
 
   if ((cmd === 'build' || cmd === 'publish') && !e.length) {
     const m = doc.meta;

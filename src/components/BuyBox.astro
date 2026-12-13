@@ -42,7 +42,9 @@ const { slug, name, sku, url, price, whatsappHref, mobile = null, inert = false 
 
 const hook = (attrs: Record<string, string | null | undefined | boolean>) => (inert ? {} : attrs);
 const basket = { 'data-basket-name': name, 'data-basket-sku': sku ?? '' };
-const inquiryHref = whatsappInquiryHref(whatsappHref, { name, sku, url });
+const inquiryHref = whatsappInquiryHref(whatsappHref, { name, sku, url, priced: price.payable });
+// ⚠️ قلم قیمت‌دار «استعلام» ندارد (کارفرما، ۲۲ آذر ۱۴۰۵): قیمت بالای همین دکمه است؛ واتساپ برای پرسش فنی می‌ماند.
+const waLabel = price.payable ? 'پرسش در واتساپ' : 'استعلام فوری در واتساپ';
 
 const primary =
   'w-full inline-flex items-center justify-center gap-2 bg-action text-white rounded-md px-4 min-h-12 font-bold text-sm sm:text-base leading-6 hover:bg-accent-strong transition-colors';
@@ -95,7 +97,7 @@ const quickCount = (mobile ? 1 : 0) + (inquiryHref ? 1 : 0);
       {inquiryHref && (
         <a href={inert ? '#style-guide' : inquiryHref} target={inert ? undefined : '_blank'} rel="noopener noreferrer" class={quick}>
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={waIcon} /></svg>
-          <span class="sm:hidden md:inline lg:hidden">واتساپ</span><span class="hidden sm:inline md:hidden lg:inline">استعلام فوری در واتساپ</span>
+          <span class="sm:hidden md:inline lg:hidden">واتساپ</span><span class="hidden sm:inline md:hidden lg:inline">{waLabel}</span>
         </a>
       )}
     </div>

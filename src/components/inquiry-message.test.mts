@@ -18,6 +18,10 @@ eq('بدون کد فنی → نام + نشانی صفحه', inquiryText({ name: 
 eq('کد فنی خالی/فاصله = بدون کد', inquiryText({ name: 'فلکه', sku: '   ', url: 'https://x.test/p/' }), 'استعلام قیمت: فلکه — https://x.test/p/');
 eq('فاصله‌ی اضافه در نام و کد بریده می‌شود', inquiryText({ name: '  ریموت  ', sku: ' A-1 ', url: 'u' }), 'استعلام قیمت: ریموت — کد فنی A-1');
 
+// قلم قیمت‌دار (کارفرما، ۲۲ آذر ۱۴۰۵): پیام نباید «استعلام» بگوید وقتی قیمت روی همان صفحه است.
+eq('قیمت‌دار = پرسش، نه استعلام', inquiryText({ name: 'ریموت', sku: 'A-1', url: 'u', priced: true }), 'پرسش درباره‌ی ریموت — کد فنی A-1');
+eq('priced: false = همان استعلام', inquiryText({ name: 'ریموت', sku: 'A-1', url: 'u', priced: false }), 'استعلام قیمت: ریموت — کد فنی A-1');
+
 console.log('── لینک واتساپ');
 eq('بدون شماره = null (دکمه رندر نشود)', whatsappInquiryHref(null, { name: 'x', sku: 'A', url: 'u' }), null);
 eq('رشته‌ی خالی = null', whatsappInquiryHref('', { name: 'x', sku: 'A', url: 'u' }), null);

@@ -4,9 +4,11 @@
 // جدول مشخصات فنی (Frontend v2، فاز ۰ — docs/frontend-v2.md §5): ردیف‌های راه‌راه، خط مو، سرستون
 // چسبان روی دسکتاپ. *یک‌بار* در صفحه (اصل ۵: «هر چیز را یک‌بار بگو») — مشخصات امروز سه بار تکرار می‌شود.
 //
-// مقدار با اعداد لاتین و dir="auto": «24 V DC» یا «M12×1.5» نباید در متن RTL برعکس شود.
+// جهت مقدار از valueDir (src/lib/text-dir.ts): «24 V DC» یا «M12×1.5» در متن RTL برعکس نشود و جمله‌ی فارسی راست‌به‌چپ بماند.
 // ردیفی که مقدار ندارد رندر نمی‌شود — سلول خالی یا «—» شکل داده‌ی ناقص است، نه اطلاعات.
 // ---------------------------------------------------------------------------
+import { valueDir } from '../lib/text-dir';
+
 export interface Row {
   label: string;
   value: string | null | undefined;
@@ -45,9 +47,9 @@ const visible = rows.filter((r) => (r.value ?? '').trim() !== '');
                 مشخصات سازنده. aria-hidden: شماره برای صفحه‌خوان نویز است. ⚠️ ظاهر ردیف‌ها در global.css (.cy-spec) —
                 کلاس روی هر ردیف ~۳٫۶KB به HTML صفحه‌ی محصول می‌افزود. */}
             <th scope="row"><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{r.label}</th>
-            {/* ⚠️ dir="auto" فقط روی span درون سلول: سلولِ ltr مقدار لاتین («IP65»، «24-48 V») را به لبه‌ی چپ و
+            {/* ⚠️ dir فقط روی span درون سلول: سلولِ ltr مقدار لاتین («IP65»، «24-48 V») را به لبه‌ی چپ و
                 دور از سرستون «مقدار» می‌برد — همان باگ ستون کد فنی در ProductRow (بازبینی ۳۰ مهر ۱۴۰۵). */}
-            <td><span class:list={[r.code && 'font-mono']} dir="auto">{r.value}</span></td>
+            <td><span class:list={[r.code && 'font-mono']} dir={valueDir(r.value)}>{r.value}</span></td>
           </tr>
         ))}
       </tbody>

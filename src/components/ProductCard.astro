@@ -16,6 +16,7 @@ import { whatsappInquiryHref } from './inquiry-message';
 import { computePrice, productPath, type CraneProduct } from '../lib/wp';
 import { getContact } from '../lib/site-options';
 import { SITE } from '../data/site';
+import { valueDir } from '../lib/text-dir';
 
 export interface Props {
   product: CraneProduct;
@@ -101,7 +102,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
         <span class="font-bold">معادل:</span> <span dir="ltr" class="font-mono">{product.oemCrossReference.map((r) => r.oemPartNumber).join(' · ')}</span>
       </p>
     ) : keySpec && (
-      <p class="text-xs text-steel-600 leading-6 line-clamp-1"><span class="font-bold">{keySpec.label}:</span> <span dir="auto">{keySpec.value}</span></p>
+      <p class="text-xs text-steel-600 leading-6 line-clamp-1"><span class="font-bold">{keySpec.label}:</span> <span dir={valueDir(keySpec.value)}>{keySpec.value}</span></p>
     )}
 
     {/* ⚠️ دو ردیف ثابت (کارفرما، ۳۰ آبان ۱۴۰۵ — دو کارت کنار هم، دو چیدمان): پیش‌تر وضعیت/قیمت و دکمه‌ها در یک

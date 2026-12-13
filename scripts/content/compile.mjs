@@ -25,7 +25,7 @@ import path from 'node:path';
 import { marked } from 'marked';
 import YAML from 'yaml';
 
-export const KINDS = ['product', 'category', 'brand', 'article'];
+export const KINDS = ['product', 'category', 'brand', 'article', 'catalog'];
 const CALLOUT_TONES = { note: 'info', info: 'info', tip: 'tip', danger: 'danger', warning: 'warning' };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

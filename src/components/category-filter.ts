@@ -53,7 +53,7 @@ export interface FilterState {
   original: boolean;
   /** «جستجو در نتایج» (۴ آذر ۱۴۰۵). */
   q: string;
-  /** بازه‌ی قیمت (تومان، قیمت موثر). null = بی‌حد. */
+  /** بازه‌ی قیمت (ریال — همان واحد فیلد وردپرس و formatPrice؛ قیمت موثر). null = بی‌حد. */
   pmin: number | null;
   pmax: number | null;
   discount: boolean;

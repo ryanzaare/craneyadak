@@ -9,13 +9,14 @@ import { unverifiedTrustItems } from '../data/trust';
 // ساختگی نیست: اگر محصول واقعی وجود نداشته باشد، بخش اصلاً رندر نمی‌شود.
 // ---------------------------------------------------------------------------
 import { getAllProducts, computePrice, type CraneProduct } from './wp';
+import { newestFirst } from './shelves';
 
 export interface StorefrontSections {
   /** اقلام دارای تخفیف واقعی و فعال. */
   onSale: CraneProduct[];
   /** اقلام موجود در انبار با قیمت واقعی — قابل خرید فوری. */
   inStock: CraneProduct[];
-  /** جدیدترین اقلام بر اساس تاریخ به‌روزرسانی وردپرس. */
+  /** تازه‌ترین کالاهای افزوده‌شده (src/lib/shelves.ts) — قیمت‌دار یا نه؛ قفسه‌های بعدی تکراری‌ها را کنار می‌گذارند. */
   latest: CraneProduct[];
   /**
    * پربازدیدترین‌ها با شمار بازدید واقعی وردپرس (class-product-views.php). فقط کالای دارای بازدید ثبت‌شده؛
@@ -50,8 +51,7 @@ export async function getStorefront(): Promise<StorefrontSections> {
     .sort(byModifiedDesc)
     .slice(0, LIMIT);
 
-  const shown = new Set([...onSale, ...inStock].map((p) => p.slug));
-  const latest = all.filter((p) => !shown.has(p.slug)).sort(byModifiedDesc).slice(0, LIMIT);
+  const latest = [...all].sort(newestFirst).slice(0, LIMIT);
 
   const popular = all
     .filter((p) => (p.viewCount ?? 0) > 0)

@@ -140,6 +140,17 @@ hasNot('aka با «ال ۱۰» = بی خطای variants', lintDoc(compileContent
 has('مدل L8B (پسوند حرف) بی «ال ۸» در aka = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [SAGA L8B, ریموت ساگا L8B]').replace(/title: .*/, 'title: ریموت ساگا L8B'), { file: 'p.md' }), {}), 'variants');
 has('برچسب اصالت ناشناخته = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\nauthenticity: genuine'), { file: 'p.md' }), {}), 'authenticity');
 
+console.log('── متن محصول از قیمت خبر نمی‌دهد (کارفرما، ۲۲ آذر ۱۴۰۵)');
+{
+  // جمله‌های خراب، عیناً از صفحه‌های منتشرشده‌ی L6B، L8B و L10.
+  const withText = (s) => lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product') + `\n\n## قیمت و خرید\n${s}\n`, { file: 'p.md' }), {});
+  has('«قیمتی روی صفحه نمی‌گذاریم»', withText('قیمتی روی صفحه نمی‌گذاریم؛ زنگ بزنید.'), 'price-state');
+  has('«فروش استعلامی است»', withText('فروش استعلامی است و قیمت روز با پیش‌فاکتور اعلام می‌شود.'), 'price-state');
+  has('بخش با برچسب ناوبری «استعلام»', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product') + '\n\n## دستک می‌خواهید؟ {nav="استعلام"}\nعکس پلاک را بفرستید.\n', { file: 'p.md' }), {}), 'price-state');
+  hasNot('ارجاع به جعبه‌ی خرید = سالم', withText('قیمت در جعبه‌ی خرید بالای همین صفحه است.'), 'price-state');
+  hasNot('مقاله می‌تواند از استعلام بنویسد', lintDoc(compileContent(GOOD + '\n\n## خرید\nبرای استعلام زنگ بزنید.\n', { file: 'a.md' }), {}), 'price-state');
+}
+
 console.log('── برند (۲۲ آذر ۱۴۰۵)');
 {
   // title فایل برند نام برند است؛ کلیدواژه با H1 ساخته‌شده («قطعات {نام}») سنجیده می‌شود.

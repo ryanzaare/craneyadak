@@ -15,6 +15,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { KINDS, plainText } from './compile.mjs';
+import { lintCatalog } from './catalog.mjs';
 
 /* ───────── «هرگز تکرار» (کارفرما، ۲۹ آبان ۱۴۰۵) ─────────
    «هیچ چیز تکرار نشود؛ عکس‌هایی که داخل متن آمده‌اند از گالری محصول بروند» و «اگر تضمین کنی تکراری نباشد، ریموت،
@@ -97,10 +98,12 @@ const includesKw = (hay, kw) => norm(hay).includes(norm(kw));
 
 /**
  * @param {ReturnType<import('./compile.mjs').compileContent>} doc
- * @param {{ registry?: {slug:string, kind:string, primaryKeyword:string, file:string}[], routes?: Set<string> }} [ctx]
+ * @param {{ registry?: {slug:string, kind:string, primaryKeyword:string, file:string, products?: string[]}[], routes?: Set<string> }} [ctx]
  * @returns {{ level: 'error'|'warn', rule: string, msg: string }[]}
  */
 export function lintDoc(doc, ctx = {}) {
+  // کاتالوگ PDF صفحه و متن ندارد؛ قاعده‌های سئو و عکس برایش بی‌معناست (catalog.mjs).
+  if (doc.meta?.kind === 'catalog') return lintCatalog(doc, ctx);
   const out = [];
   const err = (rule, msg) => out.push({ level: 'error', rule, msg });
   const warn = (rule, msg) => out.push({ level: 'warn', rule, msg });
@@ -260,6 +263,13 @@ export function lintDoc(doc, ctx = {}) {
 
   // ── محصول ──
   if (m.kind === 'product') {
+    // ── متن نباید بگوید قیمت هست یا نیست (کارفرما، ۲۲ آذر ۱۴۰۵) ──
+    // ⚠️ شکست واقعی: پنج صفحه نوشته بودند «قیمتی روی صفحه نمی‌گذاریم» و بخشی به نام «استعلام» داشتند. کارفرما در پنل قیمت
+    // گذاشت و همان صفحه هم قیمت را نشان داد و هم گفت قیمت ندارد. قیمت و حالت خرید فیلد وردپرس‌اند و هر روز عوض می‌شوند؛
+    // فقط جعبه‌ی خرید (BuyBox) حق گفتنشان را دارد. متن به همان جعبه ارجاع می‌دهد.
+    const navs = doc.blocks.map((b) => b.nav_label ?? '').join(' ');
+    if (/استعلام/.test(`${text} ${desc} ${navs}`)) err('price-state', 'واژه‌ی «استعلام» در متن محصول — قیمت و حالت خرید از وردپرس می‌آید و عوض می‌شود؛ بنویسید «قیمت در جعبه‌ی خرید بالای صفحه» یا «پیش از سفارش بپرسید»');
+    if (/قیمت[^.؛؟\n]{0,40}(?:روی صفحه نیست|نمی ?گذاریم|ندارد)/.test(norm(text))) err('price-state', 'متن می‌گوید صفحه قیمت ندارد — با اولین قیمت وردپرس دروغ می‌شود');
     if (!m.sku) warn('product', 'sku ندارد');
     // برچسب اصالت (۲۹ آبان ۱۴۰۵): ادعای تجاری کارفرما؛ فقط دو مقدار افزونه (cyh_authenticity_choices). نبودش = هشدار، چون
     // کارت و صفحه‌ی محصول بی برچسب «اصلی» منتشر می‌شود (فرستنده و گیرنده‌ی L12).
@@ -280,6 +290,10 @@ export function lintDoc(doc, ctx = {}) {
     // با چند جدول ولی بی هیچ تصویر داخل متن منتشر شد — قاعده فقط «یک عنصر بصری» می‌خواست. حالا محصول هر دو را لازم دارد.
     if (!inline.length) err('product-visual', 'محصول هیچ تصویر یا نمودار داخل متن ندارد — دست‌کم یکی کنار بخش مربوط');
     if (!hasTable) err('product-visual', 'محصول هیچ جدولی در متن ندارد — دست‌کم یک جدول (مقایسه، سازگاری، ترمینال…)');
+    // ── کاتالوگ سازنده (کارفرما، ۲۲ آذر ۱۴۰۵: «چرا کاتالوگ محصولات را فراموش کردی؟») ──
+    // هر محصول یا در products یک کاتالوگ (content/catalogs/) هست یا دلیل نبودنش در frontmatter نوشته شده. سکوت = خطا.
+    if (ctx.registry && !ctx.registry.some((o) => o.kind === 'catalog' && (o.products ?? []).includes(m.slug)) && String(m.noCatalog ?? '').trim().length < 10)
+      err('catalog', 'به هیچ کاتالوگ یا دفترچه‌ای وصل نیست — slug را به products یک فایل در content/catalogs/ بیفزایید، یا با noCatalog بنویسید چرا ندارد');
     for (const s of m.specs ?? []) if (!s?.label || !s?.value) err('specs', `ردیف مشخصه‌ی ناقص: ${JSON.stringify(s)}`);
   }
 
