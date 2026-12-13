@@ -725,6 +725,21 @@ export function tomanProblems(files) {
 if (tomanProblems([['bad.astro', '<td>{`${fa(pr.effective)} تومان`}</td>'], ['ok.ts', '// تومان در کامنت\nconst a = 1;']]).length !== 1) problems.push('بررسی ۱۱ کور است: «تومان» در قالب را نگرفت');
 problems.push(...tomanProblems(SRC.map((f) => [f, read(f)])));
 
+// ───────────────────────────────────────────────────────────────────────────
+// بررسی ۱۲ — فهرست GraphQL بی first
+// ───────────────────────────────────────────────────────────────────────────
+// شکست واقعی (۲۲ آذر ۱۴۰۵): WPGraphQL برای هر اتصال بی `first` فقط ۱۰ مورد می‌دهد و خطایی هم نمی‌دهد. کاتالوگ ساگا ۱۲
+// محصول داشت و دکمه‌ی PDF از دو صفحه‌ی آخر (فرستنده و گیرنده‌ی L8B) بی‌صدا غایب شد. اتصال‌های زیر ذاتاً چند مورد بیشتر ندارند.
+const SMALL_CONNECTIONS = new Set(['brand', 'category', 'craneCategories', 'craneFaultGroups']);
+export function unboundedConnections(files) {
+  const re = /(\w+)\s*(\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*\{\s*(?:pageInfo\s*\{[^}]*\}\s*)?nodes\s*\{/g;
+  return files.flatMap(([f, src]) =>
+    [...src.matchAll(re)].filter((m) => !/\bfirst:/.test(m[2] ?? '') && !SMALL_CONNECTIONS.has(m[1])).map((m) => `${f}: اتصال GraphQL «${m[1]}» بی first — فقط ۱۰ مورد اول می‌آید، بی خطا.`),
+  );
+}
+if (unboundedConnections([['bad.ts', 'products { nodes { slug } }'], ['ok.ts', 'products(first: 200) { nodes { slug } } brand { nodes { slug } }']]).length !== 1) problems.push('بررسی ۱۲ کور است: products بی first را نگرفت');
+problems.push(...unboundedConnections(SRC.map((f) => [f, read(f)])));
+
 if (problems.length) {
   console.error(`❌ ${problems.length} نقض معماری (docs/architecture.md):`);
   for (const p of problems) console.error(`   • ${p}`);

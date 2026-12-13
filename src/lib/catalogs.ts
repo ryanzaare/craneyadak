@@ -12,6 +12,7 @@ import { wpQueryPublic } from './wp';
 import { normalizeCatalog, type Catalog, type RawCatalog } from './catalog-shape';
 export { DOC_TYPE_LABEL, LANG_LABEL, formatSize, type Catalog } from './catalog-shape';
 
+// ⚠️ first در products: WPGraphQL بی آن فقط ۱۰ مورد اول را می‌دهد، بی هیچ خطایی — نگهبان: check-architecture بررسی ۱۲.
 const QUERY = /* GraphQL */ `
   query Catalogs($first: Int!) {
     craneCatalogs(first: $first, where: { status: PUBLISH }) {
@@ -23,7 +24,7 @@ const QUERY = /* GraphQL */ `
           docType
           language
           brand { nodes { ... on CraneBrand { slug title } } }
-          products { nodes { ... on CraneProduct { slug } } }
+          products(first: 200) { nodes { ... on CraneProduct { slug } } }
         }
       }
     }
