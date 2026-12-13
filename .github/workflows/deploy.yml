@@ -11,7 +11,7 @@
 # ⚠️ Secrets لازم (Settings ← Secrets and variables ← Actions): راهنمای گام‌به‌گام در
 # docs/deployment-guide.md «انتشار خودکار با GitHub Actions».
 #   WP_GRAPHQL_URL, PUBLIC_WP_API_URL, FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_SERVER_DIR
-# Variables (اختیاری): FTP_PROTOCOL (ftps | ftp؛ پیش‌فرض ftps)، INDEX_EMPTY_CATEGORIES (1 = دسته‌های
+# Variables (اختیاری): FTP_PROTOCOL (ftps | ftp؛ پیش‌فرض ftps)، FTP_CONNECTIONS (پیش‌فرض ۶)، FTP_CERT_NAME، INDEX_EMPTY_CATEGORIES (1 = دسته‌های
 # بدون محصول هم ایندکس‌پذیر شوند؛ فقط پس از نهایی‌شدن محتوا — نگاه کنید به CLAUDE.md).
 # ---------------------------------------------------------------------------
 name: Deploy
@@ -124,6 +124,8 @@ jobs:
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
           FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           FTP_CONNECTIONS: ${{ vars.FTP_CONNECTIONS }}
+          # نام سرور هاست در گواهی TLS (با نشانی سایت یکی نیست؛ دلیل در ftp-sync.mjs).
+          FTP_CERT_NAME: ${{ vars.FTP_CERT_NAME || 'linux24.centraldnserver.com' }}
 
       # رفتار واقعی سرور (۳۰۱، HTTPS، ۴۰۴، فایل‌های داخلی بسته) — نه فقط «آپلود شد».
       - name: Verify live behaviour

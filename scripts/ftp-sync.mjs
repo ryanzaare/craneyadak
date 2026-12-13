@@ -11,6 +11,9 @@
 //    خالی باشد حذف می‌شود (RMD)؛ ابزار قبلی پوشه را با هر چه درونش بود پاک می‌کرد.
 // ⚠️ ترتیب مهم است: اول فایل‌های تازه (تصویر، JS)، بعد فایل‌های غیر HTML، بعد HTML، و در آخر حذف قدیمی‌ها — صفحه هرگز به فایلی
 //    که هنوز نرسیده اشاره نمی‌کند. وضعیت فقط پس از موفقیت کامل نوشته می‌شود؛ اجرای نیمه‌کاره را اجرای بعدی از نو کامل می‌کند.
+// ⚠️ گواهی TLS بررسی می‌شود. هاست اشتراکی گواهی را به نام خود سرور می‌دهد (linux24.centraldnserver.com)، نه به نام دامنه؛ پس نام
+//    مورد انتظار جدا داده می‌شود (FTP_CERT_NAME). ابزار قبلی اصلاً بررسی نمی‌کرد، یعنی رمز FTP به هر سروری که جای هاست می‌نشست
+//    داده می‌شد. اگر هاست سایت را به سرور دیگری برد، همین گام با نام تازه در متن خطا قرمز می‌شود.
 // ---------------------------------------------------------------------------
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -169,11 +172,11 @@ export async function sync({ dir, connect, size = 6, dryRun = false, log = conso
 }
 
 /** اتصال واقعی FTP. خطای ۵۵۰ فقط برای «نیست/از پیش هست» نادیده گرفته می‌شود. */
-export function ftpConnector(ftp, { host, user, password, port, secure, dir, verifyCert }) {
+export function ftpConnector(ftp, { host, user, password, port, secure, dir, certName }) {
   return async () => {
     const client = new ftp.Client(30_000);
     try {
-      await client.access({ host, user, password, port, secure, secureOptions: { rejectUnauthorized: verifyCert } });
+      await client.access({ host, user, password, port, secure, secureOptions: certName ? { servername: certName } : {} });
       await client.cd(dir); // ⚠️ cd و نه ensureDir: پوشه‌ی اشتباه باید خطا بدهد، نه ساخته شود.
     } catch (e) {
       client.close();
@@ -213,12 +216,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     await sync({
       dir: env.FTP_LOCAL_DIR || 'dist',
-      connect: ftpConnector(ftp, { ...base, verifyCert: env.FTP_VERIFY_CERT !== '0' }),
+      connect: ftpConnector(ftp, { ...base, certName: env.FTP_CERT_NAME }),
       size: Math.max(1, Number(env.FTP_CONNECTIONS) || 6),
       dryRun: process.argv.includes('--dry-run'),
     });
   } catch (e) {
-    console.error(`❌ آپلود: ${e.message}${/certificate|self.signed|altname/i.test(`${e.message} ${e.code}`) ? '\n   گواهی TLS هاست با نشانی FTP_SERVER نمی‌خواند.' : ''}`);
+    console.error(`❌ آپلود: ${e.message}${/certificate|self.signed|altname/i.test(`${e.message} ${e.code}`) ? '\n   نام گواهی TLS هاست عوض شده است. اگر هاست سایت را به سرور دیگری برده، نام تازه را در متغیر FTP_CERT_NAME بگذارید؛ اگر نه، آپلود نکنید.' : ''}`);
     process.exit(1);
   }
 }
