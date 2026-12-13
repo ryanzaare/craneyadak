@@ -134,6 +134,12 @@ view.
 > The radius scale gained two steps: 16px (`rounded-2xl`, cards and large surfaces) and 24px (`rounded-3xl`); `rounded-xl` and
 > arbitrary radii stay banned by `check-design-tokens.mjs`. The homepage hero is a dark band again (centred headline and search),
 > by the owner's choice of mockup v4; the header search is hidden on the homepage only.
+>
+> **Update, 15 Dec 2026 (same branch):** the language now covers every page. Inner pages open with one navy band
+> (`.cy-pagehead` in `global.css`) instead of the light title strip; the product page top is the same band with gallery, buy box
+> and key specs as white cards (`cy-on-light` keeps their text dark). `rounded-md` (6px) is retired: cards and panels 16px,
+> buttons, inputs and chips 8px. Orange side/top rails and arrows in link text are gone. The hero photo fan is not rendered
+> below 640px: its three images sat in the first phone screen and pulled mobile LCP to 2.3 s in two runs of four.
 
 - **Surfaces:** light reading surface (`steel-50`/white) for content; graphite (`steel-900/950`) only for header and footer.
   (Decision A.)
