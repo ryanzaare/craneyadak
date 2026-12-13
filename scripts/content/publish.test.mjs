@@ -144,6 +144,9 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
   ok(t.writes.length === 0, 'ورود ردشده (ویرایش پنل) = هویت برند هم نوشته نمی‌شود');
   await rejects(run({ brands: { kc: { seo_desc: 'کهنه' } }, dropAcf: ['seo_desc'] }), /نوشته نشد: seo_desc/, 'وردپرس فیلد را بی‌صدا نادیده گرفت = خطا، نه سبز');
   await rejects(run({}), /پیدا نشد/, 'برند ناموجود = خطا');
+  // ⚠️ ۲۲ آذر ۱۴۰۵، اشتال: name_en در ACF اجباری است. چون از پیش درست بود فرستاده نشد و وردپرس کل درخواست را با ۴۰۰ رد کرد.
+  t = await run({ brands: { kc: { name_en: 'Konecranes', seo_desc: 'کهنه', country: 'فنلاند', brand_color: '#ffcc00' } } });
+  ok(t.writes[0].init.body === JSON.stringify({ acf: { name_en: 'Konecranes', seo_desc: 'نو' } }), 'هویت برند: name_en (اجباری ACF) همیشه همراه می‌رود، حتی بی تغییر');
 }
 
 if (failed) {

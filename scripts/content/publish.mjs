@@ -177,7 +177,11 @@ export async function publishDoc(doc, payload, opt) {
       log(`   🏷  ${slug} — هویت برند از پیش همین است`);
       continue;
     }
-    const done = await call(f, `${base}/wp/v2/brand/${post.id}`, { method: 'POST', headers: json, body: JSON.stringify({ acf: Object.fromEntries(changed) }) }, `هویت برند ${slug}`);
+    // ⚠️ name_en در گروه ACF اجباری است و ACF درخواستی را که فیلد اجباری ندارد کامل رد می‌کند («acf نامعتبر»، ۴۰۰)، حتی وقتی
+    // مقدارش در وردپرس هست. پس همیشه همراه می‌رود. کونه‌کرین فقط چون name_en آن عوض می‌شد رد نشد؛ اشتال رد شد.
+    const required = post.acf?.name_en ? { name_en: post.acf.name_en } : {};
+    const acf = { ...required, ...Object.fromEntries(changed) };
+    const done = await call(f, `${base}/wp/v2/brand/${post.id}`, { method: 'POST', headers: json, body: JSON.stringify({ acf }) }, `هویت برند ${slug}`);
     const lost = changed.filter(([k, v]) => String(done?.acf?.[k] ?? '') !== v).map(([k]) => k);
     if (lost.length) throw new Error(`هویت برند «${slug}» نوشته نشد: ${lost.join('، ')}`);
     log(`   🏷  ${slug} — نوشته شد: ${changed.map(([k]) => k).join('، ')}`);
