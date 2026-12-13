@@ -129,6 +129,12 @@ view.
 
 ## 5. Visual language
 
+> **Update, 13 Dec 2026 (branch `home-o42`, backlog O42 — built, not merged):** the `steel-*` scale is now navy
+> (`steel-900 #0E1729`, `steel-950 #080E1B`), taken from the footer bar of the product photos; read "graphite" below as navy.
+> The radius scale gained two steps: 16px (`rounded-2xl`, cards and large surfaces) and 24px (`rounded-3xl`); `rounded-xl` and
+> arbitrary radii stay banned by `check-design-tokens.mjs`. The homepage hero is a dark band again (centred headline and search),
+> by the owner's choice of mockup v4; the header search is hidden on the homepage only.
+
 - **Surfaces:** light reading surface (`steel-50`/white) for content; graphite (`steel-900/950`) only for header and footer.
   (Decision A.)
 - **Colour (palette A, 2026-12-12):** orange is reserved for primary actions, focus and active states. `bg-action` (#F97316) always carries
