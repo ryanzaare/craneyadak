@@ -26,15 +26,15 @@ export interface Props {
 
 const { priceLabel, primaryLabel, primaryHref, primaryExternal = false, whatsappHref, telHref, inline = false } = Astro.props;
 // کلاس دکمه‌ی اصلی نوار — صفحه‌ی محصول همین را برای دکمه‌های اسلات primary تکرار می‌کند.
-const ACTION_BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 rounded-md bg-action text-on-action text-sm font-bold whitespace-nowrap hover:bg-action-hover';
-const icon = 'inline-flex items-center justify-center w-11 h-11 rounded-md border border-steel-300 text-steel-700 hover:text-steel-900 hover:border-steel-400';
+const ACTION_BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-action text-on-action text-sm font-bold whitespace-nowrap hover:bg-action-hover';
+const icon = 'inline-flex items-center justify-center w-11 h-11 rounded-lg border border-steel-300 text-steel-700 hover:text-steel-900 hover:border-steel-400';
 ---
 
 <div
   data-action-bar={inline ? undefined : ''}
   class:list={[
     'bg-white border-t border-steel-300 px-3 py-2 flex items-center gap-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] print:hidden',
-    inline ? 'relative border border-steel-300 rounded-md' : 'fixed bottom-0 inset-x-0 z-40 md:hidden transition-transform duration-150',
+    inline ? 'relative border border-steel-300 rounded-lg' : 'fixed bottom-0 inset-x-0 z-40 md:hidden transition-transform duration-150',
   ]}
 >
   <span class="min-w-0 flex-1 text-sm font-bold text-steel-900 tabular-nums truncate">{priceLabel}</span>

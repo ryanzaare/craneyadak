@@ -17,13 +17,13 @@ import { SITE } from '../../data/site';
 
 const title = `فاکتور سفارش | ${SITE.name}`;
 const description = 'فاکتور غیررسمی سفارش پرداخت‌شده.';
-const btn = 'inline-block bg-action text-on-action px-5 py-2.5 rounded-md text-sm font-bold hover:bg-action-hover transition-colors';
-const btn2 = 'inline-block border border-steel-400 bg-white text-steel-900 px-5 py-2.5 rounded-md text-sm font-bold hover:border-accent-ink transition-colors';
+const btn = 'inline-block bg-action text-on-action px-5 py-2.5 rounded-lg text-sm font-bold hover:bg-action-hover transition-colors';
+const btn2 = 'inline-block border border-steel-400 bg-white text-steel-900 px-5 py-2.5 rounded-lg text-sm font-bold hover:border-accent-ink transition-colors';
 ---
 
 <Layout explore={false} title={title} description={description} noindex>
   {/* Frontend v2 فاز ۴: نوار عنوان روشن (هم‌خانواده‌ی صفحه‌ی دسته/محصول، زیر هدر گرافیت)، سطح steel-50، پنل اصلی با ریل ۴px. فقط کلاس — idها، data-*ها، endpointها و منطق فرم دست نخوردند (قرارداد §7). */}
-  <section class="bg-white text-steel-900 border-b border-steel-300 px-4 py-6 md:py-8">
+  <section class="cy-pagehead px-4 py-6 md:py-8">
     <div class="max-w-5xl mx-auto">
       <h1 class="text-2xl md:text-3xl font-black">فاکتور سفارش</h1>
     </div>
@@ -35,19 +35,19 @@ const btn2 = 'inline-block border border-steel-400 bg-white text-steel-900 px-5 
 
       <div class="min-w-0">
         <p id="inv-loading" class="text-steel-600">در حال بارگذاری…</p>
-        <p id="inv-error" hidden class="text-sm leading-7 text-red-700 font-bold bg-red-50 border border-red-200 rounded-md p-4" role="alert"></p>
+        <p id="inv-error" hidden class="text-sm leading-7 text-red-700 font-bold bg-red-50 border border-red-200 rounded-lg p-4" role="alert"></p>
 
         <div id="inv-view" hidden class="space-y-4">
           <div class="flex flex-wrap gap-3">
             <button type="button" id="inv-print" class={btn}>چاپ / ذخیره به‌صورت PDF</button>
             <button type="button" id="inv-download" class={btn2}>دانلود فایل فاکتور</button>
-            <a href="/account/orders" class="self-center text-sm text-accent-ink font-bold hover:underline">← سفارش‌های من</a>
+            <a href="/account/orders" class="self-center text-sm text-accent-ink font-bold hover:underline">سفارش‌های من</a>
           </div>
           <iframe
             id="inv-frame"
             title="فاکتور غیررسمی سفارش"
             sandbox="allow-same-origin allow-modals"
-            class="w-full min-h-[640px] border border-steel-300 rounded-md bg-white"></iframe>
+            class="w-full min-h-[640px] border border-steel-300 rounded-lg bg-white"></iframe>
         </div>
       </div>
     </div>

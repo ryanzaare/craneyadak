@@ -56,30 +56,30 @@ const presence = await getCatalogPresence();
         src/lib/search-score.ts (آزمون npm run test:search) را اجرا می‌کند: جداکننده، حروف و ارقام فارسی مهم نیستند. */}
     <section id="part-results" hidden aria-labelledby="part-results-heading" class="mb-8">
       <h2 id="part-results-heading" class="text-base font-bold text-steel-900 mb-2">قطعات منطبق</h2>
-      <ul id="part-results-list" class="bg-white border border-steel-300 rounded divide-y divide-steel-200" role="list"></ul>
+      <ul id="part-results-list" class="bg-white border border-steel-300 rounded-lg divide-y divide-steel-200" role="list"></ul>
     </section>
 
     {/* ── «پیدا نشد» صنعتی: بن‌بست نیست ──
         خریداری که کد را از پلاک می‌خواند و پیدا نمی‌کند، همان خریداری است که با یک عکس یا تماس سفارش می‌دهد.
         پیوندها فقط اگر شماره در وردپرس ثبت شده باشد (هرگز ثابت در کد). */}
-    <section id="zero-results" hidden aria-live="polite" class="mb-8 bg-steel-50 border border-steel-300 rounded-md p-4 md:p-5">
+    <section id="zero-results" hidden aria-live="polite" class="mb-8 bg-steel-50 border border-steel-300 rounded-2xl p-4 md:p-5">
       <p class="text-base font-bold text-steel-900">کد دقیق «<span id="zero-q" class="font-mono" dir="ltr"></span>» را پیدا نکردید؟</p>
       <p class="mt-1 text-sm text-steel-700 leading-7">همه‌ی قطعات هنوز در سایت ثبت نشده‌اند. عکس پلاک یا خود قطعه را بفرستید یا تماس بگیرید تا کد را بررسی کنیم.</p>
       <div class="mt-3 flex flex-wrap gap-3">
         {contact.whatsappHref && (
           <a id="zero-wa" href={contact.whatsappHref} data-wa-base={contact.whatsappHref} target="_blank" rel="noopener noreferrer"
-            class="inline-flex items-center justify-center min-h-11 px-5 rounded-md bg-whatsapp text-steel-950 text-sm font-bold hover:bg-whatsapp-strong">
+            class="inline-flex items-center justify-center min-h-11 px-5 rounded-lg bg-whatsapp text-steel-950 text-sm font-bold hover:bg-whatsapp-strong">
             ارسال عکس پلاک در واتساپ
           </a>
         )}
         {/* «تماس فوری» با خط همراه ۰۹… (بخش ۲ دستور کارفرما)، نه ۰۲۱. ⚠️ «:» و شماره در دو span جدا با gap فلکس:
             فاصله‌ی ساده بین متن RTL و عدد ltr در bidi جمع می‌شد و «تماس:۰۹۱۲…» چسبیده دیده می‌شد. */}
         {mobile && (
-          <a href={mobile.href} class="inline-flex items-center justify-center gap-1.5 min-h-11 px-5 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">
+          <a href={mobile.href} class="inline-flex items-center justify-center gap-1.5 min-h-11 px-5 rounded-lg border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">
             <span>تماس فوری:</span><span class="tabular-nums" dir="ltr">{mobile.display}</span>
           </a>
         )}
-        <a href="/part-finder/" class="inline-flex items-center justify-center min-h-11 px-5 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">
+        <a href="/part-finder/" class="inline-flex items-center justify-center min-h-11 px-5 rounded-lg border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">
           ارسال عکس پلاک در قطعه‌یاب
         </a>
         {!contact.whatsappHref && !mobile && (
@@ -98,13 +98,13 @@ const presence = await getCatalogPresence();
         نتیجه گرفته هم از دیدن ساختار کاتالوگ ضرر نمی‌کند.
     --------------------------------------------------------------- */}
     <section class="mt-10 pt-8 border-t border-steel-300" aria-labelledby="browse-heading">
-      <h2 id="browse-heading" class="text-xl font-bold text-steel-900 mb-1">
+      <h2 id="browse-heading" class="text-xl md:text-2xl font-black text-steel-900 mb-1">
         یا از روی دسته‌بندی پیش بروید
       </h2>
       <p class="text-sm text-steel-600 leading-7 mb-5">
         {/* هر ۳۱ دسته (لغو تصمیم D، کارفرما ۳ آبان ۱۴۰۵)؛ شمار کالا فقط کنار دسته‌ی دارای کالا — «۰ قطعه» ۲۷ بار نویز است. */}
         {fa(presence.totalCategories)} دسته قطعه در {fa(presence.all.length)} گروه فنی.
-        <a href="/categories/" class="font-bold text-accent-ink hover:underline">همه‌ی دسته‌ها ←</a>
+        <a href="/categories/" class="font-bold text-accent-ink hover:underline">همه‌ی دسته‌ها</a>
       </p>
 
       <ul role="list" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">

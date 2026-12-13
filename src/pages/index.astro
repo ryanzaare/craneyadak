@@ -438,7 +438,7 @@ const jsonLd = {
         {presence.all.map(({ silo, categories }, i) => (
           <li class={`${hairlineCell(i, presence.all.length)} flex flex-col relative transition-all duration-150 hover:ring-2 hover:ring-inset hover:ring-action hover:z-10`}>
             <a href={siloPath(silo)} class="flex items-center gap-3 px-4 py-3 border-b border-steel-200 hover:bg-steel-50">
-              <span class="w-9 h-9 shrink-0 grid place-items-center rounded bg-steel-100 text-steel-700" aria-hidden="true">
+              <span class="w-9 h-9 shrink-0 grid place-items-center rounded-lg bg-steel-100 text-steel-700" aria-hidden="true">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={silo.icon} /></svg>
               </span>
               <h3 class="flex-1 min-w-0 font-bold text-sm leading-6 text-steel-900">{silo.name}</h3>
@@ -551,11 +551,11 @@ const jsonLd = {
         {trust.map((b, i) => (
           <li class={`${hairlineCell(i, trust.length)} p-4 flex items-start gap-3`}>
             {b.id === 'enamad' ? (
-              <a href={ENAMAD.href} target="_blank" referrerpolicy="origin" class="w-12 h-12 shrink-0 grid place-items-center rounded border border-steel-200 bg-white" aria-label="صفحه‌ی تأیید نماد اعتماد الکترونیکی (اینماد)">
+              <a href={ENAMAD.href} target="_blank" referrerpolicy="origin" class="w-12 h-12 shrink-0 grid place-items-center rounded-lg border border-steel-200 bg-white" aria-label="صفحه‌ی تأیید نماد اعتماد الکترونیکی (اینماد)">
                 <img src={ENAMAD.localImg} alt="" width="44" height="44" loading="lazy" decoding="async" class="w-11 h-11 object-contain" />
               </a>
             ) : (
-              <span class="w-12 h-12 shrink-0 grid place-items-center rounded bg-steel-100 text-steel-700" aria-hidden="true">
+              <span class="w-12 h-12 shrink-0 grid place-items-center rounded-lg bg-steel-100 text-steel-700" aria-hidden="true">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={b.icon} /></svg>
               </span>
             )}

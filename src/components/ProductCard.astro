@@ -49,7 +49,7 @@ const basket = { 'data-basket-name': product.name, 'data-basket-sku': product.sk
 // دسکتاپ‌اند و درون کارت با container query (@container) خودش را با پهنای *کارت* تنظیم می‌کند، نه صفحه: دکمه‌ها زیر
 // ۱۵rem روی هم می‌آیند و فاصله‌ها کم می‌شود. sizes همین ستون‌ها را منهای حاشیه‌ی صفحه و padding کارت می‌گوید
 // (عرض واقعی عکس) تا srcset نسخه‌ی ۳۰۰w بگیرد: کارت‌های نزدیک دید هم lazy بار می‌شوند و با LCP رقابت می‌کنند.
-const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3 rounded-md text-sm font-bold whitespace-nowrap';
+const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3 rounded-lg text-sm font-bold whitespace-nowrap';
 ---
 
 {/* Frontend v2 فاز ۵ (کارفرما، ۳ آبان ۱۴۰۵ — کارت نمای پیش‌فرض شد):
@@ -76,10 +76,10 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
     )}
 
     {product.isDemo && (
-      <span class="absolute top-3 left-3 z-10 bg-amber-400 text-amber-950 text-xs font-bold px-2 py-1 rounded">نمونه‌ی نمایشی</span>
+      <span class="absolute top-3 left-3 z-10 bg-amber-400 text-amber-950 text-xs font-bold px-2 py-1 rounded-lg">نمونه‌ی نمایشی</span>
     )}
     {!product.isDemo && price.onSale && price.discountPercent !== null && (
-      <span class="absolute top-2 left-2 @[16rem]:top-3 @[16rem]:left-3 bg-rose-700 text-white text-xs font-bold px-1.5 py-0.5 @[16rem]:px-2 @[16rem]:py-1 rounded tabular-nums">٪{price.discountPercent} تخفیف</span>
+      <span class="absolute top-2 left-2 @[16rem]:top-3 @[16rem]:left-3 bg-rose-700 text-white text-xs font-bold px-1.5 py-0.5 @[16rem]:px-2 @[16rem]:py-1 rounded-lg tabular-nums">٪{price.discountPercent} تخفیف</span>
     )}
   </div>
 
@@ -93,7 +93,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-3
     </div>
 
     <h3 class="text-sm @[16rem]:text-base font-bold text-steel-900 leading-6 @[16rem]:leading-7 line-clamp-2">
-      <a href={href} class="hover:text-accent-ink before:absolute before:inset-0 rounded">{product.name}</a>
+      <a href={href} class="hover:text-accent-ink before:absolute before:inset-0 rounded-lg">{product.name}</a>
     </h3>
 
     {/* کد معادل OEM مهم‌ترین سیگنال تطابق است (خریدار کد سازنده‌ی اصلی را در دست دارد)؛ نبود → مشخصه‌ی کلیدی. */}

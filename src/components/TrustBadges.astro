@@ -43,7 +43,7 @@ const compactBadges = compactTrustBadges(authenticity);
           {TRUST_BADGES.map((badge) => (
             <li class="flex items-start gap-3">
               <span
-                class="w-11 h-11 shrink-0 rounded-md bg-white/[0.06] border border-white/10 text-accent flex items-center justify-center"
+                class="w-11 h-11 shrink-0 rounded-lg bg-white/[0.06] border border-white/10 text-accent flex items-center justify-center"
                 aria-hidden="true"
               >
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -58,7 +58,7 @@ const compactBadges = compactTrustBadges(authenticity);
                       دریافت تاییدیه‌ی واقعی، دقیقاً همان ادعای اثبات‌نشده‌ای
                       است که کل پروژه از آن پرهیز کرده. */}
                   {!badge.verified && (
-                    <span class="text-xs font-bold text-steel-900 bg-amber-400 px-1.5 py-0.5 rounded">
+                    <span class="text-xs font-bold text-steel-900 bg-amber-400 px-1.5 py-0.5 rounded-lg">
                       در دست اقدام
                     </span>
                   )}
@@ -70,7 +70,7 @@ const compactBadges = compactTrustBadges(authenticity);
                     href={badge.href}
                     rel="noopener"
                     target="_blank"
-                    class="inline-block mt-1.5 text-xs font-bold text-accent hover:underline focus:outline-none focus:ring-2 focus:ring-accent-ink rounded"
+                    class="inline-block mt-1.5 text-xs font-bold text-accent hover:underline focus:outline-none focus:ring-2 focus:ring-accent-ink rounded-lg"
                   >
                     مشاهده‌ی تاییدیه ←
                   </a>
@@ -84,7 +84,7 @@ const compactBadges = compactTrustBadges(authenticity);
             تا با جای‌گذاری کد واقعی، هیچ جابه‌جایی چیدمانی رخ ندهد. */}
         <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-4">
           <div
-            class="w-[100px] h-[120px] rounded-md border-2 border-dashed border-white/20 flex items-center justify-center text-center p-2"
+            class="w-[100px] h-[120px] rounded-lg border-2 border-dashed border-white/20 flex items-center justify-center text-center p-2"
             aria-hidden="true"
           >
             <span class="text-xs leading-4 text-steel-300 font-bold">
@@ -107,8 +107,8 @@ const compactBadges = compactTrustBadges(authenticity);
        تأییدشده»، با آیکن ۴۴px، عنوان text-base و توضیح دیده‌شده. */
     <ul role="list" class={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${className}`}>
       {compactBadges.map((badge) => (
-        <li class="flex items-start gap-3 rounded-md border border-steel-200 bg-steel-50 p-4">
-          <span class="w-11 h-11 shrink-0 rounded-md bg-white border border-steel-200 text-accent-ink flex items-center justify-center" aria-hidden="true">
+        <li class="flex items-start gap-3 rounded-2xl border border-steel-200 bg-steel-50 p-4">
+          <span class="w-11 h-11 shrink-0 rounded-lg bg-white border border-steel-200 text-accent-ink flex items-center justify-center" aria-hidden="true">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d={badge.icon} />
             </svg>

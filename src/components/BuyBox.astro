@@ -47,9 +47,9 @@ const inquiryHref = whatsappInquiryHref(whatsappHref, { name, sku, url, priced: 
 const waLabel = price.payable ? 'پرسش در واتساپ' : 'استعلام فوری در واتساپ';
 
 const primary =
-  'w-full inline-flex items-center justify-center gap-2 bg-action text-on-action rounded-md px-4 min-h-12 font-bold text-sm sm:text-base leading-6 hover:bg-action-hover transition-colors';
+  'w-full inline-flex items-center justify-center gap-2 bg-action text-on-action rounded-lg px-4 min-h-14 font-bold text-base leading-6 hover:bg-action-hover transition-colors';
 const quick =
-  'inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-md bg-white border border-steel-300 hover:border-steel-500 text-steel-900 font-bold text-sm';
+  'inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-lg bg-white border border-steel-300 hover:border-steel-500 text-steel-900 font-bold text-sm';
 const link = 'inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-steel-700 hover:text-steel-900';
 const phoneIcon = 'M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z';
 const waIcon = 'M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z';
@@ -61,7 +61,7 @@ const quickCount = (mobile ? 1 : 0) + (inquiryHref ? 1 : 0);
   <PriceTag price={price} size="page" statusLabel={price.payable ? undefined : 'فروش استعلامی — قیمت روز'} />
 
   {price.payable && (
-    <p {...hook({ 'data-guard-until': price.validUntil, 'data-expired-only': true })} hidden class="text-sm leading-7 text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+    <p {...hook({ 'data-guard-until': price.validUntil, 'data-expired-only': true })} hidden class="text-sm leading-7 text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
       اعتبار این قیمت به پایان رسیده است. برای قیمت روز، استعلام بگیرید.
     </p>
   )}

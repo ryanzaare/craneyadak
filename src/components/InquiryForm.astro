@@ -41,15 +41,15 @@ const inquiryEndpoint = wpApiBase ? `${wpApiBase}/wp-json/crane/v1/inquiry` : nu
           /* حالت «بک‌اند هنوز وصل نشده»: به‌جای نمایش فرمی که ارسالش به هیچ
              مقصدی نمی‌رسد (و لید را بی‌صدا از بین می‌برد)، کانال‌های واقعی
              و فعال تماس نمایش داده می‌شوند. */
-          <div class="bg-amber-50 border border-amber-200 rounded-md p-6" role="status">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6" role="status">
             <h2 class="text-2xl font-bold text-steel-900 mb-3">ثبت آنلاین درخواست موقتاً در دسترس نیست</h2>
             <p class="text-sm text-steel-700 leading-7 mb-6">
               سامانه‌ی ثبت آنلاین استعلام در حال راه‌اندازی است. تا آن زمان، سریع‌ترین راه دریافت پیش‌فاکتور، تماس تلفنی یا ارسال عکس قطعه در واتساپ/تلگرام است — پاسخ‌گویی در ساعات کاری انجام می‌شود.
             </p>
             <div class="flex flex-col sm:flex-row gap-3">
-              <a href={contact.telHref} class="flex-1 bg-action text-on-action text-center px-6 py-4 rounded-md font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[52px] flex items-center justify-center">تماس تلفنی</a>
-              <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 text-white text-center px-6 py-4 rounded-md font-bold hover:bg-emerald-700 transition-colors focus:outline-none focus:ring-4 focus:ring-emerald-500/30 min-h-[52px] flex items-center justify-center">ارسال در واتساپ</a>
-              <a href={social.telegram} target="_blank" rel="noopener noreferrer" class="flex-1 bg-sky-500 text-white text-center px-6 py-4 rounded-md font-bold hover:bg-sky-600 transition-colors focus:outline-none focus:ring-4 focus:ring-sky-500/30 min-h-[52px] flex items-center justify-center">ارسال در تلگرام</a>
+              <a href={contact.telHref} class="flex-1 bg-action text-on-action text-center px-6 py-4 rounded-lg font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[52px] flex items-center justify-center">تماس تلفنی</a>
+              <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 text-white text-center px-6 py-4 rounded-lg font-bold hover:bg-emerald-700 transition-colors focus:outline-none focus:ring-4 focus:ring-emerald-500/30 min-h-[52px] flex items-center justify-center">ارسال در واتساپ</a>
+              <a href={social.telegram} target="_blank" rel="noopener noreferrer" class="flex-1 bg-sky-500 text-white text-center px-6 py-4 rounded-lg font-bold hover:bg-sky-600 transition-colors focus:outline-none focus:ring-4 focus:ring-sky-500/30 min-h-[52px] flex items-center justify-center">ارسال در تلگرام</a>
             </div>
           </div>
         )}
@@ -62,7 +62,7 @@ const inquiryEndpoint = wpApiBase ? `${wpApiBase}/wp-json/crane/v1/inquiry` : nu
         {/* Progressive enhancement: `action` مستقیماً به اندپوینت REST وردپرس
             اشاره می‌کند، پس ارسال بدون جاوااسکریپت هم واقعاً ثبت می‌شود.
             اسکریپت پایین صفحه فقط تجربه را بهتر می‌کند (بدون ترک صفحه). */}
-        <div id="form-feedback" class="hidden mb-6 border rounded-md p-5 text-sm font-bold leading-6" role="alert"></div>
+        <div id="form-feedback" class="hidden mb-6 border rounded-2xl p-5 text-sm font-bold leading-6" role="alert"></div>
 
         <form id="rfq-form" action={inquiryEndpoint} data-endpoint={inquiryEndpoint} method="POST" enctype="multipart/form-data" class="space-y-6">
           {/* هانی‌پات ضداسپم: برای کاربران واقعی نامرئی (هم بصری و هم برای
@@ -79,13 +79,13 @@ const inquiryEndpoint = wpApiBase ? `${wpApiBase}/wp-json/crane/v1/inquiry` : nu
             {/* Name */}
             <div>
               <label for="contact-name" class="block text-sm font-bold text-steel-700 mb-2">نام و نام خانوادگی <span class="text-red-500">*</span></label>
-              <input type="text" id="contact-name" name="name" required placeholder="مثال: مهندس رضایی" class="w-full bg-steel-50 border border-steel-200 rounded-md px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm" />
+              <input type="text" id="contact-name" name="name" required placeholder="مثال: مهندس رضایی" class="w-full bg-steel-50 border border-steel-200 rounded-lg px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm" />
             </div>
 
             {/* Phone */}
             <div>
               <label for="contact-phone" class="block text-sm font-bold text-steel-700 mb-2">شماره همراه (جهت ارسال پیش‌فاکتور) <span class="text-red-500">*</span></label>
-              <input type="tel" id="contact-phone" name="phone" required placeholder="۰۹۱۲XXXXXXX" dir="ltr" class="w-full bg-steel-50 border border-steel-200 rounded-md px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm text-right" />
+              <input type="tel" id="contact-phone" name="phone" required placeholder="۰۹۱۲XXXXXXX" dir="ltr" class="w-full bg-steel-50 border border-steel-200 rounded-lg px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm text-right" />
             </div>
 
           </div>
@@ -95,13 +95,13 @@ const inquiryEndpoint = wpApiBase ? `${wpApiBase}/wp-json/crane/v1/inquiry` : nu
             {/* Company */}
             <div>
               <label for="contact-company" class="block text-sm font-bold text-steel-700 mb-2">نام شرکت / کارخانه (اختیاری)</label>
-              <input type="text" id="contact-company" name="company" placeholder="مثال: فولاد کویر" class="w-full bg-steel-50 border border-steel-200 rounded-md px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm" />
+              <input type="text" id="contact-company" name="company" placeholder="مثال: فولاد کویر" class="w-full bg-steel-50 border border-steel-200 rounded-lg px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm" />
             </div>
 
             {/* SKU / Part Number Auto-Filled */}
             <div>
               <label for="contact-sku" class="block text-sm font-bold text-steel-700 mb-2">{skuLabel}</label>
-              <input type="text" id="contact-sku" name="sku" placeholder="SAGA1-L12 / DMG-1024" dir="ltr" class="w-full bg-steel-50 border border-steel-200 rounded-md px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm text-left font-mono" />
+              <input type="text" id="contact-sku" name="sku" placeholder="SAGA1-L12 / DMG-1024" dir="ltr" class="w-full bg-steel-50 border border-steel-200 rounded-lg px-4 py-3.5 min-h-[48px] focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm text-left font-mono" />
             </div>
 
           </div>
@@ -109,7 +109,7 @@ const inquiryEndpoint = wpApiBase ? `${wpApiBase}/wp-json/crane/v1/inquiry` : nu
           {/* Description */}
           <div>
             <label for="contact-message" class="block text-sm font-bold text-steel-700 mb-2">{messageLabel} <span class="text-red-500">*</span></label>
-            <textarea id="contact-message" name="message" rows="4" required placeholder={messagePlaceholder} class="w-full bg-steel-50 border border-steel-200 rounded-md p-4 focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm leading-6"></textarea>
+            <textarea id="contact-message" name="message" rows="4" required placeholder={messagePlaceholder} class="w-full bg-steel-50 border border-steel-200 rounded-lg p-4 focus:outline-none focus:ring-2 focus:ring-accent-ink focus:border-transparent text-sm leading-6"></textarea>
           </div>
 
           {/* عکس پلاک — مهم‌ترین داده‌ی یک استعلام.
@@ -125,7 +125,7 @@ const inquiryEndpoint = wpApiBase ? `${wpApiBase}/wp-json/crane/v1/inquiry` : nu
               name="photos[]"
               multiple
               accept="image/jpeg,image/png,image/webp"
-              class="w-full bg-steel-50 border border-dashed border-steel-300 rounded-md px-4 py-3.5 text-sm file:ml-3 file:rounded-md file:border-0 file:bg-steel-900 file:px-4 file:py-2 file:text-white file:font-bold file:cursor-pointer hover:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent-ink"
+              class="w-full bg-steel-50 border border-dashed border-steel-300 rounded-lg px-4 py-3.5 text-sm file:ml-3 file:rounded-lg file:border-0 file:bg-steel-900 file:px-4 file:py-2 file:text-white file:font-bold file:cursor-pointer hover:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent-ink"
             />
             <p id="photos-hint" class="text-xs text-steel-500 mt-2 leading-6">
               حداکثر ۳ عکس، هرکدام تا ۵ مگابایت — JPG، PNG یا WebP. اگر پلاک ناخوانا است، از قطعه کنار یک خط‌کش عکس بگیرید.
@@ -134,7 +134,7 @@ const inquiryEndpoint = wpApiBase ? `${wpApiBase}/wp-json/crane/v1/inquiry` : nu
           </div>
 
           {/* Submit Button */}
-          <button id="rfq-submit-btn" type="submit" class="w-full bg-action text-on-action font-bold py-4 rounded-md text-xl hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 flex items-center justify-center gap-2 min-h-[52px] disabled:opacity-60 disabled:cursor-not-allowed">
+          <button id="rfq-submit-btn" type="submit" class="w-full bg-action text-on-action font-bold py-4 rounded-lg text-xl hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 flex items-center justify-center gap-2 min-h-[52px] disabled:opacity-60 disabled:cursor-not-allowed">
             <span>{submitLabel}</span>
             <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
           </button>

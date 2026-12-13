@@ -31,7 +31,7 @@ const { sku, label = 'کد فنی (Part Number)', id, compact = false } = Astro.
   {!compact && <span class="text-sm text-steel-600">{label}:</span>}
   <code
     id={`sku-${id}`}
-    class="font-mono font-bold text-base text-steel-900 bg-white border border-steel-300 rounded px-2 py-1 select-all tabular-nums"
+    class="font-mono font-bold text-base text-steel-900 bg-white border border-steel-300 rounded-lg px-2 py-1 select-all tabular-nums"
     dir="ltr"
     aria-label={compact ? `${label}: ${sku}` : undefined}
   >{sku}</code>
@@ -41,7 +41,7 @@ const { sku, label = 'کد فنی (Part Number)', id, compact = false } = Astro.
       صفحه‌ی L10. invisible جایش را از اول نگه می‌دارد (و تا ظاهر نشده، نه فوکوس می‌گیرد نه صفحه‌خوان آن را می‌خواند). */}
   <button
     type="button"
-    class="copy-sku invisible inline-flex items-center gap-1 min-h-11 text-sm font-bold text-accent-ink hover:text-accent-strong underline-offset-4 hover:underline transition-colors rounded px-2 print:hidden"
+    class="copy-sku invisible inline-flex items-center gap-1 min-h-11 text-sm font-bold text-accent-ink hover:text-accent-strong underline-offset-4 hover:underline transition-colors rounded-lg px-2 print:hidden"
     data-target={`sku-${id}`}
     data-sku={sku}
   >

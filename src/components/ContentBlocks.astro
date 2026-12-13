@@ -172,7 +172,7 @@ const rail = (b: ContentBlock): string =>
             )}
             {b.heading && !isVideo(b) && (
               <div class="flex items-start gap-4 mb-8">
-                <span class="shrink-0 w-11 h-11 rounded-md bg-steel-900 text-white flex items-center justify-center font-mono font-bold text-base tabular-nums border-s-4 border-s-action" aria-hidden="true">
+                <span class="shrink-0 w-11 h-11 rounded-lg bg-steel-900 text-white flex items-center justify-center font-mono font-bold text-base tabular-nums" aria-hidden="true">
                   {numberOf(b)}
                 </span>
                 <div>
@@ -195,7 +195,7 @@ const rail = (b: ContentBlock): string =>
 
             {/* ── جدول ───────────────────────────────────────────────── */}
             {b.type === 'table' && (
-              <div class="table-scroll bg-white rounded-md border border-steel-300">
+              <div class="table-scroll bg-white rounded-lg border border-steel-300">
                 <table class="w-full text-sm">
                   <thead>
                     <tr class="bg-steel-50 border-b border-steel-200">
@@ -209,7 +209,7 @@ const rail = (b: ContentBlock): string =>
                       <tr class={`border-b border-steel-100 last:border-0 transition-colors hover:bg-accent-soft/40 ${r % 2 ? 'bg-steel-50/50' : ''}`}>
                         {row.cells.map((cell, c) => (
                           c === 0
-                            ? <th scope="row" class="text-right px-5 py-4 font-bold text-steel-900 whitespace-nowrap align-top border-s-2 border-s-action/40">{cell || '—'}</th>
+                            ? <th scope="row" class="text-right px-5 py-4 font-bold text-steel-900 whitespace-nowrap align-top">{cell || '—'}</th>
                             : <td class="px-5 py-4 text-steel-700 leading-7 align-top">{cell || '—'}</td>
                         ))}
                       </tr>
@@ -223,7 +223,7 @@ const rail = (b: ContentBlock): string =>
             {b.type === 'faq' && (
               <div class="max-w-3xl space-y-3">
                 {b.faqs.map((f) => (
-                  <details class="group rounded-md bg-white border border-steel-200 border-s-4 border-s-transparent open:border-s-action overflow-hidden transition-colors">
+                  <details class="group rounded-lg bg-white border border-steel-200 overflow-hidden transition-colors">
                     <summary class="cursor-pointer list-none px-6 py-4 font-bold text-steel-900 flex items-center justify-between gap-4 hover:bg-accent-soft/50 transition-colors">
                       <span>{f.question}</span>
                       <span class="shrink-0 w-6 h-6 grid place-items-center rounded-full bg-accent-soft text-accent-ink text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
@@ -255,7 +255,7 @@ const rail = (b: ContentBlock): string =>
             {b.type === 'callout' && (
               <div
                 role="note"
-                class={`max-w-3xl rounded-md border-2 px-6 py-5 ${TONE[b.tone].box}`}
+                class={`max-w-3xl rounded-2xl border-2 px-6 py-5 ${TONE[b.tone].box}`}
               >
                 <p class="flex items-center gap-2 font-bold text-sm mb-2">
                   <span class={`w-2 h-2 rounded-full ${TONE[b.tone].dot}`} aria-hidden="true"></span>
@@ -273,7 +273,7 @@ const rail = (b: ContentBlock): string =>
                   // به سیلو منتقل می‌شود. صفحه‌ی جستجو معمولاً noindex است.
                   const cat = p.categorySlug ? findCategory(p.categorySlug) : undefined;
                   return (
-                    <li class="rounded-md border border-steel-300 p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
+                    <li class="rounded-2xl border border-steel-300 p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
                       <h3 class="font-bold text-steel-900 mb-2">{p.partName}</h3>
                       {p.failureReason && <p class="text-sm text-steel-600 leading-7 mb-3">{p.failureReason}</p>}
                       {cat && (
@@ -291,7 +291,7 @@ const rail = (b: ContentBlock): string =>
             {b.type === 'media' && (
               <div class={`grid gap-6 ${b.media.length > 1 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'max-w-3xl'} ${isVideo(b) ? 'mx-auto' : ''}`}>
                 {b.media.map((m) => (
-                  <figure class="rounded-md overflow-hidden border border-steel-200 bg-white">
+                  <figure class="rounded-lg overflow-hidden border border-steel-200 bg-white">
                     {m.kind === 'video' && m.videoUrl ? (() => {
                       const embed = parseVideoUrl(m.videoUrl);
                       const label = m.alt || m.caption || b.heading || 'ویدیو';
@@ -320,7 +320,7 @@ const rail = (b: ContentBlock): string =>
                             </span>
                             <span class="absolute bottom-3 end-4 md:bottom-6 md:end-8 hidden sm:flex items-center gap-2 text-xs text-steel-300"><Logo inverse class="w-6 h-6" /> کرین یدک</span>
                             {coverImage && (
-                              <span class="absolute bottom-3 start-4 md:bottom-6 md:start-8 w-14 h-14 sm:w-20 sm:h-20 md:w-32 md:h-32 rounded-md bg-white p-1 md:p-1.5 shadow-sm">
+                              <span class="absolute bottom-3 start-4 md:bottom-6 md:start-8 w-14 h-14 sm:w-20 sm:h-20 md:w-32 md:h-32 rounded-lg bg-white p-1 md:p-1.5 shadow-sm">
                                 <RemoteImage src={coverImage.url} alt="" width={240} height={240} sizes="(max-width: 768px) 80px, 128px" class="w-full h-full object-contain" />
                               </span>
                             )}
@@ -370,9 +370,9 @@ const rail = (b: ContentBlock): string =>
 
             {/* ── ستون کناری ─────────────────────────────────────────── */}
             {b.asideHtml !== '' && (
-              <aside class:list={['mt-8 rounded-md bg-white border border-steel-200 p-5', !hasRail && 'lg:mt-0 lg:sticky lg:top-(--sticky-off) lg:bg-steel-50/70']}>
+              <aside class:list={['mt-8 rounded-2xl bg-white border border-steel-200 p-5', !hasRail && 'lg:mt-0 lg:sticky lg:top-(--sticky-off) lg:bg-steel-50/70']}>
                 <p class="flex items-center gap-2 text-xs font-bold text-accent-ink mb-2">
-                  <span class="w-1.5 h-1.5 rounded-md bg-action" aria-hidden="true"></span>
+                  <span class="w-1.5 h-1.5 rounded-lg bg-action" aria-hidden="true"></span>
                   نکته
                 </p>
                 <div class="prose-aside text-sm text-steel-600 leading-7" set:html={asides[i]} />

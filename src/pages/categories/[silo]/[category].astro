@@ -226,7 +226,7 @@ const contact = await getContact();
 <Layout title={title} description={description} jsonLd={jsonLd} noindex={noindexEmpty} explore={{ excludeProducts: products.map((p) => p.slug) }}>
   {/* ── Frontend v2 (فاز ۲): سرصفحه‌ی روشن به‌جای نوار گرافیتی (§5: گرافیت فقط هدر و فوتر) — عنوان، یک
       پاراگراف راهنما، مترادف‌ها؛ بعد بلافاصله فهرست. «یک کار در هر صفحه»: خریدار برای پیدا کردن قطعه آمده. ── */}
-  <section class="bg-white border-b border-steel-300 px-4 md:px-6">
+  <section class="cy-pagehead px-4 md:px-6">
     <div class="max-w-7xl mx-auto pb-5">
       <Breadcrumb items={breadcrumbItems} surface />
       <h1 class="mt-1 text-2xl md:text-3xl font-black text-steel-900 leading-[1.5]">{category.keyword}</h1>
@@ -255,7 +255,7 @@ const contact = await getContact();
             <div class="hidden @4xl:grid @4xl:grid-cols-[5rem_8rem_1fr_7rem_8rem_auto] gap-x-3 px-3 py-2 text-xs font-bold text-steel-600 bg-steel-100 border border-steel-300 border-b-0 rounded-t">
               <span><span class="sr-only">تصویر</span></span><span>کد فنی</span><span>نام قطعه</span><span>موجودی</span><span>قیمت</span><span class="sr-only">عمل</span>
             </div>
-            <ul class="bg-white border border-steel-300 rounded @4xl:rounded-t-none" role="list">
+            <ul class="bg-white border border-steel-300 rounded-lg @4xl:rounded-t-none" role="list">
               {products.map((product) => (
                 <ProductRow slug={product.slug} name={product.name} sku={product.sku} url={`${SITE.url}${productPath(product)}`}
                   brand={product.brandNameFa} keySpec={product.technicalSpecs[0]?.value ?? null} stock={product.stockStatus}

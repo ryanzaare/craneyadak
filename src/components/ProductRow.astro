@@ -44,7 +44,7 @@ const { slug, name, sku, url, brand, keySpec, stock, price, whatsappHref, inert 
 const hook = (attrs: Record<string, string | null | undefined | boolean>) => (inert ? {} : attrs);
 const basket = { 'data-basket-name': name, 'data-basket-sku': sku ?? '' };
 const inquiryHref = price.payable ? null : whatsappInquiryHref(whatsappHref, { name, sku, url });
-const btn = 'inline-flex items-center justify-center min-h-11 px-3 rounded-md text-sm font-bold whitespace-nowrap transition-colors';
+const btn = 'inline-flex items-center justify-center min-h-11 px-3 rounded-lg text-sm font-bold whitespace-nowrap transition-colors';
 ---
 
 {/* ⚠️ چیدمان بر پهنای *ظرف* است (container query، @4xl = ۵۶rem)، نه پهنای صفحه. نسخه‌ی قبل با `lg:` از ۱۰۲۴ پیکسلِ صفحه
@@ -53,7 +53,7 @@ const btn = 'inline-flex items-center justify-center min-h-11 px-3 rounded-md te
     (برند و مشخصه‌ی کلیدی زیر نام رفتند) و ظرف باید `@container` باشد (data-cat-view="list" در صفحه‌ها).
     زیر @4xl: تصویر ستون اول و سه ردیف بلند (کد + موجودی | نام | قیمت + عمل). */}
 <li {...attrs} class="grid grid-cols-[6rem_1fr_auto] md:grid-cols-[7rem_1fr_auto] @4xl:grid-cols-[5rem_8rem_1fr_7rem_8rem_auto] items-center gap-x-3 @4xl:gap-x-3 gap-y-2 px-3 py-3 border-t border-steel-200 first:border-t-0 hover:bg-steel-50">
-  <a href={inert ? '#style-guide' : url} tabindex="-1" aria-hidden="true" class="row-span-3 @4xl:row-span-1 self-start @4xl:self-center w-24 h-24 md:w-28 md:h-28 @4xl:w-20 @4xl:h-20 shrink-0 rounded-md border border-steel-300 bg-steel-50 p-1.5 flex items-center justify-center overflow-hidden">
+  <a href={inert ? '#style-guide' : url} tabindex="-1" aria-hidden="true" class="row-span-3 @4xl:row-span-1 self-start @4xl:self-center w-24 h-24 md:w-28 md:h-28 @4xl:w-20 @4xl:h-20 shrink-0 rounded-lg border border-steel-300 bg-steel-50 p-1.5 flex items-center justify-center overflow-hidden">
     {image ? (
       <RemoteImage src={image.url} alt="" width={112} height={112} sizes="(min-width: 768px) 112px, 96px" class="w-full h-full object-contain" />
     ) : (

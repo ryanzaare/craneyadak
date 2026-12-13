@@ -212,7 +212,7 @@ const recentThumb = product.images[0]
 const mobile = mobileLine(contact);
 // نوار پایین: برچسب کوتاه قیمت + همان عمل اصلی ردیف ۱ جعبه‌ی خرید (معماری «۱ + ۲»، فاز ۳ — جای تصمیم ۴ را گرفت).
 const barPriceLabel = price.payable && price.effective !== null ? formatPrice(price.effective) : 'فروش استعلامی';
-const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 rounded-md bg-action text-on-action text-sm font-bold whitespace-nowrap hover:bg-action-hover';
+const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-action text-on-action text-sm font-bold whitespace-nowrap hover:bg-action-hover';
 
 ---
 
@@ -237,7 +237,9 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
       تبلت و دسکتاپ (md+): دو ستون — هویت و خرید در ستون راست (شروع RTL)، گالری چسبان در ستون چپ. ⚠️ از md، نه lg:
       در ۷۶۸px تک‌ستونی، قاب ۴:۳ تمام‌عرض ~۵۴۰px بلند بود و قیمت را زیر خط تا می‌برد (اسکرین‌شات فاز ۱). همان DOM، فقط
       جای ستون‌ها با grid عوض می‌شود؛ ترتیب خواندن صفحه‌خوان همان ترتیب موبایل می‌ماند. */}
-  <div class="bg-white border-b border-steel-300 print:border-0">
+  {/* O42 (۲۵ آذر ۱۴۰۵): بالای صفحه‌ی محصول همان نوار سرمه‌ای بقیه‌ی صفحه‌هاست؛ عکس، جعبه‌ی خرید و مشخصات کلیدی
+      کارت‌های سفید روی آن‌اند (cy-on-light = متن تیره می‌ماند؛ توضیح در global.css، .cy-pagehead). */}
+  <div class="cy-pagehead">
     <div class="max-w-7xl mx-auto px-4 md:px-6">
       {/* مسیر دیداری: آخرین قطعه = کد فنی، نه نام کامل (کارفرما، ۴ آبان ۱۴۰۵ — همان H1 را تکرار می‌کرد). ⚠️ فقط نمایش:
           BreadcrumbList در JSON-LD همان breadcrumbItems با نام کامل می‌ماند (قرارداد §7). */}
@@ -246,11 +248,11 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
       <div class="grid grid-cols-1 md:grid-cols-12 gap-x-6 lg:gap-x-10 gap-y-3 md:gap-y-4 pb-6 lg:pb-10">
         {/* ── ۲) هویت فشرده ── */}
         <header class="md:col-start-1 md:col-span-7 md:row-start-1">
-          <h1 class="text-xl md:text-2xl lg:text-3xl font-black text-steel-900 leading-[1.5] md:leading-[1.6] line-clamp-2 lg:line-clamp-none">{product.name}</h1>
+          <h1 class="cy-prod-title line-clamp-2 lg:line-clamp-none">{product.name}</h1>
           {/* «پلاک شناسایی» (فاز ۳، بخش ۳ دستور کارفرما) — شکل پلاک فلزی روی بدنه‌ی تجهیز: قاب steel-100 با جداکننده‌ی
               ۱px بین خانه‌ها. دو گروه (کد + برند | اصالت + موجودی) تا وقتی گروه دوم روی موبایل به خط بعد می‌رود،
               جداکننده‌ی سرگردان در ابتدای خط نماند. ⚠️ divide-x در Tailwind v4 منطقی است (border-inline) — در RTL درست. */}
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-steel-100 border border-steel-300 rounded px-3.5 py-1.5 md:py-2.5">
+          <div class="cy-on-light mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-white rounded-lg px-3.5 py-1.5 md:py-2">
             <div class="flex flex-wrap items-center divide-x divide-steel-300 [&>*]:px-3 [&>*:first-child]:ps-0">
               {product.sku && <PartNumber sku={product.sku} id="main" compact />}
               {brand && (
@@ -269,7 +271,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
         </header>
 
         {/* ── ۳) گالری ── */}
-        <div class="md:col-start-8 md:col-span-5 md:row-start-1 md:row-span-4 md:sticky md:top-(--sticky-off) md:self-start">
+        <div class="cy-on-light md:col-start-8 md:col-span-5 md:row-start-1 md:row-span-4 md:sticky md:top-(--sticky-off) md:self-start bg-white rounded-2xl p-2 md:p-3">
           <ProductGallery images={product.images} productName={product.name} />
         </div>
 
@@ -280,28 +282,28 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
             (فاز ۳؛ border-s منطقی = راست در RTL) چشم را به منطقه‌ی خرید می‌برد — رنگ غیرمتنی، پس accent/action مجاز است.
             ⚠️ خط «تماس: ۰۲۱…» زیر جعبه حذف شد: ردیف ۲ دکمه‌ی «تماس فوری» با خط همراه دارد. فاصله‌ها فشرده‌اند تا ردیف ۱ و
             ۲ هر دو تا ۷۸۵px اولین صفحه‌ی ۳۹۰×۸۱۲ دیده شوند (سنجش در backlog). */}
-        <section id="buy-box" class="md:col-start-1 md:col-span-7 md:row-start-2 bg-steel-50 border border-steel-300 border-s-4 border-s-action rounded-md p-3 md:p-5 print:hidden" aria-label="قیمت و خرید">
+        <section id="buy-box" class="md:col-start-1 md:col-span-7 md:row-start-2 cy-on-light bg-white rounded-2xl p-4 md:p-6 print:hidden" aria-label="قیمت و خرید">
           <BuyBox slug={product.slug} name={product.name} sku={product.sku} url={canonical} price={price} whatsappHref={contact.whatsappHref} mobile={mobile}>
             <Fragment slot="links">
               {/* علاقه‌مندی — وارد نشده: به ورود می‌رود و بعد به همین صفحه برمی‌گردد. ⚠️ idهای wish-* را اسکریپت پایین می‌خواند. */}
               <button type="button" id="wish-toggle" data-wish-slug={product.slug} aria-pressed="false"
-                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-800 hover:border-action hover:text-accent-ink">
+                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg text-sm font-bold text-steel-700 hover:bg-steel-100 hover:text-steel-900">
                 <svg id="wish-icon" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.6a4.3 4.3 0 017.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
                 <span id="wish-label">افزودن به علاقه‌مندی‌ها</span>
               </button>
               {/* مقایسه (O8، ایده‌ی دیجی‌کالا): فهرست در localStorage (src/scripts/compare.ts)؛ «مشاهده‌ی مقایسه» برگه‌ی رو باز می‌کند. */}
               <button type="button" data-compare-toggle={product.slug} aria-pressed="false"
-                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border-2 border-action bg-white text-sm font-bold text-accent-ink hover:bg-accent-soft aria-pressed:bg-action aria-pressed:text-on-action">
+                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg text-sm font-bold text-steel-700 hover:bg-steel-100 hover:text-steel-900 aria-pressed:bg-steel-900 aria-pressed:text-white">
                 <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v16M15 4v16M4 9h5M15 15h5" /></svg>
                 <span data-compare-label>افزودن به مقایسه</span>
               </button>
-              <a href="/compare/" data-compare-link hidden class="inline-flex items-center justify-center min-h-11 px-4 rounded-md bg-steel-900 text-white text-sm font-bold hover:bg-steel-800">مشاهده‌ی مقایسه (<span data-compare-count>0</span>) ←</a>
+              <a href="/compare/" data-compare-link hidden class="inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-steel-900 text-white text-sm font-bold hover:bg-steel-800">مشاهده‌ی مقایسه (<span data-compare-count>0</span>)</a>
               {/* ابزار کار واقعی: خرید صنعتی چندنفره است — اشتراک‌گذاری با همکار و چاپ مشخصات برای تأیید داخلی. */}
               <button type="button" id="share-product" data-title={product.name} data-url={canonical}
-                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-800 hover:border-action hover:text-accent-ink">
+                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg text-sm font-bold text-steel-700 hover:bg-steel-100 hover:text-steel-900">
                 <span id="share-label">اشتراک‌گذاری</span>
               </button>
-              <button type="button" id="print-product" class="hidden lg:inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-800 hover:border-action hover:text-accent-ink">
+              <button type="button" id="print-product" class="hidden lg:inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg text-sm font-bold text-steel-700 hover:bg-steel-100 hover:text-steel-900">
                 چاپ مشخصات
               </button>
             </Fragment>
@@ -316,11 +318,11 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
             {/* شبکه‌ی «خط مو» سوئیسی (فاز ۳): gap-px روی زمینه‌ی steel-200 = خطوط ۱px یکدست بین خانه‌ها، بی‌دوبرابرشدن
                 مرز. ⚠️ تعداد فرد: خانه‌ی آخر دو ستون را می‌گیرد، وگرنه یک خانه‌ی خالی خاکستری می‌ماند. */}
             {/* عنوان دیده‌شده (کارفرما، ۲۹ آبان ۱۴۰۵) — پیش‌تر فقط aria-label داشت و شبکه برای خریدار بی‌نام بود. */}
-            <h2 id="key-specs-h" class="text-base font-bold text-steel-900 mb-2">مشخصات کلیدی</h2>
-            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-steel-200 border border-steel-200 rounded-md overflow-hidden" role="list" aria-labelledby="key-specs-h">
+            <h2 id="key-specs-h" class="text-xl font-bold text-white mb-3">مشخصات کلیدی</h2>
+            <ul class="cy-on-light grid grid-cols-1 sm:grid-cols-2 gap-px bg-steel-200 rounded-2xl overflow-hidden" role="list" aria-labelledby="key-specs-h">
               {keySpecs.map((spec, i) => (
-                <li class:list={['bg-white px-3 py-2 flex items-baseline justify-between gap-2', keySpecs.length % 2 === 1 && i === keySpecs.length - 1 && 'sm:col-span-2']}>
-                  <span class="text-steel-600 text-xs shrink-0">{spec.label}</span>
+                <li class:list={['bg-white px-4 py-3 flex items-baseline justify-between gap-2', keySpecs.length % 2 === 1 && i === keySpecs.length - 1 && 'sm:col-span-2']}>
+                  <span class="text-steel-600 text-sm shrink-0">{spec.label}</span>
                   <span class="font-bold text-steel-900 text-sm" dir={valueDir(spec.value)}>{spec.value}</span>
                 </li>
               ))}
@@ -351,13 +353,13 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   {hasFitment && (
     <section class="bg-steel-50 px-4 md:px-6 py-8 border-b border-steel-300 print:bg-white print:py-4" aria-labelledby="fitment-heading">
       <div class="max-w-7xl mx-auto">
-        <h2 id="fitment-heading" class="text-xl font-bold text-steel-900 mb-2">کدهای معادل و سازگاری</h2>
+        <h2 id="fitment-heading" class="text-xl md:text-2xl font-black text-steel-900 mb-2">کدهای معادل و سازگاری</h2>
         <p class="text-sm text-steel-700 leading-7 mb-5 max-w-3xl print:hidden">
           اگر کد روی قطعه‌ی فرسوده‌ی شما با کد بالا یکی نیست، جدول زیر را بررسی کنید؛ یک قطعه اغلب با چند کد مختلف سازنده عرضه می‌شود.
         </p>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {product.oemCrossReference.length > 0 && (
-            <div class="bg-white rounded border border-steel-300 overflow-hidden">
+            <div class="bg-white rounded-2xl border border-steel-300 overflow-hidden">
               <table class="w-full text-sm text-right">
                 <caption class="text-right font-bold text-steel-900 px-3 py-2 bg-steel-100 border-b border-steel-300">کدهای معادل سازنده (OEM)</caption>
                 <thead>
@@ -378,7 +380,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
             </div>
           )}
           {product.compatibleModels.length > 0 && (
-            <div class="bg-white rounded border border-steel-300 overflow-hidden">
+            <div class="bg-white rounded-2xl border border-steel-300 overflow-hidden">
               <table class="w-full text-sm text-right">
                 <caption class="text-right font-bold text-steel-900 px-3 py-2 bg-steel-100 border-b border-steel-300">مدل‌های سازگار</caption>
                 <thead>
@@ -410,7 +412,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   {/* ── ۷) اعتماد و ضمانت — یک‌بار در کل صفحه (§4b) ── */}
   {(hasTrust || hasWarranty) && (
     <section class="cv-below bg-white px-4 md:px-6 py-8 border-b border-steel-300 print:hidden" aria-labelledby="trust-h">
-      <h2 id="trust-h" class="max-w-7xl mx-auto text-xl font-bold text-steel-900 mb-4">تضمین‌های خرید</h2>
+      <h2 id="trust-h" class="max-w-7xl mx-auto text-xl md:text-2xl font-black text-steel-900 mb-4">تضمین‌های خرید</h2>
       <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-3 items-start">
         <TrustBadges variant="cards" authenticity={product.authenticity} />
         <WarrantyNotice categorySlugs={product.categorySlugs} bare />
@@ -425,7 +427,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   {product.technicalSpecs.length > 0 && (
     <section id="specs" class="cv-below bg-white px-4 md:px-6 py-8 border-b border-steel-300 print:py-4 scroll-mt-(--anchor-off)" aria-labelledby="specs-heading">
       <div class="max-w-4xl mx-auto">
-        <h2 id="specs-heading" class="text-xl font-bold text-steel-900 mb-3">مشخصات فنی</h2>
+        <h2 id="specs-heading" class="text-xl md:text-2xl font-black text-steel-900 mb-3">مشخصات فنی</h2>
         <SpecTable caption={`جدول مشخصات فنی ${product.name}`} sticky rows={product.technicalSpecs.map((s) => ({ label: s.label, value: s.value }))} />
       </div>
     </section>
@@ -435,12 +437,12 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   {catalogs.length > 0 && (
     <section id="catalogs" class="cv-below bg-white px-4 md:px-6 py-8 border-b border-steel-300 print:hidden scroll-mt-(--anchor-off)" aria-labelledby="catalogs-heading">
       <div class="max-w-4xl mx-auto">
-        <h2 id="catalogs-heading" class="text-xl font-bold text-steel-900 mb-3">کاتالوگ و دفترچه</h2>
+        <h2 id="catalogs-heading" class="text-xl md:text-2xl font-black text-steel-900 mb-3">کاتالوگ و دفترچه</h2>
         <ul class="grid gap-3 sm:grid-cols-2" role="list">
           {catalogs.map((c) => (
-            <li class="flex flex-col gap-3 rounded-md border border-steel-300 bg-steel-50 p-4">
+            <li class="flex flex-col gap-3 rounded-2xl border border-steel-300 bg-steel-50 p-4">
               <span class="flex items-center gap-3">
-                <span class="w-11 h-11 shrink-0 rounded-md bg-red-50 text-red-700 grid place-items-center text-xs font-black" aria-hidden="true">PDF</span>
+                <span class="w-11 h-11 shrink-0 rounded-lg bg-red-50 text-red-700 grid place-items-center text-xs font-black" aria-hidden="true">PDF</span>
                 <span class="min-w-0">
                   <span class="block text-base font-bold text-steel-900 leading-7">{c.title}</span>
                   <span class="block text-xs text-steel-600">{DOC_TYPE_LABEL[c.docType]} · {LANG_LABEL[c.language]}{formatSize(c.size) && ` · ${formatSize(c.size)}`}</span>
@@ -448,13 +450,13 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
               </span>
               {/* دانلود مستقیم (کارفرما، ۱ آذر ۱۴۰۵): پیوند هم‌دامنه + download — روی فایل admin.craneyadak.com مرورگر فقط باز می‌کرد. */}
               <span class="grid grid-cols-2 gap-2">
-                <a href={c.localUrl} download={`${c.title}.pdf`} class="inline-flex items-center justify-center min-h-11 rounded-md bg-action text-on-action text-sm font-bold hover:bg-action-hover">دانلود PDF</a>
-                <a href={c.localUrl} target="_blank" rel="noopener" class="inline-flex items-center justify-center min-h-11 rounded-md border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">مشاهده</a>
+                <a href={c.localUrl} download={`${c.title}.pdf`} class="inline-flex items-center justify-center min-h-11 rounded-lg bg-action text-on-action text-sm font-bold hover:bg-action-hover">دانلود PDF</a>
+                <a href={c.localUrl} target="_blank" rel="noopener" class="inline-flex items-center justify-center min-h-11 rounded-lg border border-steel-300 bg-white text-sm font-bold text-steel-900 hover:border-steel-500">مشاهده</a>
               </span>
             </li>
           ))}
         </ul>
-        <a href="/catalogs/" class="mt-3 inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline">همه‌ی کاتالوگ‌ها ←</a>
+        <a href="/catalogs/" class="mt-3 inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline">همه‌ی کاتالوگ‌ها</a>
       </div>
     </section>
   )}
@@ -466,7 +468,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   {(product.summary || product.bodyHtml) && (
     <section class="bg-steel-50 px-4 md:px-6 py-8 border-b border-steel-300 print:hidden" aria-labelledby="description-heading">
       <div class="max-w-4xl mx-auto">
-        <h2 id="description-heading" class="text-xl font-bold text-steel-900 mb-4">توضیحات فنی محصول</h2>
+        <h2 id="description-heading" class="text-xl md:text-2xl font-black text-steel-900 mb-4">توضیحات فنی محصول</h2>
         {/* خلاصه از سرصفحه این‌جا آمد: در سرصفحه، اولین صفحه‌ی موبایل را می‌گرفت و همان چیزی را می‌گفت که توضیحات
             کامل می‌گوید (اصل ۵). متن همان است؛ فقط جایش. */}
         {product.summary && <p class="text-base text-steel-800 leading-8 mb-4 font-bold">{product.summary}</p>}

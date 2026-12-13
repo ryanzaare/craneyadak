@@ -25,7 +25,7 @@ import { SITE } from '../../data/site';
 
 const title = `پرداخت | ${SITE.name}`;
 const description = 'بررسی سفارش، نشانی ارسال و پرداخت آنلاین.';
-const input = 'w-full min-h-12 text-base text-steel-900 bg-white border border-steel-300 rounded-md px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent-ink/40 aria-[invalid=true]:border-red-600';
+const input = 'w-full min-h-12 text-base text-steel-900 bg-white border border-steel-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-4 focus:ring-accent-ink/40 aria-[invalid=true]:border-red-600';
 const label = 'block text-sm font-bold text-steel-900 mb-1';
 // ⚠️ ۳ آذر ۱۴۰۵ (کارفرما: «خوانایی ضعیف»): ورودی ۱۶px (زیر آن iOS هنگام فوکوس صفحه را زوم می‌کند) و پیام‌ها ۱۵px نه ۱۳px.
 const err = 'text-sm text-red-700 font-bold mt-1';
@@ -33,7 +33,7 @@ const err = 'text-sm text-red-700 font-bold mt-1';
 
 <Layout explore={false} title={title} description={description} noindex>
   {/* Frontend v2 فاز ۴: نوار عنوان روشن (هم‌خانواده‌ی صفحه‌ی دسته/محصول، زیر هدر گرافیت)، سطح steel-50، پنل اصلی با ریل ۴px. فقط کلاس — idها، data-*ها، endpointها و منطق فرم دست نخوردند (قرارداد §7). */}
-  <section class="bg-white text-steel-900 border-b border-steel-300 px-4 py-6 md:py-8">
+  <section class="cy-pagehead px-4 py-6 md:py-8">
     <div class="max-w-5xl mx-auto">
       <h1 class="text-2xl md:text-3xl font-black">پرداخت</h1>
     </div>
@@ -43,24 +43,24 @@ const err = 'text-sm text-red-700 font-bold mt-1';
     <div class="max-w-5xl mx-auto">
       <p id="co-loading" class="text-steel-600 py-10 text-center">در حال بررسی قیمت‌ها…</p>
 
-      <div id="co-sandbox" hidden class="mb-4 text-sm leading-7 font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-4 py-3">
+      <div id="co-sandbox" hidden class="mb-4 text-sm leading-7 font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-4 py-3">
         حالت آزمایشی درگاه روشن است — هیچ پول واقعی گرفته نمی‌شود.
       </div>
-      <p id="co-moved" hidden class="mb-4 text-sm leading-7 text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-4 py-3" role="status"></p>
-      <p id="co-fatal" hidden class="mb-4 text-sm leading-7 font-bold text-red-800 bg-red-50 border border-red-200 rounded-md px-4 py-3" role="alert"></p>
+      <p id="co-moved" hidden class="mb-4 text-sm leading-7 text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3" role="status"></p>
+      <p id="co-fatal" hidden class="mb-4 text-sm leading-7 font-bold text-red-800 bg-red-50 border border-red-200 rounded-lg px-4 py-3" role="alert"></p>
 
       <div id="co-empty" hidden class="text-center py-10">
         <p class="text-steel-700 mb-4">سبد خرید خالی است.</p>
-        <a href="/products" class="inline-block bg-action text-on-action px-6 py-3 rounded-md font-bold hover:bg-action-hover">مشاهده‌ی محصولات</a>
+        <a href="/products" class="inline-block bg-action text-on-action px-6 py-3 rounded-lg font-bold hover:bg-action-hover">مشاهده‌ی محصولات</a>
       </div>
 
       <form id="co-form" hidden novalidate class="grid md:grid-cols-[minmax(0,1fr)_20rem] gap-6 items-start">
         <div class="min-w-0 space-y-6">
-          <p id="co-saved-note" hidden class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 leading-6">
+          <p id="co-saved-note" hidden class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 leading-6">
             مشخصات از آخرین سفارش شما پر شد. اگر چیزی عوض شده ویرایشش کنید؛ با پرداخت موفق دوباره ذخیره می‌شود.
             (حذف مشخصات ذخیره‌شده: <a href="/account/settings" class="underline font-bold">تنظیمات حساب</a>)
           </p>
-          <fieldset class="bg-white border border-steel-300 border-s-4 border-s-action rounded-md p-5 space-y-3">
+          <fieldset class="bg-white border border-steel-300 rounded-2xl p-5 space-y-3">
             <legend class="font-bold text-steel-900 px-1">گیرنده و نشانی ارسال</legend>
             <label class="cyh-honeypot" aria-hidden="true">وب‌سایت <input type="text" name="website" readonly data-1p-ignore data-lpignore="true" data-bwignore tabindex="-1" autocomplete="off" /></label>
             <div class="grid sm:grid-cols-2 gap-3">
@@ -106,19 +106,19 @@ const err = 'text-sm text-red-700 font-bold mt-1';
               ارسال هوایی که شرط حقوقی دارد. متن هر برچسب باید عیناً با
               SHIPPING_METHODS و cyh_shipping_methods() یکی باشد
               (checkout.test.mts مقایسه می‌کند). همه پس‌کرایه‌اند: در جمع ۰. */}
-          <fieldset class="bg-white border border-steel-300 border-s-4 border-s-action rounded-md p-5 space-y-3" aria-describedby="ship-help" id="ship-group">
+          <fieldset class="bg-white border border-steel-300 rounded-2xl p-5 space-y-3" aria-describedby="ship-help" id="ship-group">
             <legend class="font-bold text-steel-900 px-1">روش ارسال</legend>
             <p id="ship-help" class="text-sm text-steel-700 leading-7">هزینه‌ی ارسال در همه‌ی روش‌ها <strong>پس‌کرایه</strong> است و هنگام تحویل به شرکت حمل پرداخت می‌شود.</p>
             <div class="space-y-2 text-sm text-steel-900">
-              <label class="flex items-center gap-3 min-h-12 px-3 rounded-md border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="tipax" class="w-5 h-5 shrink-0 accent-action" /><span>تیپاکس</span></label>
-              <label class="flex items-center gap-3 min-h-12 px-3 rounded-md border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="bus" class="w-5 h-5 shrink-0 accent-action" /><span>اتوبوس</span></label>
-              <label class="flex items-center gap-3 min-h-12 px-3 rounded-md border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="freight" class="w-5 h-5 shrink-0 accent-action" /><span>باربری</span></label>
-              <label class="flex items-center gap-3 min-h-12 px-3 rounded-md border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="air" class="w-5 h-5 shrink-0 accent-action" /><span>ارسال هوایی (پس‌کرایه - مشروط به وضعیت نرمال مرزها و پروازها)</span></label>
+              <label class="flex items-center gap-3 min-h-12 px-3 rounded-lg border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="tipax" class="w-5 h-5 shrink-0 accent-action" /><span>تیپاکس</span></label>
+              <label class="flex items-center gap-3 min-h-12 px-3 rounded-lg border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="bus" class="w-5 h-5 shrink-0 accent-action" /><span>اتوبوس</span></label>
+              <label class="flex items-center gap-3 min-h-12 px-3 rounded-lg border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="freight" class="w-5 h-5 shrink-0 accent-action" /><span>باربری</span></label>
+              <label class="flex items-center gap-3 min-h-12 px-3 rounded-lg border border-steel-300 bg-white cursor-pointer has-[:checked]:border-action has-[:checked]:bg-accent-soft"><input type="radio" name="shipping" value="air" class="w-5 h-5 shrink-0 accent-action" /><span>ارسال هوایی (پس‌کرایه - مشروط به وضعیت نرمال مرزها و پروازها)</span></label>
             </div>
             <p class={err} data-error="shipping"></p>
           </fieldset>
 
-          <fieldset class="bg-white border border-steel-300 border-s-4 border-s-action rounded-md p-5 space-y-3">
+          <fieldset class="bg-white border border-steel-300 rounded-2xl p-5 space-y-3">
             <legend class="font-bold text-steel-900 px-1">فاکتور رسمی</legend>
             <label class="flex items-start gap-2 text-sm font-bold text-steel-900">
               <input id="inv-wanted" type="checkbox" class="mt-1 w-5 h-5 shrink-0 accent-action" />
@@ -170,7 +170,7 @@ const err = 'text-sm text-red-700 font-bold mt-1';
           </fieldset>
         </div>
 
-        <aside class="bg-white border border-steel-300 border-s-4 border-s-action rounded-md p-5 space-y-3 md:sticky md:top-(--sticky-off)">
+        <aside class="bg-white border border-steel-300 rounded-2xl p-5 space-y-3 md:sticky md:top-(--sticky-off)">
           <h2 class="font-bold text-steel-900">سفارش شما</h2>
           <ul id="co-lines" role="list" class="divide-y divide-steel-200 text-sm"></ul>
           <dl class="text-sm space-y-1.5 border-t border-steel-300 pt-3">
@@ -179,7 +179,7 @@ const err = 'text-sm text-red-700 font-bold mt-1';
             <div class="flex justify-between gap-2"><dt>ارسال</dt><dd id="co-ship" class="text-left">پس‌کرایه</dd></div>
             <div class="flex justify-between gap-2 font-bold text-base border-t border-steel-300 pt-2"><dt>قابل پرداخت</dt><dd id="co-total" class="tabular-nums"></dd></div>
           </dl>
-          <p id="co-ship-note" hidden class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 leading-6"></p>
+          <p id="co-ship-note" hidden class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-6"></p>
           <p id="co-expiry" class="text-sm text-steel-700 leading-7"></p>
 
           <label class="flex items-start gap-3 text-sm leading-7 text-steel-800">
@@ -192,7 +192,7 @@ const err = 'text-sm text-red-700 font-bold mt-1';
           </label>
           <p class={err} data-error="terms"></p>
 
-          <button id="co-submit" type="submit" class="w-full bg-action text-on-action py-3 rounded-md font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[48px] disabled:opacity-60">
+          <button id="co-submit" type="submit" class="w-full bg-action text-on-action py-3 rounded-lg font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[48px] disabled:opacity-60">
             پرداخت آنلاین
           </button>
           <p id="co-msg" class="text-sm leading-7 font-bold text-red-700" role="alert"></p>

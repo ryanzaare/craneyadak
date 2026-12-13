@@ -56,14 +56,14 @@ const SWATCH: Record<string, string> = {
 const sizes = [['text-4xl', '۴۰'], ['text-3xl', '۳۲'], ['text-2xl', '۲۴'], ['text-xl', '۲۰'], ['text-base', '۱۶'], ['text-sm', '۱۴'], ['text-xs', '۱۲']];
 const h2 = 'text-2xl font-bold text-steel-900 mb-4';
 const section = 'py-10 border-t border-steel-300';
-const hairline = 'grid md:grid-cols-3 gap-px bg-steel-200 border border-steel-200 rounded-md overflow-hidden';
-const frame = 'bg-steel-50 border border-steel-300 border-s-4 border-s-action rounded-md p-3 md:p-5';
+const hairline = 'grid md:grid-cols-3 gap-px bg-steel-200 border border-steel-200 rounded-lg overflow-hidden';
+const frame = 'bg-steel-50 border border-steel-300 rounded-2xl p-3 md:p-5';
 ---
 
 <Layout explore={false} title="راهنمای سبک (داخلی)" description="راهنمای سبک داخلی Frontend v2 کرین یدک — صفحه‌ی غیرعمومی برای بازبینی اجزا." noindex={true}>
   <div class="bg-steel-50" data-pagefind-ignore="all">
     <div class="max-w-6xl mx-auto px-4 md:px-6 py-10" id="style-guide">
-      <p class="text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-6">
+      <p class="text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-6">
         صفحه‌ی داخلی برای تأیید کارفرما — noindex. همه‌ی نام‌ها، کدها و قیمت‌ها <strong>نمونه</strong>‌اند و به هیچ قطعه‌ی واقعی اشاره نمی‌کنند. دکمه‌ها غیرفعال‌اند.
       </p>
       <h1 class="text-4xl font-black text-steel-900">راهنمای سبک — Frontend v2، فاز ۰</h1>
@@ -73,7 +73,7 @@ const frame = 'bg-steel-50 border border-steel-300 border-s-4 border-s-action ro
         <h2 id="sg-color" class={h2}>رنگ</h2>
         <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" role="list">
           {colors.map(([c, note]) => (
-            <li class="bg-white border border-steel-300 rounded-md overflow-hidden">
+            <li class="bg-white border border-steel-300 rounded-lg overflow-hidden">
               <span class:list={['block h-12', SWATCH[c]]} />
               <span class="block px-2 py-1.5 text-xs"><code class="font-mono font-bold text-steel-900" dir="ltr">{c}</code><span class="block text-steel-600">{note}</span></span>
             </li>
@@ -96,8 +96,8 @@ const frame = 'bg-steel-50 border border-steel-300 border-s-4 border-s-action ro
       <section class={section} aria-labelledby="sg-shape">
         <h2 id="sg-shape" class={h2}>گوشه و خط</h2>
         <div class="flex flex-wrap gap-4 items-end">
-          <span class="w-24 h-16 bg-white border border-steel-300 rounded grid place-items-center text-xs text-steel-600">۴px چیپ/جدول</span>
-          <span class="w-24 h-16 bg-white border border-steel-300 rounded-md grid place-items-center text-xs text-steel-600">۶px دکمه/ورودی</span>
+          <span class="w-24 h-16 bg-white border border-steel-300 rounded-lg grid place-items-center text-xs text-steel-600">۴px چیپ/جدول</span>
+          <span class="w-24 h-16 bg-white border border-steel-300 rounded-lg grid place-items-center text-xs text-steel-600">۶px دکمه/ورودی</span>
           <span class="w-24 h-16 bg-white border border-steel-300 rounded-lg grid place-items-center text-xs text-steel-600">۸px کارت</span>
         </div>
         <p class="mt-3 text-sm text-steel-700">خط مو ۱px <code class="font-mono" dir="ltr">steel-300</code> به‌جای سایه. سایه فقط برای لایه‌ی شناور (منو، کشو).</p>
@@ -144,7 +144,7 @@ const frame = 'bg-steel-50 border border-steel-300 border-s-4 border-s-action ro
             { label: 'ردیف بدون مقدار (نمایش داده نمی‌شود)', value: '' },
           ]} />
         <h3 class="mt-6 mb-2 font-bold text-steel-900">ردیف محصول</h3>
-        <ul class="@container bg-white border border-steel-300 rounded-md" role="list">
+        <ul class="@container bg-white border border-steel-300 rounded-lg" role="list">
             <ProductRow {...sample} slug="demo-0002" sku="DEMO-0002" name="قطعه‌ی نمونه — گیرنده" brand="برند نمونه" keySpec="24 V" stock="in_stock" price={payable} whatsappHref={wa} inert />
             <ProductRow {...sample} slug="demo-0003" sku="DEMO-0003" name="قطعه‌ی نمونه — فرستنده" brand="برند نمونه" keySpec="433 MHz" stock="unknown" price={inquiry} whatsappHref={wa} inert />
           </ul>
@@ -156,7 +156,7 @@ const frame = 'bg-steel-50 border border-steel-300 border-s-4 border-s-action ro
         <div class="hidden @4xl:grid @4xl:grid-cols-[5rem_8rem_1fr_7rem_8rem_auto] gap-x-3 px-3 py-2 text-xs font-bold text-steel-600 bg-steel-100 border border-steel-300 border-b-0 rounded-t-md">
           <span><span class="sr-only">تصویر</span></span><span>کد فنی</span><span>نام</span><span>موجودی</span><span>قیمت</span><span></span>
         </div>
-        <ul class="bg-white border border-steel-300 rounded-md @4xl:rounded-t-none" role="list">
+        <ul class="bg-white border border-steel-300 rounded-lg @4xl:rounded-t-none" role="list">
           <ProductRow {...sample} brand="برند نمونه" keySpec="6 دکمه، IP65" stock="in_stock" price={payable} whatsappHref={wa} inert />
           <ProductRow {...sample} slug="demo-0004" sku="DEMO-0004" name="قطعه‌ی نمونه — مگنت ترمز با نام طولانی که باید در دو خط بشکند و ستون‌ها را نشکند" brand="برند نمونه" keySpec="190 V DC" stock="on_order" price={reference} whatsappHref={wa} inert />
           <ProductRow {...sample} slug="demo-0005" sku={null} name="قطعه‌ی نمونه — بدون کد فنی" brand={null} keySpec={null} stock="unknown" price={inquiry} whatsappHref={null} inert />

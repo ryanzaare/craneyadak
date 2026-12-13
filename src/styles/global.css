@@ -727,7 +727,7 @@
 .cy-spec tbody tr { border-top: 1px solid var(--color-steel-200); }
 .cy-spec tbody tr:nth-child(even) { background: var(--color-steel-50); }
 .cy-spec tbody th,
-.cy-spec tbody td { padding: 0.5rem 0.75rem; text-align: right; }
+.cy-spec tbody td { padding: 0.75rem 1rem; text-align: right; }
 .cy-spec tbody th { font-weight: 400; color: var(--color-steel-600); vertical-align: top; }
 /* شماره‌ی ردیف «۰۱…» — steel-500 (۵٫۳:۱)، نه 400 (۲٫۵:۱، زیر AA). */
 .cy-spec tbody th > span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-steel-500); font-variant-numeric: tabular-nums; margin-inline-end: 0.5rem; }
@@ -934,3 +934,30 @@
 @media (min-width: 1024px) { .cy-dock { grid-template-columns: repeat(5, 1fr); } }
 /* هاله‌ی نارنجی گوشه‌ی بخش «از استعلام تا تحویل» — همان زبان هیرو، فقط گرادیان. */
 .cy-buy { background-image: radial-gradient(44rem 26rem at 12% 100%, rgb(249 115 22 / 0.22), transparent 70%); }
+
+/* ════ سرصفحه‌ی صفحه‌های داخلی (O42، ۲۵ آذر ۱۴۰۵) ════
+   کارفرما: «هر بخش طرح تازه باید همان زبان بصری را داشته باشد» — نه هیروی سرمه‌ای در صفحه‌ی اصلی و نوار سفید ۶px در
+   بقیه. هر صفحه‌ی داخلی همان پس‌زمینه‌ی هیرو را کوتاه‌تر می‌گیرد و هدر با آن یکی می‌شود. فقط گرادیان CSS است: بی
+   تصویر و بی فیلتر، پس LCP (متن H1) هزینه‌ای نمی‌دهد.
+   ⚠️ رنگ متن فرزندان این‌جا بازنویسی می‌شود چون ۲۶ قالب کلاس‌های سطح روشن (text-steel-600/900، text-accent-ink)
+   دارند؛ این قاعده‌ها بیرون از @layer‌اند و بر utilityها می‌چربند. عنصری که زمینه‌ی روشن خودش را دارد (چیپ، کارت)
+   باید کلاس cy-on-light بگیرد تا متنش تیره بماند — وگرنه متن سفید روی زمینه‌ی سفید می‌افتد. */
+.cy-pagehead {
+  background: radial-gradient(60rem 22rem at 85% -30%, rgb(42 56 82 / 0.9), transparent 70%), var(--color-steel-900);
+  color: var(--color-steel-300);
+  padding-block: 1.25rem 2rem;
+}
+@media (min-width: 768px) { .cy-pagehead { padding-block: 1.5rem 2.75rem; } }
+.cy-pagehead h1 { color: #fff; font-weight: 900; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.4; }
+.cy-pagehead :where(p, span, li, dt, dd, time, small, div, nav, a, strong, b, code, button, label):not(.cy-on-light, .cy-on-light *) { color: inherit; }
+.cy-pagehead :where(strong, b, [aria-current="page"]):not(.cy-on-light, .cy-on-light *) { color: #fff; }
+.cy-pagehead a:not(.cy-on-light, .cy-on-light *, [class*="bg-action"], [class*="bg-whatsapp"]) { text-decoration-color: var(--color-accent); }
+.cy-pagehead a:not(.cy-on-light, .cy-on-light *, [class*="bg-action"], [class*="bg-whatsapp"]):hover { color: #fff; }
+.cy-pagehead [class*="bg-action"] { color: var(--color-on-action); }
+.cy-pagehead :where([class*="bg-steel-100"], [class*="bg-steel-50"], [class*="bg-white "], [class$="bg-white"]):not(.cy-on-light, .cy-on-light *) { background-color: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.16); }
+.cy-prod-title { font-size: clamp(1.5rem, 2.4vw, 2.125rem); line-height: 1.5; }
+/* چاپ مشخصات (دکمه‌ی صفحه‌ی محصول): نوار سرمه‌ای روی کاغذ جوهر می‌برد و متن سفید ناخوانا می‌شود. */
+@media print {
+  .cy-pagehead { background: #fff; color: #000; padding-block: 0; }
+  .cy-pagehead h1, .cy-pagehead :where(strong, b, [aria-current="page"]) { color: #000; }
+}

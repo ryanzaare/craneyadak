@@ -34,7 +34,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
 
 <Layout title={title} description={description} noindex>
   {/* Frontend v2 فاز ۴: نوار عنوان روشن (هم‌خانواده‌ی صفحه‌ی دسته/محصول، زیر هدر گرافیت)، سطح steel-50، پنل اصلی با ریل ۴px. فقط کلاس — idها، data-*ها، endpointها و منطق فرم دست نخوردند (قرارداد §7). */}
-  <section class="bg-white text-steel-900 border-b border-steel-300 px-4 py-6 md:py-8">
+  <section class="cy-pagehead px-4 py-6 md:py-8">
     <div class="max-w-3xl mx-auto">
       <h1 class="text-2xl md:text-3xl font-black mb-2">پیگیری درخواست</h1>
       <p class="text-steel-600 leading-8">
@@ -47,11 +47,11 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
     <div class="max-w-3xl mx-auto">
       {/* درخواست‌های ثبت‌شده روی همین دستگاه */}
       <div id="track-mine" hidden class="mb-8">
-        <h2 class="text-xl font-bold text-steel-900 mb-3">درخواست‌های شما روی این دستگاه</h2>
+        <h2 class="text-xl md:text-2xl font-black text-steel-900 mb-3">درخواست‌های شما روی این دستگاه</h2>
         <ul id="track-mine-list" role="list" class="space-y-2"></ul>
       </div>
 
-      <form id="track-form" class="bg-white border border-steel-300 border-s-4 border-s-action rounded-md p-5 space-y-3">
+      <form id="track-form" class="bg-white border border-steel-300 rounded-2xl p-5 space-y-3">
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
             <label for="track-code" class="block text-sm font-bold text-steel-900 mb-1">کد رهگیری / کد سفارش</label>
@@ -62,7 +62,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
               dir="ltr"
               placeholder="CY-XXXXXX"
               aria-describedby="track-code-hint"
-              class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 text-center font-mono uppercase focus:outline-none focus:ring-4 focus:ring-accent-ink/40"
+              class="w-full text-sm border border-steel-300 rounded-lg px-3 py-2.5 text-center font-mono uppercase focus:outline-none focus:ring-4 focus:ring-accent-ink/40"
             />
             <p id="track-code-hint" class="text-xs text-steel-600 mt-1 leading-6">
               مثل CY-ABC123. برای سفارش پرداخت‌شده، «شماره پیگیری پرداخت» (عدد) هم پذیرفته می‌شود.
@@ -77,7 +77,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
               type="tel"
               inputmode="tel"
               dir="ltr"
-              class="w-full text-sm border border-steel-300 rounded-md px-3 py-2.5 text-right focus:outline-none focus:ring-4 focus:ring-accent-ink/40"
+              class="w-full text-sm border border-steel-300 rounded-lg px-3 py-2.5 text-right focus:outline-none focus:ring-4 focus:ring-accent-ink/40"
             />
           </div>
         </div>
@@ -85,14 +85,14 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
         <button
           type="submit"
           id="track-submit"
-          class="w-full bg-action text-on-action py-3 rounded-md font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[48px]"
+          class="w-full bg-action text-on-action py-3 rounded-lg font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[48px]"
         >
           مشاهده‌ی وضعیت
         </button>
         <p id="track-msg" class="text-sm leading-7" role="status" aria-live="polite"></p>
       </form>
 
-      <div id="track-result" hidden class="mt-6 border border-steel-300 rounded-md overflow-hidden"></div>
+      <div id="track-result" hidden class="mt-6 border border-steel-300 rounded-lg overflow-hidden"></div>
 
       <p class="text-sm text-steel-600 leading-7 mt-6">
         کد رهگیری را ندارید؟ با واحد فروش تماس بگیرید —
@@ -134,7 +134,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className =
-            'w-full text-right bg-white border border-steel-300 rounded-md px-4 py-3 hover:border-accent-ink focus:outline-none focus:ring-4 focus:ring-accent-ink/30';
+            'w-full text-right bg-white border border-steel-300 rounded-lg px-4 py-3 hover:border-accent-ink focus:outline-none focus:ring-4 focus:ring-accent-ink/30';
 
           const code = document.createElement('span');
           code.className = 'font-mono font-bold text-steel-900';
@@ -192,13 +192,13 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
       body.className = 'p-4 space-y-4 bg-white';
 
       const badge = document.createElement('p');
-      badge.className = `inline-block text-sm font-bold border rounded-md px-3 py-1.5 ${
+      badge.className = `inline-block text-sm font-bold border rounded-lg px-3 py-1.5 ${
         STATUS_STYLE[data.status] || STATUS_STYLE.closed
       }`;
       const isOrder = Boolean(data.payment);
       badge.textContent = isOrder ? data.paymentLabel || data.payment : data.statusLabel;
       if (isOrder) {
-        badge.className = `inline-block text-sm font-bold border rounded-md px-3 py-1.5 ${
+        badge.className = `inline-block text-sm font-bold border rounded-lg px-3 py-1.5 ${
           data.payment === 'paid' ? STATUS_STYLE.answered : data.payment === 'pending' ? STATUS_STYLE.new : 'bg-red-50 text-red-900 border-red-200'
         }`;
       }
@@ -230,7 +230,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
         t.className = 'font-bold text-steel-900 text-sm';
         t.textContent = 'پاسخ واحد فروش';
         const p = document.createElement('p');
-        p.className = 'text-sm text-steel-700 leading-7 bg-steel-50 border border-steel-300 rounded-md p-3 whitespace-pre-line';
+        p.className = 'text-sm text-steel-700 leading-7 bg-steel-50 border border-steel-300 rounded-lg p-3 whitespace-pre-line';
         p.textContent = data.response;
         body.append(t, p);
       }
@@ -241,7 +241,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         a.className =
-          'inline-flex items-center gap-2 bg-action text-on-action px-5 py-3 rounded-md font-bold text-sm hover:bg-action-hover transition-colors';
+          'inline-flex items-center gap-2 bg-action text-on-action px-5 py-3 rounded-lg font-bold text-sm hover:bg-action-hover transition-colors';
         a.textContent = 'دریافت فایل پیش‌فاکتور';
         body.appendChild(a);
       }
@@ -250,7 +250,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
         const f = data.fulfilment; // فقط سفارش پرداخت‌شده؛ کارشناس دستی می‌نویسد
         if (f) {
           const st = document.createElement('p');
-          st.className = 'inline-block text-sm font-bold border rounded-md px-3 py-1.5 mr-2 bg-sky-50 text-sky-900 border-sky-200';
+          st.className = 'inline-block text-sm font-bold border rounded-lg px-3 py-1.5 mr-2 bg-sky-50 text-sky-900 border-sky-200';
           st.textContent = f.statusLabel;
           badge.after(st);
         }
@@ -265,7 +265,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
         body.appendChild(p);
         if (f?.note) {
           const n = document.createElement('p');
-          n.className = 'text-sm text-steel-700 leading-7 bg-steel-50 border border-steel-300 rounded-md p-3 whitespace-pre-line';
+          n.className = 'text-sm text-steel-700 leading-7 bg-steel-50 border border-steel-300 rounded-lg p-3 whitespace-pre-line';
           n.textContent = f.note;
           body.appendChild(n);
         }
@@ -274,7 +274,7 @@ const description = 'وضعیت درخواست استعلام یا سفارش خ
           a.href = f.officialInvoiceUrl;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
-          a.className = 'inline-flex items-center gap-2 bg-action text-on-action px-5 py-3 rounded-md font-bold text-sm hover:bg-action-hover transition-colors';
+          a.className = 'inline-flex items-center gap-2 bg-action text-on-action px-5 py-3 rounded-lg font-bold text-sm hover:bg-action-hover transition-colors';
           a.textContent = 'دریافت فاکتور رسمی';
           body.appendChild(a);
         }
