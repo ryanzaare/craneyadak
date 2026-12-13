@@ -137,6 +137,14 @@ for (const file of targets) {
   }
 }
 
+// یادآور بازبینی صفحه‌ی برند (کارفرما، ۲۲ آذر ۱۴۰۵: «بعداً یادم بینداز»). اشتال بی عکس واقعی منتشر شد و باید با ۵ محصول
+// بازنویسی شود. یادداشت تنها در backlog فراموش می‌شود؛ این خط در هر lint (یعنی هر check و build) خودش را نشان می‌دهد تا
+// reviewAfterProducts از فایل برند برداشته شود. هشدار است نه خطا: انتشار محصول پنجم را نباید ببندد.
+for (const b of docs.filter((d) => d.meta.kind === 'brand' && d.meta.reviewAfterProducts)) {
+  const n = docs.filter((d) => d.meta.kind === 'product' && d.meta.brand === b.meta.slug).length;
+  if (n >= Number(b.meta.reviewAfterProducts)) console.log(`\n🔔 برند ${b.meta.title} حالا ${n} محصول دارد — وقت بازنویسی ${b.file} با عکس‌های واقعی است (docs/backlog.md). به کارفرما یادآوری کنید.`);
+}
+
 if (errors) {
   console.error(`\n❌ ${errors} خطا — منتشر نمی‌شود.`);
   process.exit(1);
