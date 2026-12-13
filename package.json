@@ -42,7 +42,7 @@
     "cutout": "swift scripts/cutout.swift",
     "test:docs-fresh": "node scripts/docs-fresh.test.mjs",
     "test:urls": "node --experimental-strip-types --no-warnings src/lib/urls.test.mts",
-    "test:prose": "node --experimental-strip-types --no-warnings src/lib/prose-html.test.mts",
+    "test:prose": "node --experimental-strip-types --no-warnings src/lib/prose-html.test.mts && node --experimental-strip-types --no-warnings src/lib/faq-answer.test.mts",
     "test:video": "node --experimental-strip-types --no-warnings src/lib/video-embed.test.mts",
     "test:ftp-sync": "node scripts/ftp-sync.test.mjs",
     "test:lhci-changed": "node scripts/lhci-changed.test.mjs",

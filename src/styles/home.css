@@ -178,8 +178,11 @@
   @keyframes cy-in { from { opacity: 0; transform: translateY(8px); } }
   /* قلاب نقشه‌ی جرثقیل با اسکرول پایین می‌آید. */
   @supports (animation-timeline: view()) {
-    .cy-hook, .cy-rope { animation: cy-lower linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
-    .cy-rope { animation-name: cy-pay-out; transform-origin: 0 256px; }
+    /* ⚠️ timeline و range عمداً در قاعده‌ی جدا با انتخابگر دیگر: کوچک‌ساز CSS آن‌ها را در shorthandِ animation ادغام
+       می‌کند (`animation: … view()`) که مرورگر نامعتبر می‌داند و کل حرکت بی‌صدا می‌میرد (۲۵ آذر ۱۴۰۵، در build دیده شد). */
+    .cy-hook { animation: cy-lower 1s linear both; }
+    .cy-rope { animation: cy-pay-out 1s linear both; transform-origin: 0 256px; }
+    .cy-crane :is(.cy-hook, .cy-rope) { animation-timeline: view(); animation-range: entry 60% cover 45%; }
     @keyframes cy-lower { from { transform: translateY(-100px); } }
     @keyframes cy-pay-out { from { transform: scaleY(0.315); } }
   }

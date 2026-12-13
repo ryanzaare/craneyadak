@@ -139,6 +139,21 @@ export function money(raw: string | null | undefined): number | null {
   return Number(t);
 }
 
+/**
+ * مقیاس لغزنده‌ی قیمت: کف و سقف گرد و گام خوانا (۱، ۲ یا ۵ ضربدر توان ده)، حدود صد گام روی کل بازه.
+ * null = لغزنده معنا ندارد (هیچ قیمتی نیست یا همه یکی‌اند).
+ * ⚠️ کف رو به پایین و سقف رو به بالا گرد می‌شود؛ گرد کردن معمولی ارزان‌ترین یا گران‌ترین کالا را از بازه بیرون می‌انداخت.
+ */
+export function priceScale(prices: readonly number[]): { min: number; max: number; step: number } | null {
+  if (!prices.length) return null;
+  const lo = Math.min(...prices), hi = Math.max(...prices);
+  if (lo === hi) return null;
+  const raw = (hi - lo) / 100;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, pow * ([1, 2, 5].find((m) => m * pow >= raw) ?? 10));
+  return { min: Math.floor(lo / step) * step, max: Math.ceil(hi / step) * step, step };
+}
+
 export function parseState(p: URLSearchParams): FilterState {
   const stock = p.get('stock');
   const sort = p.get('sort') as SortMode | null;

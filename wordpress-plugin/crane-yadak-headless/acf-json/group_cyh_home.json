@@ -213,6 +213,6 @@
     "active": true,
     "show_in_rest": 0,
     "show_in_graphql": 0,
-    "graphql_field_name": "craneHomeContent",
+    "graphql_field_name": "homeContentFields",
     "modified": 1797180000
 }
