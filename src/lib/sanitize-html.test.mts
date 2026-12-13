@@ -67,11 +67,11 @@ assert.ok(!ld.includes('<'));
 assert.equal(JSON.parse(ld).a, '</script><script>steal()</script>');
 
 // ── هر set:html تازه باید آگاهانه اینجا ثبت شود ───────────────────────────
-// مقدارِ ثبت‌شده یا ثابتِ خود کد است، یا JSON-LD امن، یا از sanitizeHtml گذشته.
+// مقدارِ ثبت‌شده یا ثابتِ خود کد است، یا JSON-LD امن، یا از sanitizeHtml گذشته، یا مثل faqAnswerHtml اول کل متن را escape می‌کند.
 const SINKS: Record<string, string[]> = {
   'components/Baskets.astro': ["head('cart', 'سبد خرید')", "head('quote', 'سبد استعلام')"],
   'components/CategoryFilterBar.astro': ['chev'],
-  'components/ContentBlocks.astro': ['safeJsonLd(faqJsonLd)', 'bodies[i]', 'asides[i]'],
+  'components/ContentBlocks.astro': ['safeJsonLd(faqJsonLd)', 'bodies[i]', 'asides[i]', 'faqAnswerHtml(f.answer)'],
   'components/Questions.astro': ['q.answerHtml'],
   'layouts/Layout.astro': ['safeJsonLd(jsonLdOut)'],
   'pages/index.astro': ['faq.a'],

@@ -17,6 +17,7 @@ import { autolinkHtml } from '../lib/autolink';
 import { wrapProseTables, normalizeProseImages, optimizeProseImages, mergeAudit, reportImageAudit, EMPTY_AUDIT } from '../lib/prose-html';
 import { findCategory, categoryPath } from '../data/taxonomy';
 import type { ContentBlock } from '../lib/content-blocks';
+import { faqAnswerHtml, faqAnswerText } from '../lib/faq-answer';
 import { parseVideoUrl, videoBlocksFirst } from '../lib/video-embed';
 import RemoteImage from './RemoteImage.astro';
 import Logo from './Logo.astro';
@@ -94,7 +95,7 @@ const faqJsonLd = faqItems.length > 0
       mainEntity: faqItems.map((f) => ({
         '@type': 'Question',
         name: f.question,
-        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        acceptedAnswer: { '@type': 'Answer', text: faqAnswerText(f.answer) },
       })),
     }
   : null;
@@ -228,7 +229,7 @@ const rail = (b: ContentBlock): string =>
                       <span>{f.question}</span>
                       <span class="shrink-0 w-6 h-6 grid place-items-center rounded-full bg-accent-soft text-accent-ink text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                     </summary>
-                    <div class="px-6 pb-5 text-steel-700 leading-8 whitespace-pre-line">{f.answer}</div>
+                    <div class="px-6 pb-5 text-steel-700 leading-8 whitespace-pre-line [&_a]:text-action [&_a]:underline [&_a]:underline-offset-4" set:html={faqAnswerHtml(f.answer)} />
                   </details>
                 ))}
               </div>
