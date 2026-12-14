@@ -244,7 +244,7 @@ CLS 0.000 on every run. The temporary live-data CI (`branch-build.yml`) was dele
 - **Motion:** CSS only, transform/opacity only, never on the LCP element, off under `prefers-reduced-motion`. Keep `animation-timeline` in
   a separate rule with a different selector: the minifier merges it into the `animation` shorthand, which browsers reject.
 
-## 12. Product page redesign O63 (23 Azar 1405, branch `product-page`, awaiting client approval)
+## 12. Product page redesign O63 (23 Azar 1405, approved and live)
 
 Supersedes the dark page header, the white identity plate and the "blueprint" gallery frame of the earlier product page.
 
