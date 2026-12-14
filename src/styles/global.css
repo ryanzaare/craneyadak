@@ -216,8 +216,9 @@
      («نصف منو ناپدید می‌شود»)، در موبایل کل نوار ۵۴px پشت هدر پنهان بود («منو نمی‌چسبد»). کارفرما هر دو را دید.
      مقادیر پیش‌فرض همان اندازه‌ی سنجیده‌ی هدر در هر بازه است (پیش از اجرای JS درست ⇒ بی پرش)؛ اسکریپت Header با
      ResizeObserver --hdr-h را با ارتفاع واقعی به‌روز می‌کند تا تغییر بعدی هدر دوباره همین باگ را نسازد.
+     --bar-off: لبه‌ی پایین هدر و نوار، بی فاصله — برای بخش‌های تمام‌عرض رنگی و سرستون جدول (فاصله‌ی اضافه نواری از بخش قبل را نشان می‌دهد).
      --snav-h: ارتفاع نوار بخش‌ها (فقط صفحه‌هایی که دارندش؛ SectionNav می‌نویسد). */
-  :root { --hdr-h: 125px; --snav-h: 0px; --sticky-off: calc(var(--hdr-h) + var(--snav-h) + 16px); --anchor-off: calc(var(--hdr-h) + var(--snav-h) + 12px); }
+  :root { --hdr-h: 125px; --snav-h: 0px; --sticky-off: calc(var(--hdr-h) + var(--snav-h) + 16px); --anchor-off: calc(var(--hdr-h) + var(--snav-h) + 12px); --bar-off: calc(var(--hdr-h) + var(--snav-h)); }
   @media (min-width: 768px) { :root { --hdr-h: 141px; } }
   @media (min-width: 1280px) { :root { --hdr-h: 89px; } }
   :root:has(.section-nav) { --snav-h: 54px; }
@@ -733,7 +734,9 @@
 .cy-spec tbody td { padding: 0.75rem 1rem; text-align: right; }
 .cy-spec tbody th { font-weight: 400; color: var(--color-steel-600); vertical-align: top; }
 /* شماره‌ی ردیف «۰۱…» — steel-500 (۵٫۳:۱)، نه 400 (۲٫۵:۱، زیر AA). */
-.cy-spec tbody th > span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-steel-500); font-variant-numeric: tabular-nums; margin-inline-end: 0.5rem; }
+/* ⚠️ وزن ۷۰۰، نه ۴۰۰ (۲۳ آذر ۱۴۰۵، اندازه‌گیری‌شده): این شماره تنها مصرف‌کننده‌ی وزن ۴۰۰ مونو در صفحه‌ی محصول بود و درخواست
+   دوم فونت پیش از عکس اصلی یک رفت‌وبرگشت شبکه می‌گرفت ⇒ LCP موبایل ۲۲۵۱ms و امتیاز ۰٫۹۸؛ با یک وزن ۲۱۰۱ms و ۰٫۹۹ (۱۰ از ۱۰ اجرا). */
+.cy-spec tbody th > span { font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem; color: var(--color-steel-500); font-variant-numeric: tabular-nums; margin-inline-end: 0.5rem; }
 .cy-spec tbody td > span { display: inline-block; color: var(--color-steel-900); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 
 /* ---- نوار داده‌ی درون‌متنی (نمودار میله‌ای فقط با CSS) ----
@@ -882,7 +885,9 @@
 .cy-pagehead a:not(.cy-on-light, .cy-on-light *, [class*="bg-action"], [class*="bg-whatsapp"]):hover { color: #fff; }
 .cy-pagehead [class*="bg-action"] { color: var(--color-on-action); }
 .cy-pagehead :where([class*="bg-steel-100"], [class*="bg-steel-50"], [class*="bg-white "], [class$="bg-white"]):not(.cy-on-light, .cy-on-light *) { background-color: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.16); }
-.cy-prod-title { font-size: clamp(1.5rem, 2.4vw, 2.125rem); line-height: 1.5; }
+.cy-prod-title { font-size: clamp(1.5rem, 2.4vw, 2.125rem); line-height: 1.5; font-weight: 900; color: var(--color-steel-900); }
+/* سطح سفید برجسته به‌جای قاب خط‌دار (اسکله‌ی صفحه‌ی اصلی، گالری، جعبه‌ی خرید، جدول): خط ۱px محو + سایه‌ی نرم. */
+.cy-lift { background-color: #fff; box-shadow: 0 0 0 1px var(--color-steel-200), 0 24px 48px -32px rgb(14 23 41 / 0.45); }
 /* چاپ مشخصات (دکمه‌ی صفحه‌ی محصول): نوار سرمه‌ای روی کاغذ جوهر می‌برد و متن سفید ناخوانا می‌شود. */
 @media print {
   .cy-pagehead { background: #fff; color: #000; padding-block: 0; }

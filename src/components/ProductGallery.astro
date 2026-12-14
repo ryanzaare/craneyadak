@@ -65,15 +65,11 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
       گالری مربعی کد فنی و برچسب اصالت را از اولین صفحه‌ی موبایل بیرون می‌راند. object-contain، نه cover: عکس
       قطعه برای تشخیص است و بریدن لبه‌ی آن (کانکتور، شیار) همان اطلاعاتی را حذف می‌کند که خریدار دنبالش است.
       نسبت ثابت = CLS صفر. قاب خنثی؛ هیچ‌چیز روی خود عکس کشیده نمی‌شود (تصمیم ۱ کارفرما). */}
-  {/* زمینه‌ی «کاغذ نقشه» (فاز ۳، بخش ۳ دستور کارفرما): شبکه‌ی نقطه‌ای ۱۶px + چهار گوشه‌نمای ۸px — تمام CSS، بی‌تصویر و
-      بی‌اسکریپت (قفل سرعت). فقط در حاشیه‌ی object-contain و قاب بی‌عکس دیده می‌شود؛ ⚠️ هیچ‌چیز روی خودِ عکس نمی‌نشیند
-      (تصمیم ۱ کارفرما). */}
+  {/* یک سطح، نه سه قاب (۲۳ آذر ۱۴۰۵): عکس کالا خودش قاب و نوار تماس دارد؛ قاب خط‌دار، شبکه‌ی نقطه‌ای و چهار گوشه‌نمای
+      دورش همان را سه بار می‌کشیدند. حالا فقط گوشه‌ی گرد و سایه. شبکه‌ی نقطه‌ای برای قاب بی‌عکس مانده است. */}
   {/* ⚠️ بی‌عکس (کارفرما، ۴ آبان ۱۴۰۵): قاب کوتاه‌تر ۲:۱ / ۱۶:۹ — قاب خالی ۴:۳ در دسکتاپ ~۳۷۰px فضای مرده بود. نسبت ثابت
       می‌ماند (CLS صفر)؛ با اولین عکس، خودکار ۳:۲ / ۴:۳. */}
-  <figure id="gallery-figure" style={hasImages ? `--gallery-ar: ${frameRatio}` : undefined} class:list={['bg-white bg-blueprint rounded-lg border border-steel-300 overflow-hidden relative m-0 touch-pan-y', hasImages ? 'aspect-(--gallery-ar)' : 'aspect-[2/1] md:aspect-[16/9]']}>
-    {['top-2 start-2 border-t border-s', 'top-2 end-2 border-t border-e', 'bottom-2 start-2 border-b border-s', 'bottom-2 end-2 border-b border-e'].map((corner) => (
-      <span class={`absolute z-10 w-2 h-2 border-steel-400 pointer-events-none print:hidden ${corner}`} aria-hidden="true" />
-    ))}
+  <figure id="gallery-figure" style={hasImages ? `--gallery-ar: ${frameRatio}` : undefined} class:list={['cy-lift rounded-2xl md:rounded-3xl overflow-hidden relative m-0 touch-pan-y', hasImages ? 'aspect-(--gallery-ar)' : 'bg-blueprint aspect-[2/1] md:aspect-[16/9]']}>
     {hasImages ? (
       gallery.map((image, index) => (
         <div class="gallery-slide absolute inset-0" data-index={index} hidden={index !== 0}>
@@ -100,7 +96,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
     {hasImages && hasFieldShots && (
       <span
         id="gallery-source-badge"
-        class="absolute top-4 right-4 z-10 text-xs font-bold px-2.5 py-1 rounded-lg print:hidden bg-steel-900 text-white"
+        class="absolute top-4 right-4 z-10 text-xs font-bold px-2.5 py-1 rounded-full print:hidden bg-steel-900 text-white"
         data-first-field={firstFieldIndex}
       >
         عکس رسمی سازنده
@@ -116,7 +112,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
         id="gallery-zoom"
         aria-label="بزرگ‌نمایی تصویر"
         title="بزرگ‌نمایی"
-        class="absolute bottom-2 left-2 z-10 w-11 h-11 grid place-items-center rounded-full bg-white/90 text-steel-900 border border-steel-300 shadow-sm hover:bg-white transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 hidden print:hidden"
+        class="absolute bottom-2 left-2 z-10 w-11 h-11 grid place-items-center rounded-full bg-white/90 text-steel-900 shadow-md hover:bg-white transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 hidden print:hidden"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" /></svg>
       </button>
@@ -153,7 +149,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
             <li>
               <button
                 type="button"
-                class="gallery-thumb aspect-square w-full bg-steel-50 rounded-lg border-2 overflow-hidden transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/30 aria-[current=true]:border-accent-ink border-steel-100 hover:border-steel-300"
+                class="gallery-thumb aspect-square w-full bg-white rounded-lg ring-1 ring-steel-200 overflow-hidden transition-shadow hover:ring-steel-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-ink/40 aria-[current=true]:ring-2 aria-[current=true]:ring-accent-ink"
                 data-index={index}
                 data-source={image.source}
                 aria-current={index === 0 ? 'true' : 'false'}

@@ -30,9 +30,11 @@ export interface Props {
   eyebrow?: string;
   /** تصویر اصلی صفحه (مثلاً عکس اول محصول) برای جلد طراحی‌شده‌ی ویدیوهایی که جلد ندارند. */
   coverImage?: { url: string; alt: string } | null;
+  /** false = صفحه نوار بخش‌های خودش را دارد (صفحه‌ی محصول: یک نوار برای کل صفحه، نه یکی برای هر گروه بلوک). */
+  sectionNav?: boolean;
 }
 
-const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null } = Astro.props;
+const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null, sectionNav = true } = Astro.props;
 // ⚠️ بلوک‌های ویدیودار همیشه اول (کارفرما، ۲۵ آبان ۱۴۰۵: «بلوک ویدیو بالای هر محتوا»). مرتب‌سازی پایدار؛ شماره‌گذاری و
 // نوار ناوبری از همین ترتیب ساخته می‌شوند، پس با چیدمان روی صفحه یکی می‌مانند.
 const blocks = videoBlocksFirst(rawBlocks);
@@ -109,7 +111,7 @@ const TONE = {
 } as const;
 
 const flag = (needs: boolean) => (reviewMode && needs ? 'bg-amber-50 ring-1 ring-amber-300' : '');
-const band = (i: number) => (i % 2 === 1 ? 'bg-steel-50' : '');
+const band = (i: number) => (i % 2 === 1 ? 'bg-steel-100' : '');
 
 /* ═══════════════════════════════════════════════════════════════════════
    ستون کناری
@@ -155,16 +157,16 @@ const rail = (b: ContentBlock): string =>
       <script type="application/ld+json" set:html={safeJsonLd(faqJsonLd)} />
     )}
 
-    <SectionNav sections={nav} eyebrow={eyebrow} ariaLabel={`بخش‌های ${title}`} />
+    {sectionNav && <SectionNav sections={nav} eyebrow={eyebrow} ariaLabel={`بخش‌های ${title}`} />}
 
     <div class="bg-white">
-      <div class:list={[hasRail && 'max-w-7xl mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8 lg:px-4']}>
+      <div class:list={[hasRail && 'max-w-7xl mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8 lg:px-2']}>
       <div class="min-w-0">
       {blocks.map((b, i) => (
         <section
           id={b.anchor}
           data-content-block
-          class={`px-4 py-16 border-t border-steel-100 scroll-mt-(--anchor-off) ${band(i)} ${flag(b.needsReview)}`}
+          class={`px-4 py-12 md:py-16 scroll-mt-(--bar-off) ${band(i)} ${flag(b.needsReview)}`}
           aria-labelledby={b.heading ? `${b.anchor}-h` : undefined}
         >
           <div class="max-w-7xl mx-auto">

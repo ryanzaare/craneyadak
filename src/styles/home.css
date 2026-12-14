@@ -45,13 +45,16 @@
    (دام شبکه‌ی gap-px در hairline.ts). */
 .cy-dock { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, 1fr); margin-top: -3.5rem; border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -34px rgb(14 23 41 / 0.6), 0 0 0 1px var(--color-steel-200); }
 .cy-dock a { display: flex; align-items: center; min-height: 3.5rem; padding: 0.75rem 1rem; font-weight: 700; font-size: 0.875rem; line-height: 1.6; color: var(--color-steel-900); box-shadow: 0 0 0 0.5px var(--color-steel-200); }
-.cy-dock a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.125rem; min-height: 4.25rem; }
+.cy-dock a { gap: 0.625rem; min-height: 4.25rem; }
+.cy-dock svg { width: 1.5rem; height: 1.5rem; flex-shrink: 0; color: var(--color-accent-ink); }
+.cy-dock span { min-width: 0; }
+.cy-dock small { display: block; }
 .cy-dock b { font-weight: 900; font-size: 1rem; line-height: 1.6; }
 .cy-dock small { font-size: 0.75rem; font-weight: 400; color: var(--color-steel-600); line-height: 1.6; }
 .cy-dock .cy-dock-all b { color: var(--color-accent-ink); }
 /* خانه‌ی «همه‌ی دسته‌ها» ردیف آخر را پر می‌کند تا با ۱۰ خانه‌ی دیگر جای خالی در شبکه نماند (۲، ۴ و ۵ ستون). */
-.cy-dock .cy-dock-all { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: center; gap: 0.625rem; min-height: 3.25rem; background: var(--color-steel-50); }
-@media (min-width: 768px) and (max-width: 1023px) { .cy-dock .cy-dock-all { grid-column: span 2; flex-direction: column; align-items: flex-start; gap: 0.125rem; } }
+.cy-dock .cy-dock-all { grid-column: 1 / -1; justify-content: center; min-height: 3.25rem; background: var(--color-steel-50); }
+@media (min-width: 768px) and (max-width: 1023px) { .cy-dock .cy-dock-all { grid-column: span 2; justify-content: flex-start; } }
 .cy-dock a:hover { background: var(--color-steel-100); color: var(--color-accent-ink); }
 @media (max-width: 767px) {
   .cy-fan { margin-top: 2rem; }
@@ -62,7 +65,7 @@
   .cy-hero-search input { height: 3rem; font-size: 1rem; padding: 0 0.625rem; }
   .cy-hero-search button { padding: 0 1.125rem; }
 }
-@media (min-width: 768px) { .cy-dock { grid-template-columns: repeat(4, 1fr); } .cy-dock a { min-height: 4.25rem; padding: 1rem 1.25rem; font-size: 1rem; } }
+@media (min-width: 768px) { .cy-dock { grid-template-columns: repeat(4, 1fr); } .cy-dock a { gap: 0.875rem; padding: 1rem 1.25rem; } .cy-dock svg { width: 1.75rem; height: 1.75rem; } }
 @media (min-width: 1024px) { .cy-dock { grid-template-columns: repeat(5, 1fr); } }
 /* هاله‌ی نارنجی گوشه‌ی بخش «از استعلام تا تحویل» — همان زبان هیرو، فقط گرادیان. */
 .cy-buy { background-image: radial-gradient(44rem 26rem at 12% 100%, rgb(249 115 22 / 0.22), transparent 70%); }

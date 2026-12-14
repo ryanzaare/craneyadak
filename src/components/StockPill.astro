@@ -31,7 +31,7 @@ const label = STOCK_LABEL[status];
 {label && (
   <span
     class:list={[
-      'inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-bold',
+      'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-bold',
       status === 'in_stock' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-900 border-amber-200',
       className,
     ]}

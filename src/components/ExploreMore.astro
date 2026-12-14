@@ -68,14 +68,14 @@ const cats = presence.silos.flatMap((s) => s.categories.map((c) => ({ href: cate
 const selfAttr = recordSelf ? JSON.stringify(recordSelf) : undefined;
 ---
 
-<section class="bg-white border-t border-steel-300 px-4 md:px-6 py-10 print:hidden" aria-labelledby="explore-h" data-pagefind-ignore="all" data-explore data-recent-self={selfAttr}>
-  <div class="max-w-7xl mx-auto space-y-10">
+<section class="bg-white py-12 md:py-16 print:hidden" aria-labelledby="explore-h" data-pagefind-ignore="all" data-explore data-recent-self={selfAttr}>
+  <div class="max-w-7xl mx-auto px-4 md:px-6 space-y-12">
     <p id="explore-h" class="sr-only">ادامه‌ی مسیر در کرین یدک</p>
 
     {products.length > 0 && (
       <div>
         <div class="flex items-baseline justify-between gap-4 mb-4">
-          <h2 class="text-xl md:text-2xl font-black text-steel-900">{heading}</h2>
+          <h2 class="text-2xl md:text-3xl font-black text-steel-900">{heading}</h2>
           <a href="/products/" class="text-sm font-bold text-accent-ink hover:underline shrink-0">همه‌ی قطعات</a>
         </div>
         <ul class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4" role="list">
@@ -87,14 +87,14 @@ const selfAttr = recordSelf ? JSON.stringify(recordSelf) : undefined;
     {guides.length > 0 && (
       <div>
         <div class="flex items-baseline justify-between gap-4 mb-4">
-          <h2 class="text-xl md:text-2xl font-black text-steel-900">{guidesHeading}</h2>
+          <h2 class="text-2xl md:text-3xl font-black text-steel-900">{guidesHeading}</h2>
           <a href="/blog/" class="text-sm font-bold text-accent-ink hover:underline shrink-0">همه‌ی مقاله‌ها</a>
         </div>
         <ul class="grid grid-cols-1 md:grid-cols-3 gap-4" role="list">
           {guides.map((g) => (
             <li>
-              <a href={g.href} class="flex h-full items-start gap-3 rounded-2xl border border-steel-300 bg-steel-50 p-4 hover:border-action">
-                <span class="w-10 h-10 shrink-0 rounded-lg bg-white border border-steel-200 text-accent-ink grid place-items-center" aria-hidden="true">
+              <a href={g.href} class="flex h-full items-start gap-3 rounded-2xl bg-steel-100 p-4 hover:bg-steel-200">
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-white text-accent-ink grid place-items-center" aria-hidden="true">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13M12 6.253C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                 </span>
                 <span class="text-base font-bold text-steel-900 leading-7">{g.title}</span>
@@ -106,13 +106,13 @@ const selfAttr = recordSelf ? JSON.stringify(recordSelf) : undefined;
     )}
 
     <div data-recent hidden>
-      <h2 class="text-xl md:text-2xl font-black text-steel-900 mb-4">بازدیدهای اخیر شما</h2>
+      <h2 class="text-2xl md:text-3xl font-black text-steel-900 mb-4">بازدیدهای اخیر شما</h2>
       <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" role="list" data-recent-list></ul>
     </div>
 
     {!skipCatalog && (
     <div>
-      <h2 class="text-xl md:text-2xl font-black text-steel-900 mb-4">مرور کاتالوگ</h2>
+      <h2 class="text-2xl md:text-3xl font-black text-steel-900 mb-4">مرور کاتالوگ</h2>
       <ul class="flex flex-wrap gap-2" role="list">
         {cats.map((c) => (
           <li><a href={c.href} class="inline-flex items-center gap-2 min-h-11 px-4 rounded-lg border border-steel-300 bg-white text-sm font-bold text-steel-800 hover:border-action">{c.name} <span class="text-xs text-steel-500 tabular-nums">{c.count.toLocaleString('fa-IR')}</span></a></li>

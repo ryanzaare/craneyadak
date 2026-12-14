@@ -231,7 +231,7 @@ CLS 0.000 on every run. The temporary live-data CI (`branch-build.yml`) was dele
 7. **Manufacturer logos on brand pages:** allowed strictly as factual brand identification; never wording or layout that implies official
    dealership (rule 3).
 
-## 11. Homepage redesign O42 (22 Azar 1405, branch `home-o42`, awaiting client approval)
+## 11. Homepage redesign O42 (22 Azar 1405, approved and live)
 
 - **Radius tokens:** `--radius-2xl` (1rem) and `--radius-3xl` (1.5rem) exist in `global.css`. They were `initial` at first, so every
   `rounded-2xl/3xl` class silently produced no CSS. `check-design-tokens.mjs` now rejects a radius class whose token is `initial`.
@@ -243,3 +243,20 @@ CLS 0.000 on every run. The temporary live-data CI (`branch-build.yml`) was dele
 - **All homepage text comes from WordPress** (`src/lib/home-content.ts`) with no fallback copy. A missing plugin stops the build.
 - **Motion:** CSS only, transform/opacity only, never on the LCP element, off under `prefers-reduced-motion`. Keep `animation-timeline` in
   a separate rule with a different selector: the minifier merges it into the `animation` shorthand, which browsers reject.
+
+## 12. Product page redesign O63 (23 Azar 1405, branch `product-page`, awaiting client approval)
+
+Supersedes the dark page header, the white identity plate and the "blueprint" gallery frame of the earlier product page.
+
+- **Surface rule:** the page is white. Only the photo and the buy box are raised (`.cy-lift`: 1px pale line + soft shadow). Key specs and
+  trust sit on `bg-steel-100` without a border. Sections below alternate white and `bg-steel-100`; no divider lines.
+- **Header:** brand, authenticity and stock on one line above the `h1`; part code with its copy button right below it.
+- **Buy box:** price or status, one primary action, then phone and WhatsApp. The quote button is «درخواست پیش‌فاکتور», the same words as
+  the phone action bar. WhatsApp is a green icon plus dark text on a pale green: white text on `#25D366` is about 2:1 and fails WCAG AA.
+- **Side tools** (wishlist, compare, share, print) sit under the gallery, always icon *and* label. Icon-only was rejected: the client
+  could not find Compare when it was a small text link (2 Azar 1405). On phones they come after the key specs, so the buy box stays high.
+- **One section bar for the whole page** (`SectionNav`), listing only the sections this product has. The list order must equal the page
+  order. `ContentBlocks` takes `sectionNav={false}` here. It uses the existing script that marks the active section.
+- **`--bar-off`** (header + bar, no gap) is the anchor offset for full-width tinted sections and the sticky table head. A gap there
+  shows a strip of the section before.
+- **`TrustStrip`** is the one look for trust items on the homepage and product page; texts come from WordPress.

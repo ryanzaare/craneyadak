@@ -31,10 +31,10 @@ const visible = rows.filter((r) => (r.value ?? '').trim() !== '');
 ---
 
 {visible.length > 0 && (
-  <div class="border border-steel-200 rounded-2xl overflow-clip">
+  <div class="cy-lift rounded-2xl overflow-clip">
     <table class="cy-spec w-full text-sm text-right border-collapse">
       {caption && <caption class="sr-only">{caption}</caption>}
-      <thead class:list={['bg-steel-100 text-steel-700', sticky && 'lg:sticky lg:top-(--sticky-off) lg:z-10']}>
+      <thead class:list={['bg-steel-100 text-steel-700', sticky && 'lg:sticky lg:top-(--bar-off) lg:z-10']}>
         <tr>
           <th scope="col" class="px-4 py-3 font-bold w-2/5">مشخصه</th>
           <th scope="col" class="px-4 py-3 font-bold">مقدار</th>

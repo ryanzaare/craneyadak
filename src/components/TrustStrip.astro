@@ -1,0 +1,43 @@
+---
+// src/components/TrustStrip.astro
+// ---------------------------------------------------------------------------
+// نوار تضمین‌ها — یک ظاهر برای صفحه‌ی اصلی و صفحه‌ی محصول (۲۳ آذر ۱۴۰۵؛ جای hairlineGrid صفحه‌ی اصلی و TrustBadges را گرفت).
+// متن‌ها از وردپرس («تنظیمات کرین یدک ← نشان‌های اعتماد»)؛ این‌جا فقط چیده می‌شوند. انتخاب نشان (مثلاً «فقط کالای اصلی»)
+// کار صفحه است: src/lib/home-content.ts.
+// ⚠️ عنوان text-base و توضیح دیده‌شده (کارفرما، ۲۹ آبان ۱۴۰۵: «ضمانت و ارسال کوچک‌اند، باید بزرگ‌تر باشند»).
+// ---------------------------------------------------------------------------
+import { BADGE_ICONS, ENAMAD } from '../data/trust';
+import type { TrustBadge } from '../lib/home-content';
+
+interface Props {
+  badges: TrustBadge[];
+}
+
+const { badges } = Astro.props;
+// کلاس کامل و ثابت: Tailwind نام ساخته‌شده با درون‌یابی را نمی‌بیند.
+const COLS: Record<number, string> = { 1: '', 2: 'sm:grid-cols-2', 3: 'md:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' };
+const FALLBACK = 'M5 13l4 4L19 7';
+const tile = 'w-12 h-12 shrink-0 grid place-items-center rounded-lg bg-white text-accent-ink';
+---
+
+{badges.length > 0 && (
+  <ul class:list={['grid gap-x-8 gap-y-5 rounded-2xl bg-steel-100 p-5 md:p-6', COLS[badges.length] ?? COLS[4]]} role="list">
+    {badges.map((b) => (
+      <li class="flex items-start gap-4">
+        {b.key === 'enamad' ? (
+          <a href={ENAMAD.href} target="_blank" referrerpolicy="origin" class={tile} aria-label="صفحه‌ی تأیید نماد اعتماد الکترونیکی (اینماد)">
+            <img src={ENAMAD.localImg} alt="" width="44" height="44" loading="lazy" decoding="async" class="w-11 h-11 object-contain" />
+          </a>
+        ) : (
+          <span class={tile} aria-hidden="true">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={BADGE_ICONS[b.key] ?? FALLBACK} /></svg>
+          </span>
+        )}
+        <span class="min-w-0">
+          <span class="block text-base font-bold text-steel-900 leading-7">{b.title}</span>
+          <span class="block text-sm text-steel-600 leading-6">{b.description}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+)}
