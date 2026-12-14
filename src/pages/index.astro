@@ -296,10 +296,11 @@ const jsonLd = {
         <button type="submit">جستجو</button>
       </form>
       {heroPopular.length > 0 && (
-        <p class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-steel-300">
-          <span class="w-full sm:w-auto">پربازدیدترین کالاها:</span>
+        <p class="mt-4 flex items-center gap-2 text-sm text-steel-300 max-sm:-mx-4 max-sm:px-4 max-sm:overflow-x-auto hide-scrollbar sm:flex-wrap sm:justify-center">
+          {/* گوشی: یک ردیف کشیدنی؛ چهار قرص شکسته سه ردیف ناهمسان زیر جستجو می‌ساخت (۲۳ آذر ۱۴۰۵). */}
+          <span class="shrink-0">پربازدیدترین کالاها:</span>
           {heroPopular.map((p) => (
-            <a href={productPath(p)} class="inline-flex items-center min-h-10 px-3.5 rounded-full border border-steel-600 font-bold text-white hover:border-accent hover:text-accent">{shortProductName(p.name)}</a>
+            <a href={productPath(p)} class="shrink-0 inline-flex items-center min-h-10 px-3.5 rounded-full border border-steel-600 font-bold text-white hover:border-accent hover:text-accent">{shortProductName(p.name)}</a>
           ))}
         </p>
       )}
@@ -369,8 +370,8 @@ const jsonLd = {
             </li>
           ))}
         </ul>
-        <p class="mt-6 flex flex-wrap gap-3">
-          {waPlate && <a href={waPlate} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-12 px-5 rounded-lg bg-action text-on-action font-bold hover:bg-action-hover">فرستادن عکس پلاک در واتساپ</a>}
+        <p class="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+          {waPlate && <a href={waPlate} target="_blank" rel="noopener noreferrer" class="max-sm:col-span-2 inline-flex items-center justify-center min-h-12 px-5 rounded-lg bg-action text-on-action font-bold hover:bg-action-hover">فرستادن عکس پلاک در واتساپ</a>}
           {mobile && <a href={mobile.href} class="inline-flex items-center justify-center min-h-12 px-5 rounded-lg bg-steel-900 text-white font-bold hover:bg-steel-800">تماس با کارشناس</a>}
           <a href="/contact/" class="inline-flex items-center justify-center min-h-12 px-5 rounded-lg border border-steel-300 text-steel-900 font-bold hover:border-steel-900">فهرست چندقلمی</a>
         </p>
@@ -410,9 +411,9 @@ const jsonLd = {
                 <div class="cy-set">
                   <a href={productPath(p)} tabindex="-1" aria-hidden="true"><RemoteImage src={p.images[0]?.url} alt="" width={460} height={460} sizes="(max-width: 1023px) 136px, 390px" quality={55} /></a>
                   <div>
-                    <h3 class="text-xl md:text-2xl font-black text-steel-900 leading-9">{p.name}</h3>
+                    <h3 class="text-base leading-7 lg:text-2xl lg:leading-9 font-black text-steel-900">{p.name}</h3>
                     <dl>{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-                    <p class="text-xl md:text-2xl font-black text-steel-900 tabular-nums">{price === 'استعلام' ? 'قیمت با استعلام' : price}</p>
+                    <p class="cy-set-price text-xl md:text-2xl font-black text-steel-900 tabular-nums">{price === 'استعلام' ? 'قیمت با استعلام' : price}</p>
                     <a href={productPath(p)} class="mt-4 inline-flex items-center justify-center min-h-12 px-6 rounded-lg bg-action text-on-action font-bold hover:bg-action-hover">مشخصات و خرید این ست</a>
                   </div>
                 </div>

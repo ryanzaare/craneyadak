@@ -201,17 +201,18 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
   </aside>
 
   <div class="min-w-0">
-    {/* نوار بالای فهرست: شمار، دکمه‌ی فیلتر موبایل، مرتب‌سازی، نما. */}
+    {/* نوار بالای فهرست: شمار، دکمه‌ی فیلتر موبایل، مرتب‌سازی، نما. ⚠️ min-w-0 روی برچسب و select: عرض ذاتی select نوار را
+        ۳۶۲px می‌کرد و کل صفحه در گوشی‌های ۳۶۰px افقی می‌لغزید (سایت زنده، ۲۳ آذر ۱۴۰۵). */}
     <div class="flex items-center gap-2 mb-3">
       <button type="button" data-cat-open aria-controls="cat-panel" aria-expanded="false"
-        class="lg:hidden inline-flex items-center gap-2 min-h-11 px-4 rounded-lg border-2 border-steel-900 bg-white text-sm font-bold text-steel-900">
+        class="lg:hidden shrink-0 inline-flex items-center gap-2 min-h-11 px-3 sm:px-4 rounded-lg border-2 border-steel-900 bg-white text-sm font-bold text-steel-900">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12M10 19h4" /></svg>
         فیلترها<span data-cat-badge hidden class="min-w-5 h-5 px-1 rounded-full bg-action text-on-action text-xs grid place-items-center tabular-nums"></span>
       </button>
       <p class="hidden lg:block text-base text-steel-700"><strong data-cat-count class="text-steel-900 font-bold tabular-nums">{fa(products.length)}</strong> کالا</p>
-      <label class="ms-auto inline-flex items-center gap-2 text-sm font-bold text-steel-700">
+      <label class="ms-auto min-w-0 inline-flex items-center gap-2 text-sm font-bold text-steel-700">
         <span class="hidden sm:inline">مرتب‌سازی:</span>
-        <select data-cat-sort aria-label="مرتب‌سازی" class="min-h-11 rounded-lg border border-steel-300 bg-white px-2 text-sm font-bold text-steel-900">
+        <select data-cat-sort aria-label="مرتب‌سازی" class="min-w-0 max-sm:w-full min-h-11 rounded-lg border border-steel-300 bg-white px-2 text-sm font-bold text-steel-900">
           <option value="relevant">مرتبط‌ترین</option>
           <option value="popular">پربازدیدترین</option>
           <option value="newest">جدیدترین</option>

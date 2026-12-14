@@ -27,9 +27,11 @@ export interface Props {
    * قیمت…» در ۲۰px همان تکرار است که اصل ۵ منع می‌کند (بازبینی کارفرما، ۳۰ مهر ۱۴۰۵). کارت‌ها برچسب پیش‌فرض را دارند.
    */
   statusLabel?: string;
+  /** درصد تخفیف همین‌جا نزدیک قیمت نشان داده شده (نشان روی عکس کارت) ⇒ دایره‌ی دوم تکرار است و نمی‌آید. */
+  discountShown?: boolean;
 }
 
-const { price, size = 'card', class: className = '', statusLabel } = Astro.props;
+const { price, size = 'card', class: className = '', statusLabel, discountShown = false } = Astro.props;
 
 const isPage = size === 'page';
 const faDate = (iso: string | null) =>
@@ -51,6 +53,7 @@ const priceDateLabel = faDate(price.priceDate);
         <s class:list={['text-steel-500 tabular-nums', isPage ? 'text-xl' : 'text-sm']}>
           {formatPrice(price.previous)}
         </s>
+        {!discountShown && (
         <span
           class:list={[
             'inline-flex items-center justify-center rounded-full bg-rose-600 text-white font-black tabular-nums shrink-0',
@@ -60,12 +63,16 @@ const priceDateLabel = faDate(price.priceDate);
         >
           ٪{price.discountPercent}
         </span>
+        )}
       </>
     )}
+    {/* ⚠️ صفحه‌ی محصول: قیمت تخفیف‌خورده همیشه خط خودش را دارد (basis-full، ۲۳ آذر ۱۴۰۵). در جعبه‌ی ۵۹۲px با فونت جایگزین
+        کنار قیمت قبلی جا می‌شد و با رسیدن Vazirmatn به خط دوم می‌رفت: جعبه ۵۰px بلندتر ⇒ CLS زنده‌ی L6 برابر ۰٫۰۴۹. */}
     <span
       class:list={[
         'font-black text-steel-900 tabular-nums',
         isPage ? 'text-3xl md:text-4xl' : 'text-base',
+        isPage && price.onSale && price.previous !== null && 'basis-full',
       ]}
     >
       {formatPrice(price.effective)}

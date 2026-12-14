@@ -85,11 +85,13 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-1
 
   <div class="p-3 @[16rem]:p-4 flex flex-col grow gap-1.5 @[16rem]:gap-2">
     <div class="flex items-center justify-between gap-2">
-      <p class="min-w-0 flex items-baseline gap-1.5 text-sm font-bold text-steel-900 truncate">
-        {showBrand && product.brandNameFa && <span class="shrink-0 text-xs text-steel-600">{product.brandNameFa}</span>}
+      <p class="min-w-0 flex items-baseline gap-1.5 text-xs @[16rem]:text-sm font-bold text-steel-900 truncate">
+        {/* کارت باریک (گوشی): کد کامل مقدم است؛ نام برند در عنوان کارت هست و کنار کد آن را به «SA…» می‌برید (۲۳ آذر ۱۴۰۵). */}
+        {showBrand && product.brandNameFa && <span class="hidden @[16rem]:inline shrink-0 text-xs text-steel-600">{product.brandNameFa}</span>}
         {product.sku && <span class="font-mono truncate" dir="ltr">{product.sku}</span>}
       </p>
-      <AuthenticityBadge authenticity={product.authenticity} />
+      {/* کارت باریک: نشان بی قاب، تا کد کامل («SAGA1-L6B RX») کنارش جا شود. */}
+      <span class="contents @max-[16rem]:[&>span]:shrink-0 @max-[16rem]:[&>span]:border-0 @max-[16rem]:[&>span]:p-0 @max-[16rem]:[&>span]:bg-transparent"><AuthenticityBadge authenticity={product.authenticity} /></span>
     </div>
 
     <h3 class="text-sm @[16rem]:text-base font-bold text-steel-900 leading-6 @[16rem]:leading-7 line-clamp-2">
@@ -102,7 +104,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-1
         <span class="font-bold">معادل:</span> <span dir="ltr" class="font-mono">{product.oemCrossReference.map((r) => r.oemPartNumber).join(' · ')}</span>
       </p>
     ) : keySpec && (
-      <p class="text-xs text-steel-600 leading-6 line-clamp-1"><span class="font-bold">{keySpec.label}:</span> <span dir={valueDir(keySpec.value)}>{keySpec.value}</span></p>
+      <p class="hidden @[16rem]:line-clamp-1 text-xs text-steel-600 leading-6"><span class="font-bold">{keySpec.label}:</span> <span dir={valueDir(keySpec.value)}>{keySpec.value}</span></p>
     )}
 
     {/* ⚠️ دو ردیف ثابت (کارفرما، ۳۰ آبان ۱۴۰۵ — دو کارت کنار هم، دو چیدمان): پیش‌تر وضعیت/قیمت و دکمه‌ها در یک
@@ -111,7 +113,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-1
     <div class="mt-auto pt-2 @[16rem]:pt-3 border-t border-steel-200 space-y-2 @[16rem]:space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 min-h-8">
         <StockPill status={product.stockStatus} />
-        <PriceTag price={price} />
+        <PriceTag price={price} discountShown />
       </div>
       {price.payable ? (
         <button type="button" class={`${btn} w-full bg-action text-on-action hover:bg-action-hover`}

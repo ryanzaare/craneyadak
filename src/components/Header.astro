@@ -65,7 +65,7 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
 ---
 
 <header
-  class="sticky top-0 z-50 w-full bg-steel-900 text-white py-2 md:py-3"
+  class:list={["sticky top-0 z-50 w-full bg-steel-900 text-white py-2 md:py-3", !isHome && "cy-hdr"]}
   style="transform: translateZ(0);"
   role="banner"
   data-wp-base={wpBase}
@@ -149,7 +149,7 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
         (حداقل ۱۱rem)، برچسب «خط ویژه تامین:» به خواست کارفرما حذف شد. در xl (۱۲۸۰ تا ۱۵۳۵px) شعار زیر نام برند و نام
         حساب (فقط آیکن می‌ماند) پنهان‌اند تا جستجو جا داشته باشد (اندازه‌گیری: بی‌این دو، ورودی ۶۱px بود)؛ از 2xl ظرف ۹۶rem
         است و همه دیده می‌شوند. */}
-    <div class:list={["order-last basis-full flex items-center gap-2 xl:order-none xl:basis-auto xl:gap-4 print:hidden", isHome ? "max-xl:hidden" : "xl:w-[26rem] xl:shrink"]}>
+    <div class:list={["cy-hdr-search order-last basis-full flex items-center gap-2 xl:order-none xl:basis-auto xl:gap-4 print:hidden", isHome ? "max-xl:hidden" : "xl:w-[26rem] xl:shrink"]}>
     <form action="/search/" method="get" role="search" class:list={["min-w-0 flex-1", isHome && "hidden"]}>
       <label for="header-search" class="sr-only">جستجوی کد فنی، نام قطعه یا برند</label>
       <div class="flex items-stretch h-11 rounded-lg border border-transparent bg-white/10 focus-within:border-steel-400 focus-within:bg-white/15">
@@ -168,13 +168,8 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
         </button>
       </div>
     </form>
-    {/* تماس یک‌لمسی موبایل (فاز ۳) — کنار جستجو، نه در ردیف لوگو: آن‌جا در ۳۹۰px آیکن‌ها را به ردیف سوم می‌برد
-        (هدر ۱۲۵ → ۱۸۱px، build زنده‌ی 451c2cd). همان خط همراه قرص، که زیر md پنهان است. */}
-    {mobile && (
-      <a href={mobile.href} class="md:hidden shrink-0 grid place-items-center w-11 h-11 rounded-lg bg-white/10 text-white hover:bg-white/15" aria-label={`تماس فوری: ${mobile.display}`}>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>
-      </a>
-    )}
+    {/* ⚠️ دکمه‌ی تماس کنار جستجو در گوشی برداشته شد (کارفرما، ۲۳ آذر ۱۴۰۵: «نسخه‌ی موبایل شلوغ است»): همان تماس همیشه در
+        نوار پایین گوشی هست (MobileCTA و در صفحه‌ی محصول ActionBar). جایش را دکمه‌ی منو گرفت. */}
     {mobile && (
       /* «● خط ویژه تامین: ۰۹…» — ⚠️ نقطه همیشه سبز است، بی‌بررسی ساعت (کارفرما، ۳ آبان ۱۴۰۵): این خط همراه فوری
          جرثقیلِ از کار افتاده است، نه تلفن دفتر؛ نقطه‌ی خاکستری «تعطیلیم» خوانده می‌شد. ادعای ۲۴ساعته ادعای خود
@@ -188,7 +183,7 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
     </div>
 
 
-    <div class="flex shrink-0 items-center gap-1 md:gap-2">
+    <div class="cy-hdr-icons flex shrink-0 items-center gap-1 md:gap-2">
       {/* ⚠️ حساب کاربری در هدر است، نه فقط فوتر — کارفرما درست گرفت که
           فوتر عملاً دیده نمی‌شود. برخلاف «پیگیری درخواست» (که کاربرش
           می‌داند دنبال چه می‌گردد و پایین صفحه را نگاه می‌کند)، ورود
@@ -392,11 +387,11 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
   import { api, cacheName, cachedName, getToken, logout } from '../scripts/account';
 
   /* ارتفاع واقعی هدر ← --hdr-h (global.css). ResizeObserver، نه scroll: فقط وقتی اندازه واقعاً عوض شود (چرخش، تغییر عرض،
-     شکستن خط) اجرا می‌شود — بی هزینه‌ی اسکرول و بی layout thrashing. */
+     شکستن خط) اجرا می‌شود — بی هزینه‌ی اسکرول و بی layout thrashing. top منفی (.cy-hdr در گوشی) کم می‌شود: --hdr-h بخش چسبیده‌ی هدر است، نه کل آن. */
   {
     const hdr = document.querySelector<HTMLElement>('header');
     if (hdr && 'ResizeObserver' in window) {
-      new ResizeObserver(([e]) => document.documentElement.style.setProperty('--hdr-h', `${Math.round(e.borderBoxSize?.[0]?.blockSize ?? hdr.offsetHeight)}px`)).observe(hdr);
+      new ResizeObserver(([e]) => document.documentElement.style.setProperty('--hdr-h', `${Math.round((e.borderBoxSize?.[0]?.blockSize ?? hdr.offsetHeight) + (parseFloat(getComputedStyle(hdr).top) || 0))}px`)).observe(hdr);
     }
   }
 

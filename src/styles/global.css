@@ -219,6 +219,7 @@
      --bar-off: لبه‌ی پایین هدر و نوار، بی فاصله — برای بخش‌های تمام‌عرض رنگی و سرستون جدول (فاصله‌ی اضافه نواری از بخش قبل را نشان می‌دهد).
      --snav-h: ارتفاع نوار بخش‌ها (فقط صفحه‌هایی که دارندش؛ SectionNav می‌نویسد). */
   :root { --hdr-h: 125px; --snav-h: 0px; --sticky-off: calc(var(--hdr-h) + var(--snav-h) + 16px); --anchor-off: calc(var(--hdr-h) + var(--snav-h) + 12px); --bar-off: calc(var(--hdr-h) + var(--snav-h)); }
+  @media (max-width: 767px) { :root { --hdr-h: 64px; } }
   @media (min-width: 768px) { :root { --hdr-h: 141px; } }
   @media (min-width: 1280px) { :root { --hdr-h: 89px; } }
   :root:has(.section-nav) { --snav-h: 54px; }
@@ -721,8 +722,27 @@
   .prose-crane .table-scroll table.cy-compare { min-width: 0; }
   .prose-crane .table-scroll:has(> .cy-compare) { border: 0; }
   .prose-crane .cy-compare td { padding: 0.5rem 0.875rem; }
+  .prose-crane .cy-compare td:empty { display: none; } /* خانه‌ی خالی در کارت موبایل فقط یک عنوان بی مقدار بود («اگر نه:») */
   .prose-crane .cy-compare tbody td:first-child { background: var(--color-steel-100); }
   .prose-crane .cy-compare td[data-label]::before { content: attr(data-label) ': '; display: inline; margin: 0; font-size: inherit; }
+}
+
+/* ---- هدر صفحه‌های داخلی در گوشی ----
+   ⚠️ کارفرما، ۲۳ آذر ۱۴۰۵: «نسخه‌ی موبایل شلوغ است». هدر دوردیفه (۱۲۹px) + نوار بخش‌ها + نوار خرید ۳۱٪ صفحه‌ی گوشی را
+   همیشه می‌گرفتند. حالا ردیف نشان (نام، حساب) با اسکرول می‌رود و فقط ردیف دوم (جستجو، سبدها، منو) می‌چسبد: top منفی، بی
+   جاوااسکریپت اسکرول و بی پرش. سبد و منو به همین دلیل به ردیف دوم آمدند؛ display: contents آیکن‌ها را عضو همان flex می‌کند.
+   ۴rem = ردیف نشان (۳٫۵rem) + فاصله (۰٫۵rem). --hdr-h را اسکریپت Header با کم‌کردن همین top می‌نویسد. صفحه‌ی اصلی یک ردیف است
+   (جستجویش در هیرو است) و این قاعده را ندارد. بیرون از @layer تا بر کلاس‌های Tailwind بچربد. */
+@media (max-width: 767px) {
+  .cy-hdr { top: -4rem; }
+  .cy-hdr > div:first-child { column-gap: 0.5rem; }
+  .cy-hdr > div:first-child > a { flex: 0 0 calc(100% - 3.25rem); height: 3.5rem; }
+  .cy-hdr-icons:is(.cy-hdr *) { display: contents; }
+  .cy-hdr :is(#account-link, #account-menu-wrap) { order: 1; }
+  .cy-hdr .cy-hdr-search { order: 2; flex: 1 1 0; min-width: 0; }
+  .cy-hdr #quote-open { order: 3; }
+  .cy-hdr #cart-open { order: 4; }
+  .cy-hdr #mobile-menu-btn { order: 5; margin-inline-end: -0.5rem; }
 }
 
 /* ---- ردیف‌های جدول مشخصات (SpecTable.astro) ----
@@ -737,6 +757,7 @@
 /* ⚠️ وزن ۷۰۰، نه ۴۰۰ (۲۳ آذر ۱۴۰۵، اندازه‌گیری‌شده): این شماره تنها مصرف‌کننده‌ی وزن ۴۰۰ مونو در صفحه‌ی محصول بود و درخواست
    دوم فونت پیش از عکس اصلی یک رفت‌وبرگشت شبکه می‌گرفت ⇒ LCP موبایل ۲۲۵۱ms و امتیاز ۰٫۹۸؛ با یک وزن ۲۱۰۱ms و ۰٫۹۹ (۱۰ از ۱۰ اجرا). */
 .cy-spec tbody th > span { font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem; color: var(--color-steel-500); font-variant-numeric: tabular-nums; margin-inline-end: 0.5rem; }
+@media (max-width: 639px) { .cy-spec tbody th > span { display: none; } } /* گوشی: شماره ستون باریک نام را دوخطی می‌کرد (۲۳ آذر ۱۴۰۵) */
 .cy-spec tbody td > span { display: inline-block; color: var(--color-steel-900); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 
 /* ---- نوار داده‌ی درون‌متنی (نمودار میله‌ای فقط با CSS) ----

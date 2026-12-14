@@ -263,3 +263,11 @@ Supersedes the dark page header, the white identity plate and the "blueprint" ga
 - **Gallery is half the page width** from 768px (592px at most; it was 5 of 12 columns, 485px). Client, 23 Azar 1405: the photos were too
   small. Phones already show the photo at full width minus the margins; going edge to edge would make phones fetch the 900px file and
   cost mobile LCP.
+
+## 13. Calmer phone layout (23 Azar 1405, after the client said "mobile version looks crowded")
+
+- **Inner pages keep one 64px bar, not a 129px header.** The logo row scrolls away (`.cy-hdr { top: -4rem }` in `global.css`); the search field, baskets and menu button stay. `--hdr-h` is the stuck part of the header, so every sticky offset follows it. The homepage has one header row and is unchanged.
+- **The call button left the phone header.** The bottom bar already has it on every page.
+- **Narrow product cards show the full part number** (it was cut to "SA…"). The brand name, the key spec line and the second discount badge appear only where they fit or add something.
+- **The homepage remote picker** puts a small photo beside the name, then specs and the button at full width. The price is on the selected label above.
+- **Tables:** no row numbers on phones, and an empty cell in a comparison card is hidden instead of showing a heading with no value.
