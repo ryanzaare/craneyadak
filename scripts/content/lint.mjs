@@ -234,6 +234,9 @@ export function lintDoc(doc, ctx = {}) {
     if (!p.endsWith('/')) err('link-slash', `لینک ${href} «/» پایانی ندارد (CLAUDE.md: همه‌ی نشانی‌ها با «/»)`);
     else if (ctx.routes && !ctx.routes.has(p)) warn('link-target', `لینک ${href} به صفحه‌ای که در سایت یا مخزن محتوا نیست`);
   }
+  // ⚠️ سرستون جدول زمینه‌ی تیره دارد و رنگ لینک روی آن کنتراست 2.27 می‌دهد (حداقل 4.5). گیرنده‌ی L12 در ۲۳ آذر ۱۴۰۵ با
+  // همین یک لینک دسترس‌پذیری دسکتاپ را به 97 رساند (قاعده‌ی ۱۷). لینک در متن یا خانه‌ی عادی جدول می‌آید.
+  if (/<th\b[^>]*>(?:(?!<\/th>)[\s\S])*<a /.test(html)) err('link-in-th', 'لینک در سرستون جدول خوانا نیست (کنتراست کم) — به متن یا خانه‌ی عادی ببرید');
   if (m.kind === 'article') {
     if (internal.length < 3) err('internal-links', `مقاله ${internal.length} لینک داخلی دارد — دست‌کم ۳ (به محصول، دسته یا مقاله‌ی دیگر)`);
     if (!internal.some((h) => /^\/(products|categories)\//.test(h))) err('internal-links', 'مقاله به هیچ محصول یا دسته‌ای لینک نمی‌دهد');

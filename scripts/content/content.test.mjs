@@ -111,6 +111,8 @@ has('عکس پایانی بی لینک تماس (قاعده‌ی ۱۵)', bad([']
 has('عکس پایانی نمودار است نه عکس (قاعده‌ی ۱۵)', bad(['images/pair-ad.jpg', 'images/pair-ad-chart.jpg']), 'photos');
 hasNot('عکس‌های کامل = سالم (قاعده‌ی ۱۵)', ok, 'photos');
 has('بی جدول (قاعده‌ی ۱۴)', bad(['| مورد | مقدار |\n|---|---|\n| کانال | یکسان |', 'کانال یکسان.']), 'visuals');
+has('لینک در سرستون جدول (قاعده‌ی ۱۷)', bad(['| مورد | مقدار |', '| مورد | [مقدار](/contact/) |']), 'link-in-th');
+hasNot('لینک در خانه‌ی عادی جدول', bad(['| کانال | یکسان |', '| کانال | [یکسان](/contact/) |']), 'link-in-th');
 has('عبارت هدف غایب از متن (قاعده‌ی ۱۳)', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [رسیور ساگا]']), 'keyword-visible');
 hasNot('عبارت هدف حاضر در متن', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [ریموت ساگا L12]']), 'keyword-visible');
 has('کلیدواژه نه در عنوان', bad(['title: جفت کردن ریموت ساگا با گیرنده', 'title: راهنمای گیرنده']), 'keyword-title');
