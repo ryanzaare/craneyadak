@@ -1,5 +1,6 @@
 // scripts/content/catalog.test.mjs — بخشی از npm run test:content
 // fetch ساختگی؛ هر قاعده روی ورودی و پاسخ خراب هم آزموده می‌شود (قاعده‌ی ۶).
+import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -37,6 +38,10 @@ products: [a, b]
 `;
 const file = path.join(dir, 'index.md');
 const make = (...patch) => compileContent(patch.length ? SRC.replace(...patch) : SRC, { file });
+// PDF از سایت سازنده (fileUrl): مخزن عمومی است و فایل در آن نمی‌نشیند.
+const PDF = Buffer.from('%PDF-1.4 vendor');
+const SHA = createHash('sha256').update(PDF).digest('hex');
+const REMOTE = ['file: good.pdf\n', `file: vendor.pdf\nfileUrl: https://maker.test/x.pdf\nsha256: ${SHA}\n`];
 const registry = [{ kind: 'product', slug: 'a', file: 'a.md' }, { kind: 'product', slug: 'b', file: 'b.md' }];
 const rules = (doc, reg = registry) => lintDoc(doc, { registry: reg }).filter((i) => i.level === 'error').map((i) => i.rule);
 
@@ -48,6 +53,11 @@ ok(rules(make('docType: manual', 'docType: brochure')).includes('catalog'), 'doc
 ok(rules(make('products: [a, b]\n', '')).length === 0, 'بی محصول ولی با برند = سالم (کاتالوگ برند، مثل اشتال)');
 ok(rules(make('brand: saga\n', '')).includes('catalog'), 'بی برند = خطا');
 ok(rules(compileContent(`${SRC}متن\n`, { file })).includes('catalog'), 'متن در فایل کاتالوگ = خطا (هیچ‌جا دیده نمی‌شود)');
+
+ok(rules(make(...REMOTE)).length === 0, 'fileUrl با sha256 = سالم، بی PDF در مخزن');
+ok(rules(make(REMOTE[0], REMOTE[1].replace(/sha256.*\n/, ''))).includes('catalog'), 'fileUrl بی sha256 = خطا');
+ok(rules(make(REMOTE[0], REMOTE[1].replace('https:', 'http:'))).includes('catalog'), 'fileUrl بی https = خطا');
+ok(rules(make(REMOTE[0], REMOTE[1].replace('file: vendor.pdf\n', ''))).includes('catalog'), 'fileUrl بی نام فایل = خطا');
 
 console.log('── هر محصول کاتالوگ دارد یا دلیل نبودنش');
 {
@@ -62,11 +72,12 @@ console.log('── هر محصول کاتالوگ دارد یا دلیل نبو
 
 console.log('── کاتالوگ: انتشار');
 /** سرور ساختگی؛ dropAcf = وردپرس کلید را نادیده می‌گیرد و باز ۲۰۰ می‌دهد. */
-function server({ products = { a: 11, b: 12 }, existing = null, media = 'missing', dropAcf = [], slugBack } = {}) {
+function server({ products = { a: 11, b: 12 }, existing = null, media = 'missing', dropAcf = [], slugBack, vendor = PDF, vendorStatus = 200 } = {}) {
   const calls = [];
   const fetch = async (url, init = {}) => {
     calls.push({ url, method: init.method ?? 'GET', body: typeof init.body === 'string' ? JSON.parse(init.body) : init.body, headers: init.headers });
     const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
+    if (url.startsWith('https://maker.test/')) return { ok: vendorStatus < 400, status: vendorStatus, arrayBuffer: async () => vendor };
     const slugs = /[?&]slug=([^&]+)/.exec(url)?.[1].split(',') ?? [];
     if (url.includes('/wp/v2/brand?')) return reply(200, slugs.includes('saga') ? [{ id: 71, slug: 'saga' }] : []);
     if (url.includes('/wp/v2/product?')) return reply(200, slugs.filter((s) => products[s]).map((s) => ({ id: products[s], slug: s })));
@@ -118,6 +129,26 @@ const run = async (srv, opt = {}, doc = make()) => {
   await rejects(run({ media: 'conflict' }), /محتوای دیگر/, 'PDF هم‌نام با محتوای دیگر = توقف');
   await rejects(run({ media: 'odd' }), /پاسخ ناشناخته/, 'وضعیت ناشناخته‌ی فایل = توقف');
   await rejects(run({}, {}, make('brand: saga', 'brand: zaga')), /برند «zaga»/, 'برند ناموجود = خطا');
+}
+{
+  const doc = make(...REMOTE);
+  const put = (s) => s.calls.find((c) => c.url.endsWith('/wp/v2/media'));
+  const asked = (s) => s.calls.some((c) => c.url.startsWith('https://maker.test/'));
+  let t = await run({}, {}, doc);
+  ok(t.r.ok && put(t.s).body.equals(PDF) && t.entry.body.acf.file === 901, 'fileUrl: از سازنده گرفته و همان بایت‌ها در وردپرس بارگذاری می‌شود');
+  t = await run({}, { apply: false }, doc);
+  ok(t.r.ok && !asked(t.s) && t.s.writes().length === 0, 'fileUrl در dry-run: نه دریافت، نه نوشتن');
+  t = await run({ media: 'exists' }, {}, doc);
+  ok(t.r.ok && !asked(t.s) && !put(t.s), 'fileUrl: فایلی که در وردپرس هست دوباره گرفته نمی‌شود');
+  for (const [srv, re, msg] of [
+    [{ vendor: Buffer.from('%PDF-1.7 other') }, /فرق دارد/, 'سازنده فایل را عوض کرده = توقف'],
+    [{ vendor: Buffer.from('<!doctype html>') }, /فرق دارد/, 'صفحه‌ی خطا با کد ۲۰۰ = توقف'],
+    [{ vendorStatus: 403 }, /HTTP 403/, 'سازنده جواب نداد = توقف'],
+  ]) {
+    const s = server(srv);
+    await rejects(publishCatalog(doc, { fetch: s.fetch, base: 'https://wp/wp-json', auth: 'Basic x', create: true, apply: true }), re, msg);
+    ok(s.writes().length === 0, `${msg}: هیچ چیزی در وردپرس نوشته نشد`);
+  }
 }
 rmSync(dir, { recursive: true, force: true });
 

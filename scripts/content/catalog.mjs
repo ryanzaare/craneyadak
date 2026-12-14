@@ -11,10 +11,16 @@
 //   slug: saga1-l-series-user-manual      # نشانی فایل روی سایت: /catalogs/files/<slug>.pdf
 //   title: …                              # عنوان کارت در /catalogs/ و صفحه‌ی محصول
 //   file: saga1-l-series-user-manual.pdf  # کنار همین فایل؛ اگر نباشد، نوشته باید از پیش در وردپرس باشد
+//   fileUrl: https://…/x.pdf              # به‌جای file کنار محتوا: نشانی PDF در سایت سازنده؛ file نام فایل در وردپرس می‌شود
+//   sha256: …                             # با fileUrl اجباری: اثر انگشت همان فایلی که دیده و تأیید شده
 //   docType: catalog | manual | datasheet
 //   language: fa | en | other
 //   brand: saga
 //   products: [saga-saga1-l6b, …]         # اسلاگ محصول‌ها؛ اختیاری — بی آن سند در صفحه‌ی برند و /catalogs/ دیده می‌شود
+//
+// ⚠️ چرا fileUrl (۲۳ آذر ۱۴۰۵، کاتالوگ رکسون و ایکوزی): این مخزن عمومی است و کامیت PDF یعنی بازنشر سند سازنده در GitHub. اشتال
+// را کارفرما دستی در پنل انداخت. حالا خط انتشار PDF را هنگام انتشار از سازنده می‌گیرد و فقط در وردپرس می‌گذارد. sha256 برای
+// این است که سازنده فایل را عوض کند یا صفحه‌ی خطا بدهد، چیزی که ندیده‌ایم منتشر نشود.
 //
 // ⚠️ فهرست محصول و برند فقط *اضافه* می‌شود: پیوندی که کارفرما در پنل ساخته با نبودنش در فایل پاک نمی‌شود. برداشتن پیوند،
 // عوض کردن عنوان و حذف کاتالوگ کار پنل است.
@@ -28,9 +34,9 @@ const DOC_TYPES = ['catalog', 'manual', 'datasheet'];
 const LANGS = ['fa', 'en', 'other'];
 const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : []);
 
-/** مسیر PDF روی دیسک؛ null اگر فایل در frontmatter نیست. */
+/** مسیر PDF روی دیسک؛ null اگر فایل در frontmatter نیست یا از سایت سازنده می‌آید (fileUrl). */
 export function catalogFile(doc) {
-  return doc.meta.file ? path.join(path.dirname(doc.file), String(doc.meta.file)) : null;
+  return doc.meta.file && !doc.meta.fileUrl ? path.join(path.dirname(doc.file), String(doc.meta.file)) : null;
 }
 
 /**
@@ -55,9 +61,13 @@ export function lintCatalog(doc, ctx = {}) {
   if (!list(m.products).length) warn('catalog', 'products خالی است — فقط در صفحه‌ی برند و /catalogs/ دیده می‌شود');
   for (const s of list(m.products)) if (ctx.registry && !ctx.registry.some((o) => o.kind === 'product' && o.slug === s)) warn('catalog', `محصول «${s}» در مخزن نیست — باید از پیش در وردپرس باشد`);
   if (doc.blocks.length) err('catalog', 'متن دارد — نوشته‌ی کاتالوگ در وردپرس جای متن ندارد و این متن هیچ‌جا دیده نمی‌شود');
+  if ((m.file || m.fileUrl) && !/^[a-z0-9-]+\.pdf$/.test(String(m.file ?? ''))) err('catalog', `نام فایل «${m.file ?? ''}» باید لاتین کوچک با پسوند pdf باشد`);
+  if (m.fileUrl) {
+    if (!/^https:\/\/[^\s]+\.pdf$/i.test(String(m.fileUrl))) err('catalog', 'fileUrl باید نشانی https یک PDF باشد');
+    if (!/^[0-9a-f]{64}$/.test(String(m.sha256 ?? ''))) err('catalog', 'fileUrl بی sha256 — اثر انگشت فایلِ دیده‌شده لازم است (shasum -a 256)');
+  }
   const abs = catalogFile(doc);
   if (abs) {
-    if (!/^[a-z0-9-]+\.pdf$/.test(String(m.file))) err('catalog', `نام فایل «${m.file}» باید لاتین کوچک با پسوند pdf باشد`);
     if (!existsSync(abs)) err('asset-missing', `فایل ${m.file} کنار محتوا نیست`);
     // ⚠️ امضای فایل، نه پسوند: صفحه‌ی خطای HTML که با نام pdf ذخیره شده باشد هم پسوند درست دارد.
     else if (readFileSync(abs).subarray(0, 5).toString('latin1') !== '%PDF-') err('catalog', `فایل ${m.file} PDF نیست`);
@@ -102,8 +112,9 @@ export async function publishCatalog(doc, opt) {
   let fileId = null;
   if (m.file) {
     const name = path.posix.basename(String(m.file));
-    const buf = read(catalogFile(doc));
-    const sha256 = createHash('sha256').update(buf).digest('hex');
+    const remote = !!m.fileUrl;
+    let buf = remote ? null : read(catalogFile(doc));
+    const sha256 = remote ? String(m.sha256) : createHash('sha256').update(buf).digest('hex');
     const lookup = await call(f, `${base}/crane-yadak/v1/content/media`, { method: 'POST', headers: json, body: JSON.stringify({ files: [{ name, sha256 }] }) }, 'وضعیت PDF');
     const r = (lookup.files ?? []).find((x) => x.name === name);
     if (!r || !['exists', 'exists-unverified', 'missing', 'conflict'].includes(r.status)) throw new Error(`پاسخ ناشناخته برای «${name}»: ${r?.status ?? 'بی پاسخ'}`);
@@ -111,8 +122,15 @@ export async function publishCatalog(doc, opt) {
     if (r.status !== 'missing') {
       fileId = r.id;
       log(`   📄 ${name} — موجود (#${r.id})`);
-    } else if (!apply) log(`   📄 ${name} — بارگذاری می‌شود (${(buf.length / 1048576).toFixed(1)} مگابایت)`);
+    } else if (!apply) log(`   📄 ${name} — بارگذاری می‌شود (${remote ? `از ${new URL(m.fileUrl).host}` : `${(buf.length / 1048576).toFixed(1)} مگابایت`})`);
     else {
+      if (remote) {
+        const res = await f(String(m.fileUrl));
+        if (!res.ok) throw new Error(`دریافت ${name} از سازنده: HTTP ${res.status}`);
+        buf = Buffer.from(await res.arrayBuffer());
+        // ⚠️ پیش از بارگذاری، نه پس از آن: فایلی که عوض شده هرگز به وردپرس نمی‌رسد.
+        if (createHash('sha256').update(buf).digest('hex') !== sha256) throw new Error(`«${name}» در سایت سازنده با فایل تأییدشده فرق دارد — فایل تازه را ببینید و sha256 را به‌روز کنید`);
+      }
       const up = await call(f, `${base}/wp/v2/media`, { method: 'POST', headers: { authorization: auth, 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${name}"` }, body: buf }, `بارگذاری ${name}`);
       await call(f, `${base}/crane-yadak/v1/content/media-meta`, { method: 'POST', headers: json, body: JSON.stringify({ id: up.id, sha256, alt: '' }) }, `اثر انگشت ${name}`);
       fileId = up.id;
