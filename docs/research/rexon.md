@@ -36,4 +36,4 @@
 - زنجیری RCH: `2024/02/RCH_Electric_Chain_Hoist.jpg` — بدنه‌ی سفید، کیسه‌ی زنجیر مشکی، کلید زرد با ۴ کلید و یک استپ قرمز، نوشته‌ی REXON DRIVE
 - سیم‌بکسلی: `2023/10/Low-Headroom-Trolley-Type-Electric-Wire-Rope-Hoist-2.jpg` — زرد و مشکی
 - گیربکس سری F و K: `2023/11/F-Series-Parallel-Shaft-Helical-Gear-Reducer.jpg`، `2023/11/K-Series-Arc-Bevel-Gear-Hard-Gear-Reducer.jpg` — خاکستری
-سری‌های گیربکس سازنده: R، S، K، F با جدول توان، نسبت و گشتاور در `/products/gear-motor-category/`. 🔶 کدام سری در ایران فروخته می‌شود: پرسیده شود.
+سری‌های گیربکس سازنده: R، S، K، F با جدول توان، نسبت و گشتاور در `/products/gear-motor-category/`. سری فروش ما F و K است (یادداشت طراح سایت در پوشه‌ی `gemini`، ۲۳ آذر ۱۴۰۵).
