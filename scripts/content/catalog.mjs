@@ -123,16 +123,19 @@ export async function publishCatalog(doc, opt) {
   // ── تغییرها ──
   const now = existing?.acf ?? {};
   const union = (a, b) => [...new Set([...(Array.isArray(a) ? a : []).map(Number), ...b])];
+  const products = union(now.products, ids.filter(Boolean));
   const target = {
     ...(fileId ?? now.file ? { file: fileId ?? now.file } : {}),
     doc_type: m.docType,
     language: m.language,
     brand: union(now.brand, [brand.id]),
-    products: union(now.products, ids.filter(Boolean)),
+    // ⚠️ فهرست خالی فرستاده نمی‌شود: ACF فیلد اختیاری relationship را هم با [] رد می‌کند («باید حاوی حداقل 1 مورد باشد»، ۴۰۰؛
+    // اولین کاتالوگ اشتال، ۲۳ آذر ۱۴۰۵). نبود کلید یعنی بی محصول.
+    ...(products.length ? { products } : {}),
   };
   const changed = Object.fromEntries(Object.entries(target).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(Array.isArray(v) ? union(now[k], []) : now[k])));
   if (existing && !Object.keys(changed).length) return { ok: true, written: 0, rows: [row('—', 'از پیش همین است')] };
-  const summary = existing ? `به‌روز: ${Object.keys(changed).join('، ')} (${target.products.length} محصول)` : `ساخته می‌شود (${want.length} محصول)`;
+  const summary = existing ? `به‌روز: ${Object.keys(changed).join('، ')} (${products.length} محصول)` : `ساخته می‌شود (${want.length} محصول)`;
   if (!apply) return { ok: true, written: 0, rows: [row('—', summary)] };
 
   // ⚠️ به‌روزرسانی هم همه‌ی فیلدها را می‌فرستد، نه فقط تغییرکرده‌ها: file، doc_type، language و brand در ACF اجباری‌اند و REST

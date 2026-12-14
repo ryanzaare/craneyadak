@@ -78,6 +78,7 @@ function server({ products = { a: 11, b: 12 }, existing = null, media = 'missing
       const b = JSON.parse(init.body);
       // همان رفتار ACF زنده: acf بی فیلد اجباری = ۴۰۰، حتی هنگام به‌روزرسانی.
       if (['file', 'doc_type', 'language', 'brand'].some((k) => b.acf?.[k] === undefined)) return reply(400, { message: 'پارامتر(های) نامعتبر: acf' });
+      if (Array.isArray(b.acf.products) && !b.acf.products.length) return reply(400, { message: 'acf[products] باید حاوی حداقل 1 مورد باشد.' });
       return reply(200, { id: 5, slug: slugBack ?? b.slug ?? existing?.slug, acf: Object.fromEntries(Object.entries({ ...existing?.acf, ...b.acf }).filter(([k]) => !dropAcf.includes(k))) });
     }
     return reply(404, {});
@@ -104,7 +105,7 @@ const run = async (srv, opt = {}, doc = make()) => {
   t = await run({ existing: { ...existing, acf: { ...existing.acf, products: [12, 11] } }, media: 'exists' });
   ok(t.r.written === 0 && !t.entry, 'بی تغییر = هیچ نوشتنی');
   t = await run({}, {}, make('products: [a, b]\n', ''));
-  ok(JSON.stringify(t.entry.body.acf.products) === '[]' && !t.s.calls.some((c) => c.url.includes('/wp/v2/product?')), 'بی محصول: ساخته می‌شود و ?slug= خالی هرگز پرسیده نمی‌شود');
+  ok(t.r.ok && !('products' in t.entry.body.acf) && !t.s.calls.some((c) => c.url.includes('/wp/v2/product?')), 'بی محصول: ساخته می‌شود و ?slug= خالی هرگز پرسیده نمی‌شود');
   const noFile = make('file: good.pdf\n', '');
   t = await run({ existing }, {}, noFile);
   ok(t.entry.body.acf.file === 900 && JSON.stringify(t.entry.body.acf.products) === '[99,11,12]' && !t.s.calls.some((c) => c.url.endsWith('/wp/v2/media')), 'کاتالوگ ساخته‌ی پنل (بی PDF در مخزن): فایلش همان می‌ماند');
