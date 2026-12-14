@@ -89,7 +89,7 @@ sources: [ { title, url } ]    # الزامی برای محصول، مقاله �
 ## کاتالوگ و دفترچه‌ی PDF (۲۲ آذر ۱۴۰۵)
 
 `content/catalogs/<پوشه>/index.md` + PDF کنارش (`scripts/content/catalog.mjs`). فقط frontmatter: `slug`، `title`، `file`، `docType`
-(catalog | manual | datasheet)، `language` (fa | en | other)، `brand`، `products` (اسلاگ محصول‌ها). انتشار با همان workflow؛ PDF
+(catalog | manual | datasheet)، `language` (fa | en | other)، `brand`، `products` (اسلاگ محصول‌ها؛ اختیاری از ۲۳ آذر ۱۴۰۵ — هر کاتالوگ در صفحه‌ی برند خودش هم دیده می‌شود). انتشار با همان workflow؛ PDF
 بارگذاری و نوشته‌ی «کاتالوگ‌ها» ساخته یا به‌روز می‌شود و در `/catalogs/` و جعبه‌ی دانلود هر محصول می‌آید.
 
 - **محصول تازه:** slug آن را به `products` کاتالوگ مربوط بیفزایید؛ lint بی این کار (یا `noCatalog: دلیل`) رد می‌کند.

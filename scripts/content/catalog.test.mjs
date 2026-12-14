@@ -45,7 +45,8 @@ ok(rules(make()).length === 0, 'فایل سالم = بی خطا (قاعده‌ه
 ok(rules(make('good.pdf', 'fake.pdf')).includes('catalog'), 'HTML با پسوند pdf = خطا');
 ok(rules(make('good.pdf', 'none.pdf')).includes('asset-missing'), 'PDF ناموجود = خطا');
 ok(rules(make('docType: manual', 'docType: brochure')).includes('catalog'), 'docType ناشناخته = خطا');
-ok(rules(make('products: [a, b]', 'products: []')).includes('catalog'), 'بی محصول = خطا');
+ok(rules(make('products: [a, b]\n', '')).length === 0, 'بی محصول ولی با برند = سالم (کاتالوگ برند، مثل اشتال)');
+ok(rules(make('brand: saga\n', '')).includes('catalog'), 'بی برند = خطا');
 ok(rules(compileContent(`${SRC}متن\n`, { file })).includes('catalog'), 'متن در فایل کاتالوگ = خطا (هیچ‌جا دیده نمی‌شود)');
 
 console.log('── هر محصول کاتالوگ دارد یا دلیل نبودنش');
@@ -102,6 +103,8 @@ const run = async (srv, opt = {}, doc = make()) => {
   ok(JSON.stringify(t.entry.body) === JSON.stringify({ acf: { file: 900, doc_type: 'manual', language: 'en', brand: [71], products: [99, 11, 12] } }), 'موجود: محصول تازه اضافه می‌شود، پیوند پنل (۹۹) پاک نمی‌شود و فیلدهای اجباری همراه‌اند');
   t = await run({ existing: { ...existing, acf: { ...existing.acf, products: [12, 11] } }, media: 'exists' });
   ok(t.r.written === 0 && !t.entry, 'بی تغییر = هیچ نوشتنی');
+  t = await run({}, {}, make('products: [a, b]\n', ''));
+  ok(JSON.stringify(t.entry.body.acf.products) === '[]' && !t.s.calls.some((c) => c.url.includes('/wp/v2/product?')), 'بی محصول: ساخته می‌شود و ?slug= خالی هرگز پرسیده نمی‌شود');
   const noFile = make('file: good.pdf\n', '');
   t = await run({ existing }, {}, noFile);
   ok(t.entry.body.acf.file === 900 && JSON.stringify(t.entry.body.acf.products) === '[99,11,12]' && !t.s.calls.some((c) => c.url.endsWith('/wp/v2/media')), 'کاتالوگ ساخته‌ی پنل (بی PDF در مخزن): فایلش همان می‌ماند');

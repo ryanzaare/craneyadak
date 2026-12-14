@@ -49,3 +49,8 @@ export async function catalogsForProduct(slug: string): Promise<Catalog[]> {
   return (await getCatalogs()).filter((c) => c.productSlugs.includes(slug));
 }
 
+/** همه‌ی سندهای یک برند، با یا بی محصول (کارفرما، ۲۳ آذر ۱۴۰۵: کاتالوگ اشتال پیش از اولین محصولش). */
+export async function catalogsForBrand(slug: string): Promise<Catalog[]> {
+  return (await getCatalogs()).filter((c) => c.brandSlug === slug);
+}
+

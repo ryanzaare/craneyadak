@@ -14,7 +14,7 @@
 //   docType: catalog | manual | datasheet
 //   language: fa | en | other
 //   brand: saga
-//   products: [saga-saga1-l6b, …]         # اسلاگ محصول‌ها
+//   products: [saga-saga1-l6b, …]         # اسلاگ محصول‌ها؛ اختیاری — بی آن سند در صفحه‌ی برند و /catalogs/ دیده می‌شود
 //
 // ⚠️ فهرست محصول و برند فقط *اضافه* می‌شود: پیوندی که کارفرما در پنل ساخته با نبودنش در فایل پاک نمی‌شود. برداشتن پیوند،
 // عوض کردن عنوان و حذف کاتالوگ کار پنل است.
@@ -50,7 +50,9 @@ export function lintCatalog(doc, ctx = {}) {
   if (!DOC_TYPES.includes(m.docType)) err('catalog', `docType باید یکی از ${DOC_TYPES.join('، ')} باشد`);
   if (!LANGS.includes(m.language)) err('catalog', `language باید یکی از ${LANGS.join('، ')} باشد`);
   if (!m.brand) err('catalog', 'brand (اسلاگ برند) ندارد');
-  if (!list(m.products).length) err('catalog', 'products خالی است — کاتالوگ بی محصول در هیچ صفحه‌ی محصولی دیده نمی‌شود');
+  // بی محصول مجاز است (کارفرما، ۲۳ آذر ۱۴۰۵): صفحه‌ی برند هم کاتالوگ نشان می‌دهد. ولی محصولی که در مخزن هست باید وصل شود؛
+  // فراموشی سمت محصول را قاعده‌ی `catalog` در lint.mjs می‌گیرد.
+  if (!list(m.products).length) warn('catalog', 'products خالی است — فقط در صفحه‌ی برند و /catalogs/ دیده می‌شود');
   for (const s of list(m.products)) if (ctx.registry && !ctx.registry.some((o) => o.kind === 'product' && o.slug === s)) warn('catalog', `محصول «${s}» در مخزن نیست — باید از پیش در وردپرس باشد`);
   if (doc.blocks.length) err('catalog', 'متن دارد — نوشته‌ی کاتالوگ در وردپرس جای متن ندارد و این متن هیچ‌جا دیده نمی‌شود');
   const abs = catalogFile(doc);
@@ -84,7 +86,8 @@ export async function publishCatalog(doc, opt) {
   const brand = (await get('brand', [m.brand], `برند ${m.brand}`)).find((x) => x.slug === m.brand);
   if (!brand) throw new Error(`برند «${m.brand}» در وردپرس پیدا نشد`);
   const want = list(m.products);
-  const found = await get('product', want, 'محصول‌های کاتالوگ');
+  // ⚠️ بی محصول، پرس‌وجو نمی‌شود: ?slug= خالی در REST فیلتر نیست و همه‌ی محصول‌ها را برمی‌گرداند.
+  const found = want.length ? await get('product', want, 'محصول‌های کاتالوگ') : [];
   const ids = want.map((s) => found.find((x) => x.slug === s)?.id);
   const absent = want.filter((_s, i) => !ids[i]);
   // ⚠️ محصول تازه در همان push ساخته می‌شود (cli کاتالوگ‌ها را آخر می‌فرستد)؛ پس نبودش فقط در dry-run عادی است.

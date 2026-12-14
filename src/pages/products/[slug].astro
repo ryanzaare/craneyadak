@@ -26,7 +26,8 @@ import TrustStrip from '../../components/TrustStrip.astro';
 import SectionNav from '../../components/SectionNav.astro';
 import ContentRail from '../../components/ContentRail.astro';
 import { relatedGuidesForProduct } from '../../lib/related-guides';
-import { catalogsForProduct, DOC_TYPE_LABEL, LANG_LABEL, formatSize } from '../../lib/catalogs';
+import { catalogsForProduct } from '../../lib/catalogs';
+import CatalogCards from '../../components/CatalogCards.astro';
 import WarrantyNotice from '../../components/WarrantyNotice.astro';
 import StockPill from '../../components/StockPill.astro';
 import BuyBox from '../../components/BuyBox.astro';
@@ -457,24 +458,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
     <section id="catalogs" class:list={['cv-below py-12 md:py-16 print:hidden scroll-mt-(--bar-off)', band('catalogs')]} aria-labelledby="catalogs-heading">
       <div class="max-w-7xl mx-auto px-4 md:px-6 [&>*]:max-w-5xl">
         <h2 id="catalogs-heading" class="text-2xl md:text-3xl font-black text-steel-900 mb-5">کاتالوگ و دفترچه</h2>
-        <ul class="grid gap-3 sm:grid-cols-2" role="list">
-          {catalogs.map((c) => (
-            <li class="flex flex-col gap-3 cy-lift rounded-2xl p-5">
-              <span class="flex items-center gap-3">
-                <span class="w-11 h-11 shrink-0 rounded-lg bg-red-50 text-red-700 grid place-items-center text-xs font-black" aria-hidden="true">PDF</span>
-                <span class="min-w-0">
-                  <span class="block text-base font-bold text-steel-900 leading-7">{c.title}</span>
-                  <span class="block text-xs text-steel-600">{DOC_TYPE_LABEL[c.docType]} · {LANG_LABEL[c.language]}{formatSize(c.size) && ` · ${formatSize(c.size)}`}</span>
-                </span>
-              </span>
-              {/* دانلود مستقیم (کارفرما، ۱ آذر ۱۴۰۵): پیوند هم‌دامنه + download — روی فایل admin.craneyadak.com مرورگر فقط باز می‌کرد. */}
-              <span class="grid grid-cols-2 gap-2">
-                <a href={c.localUrl} download={`${c.title}.pdf`} class="inline-flex items-center justify-center min-h-11 rounded-lg bg-action text-on-action text-sm font-bold hover:bg-action-hover">دانلود PDF</a>
-                <a href={c.localUrl} target="_blank" rel="noopener" class="inline-flex items-center justify-center min-h-11 rounded-lg bg-steel-100 text-sm font-bold text-steel-900 hover:bg-steel-200">مشاهده</a>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <CatalogCards catalogs={catalogs} />
         <a href="/catalogs/" class="mt-3 inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:underline">همه‌ی کاتالوگ‌ها</a>
       </div>
     </section>

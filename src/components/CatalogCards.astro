@@ -1,0 +1,30 @@
+---
+// src/components/CatalogCards.astro — کارت دانلود PDF سازنده؛ مشترک صفحه‌ی محصول و صفحه‌ی برند.
+// ⚠️ یک نشانه‌گذاری برای هر دو (۲۳ آذر ۱۴۰۵، کارفرما: «بخش کاتالوگ به صفحه‌ی برند»): نسخه‌ی کپی در دو صفحه، با اولین
+// تغییر ظاهر از هم جدا می‌شد.
+import { DOC_TYPE_LABEL, LANG_LABEL, formatSize, type Catalog } from '../lib/catalogs';
+
+export interface Props {
+  catalogs: readonly Catalog[];
+}
+const { catalogs } = Astro.props;
+---
+
+<ul class="grid gap-3 sm:grid-cols-2" role="list">
+  {catalogs.map((c) => (
+    <li class="flex flex-col gap-3 cy-lift rounded-2xl p-5">
+      <span class="flex items-center gap-3">
+        <span class="w-11 h-11 shrink-0 rounded-lg bg-red-50 text-red-700 grid place-items-center text-xs font-black" aria-hidden="true">PDF</span>
+        <span class="min-w-0">
+          <span class="block text-base font-bold text-steel-900 leading-7">{c.title}</span>
+          <span class="block text-xs text-steel-600">{DOC_TYPE_LABEL[c.docType]} · {LANG_LABEL[c.language]}{formatSize(c.size) && ` · ${formatSize(c.size)}`}</span>
+        </span>
+      </span>
+      {/* دانلود مستقیم (کارفرما، ۱ آذر ۱۴۰۵): پیوند هم‌دامنه + download — روی فایل admin.craneyadak.com مرورگر فقط باز می‌کرد. */}
+      <span class="grid grid-cols-2 gap-2">
+        <a href={c.localUrl} download={`${c.title}.pdf`} class="inline-flex items-center justify-center min-h-11 rounded-lg bg-action text-on-action text-sm font-bold hover:bg-action-hover">دانلود PDF</a>
+        <a href={c.localUrl} target="_blank" rel="noopener" class="inline-flex items-center justify-center min-h-11 rounded-lg bg-steel-100 text-sm font-bold text-steel-900 hover:bg-steel-200">مشاهده</a>
+      </span>
+    </li>
+  ))}
+</ul>
