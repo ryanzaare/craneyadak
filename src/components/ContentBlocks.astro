@@ -134,7 +134,7 @@ const band = (i: number) => (i % 2 === 1 ? 'bg-steel-100' : '');
    روی عنصر بود، و باز هیچ‌چیز دیده نمی‌شد.
 
    در ۱۰۲۴px حساب سر جایش است: ۹۹۲ پیکسل محتوا منهای ۲۸۸ (ستون) و ۴۸
-   (فاصله) یعنی ۶۵۶ پیکسل برای متن. `minmax(0,70ch)` اجازه می‌دهد ستون
+   (فاصله) یعنی ۶۵۶ پیکسل برای متن. `minmax(0,39.35em)` اجازه می‌دهد ستون
    متن کمی جمع شود به‌جای اینکه شبکه سرریز کند.
 
    پایین‌تر از `lg`، یادداشت زیر متن جریان پیدا می‌کند — روی موبایل ستون
@@ -144,7 +144,7 @@ const band = (i: number) => (i % 2 === 1 ? 'bg-steel-100' : '');
    به‌عنوان یک کلاس دیده نمی‌شود، پس CSSاش تولید نمی‌شود و چیدمان بی‌هیچ
    خطایی از هم می‌پاشد — یک «شکست بی‌صدا»ی تمام‌عیار. */
 const RAIL_BASE = 'lg:grid lg:gap-12 lg:items-start lg:justify-center';
-const RAIL_TEXT = 'lg:grid-cols-[minmax(0,70ch)_18rem]';
+const RAIL_TEXT = 'lg:grid-cols-[minmax(0,39.35em)_18rem]';
 const RAIL_WIDE = 'lg:grid-cols-[minmax(0,1fr)_18rem]';
 
 const rail = (b: ContentBlock): string =>
@@ -193,7 +193,7 @@ const rail = (b: ContentBlock): string =>
                 نویسه در هر خط جا می‌داد: چشم هر دو سه کلمه به خط بعد می‌پرید و یک پاراگراف چهارخطی ده خط می‌شد. ۱۶px
                 با فاصله‌ی خط ۲ ≈ ۴۰ نویسه — بازه‌ی خوانای فارسی در موبایل. دسکتاپ همان ۲۰px با سقف ۷۰ نویسه. */}
             {b.type === 'text' && (
-              <div class="prose-crane max-w-[70ch] text-base md:text-xl text-steel-700 leading-8 md:leading-9" set:html={bodies[i]} />
+              <div class="prose-crane max-w-[39.35em] text-base md:text-xl text-steel-700 leading-8 md:leading-9" set:html={bodies[i]} />
             )}
 
             {/* ── جدول ───────────────────────────────────────────────── */}

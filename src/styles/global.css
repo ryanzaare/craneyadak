@@ -53,6 +53,10 @@
 @font-face { font-family: "Vazirmatn Fallback"; src: local("Tahoma Bold"), local("Tahoma-Bold"); font-weight: 700 900; size-adjust: 82.9%; ascent-override: 124.2%; descent-override: 65.1%; line-gap-override: 0%; }
 @font-face { font-family: "Vazirmatn Fallback Mac"; src: local("Geeza Pro"), local("GeezaPro"); font-weight: 400; size-adjust: 108.7%; ascent-override: 94.8%; descent-override: 49.7%; line-gap-override: 0%; }
 @font-face { font-family: "Vazirmatn Fallback Mac"; src: local("Geeza Pro Bold"), local("GeezaPro-Bold"); font-weight: 700 900; size-adjust: 97.1%; ascent-override: 106.1%; descent-override: 55.6%; line-gap-override: 0%; }
+/* لینوکس (PageSpeed و Lighthouse در CI روی همین اجرا می‌شوند): Tahoma و Geeza ندارد و DejaVu Sans بی متریک می‌آمد ⇒ CLS صفحه‌ی اشتال
+   ۰٫۰۹۵. اندازه‌گیری روی ubuntu-latest، ۲۳ آذر ۱۴۰۵: نسبت عرض ۹۱٫۹٪ (۴۰۰) و ۷۹٫۶٪ (۷۰۰). */
+@font-face { font-family: "Vazirmatn Fallback Linux"; src: local("DejaVu Sans"); font-weight: 400; size-adjust: 91.9%; ascent-override: 112.1%; descent-override: 58.8%; line-gap-override: 0%; }
+@font-face { font-family: "Vazirmatn Fallback Linux"; src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold"); font-weight: 700 900; size-adjust: 79.6%; ascent-override: 129.4%; descent-override: 67.8%; line-gap-override: 0%; }
 
 @theme {
   /* -------------------------------------------------------------------------
@@ -126,7 +130,7 @@
      برگشتشان را می‌گیرد. ⚠️ crane-orange = accent-ink بود (نه accent)؛ مهاجرت همان رنگ را نگه داشت. */
 
   /* تنظیم فونت پیش‌فرض سایت */
-  --font-sans: "Vazirmatn", "Vazirmatn Fallback", "Vazirmatn Fallback Mac", "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "Vazirmatn", "Vazirmatn Fallback", "Vazirmatn Fallback Mac", "Vazirmatn Fallback Linux", "Segoe UI", Tahoma, sans-serif;
   /* کد فنی و مدل: زیرمجموعه‌ی JetBrains Mono (فقط لاتین، رقم، - / . _ و چند نشانه؛ ~۳٫۷KB هر وزن). در کد
      فنی «O/0» و «l/1» باید از هم جدا باشند — اشتباهش یعنی قطعه‌ی اشتباه (قاعده‌ی ۲). نویسه‌ی فارسی در این
      زیرمجموعه نیست و خودکار به Vazirmatn می‌افتد. */

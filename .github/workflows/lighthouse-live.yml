@@ -1,0 +1,73 @@
+name: Lighthouse live
+# امتیاز همه‌ی صفحه‌ها، بیرون از VPN؛ کف ۹۹. هیچ چیزی منتشر نمی‌کند. دلیل: scripts/lighthouse-live.mjs
+#   target=live  سایت زنده
+#   target=build همین شاخه، با رفت‌وبرگشت شبیه‌سازی‌شده‌ی ۲۰۰ms — پیش از انتشار
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'live یا build'
+        type: choice
+        options: [live, build]
+        default: live
+  push:
+    branches: [speed-99]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name == 'push' || inputs.target == 'build'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: node_modules/.astro
+          key: astro-assets-x
+          restore-keys: astro-assets-
+      - run: npm run build
+        env:
+          WP_GRAPHQL_URL: ${{ secrets.WP_GRAPHQL_URL }}
+          PUBLIC_WP_API_URL: ${{ secrets.PUBLIC_WP_API_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+  score:
+    needs: build
+    if: "!cancelled() && needs.build.result != 'failure'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-save --ignore-scripts --prefix /tmp/lh lighthouse@12.6.1 && mkdir -p node_modules && ln -s /tmp/lh/node_modules/.bin node_modules/.bin
+      - if: needs.build.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - if: needs.build.result == 'success'
+        run: |
+          # فقط پورت سایت. تأخیر روی کل loopback کانال کنترل خود کروم را هم کند می‌کرد و هیچ اجرایی تمام نمی‌شد.
+          sudo tc qdisc add dev lo root handle 1: prio bands 4
+          sudo tc qdisc add dev lo parent 1:4 handle 40: netem delay 100ms
+          for d in sport dport; do sudo tc filter add dev lo protocol ip parent 1: prio 1 u32 match ip $d 4173 0xffff flowid 1:4; done
+          node scripts/lighthouse-live.mjs --dist dist --shard ${{ matrix.shard }}/6
+      - if: needs.build.result != 'success'
+        run: node scripts/lighthouse-live.mjs --shard ${{ matrix.shard }}/6

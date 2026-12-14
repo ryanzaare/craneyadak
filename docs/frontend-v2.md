@@ -164,7 +164,8 @@ view.
 
 | Item | Budget |
 |---|---|
-| Lighthouse (mobile and desktop) | performance ≥ 0.9, accessibility ≥ 0.9, SEO ≥ 0.95 on indexable pages, CLS ≤ 0.05, TBT ≤ 200ms, LCP ≤ 2.5s (existing `lighthouserc.json`) |
+| Lighthouse (mobile and desktop) | performance ≥ 0.99 (`lighthouserc.json`) |
+| Live score, every page | ≥ 99 in all four categories (client, 23 Azar 1405). Measure with the GitHub workflow **Lighthouse live** (`target=live`, or `target=build` before a release), never from a machine on a VPN: the tunnel adds ~330 ms per request and Lighthouse reports it as a slow server. No page may load anything from another origin, and no width may use `ch` (`scripts/check-speed-traps.mjs`) |
 | JavaScript per page | ≤ 30 KB gzip, islands only (search, filters, baskets, account). Today all JS in `dist/_astro` is ~42 KB raw |
 | Fonts | Vazirmatn variable (111 KB today — subset to Persian + Latin, target ≤ 70 KB) + mono subset ≤ 20 KB |
 | HTML | **No raw-byte cap** (client decision, 3 Aban 1405 — the 180/205 KB caps forced stripping useful UI and lazy-loading instant search). The gates are Lighthouse performance 0.99–1.00, accessibility 1.00, CLS 0.000, SEO 1.00 on indexable pages, plus non-repetitive HTML/CSS: a class string repeated per item (rows, tiles, FAQ) moves to one CSS rule. `inlineStylesheets: 'always'` stays permanently (~77 KB CSS per page; measured live 15 Mehr: desktop 92 → 97). Instant search suggestions stay inline (zero latency). Raw size is still reported per phase |

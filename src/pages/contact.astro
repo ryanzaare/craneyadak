@@ -149,15 +149,13 @@ const jsonLd = {
               ثبت آدرس واقعی دفتر/انبار در src/data/site.ts، این نقشه
               خودکار روی موقعیت درست متمرکز می‌شود. */}
           <div class="rounded-lg overflow-hidden border border-steel-200 aspect-video">
-            <iframe
-              title={`نقشه موقعیت ${SITE.name}`}
-              src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
-              width="100%"
-              height="100%"
-              style="border:0;"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-            ></iframe>
+            {/* ⚠️ نقشه فقط با کلیک می‌آید (۲۳ آذر ۱۴۰۵). iframe در دید بود، پس loading="lazy" بی‌اثر بود و گوگل در هر بازدید بار
+                می‌شد: پاسخ صفحه در Lighthouse دسکتاپ ۸۸ تا ۹۵؛ در ایران هم گوگل اغلب کند یا بسته است. بی جاوااسکریپت: پیوند. */}
+            <a href={`https://www.google.com/maps?q=${mapQuery}`} data-map={`https://www.google.com/maps?q=${mapQuery}&output=embed`} data-map-title={`نقشه موقعیت ${SITE.name}`}
+              target="_blank" rel="noopener noreferrer" class="w-full h-full grid place-content-center justify-items-center gap-3 bg-steel-100 text-steel-900 font-bold hover:bg-steel-200">
+              <svg class="w-10 h-10 text-accent-ink" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.1-7.5 11.25-7.5 11.25S4.5 17.6 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+              نمایش نقشه
+            </a>
           </div>
 
           {localCitations.length > 0 && (
@@ -189,3 +187,16 @@ const jsonLd = {
     </div>
   </section>
 </Layout>
+
+<script is:inline>
+  document.querySelector('[data-map]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const a = e.currentTarget, f = document.createElement('iframe');
+    f.src = a.dataset.map;
+    f.title = a.dataset.mapTitle;
+    f.className = 'w-full h-full border-0';
+    f.referrerPolicy = 'no-referrer-when-downgrade';
+    a.replaceWith(f);
+    f.focus();
+  });
+</script>

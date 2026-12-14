@@ -116,10 +116,12 @@ const jsonLd = {
   </section>
 
   {/* Frontend v2 فاز ۵: ستون خواندن ۶۸ کاراکتر (۱۶px/۳۲px)، فهرست مطالب چسبان از lg، جعبه‌ی نویسنده و پیشنهاد
-      استعلام با ریل ۴px. ⚠️ JSON-LD و canonical بالا دست نخورده‌اند. */}
+      استعلام با ریل ۴px. ⚠️ JSON-LD و canonical بالا دست نخورده‌اند.
+      ⚠️ عرض ستون متن با em، نه ch (۲۳ آذر ۱۴۰۵، همه‌ی صفحه‌ها): ch عرض «0» در فونت جاری است؛ با رسیدن Vazirmatn ستون عوض
+      می‌شد و همه‌ی سطرها دوباره می‌شکستند ⇒ CLS زنده ۰٫۲۱ و Performance دسکتاپ ۸۶. ۳۸٫۲em همان ۶۸ch با Vazirmatn است. */}
   <section class="px-4 py-8 md:py-10 bg-white">
-    <div class:list={['max-w-6xl mx-auto', showToc && 'lg:grid lg:grid-cols-[minmax(0,68ch)_16rem] lg:justify-between lg:gap-10']}>
-      <article class="max-w-[68ch] text-steel-700 leading-8 md:leading-9 text-right text-base md:text-xl">
+    <div class:list={['max-w-6xl mx-auto', showToc && 'lg:grid lg:grid-cols-[minmax(0,38.2em)_16rem] lg:justify-between lg:gap-10']}>
+      <article class="max-w-[38.2em] text-steel-700 leading-8 md:leading-9 text-right text-base md:text-xl">
         {showToc && (
           <nav class="lg:hidden mb-6 bg-steel-50 border border-steel-200 rounded-2xl p-4" aria-label="فهرست مطالب">
             <p class="text-sm font-bold text-steel-900 mb-2">در این مقاله</p>

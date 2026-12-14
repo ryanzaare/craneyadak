@@ -74,6 +74,28 @@ function clean(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+/**
+ * عکس نویسنده هنگام build خوانده و درون صفحه گذاشته می‌شود؛ مرورگر بازدیدکننده هرگز سراغ gravatar.com نمی‌رود.
+ *
+ * ⚠️ چرا (۲۳ آذر ۱۴۰۵): همه‌ی نوشته‌های مجله از gravatar عکس می‌گرفتند. Lighthouse تأخیر هر مبدأ را نسبت به سریع‌ترین مبدأ صفحه
+ * می‌سنجد، پس یک درخواست به CDN سریع، سرور خودمان را ~۲۰۰ms کند نشان می‌داد (FCP دسکتاپ ۳۰۰ ← ۱۰۰۰ms، امتیاز ۹۵ تا ۹۸).
+ * تصویر هم فقط سایه‌ی خاکستری پیش‌فرض بود. d=404 یعنی «پیش‌فرض نده»: بی عکس واقعی، AuthorBox حروف اول نام را می‌آورد.
+ */
+async function selfHostedAvatar(url: string): Promise<string> {
+  if (!url) return '';
+  try {
+    const u = new URL(url);
+    if (/(^|\.)gravatar\.com$/.test(u.hostname)) u.searchParams.set('d', '404');
+    const res = await fetch(u, { signal: AbortSignal.timeout(8000) });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !type.startsWith('image/')) return '';
+    const bytes = Buffer.from(await res.arrayBuffer());
+    return bytes.length <= 20_000 ? `data:${type};base64,${bytes.toString('base64')}` : '';
+  } catch {
+    return '';
+  }
+}
+
 let authorsPromise: Promise<Author[]> | null = null;
 
 async function fetchAuthors(): Promise<Author[]> {
@@ -92,6 +114,7 @@ async function fetchAuthors(): Promise<Author[]> {
     }
   }
 
+  const avatars = new Map(await Promise.all(nodes.map(async (u) => [u, await selfHostedAvatar(clean(u.avatar?.url))] as const)));
   const authors = nodes
     .filter((u) => clean(u.slug) && clean(u.name))
     .map((u) => {
@@ -113,7 +136,7 @@ async function fetchAuthors(): Promise<Author[]> {
         jobTitle,
         bio,
         expertise: Number.isFinite(years) && years > 0 ? [...expertise, `${years} سال سابقه`] : expertise,
-        image: clean(u.avatar?.url),
+        image: avatars.get(u) ?? '',
         // ⚠️ فقط آدرس عمومی. اگر مدیر به‌اشتباه آدرس پنل را گذاشته باشد،
         // منتشر نمی‌شود — آن آدرس نباید در JSON-LD عمومی بیاید.
         sameAs: (() => {
