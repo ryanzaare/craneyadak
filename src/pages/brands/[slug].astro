@@ -22,6 +22,7 @@ import { getBrands, type EnrichedBrand } from '../../lib/brands';
 import { getProductsByBrand, computePrice, productJsonLd, type CraneProduct } from '../../lib/wp';
 import ContentRail from '../../components/ContentRail.astro';
 import ContentBlocks from '../../components/ContentBlocks.astro';
+import { brandNoun } from '../../lib/brand-heading.mjs';
 import CatalogCards from '../../components/CatalogCards.astro';
 import { catalogsForBrand } from '../../lib/catalogs';
 import { getBlocks } from '../../lib/content-blocks';
@@ -52,12 +53,13 @@ const { brand, products } = Astro.props as Props;
 const reviewMode = import.meta.env.CONTENT_REVIEW === '1';
 
 const classMeta = BRAND_CLASSES[brand.brandClass];
+const noun = brandNoun(brand.slug);
 /* ⚠️ نام انگلیسی برند عمداً قطعه‌ی جداست: برای برندهای بلند مثل
    «بالکانسکو اکو (BALKANSKO ECHO)» کل عنوان از ۶۰ رد می‌شد و بریدن،
    «| کرین یدک» را حذف می‌کرد. حالا به‌جای بریدنِ نام برند، قطعه‌ی
    کم‌اهمیت‌تر کنار می‌رود. */
 const title = buildTitle(
-  [`قطعات ${brand.nameFa} (${brand.nameEn})`, 'تامین و استعلام قیمت', SITE.name],
+  [`${noun} ${brand.nameFa} (${brand.nameEn})`, 'تامین و استعلام قیمت', SITE.name],
   `/brands/${brand.slug}/`,
 );
 // جمله‌ی معرفِ نوشته‌شده در وردپرس بر توضیح تولیدی اولویت دارد — متنی که
@@ -201,7 +203,7 @@ const showProductArea = products.length > 0 || noindexBrand;
           </div>
           {/* {' '} لازم است: فاصله‌ی دو خط در خروجی فشرده حذف می‌شد و «کونه کرین(Konecranes)» چسبیده بود. */}
           <h1 class="text-2xl md:text-3xl font-black mb-2 leading-relaxed">
-            قطعات {brand.nameFa}{' '}
+            {noun} {brand.nameFa}{' '}
             <span class="text-steel-600 font-bold text-xl md:text-2xl" dir="ltr">({brand.nameEn})</span>
           </h1>
           {/* فقط و فقط متن وردپرس — متن سئوی نوشته‌شده باید تنها چیزی باشد که خوانده می‌شود. */}
@@ -216,7 +218,7 @@ const showProductArea = products.length > 0 || noindexBrand;
   <section class="bg-steel-50 px-4 py-8 md:py-10" aria-labelledby="brand-products-heading">
     <div class="max-w-7xl mx-auto">
       <div class="flex flex-wrap gap-4 justify-between items-end mb-8 border-b border-steel-200 pb-4">
-        <h2 id="brand-products-heading" class="text-2xl font-bold text-steel-900">قطعات {brand.nameFa}</h2>
+        <h2 id="brand-products-heading" class="text-2xl font-bold text-steel-900">{noun} {brand.nameFa}</h2>
         {products.length > 0 && (
           <span class="text-sm text-steel-600 font-bold bg-white border border-steel-200 px-3 py-1 rounded-full tabular-nums">{products.length} قطعه</span>
         )}
@@ -231,7 +233,7 @@ const showProductArea = products.length > 0 || noindexBrand;
       ) : (
         <div class="bg-white rounded-2xl border border-steel-100 p-8 md:p-12 max-w-3xl">
           <h3 class="text-xl md:text-2xl font-bold text-steel-900 mb-4 leading-9">
-            استعلام قطعات {brand.nameFa} با کد فنی سازنده
+            استعلام {noun} {brand.nameFa} با کد فنی سازنده
           </h3>
           <p class="text-steel-700 leading-8 mb-8">
             فهرست آنلاین قطعات {brand.nameFa} در حال تکمیل است و تنها اقلامی منتشر می‌شود که تامین آن‌ها قطعی باشد. اگر Part Number اصلی سازنده یا عکس پلاک دستگاه را دارید، همان را بفرستید؛ کارشناسان ما قطعه‌ی اورجینال یا معادل استاندارد را شناسایی می‌کنند.

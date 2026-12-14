@@ -12,6 +12,7 @@
 // ⚠️ «هم‌نوع‌خواری» این‌جا فقط یک چیز را می‌سنجد که از فایل قابل‌سنجش است: دو صفحه با یک کلیدواژه‌ی اصلی. هم‌پوشانی
 // معنایی بین نیت‌ها (مثلاً «قیمت» و «خرید») را ماشین نمی‌فهمد — آن تصمیم نویسنده است و در frontmatter (`intent`) ثبت می‌شود.
 // ---------------------------------------------------------------------------
+import { brandNoun } from '../../src/lib/brand-heading.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { KINDS, plainText } from './compile.mjs';
@@ -72,8 +73,6 @@ export const PHOTO_DEBT = new Set([
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
 
 export const SITE_SUFFIX = ' | کرین یدک';
-/** آغاز H1 صفحه‌ی برند — همان رشته‌ی src/pages/brands/[slug].astro (content.test.mjs هر دو را با هم می‌سنجد). */
-export const BRAND_H1_PREFIX = 'قطعات ';
 /** فیلدهای هویت برند که فایل محتوا حق نوشتنشان را دارد (گروه ACF «هویت برند»؛ publish.mjs گام ۴). */
 export const BRAND_CLEARABLE = ['founded_year', 'headquarters', 'official_url'];
 export const BRAND_FIELDS = ['name_en', 'seo_anchor', 'seo_desc', 'country', 'founded_year', 'headquarters', 'official_url'];
@@ -132,8 +131,8 @@ export function lintDoc(doc, ctx = {}) {
   if (!kw) err('keyword', 'primaryKeyword ندارد');
   else {
     // ⚠️ برند: title فایل = *نام* برند در وردپرس (کارت، منو و نان‌ریزه همان را نشان می‌دهند)، ولی H1 و <title> صفحه
-    // «قطعات {نام} (EN)» است (src/pages/brands/[slug].astro). پس کلیدواژه با H1 ساخته‌شده سنجیده می‌شود، نه با نام تنها.
-    const heading = m.kind === 'brand' && m.title ? `${BRAND_H1_PREFIX}${m.title}` : m.title;
+    // «{brandNoun} {نام} (EN)» است (src/lib/brand-heading.mjs). پس کلیدواژه با H1 ساخته‌شده سنجیده می‌شود، نه با نام تنها.
+    const heading = m.kind === 'brand' && m.title ? `${brandNoun(m.slug)} ${m.title}` : m.title;
     if (heading && !includesKw(heading, kw)) err('keyword-title', `کلیدواژه‌ی اصلی «${kw}» در title نیست`);
     if (desc && !includesKw(desc, kw)) warn('keyword-excerpt', `کلیدواژه‌ی اصلی «${kw}» در excerpt نیست`);
     const firstText = doc.blocks.find((b) => b.type === 'text' && b.body)?.body.replace(/<[^>]+>/g, ' ') ?? '';

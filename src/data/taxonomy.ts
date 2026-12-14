@@ -176,7 +176,7 @@ export const BRANDS: Brand[] = [
   // --- سازندگان سیستم کنترل و ریموت ---
   { slug: 'telecrane', nameFa: 'تله‌کرین', nameEn: 'Telecrane', logoText: 'TELECRANE', brandClass: 'control', country: 'تایوان', seoDesc: 'ریموت کنترل رادیویی صنعتی تله‌کرین' },
   { slug: 'hbc', nameFa: 'اچ‌بی‌سی', nameEn: 'HBC', logoText: 'HBC', brandClass: 'control', country: 'آلمان', seoDesc: 'سیستم‌های کنترل رادیویی HBC' },
-  { slug: 'ikusi', nameFa: 'ایکوزی', nameEn: 'Ikusi', logoText: 'IKUSI', brandClass: 'control', country: 'اسپانیا', seoDesc: 'ریموت کنترل صنعتی ایکوزی' },
+  { slug: 'ikusi', nameFa: 'ایکوزی', nameEn: 'Ikusi', logoText: 'IKUSI', brandClass: 'control', country: 'اسپانیا', seoDesc: 'ریموت کنترل صنعتی ایکوزی', aka: ['ایکوسی', 'ای کوزی', 'ایکوزی TM70', 'Ikusi Danfoss'] },
   { slug: 'saga', nameFa: 'ساگا', nameEn: 'Saga', logoText: 'SAGA', brandClass: 'control', country: 'تایوان', seoDesc: 'ریموت کنترل رادیویی ساگا' },
   { slug: 'txk', nameFa: 'تی‌ایکس‌کی', nameEn: 'TXK', logoText: 'TXK', brandClass: 'control', country: 'چین', seoDesc: 'ریموت کنترل و تجهیزات فرمان TXK' },
   { slug: 'vital', nameFa: 'ویتال', nameEn: 'Vital', logoText: 'VITAL', brandClass: 'control', country: 'تایوان', seoDesc: 'تجهیزات کنترل و بالابری ویتال' },

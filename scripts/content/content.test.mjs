@@ -1,7 +1,8 @@
 // scripts/content/content.test.mjs — npm run test:content
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
+import { brandNoun } from '../../src/lib/brand-heading.mjs';
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
-import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT, BRAND_H1_PREFIX } from './lint.mjs';
+import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT } from './lint.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 
 let failed = 0;
@@ -159,7 +160,10 @@ console.log('── برند (۲۲ آذر ۱۴۰۵)');
   hasNot('کلیدواژه «قطعات ساگا» با title «ساگا» = سالم', brand(), 'keyword-title');
   hasNot('brandFields درست = سالم', brand(), 'brand-fields');
   has('کلیدواژه‌ی برند دیگر = خطا', brand('title: ساگا', 'title: دماگ'), 'keyword-title');
-  eq('پیشوند H1 همان است که صفحه‌ی برند چاپ می‌کند', new RegExp(`<h1[^>]*>\\s*${BRAND_H1_PREFIX}\\{brand\\.nameFa\\}`).test(readFileSync('src/pages/brands/[slug].astro', 'utf8')), true);
+  eq('H1 صفحه‌ی برند از brandNoun چاپ می‌شود', /const noun = brandNoun\(brand\.slug\)[\s\S]*<h1[^>]*>\s*\{noun\} \{brand\.nameFa\}/.test(readFileSync('src/pages/brands/[slug].astro', 'utf8')), true);
+  eq('ایکوزی با «ریموت کنترل» آغاز می‌شود، بقیه با «قطعات»', [brandNoun('ikusi'), brandNoun('saga')], ['ریموت کنترل', 'قطعات']);
+  const IKUSI = [/slug: .*/, 'slug: ikusi'];
+  has('«قطعات ساگا» برای برندی با H1 «ریموت کنترل …» = خطا', brand(...IKUSI), 'keyword-title');
   has('برند بی عکس پایانی (قاعده‌ی ۱۵)', brand('](/contact/)', '](/products/saga-saga1-l12/)'), 'photos');
   has('برند بی منبع (قاعده‌ی ۲)', brand(/sources:\n.*\n/, ''), 'sources');
   has('فیلد ناشناخته در brandFields', brand('founded_year', 'foundedYear'), 'brand-fields');
