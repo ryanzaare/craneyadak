@@ -260,3 +260,6 @@ Supersedes the dark page header, the white identity plate and the "blueprint" ga
 - **`--bar-off`** (header + bar, no gap) is the anchor offset for full-width tinted sections and the sticky table head. A gap there
   shows a strip of the section before.
 - **`TrustStrip`** is the one look for trust items on the homepage and product page; texts come from WordPress.
+- **Gallery is half the page width** from 768px (592px at most; it was 5 of 12 columns, 485px). Client, 23 Azar 1405: the photos were too
+  small. Phones already show the photo at full width minus the margins; going edge to edge would make phones fetch the 900px file and
+  cost mobile LCP.

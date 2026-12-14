@@ -91,14 +91,14 @@ const quickCount = (mobile ? 1 : 0) + (inquiryHref ? 1 : 0);
       {mobile && (
         <a href={inert ? '#style-guide' : mobile.href} class={`${quick} bg-steel-100 hover:bg-steel-200`} aria-label={`تماس فوری: ${mobile.display}`}>
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={phoneIcon} /></svg>
-          <span class="hidden sm:inline md:hidden lg:inline">تماس فوری:</span>
+          <span class="hidden sm:inline md:hidden xl:inline">تماس فوری:</span>
           <span class="tabular-nums" dir="ltr">{mobile.display}</span>
         </a>
       )}
       {inquiryHref && (
         <a href={inert ? '#style-guide' : inquiryHref} target={inert ? undefined : '_blank'} rel="noopener noreferrer" class={`${quick} bg-whatsapp/15 hover:bg-whatsapp/30`}>
           <span class="w-7 h-7 shrink-0 grid place-items-center rounded-full bg-whatsapp text-white" aria-hidden="true"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d={waIcon} /></svg></span>
-          <span class="sm:hidden md:inline lg:hidden">واتساپ</span><span class="hidden sm:inline md:hidden lg:inline">{waLabel}</span>
+          <span class="sm:hidden md:inline xl:hidden">واتساپ</span><span class="hidden sm:inline md:hidden xl:inline">{waLabel}</span>
         </a>
       )}
     </div>

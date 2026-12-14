@@ -268,7 +268,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
 
       <div class="grid grid-cols-1 md:grid-cols-12 md:grid-rows-[auto_auto_auto_1fr] gap-x-6 lg:gap-x-12 gap-y-4 md:gap-y-5 pt-1 md:pt-3">
         {/* ── ۲) هویت فشرده ── */}
-        <header class="md:col-start-1 md:col-span-7 md:row-start-1">
+        <header class="md:col-start-1 md:col-span-6 md:row-start-1">
           {/* برند، اصالت و موجودی یک خط بالای نام؛ کد فنی با دکمه‌ی کپی درست زیر نام. */}
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             {brand && (
@@ -288,7 +288,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
         {/* ── ۳) گالری ── */}
         {/* ⚠️ max-md:contents: روی گوشی گالری و ردیف عمل‌ها فرزند خود شبکه‌اند تا ردیف عمل‌ها با order-1 به پایان سرصفحه برود و
             جعبه‌ی خرید را پایین نراند. از md یک ستون چسبان‌اند. */}
-        <div class="max-md:contents md:col-start-8 md:col-span-5 md:row-start-1 md:row-span-4 md:sticky md:top-(--sticky-off) md:self-start">
+        <div class="max-md:contents md:col-start-7 md:col-span-6 md:row-start-1 md:row-span-4 md:sticky md:top-(--sticky-off) md:self-start">
           <ProductGallery images={product.images} productName={product.name} />
           {/* ابزارهای جانبی، بیرون از جعبه‌ی خرید. ⚠️ آیکن همیشه با برچسب (کارفرما، ۲ آذر ۱۴۰۵: «مقایسه را خودم پیدا نکردم»). */}
           <div class="max-md:order-1 md:mt-3 print:hidden">
@@ -324,14 +324,14 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
         {/* ── ۴) قیمت + یک عمل اصلی ──
             ⚠️ id="buy-box" قرارداد §7 است (لنگر و اسکریپت‌ها). سه نسخه‌ی تکراری اعتماد که این‌جا بود (قرص‌های بالای
             قیمت، TrustBadges، فهرست سه‌تایی) حذف شد — اعتماد یک‌بار، پایین‌تر (§4b). */}
-        <section id="buy-box" class="md:col-start-1 md:col-span-7 md:row-start-2 cy-lift rounded-2xl md:rounded-3xl p-4 md:p-6 print:hidden" aria-label="قیمت و خرید">
+        <section id="buy-box" class="md:col-start-1 md:col-span-6 md:row-start-2 cy-lift rounded-2xl md:rounded-3xl p-4 md:p-6 print:hidden" aria-label="قیمت و خرید">
           <BuyBox slug={product.slug} name={product.name} sku={product.sku} url={canonical} price={price} whatsappHref={contact.whatsappHref} mobile={mobile} />
         </section>
 
         {/* ── ۵) چیپ‌های مشخصه‌ی کلیدی (حداکثر ۴) → جدول کامل ──
             جدول فشرده‌ی شش‌ردیفی کنار خرید حذف شد: همان مشخصات سه بار تکرار می‌شد (§3). */}
         {keySpecs.length > 0 && (
-          <div class="md:col-start-1 md:col-span-7 md:row-start-3 mt-2">
+          <div class="md:col-start-1 md:col-span-6 md:row-start-3 mt-2">
             {/* عنوان دیده‌شده (کارفرما، ۲۹ آبان ۱۴۰۵). ⚠️ تعداد فرد: خانه‌ی آخر دو ستون را می‌گیرد، وگرنه جای خالی می‌ماند. */}
             <h2 id="key-specs-h" class="text-xl font-black text-steel-900 mb-3">مشخصات کلیدی</h2>
             <dl class="grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl bg-steel-100 p-5" aria-labelledby="key-specs-h">
@@ -358,7 +358,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
         )}
 
         {modifiedDate && (
-          <p class="md:col-start-1 md:col-span-7 md:row-start-4 text-xs text-steel-600">
+          <p class="md:col-start-1 md:col-span-6 md:row-start-4 text-xs text-steel-600">
             آخرین به‌روزرسانی اطلاعات این قطعه: <time data-lastmod datetime={product.modified!}>{modifiedDate}</time>
           </p>
         )}
