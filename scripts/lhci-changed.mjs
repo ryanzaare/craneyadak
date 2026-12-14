@@ -48,12 +48,25 @@ export function gateTiming(prev, { configHash, codeHash, changed }) {
 }
 
 /**
- * صفحه‌هایی که در اجرای اول رد شدند (assertion-results.json خود lhci). ⚠️ گزارش خراب یا بی نشانی آشنا = همه‌ی صفحه‌ها.
- * @param {unknown} results
- * @param {string[]} urls
+ * همه‌ی سنجش‌ها: اول هم‌زمان و یک اجرا؛ بعد ردشده‌ها تنها و پشت سر هم (یک اجرا، و اگر باز رد شد `runs` اجرا).
+ * ⚠️ بازسنجی عمداً هم‌زمان نیست: شلوغی CPU همان چیزی است که شاید صفحه‌ی سالم را رد کرده باشد.
+ * ⚠️ هر چیزی جز true (خطا، undefined) = رد؛ سنجشی که اجرا نشده هرگز «قبول» شمرده نمی‌شود.
+ * @template T
+ * @param {T[]} tasks
+ * @param {(task: T, runs: number) => Promise<boolean>} measure
+ * @param {{ limit: number, runs: number, log?: (s: string) => void }} opt
+ * @returns {Promise<T[]>} سنجش‌هایی که در نهایت رد شدند
  */
-export function failedPaths(results, urls) {
-  const bad = new Set(Array.isArray(results) ? results.filter((r) => r && r.passed === false && r.level !== 'warn').map((r) => String(r.url ?? '').replace(/^https?:\/\/[^/]+/, '')) : []);
-  const hit = urls.filter((u) => bad.has(u));
-  return hit.length ? hit : [...urls];
+export async function measureAll(tasks, measure, { limit, runs, log = () => {} }) {
+  const passed = async (task, n) => { try { return (await measure(task, n)) === true; } catch { return false; } };
+  const ok = new Array(tasks.length).fill(false);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, tasks.length)) }, async () => {
+    while (next < tasks.length) { const i = next++; ok[i] = await passed(tasks[i], 1); }
+  }));
+  const retry = tasks.filter((_, i) => !ok[i]);
+  if (retry.length) log(`\n↻ ${retry.length} سنجش در اجرای هم‌زمان رد شد؛ تنها دوباره سنجیده می‌شود`);
+  const bad = [];
+  for (const t of retry) if (!(await passed(t, 1)) && !(await passed(t, runs))) bad.push(t);
+  return bad;
 }
