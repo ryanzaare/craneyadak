@@ -164,6 +164,8 @@ console.log('── برند (۲۲ آذر ۱۴۰۵)');
   has('برند بی منبع (قاعده‌ی ۲)', brand(/sources:\n.*\n/, ''), 'sources');
   has('فیلد ناشناخته در brandFields', brand('founded_year', 'foundedYear'), 'brand-fields');
   has('عدد بی گیومه در brandFields', brand('"1994"', '1994'), 'brand-fields');
+  hasNot('founded_year: null = پاک‌کردن آگاهانه', brand('"1994"', 'null'), 'brand-fields');
+  has('seo_desc: null رد می‌شود', brand('seo_desc: قطعات ساگا با کد فنی.', 'seo_desc: null'), 'brand-fields');
   has('seo_desc بلند', brand('قطعات ساگا با کد فنی.', 'الف '.repeat(60)), 'brand-fields');
   has('ادعای نمایندگی در seo_desc (قاعده‌ی ۳)', brand('قطعات ساگا با کد فنی.', 'نمایندگی رسمی ساگا'), 'dealer-claim');
 }

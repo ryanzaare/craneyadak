@@ -127,9 +127,9 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
 {
   // هویت برند (۲۲ آذر ۱۴۰۵): import فقط عنوان و بلوک‌ها را می‌نویسد؛ توضیح متا در ACF است.
   const pay = { _source: 'x', _assets: [], _brandFields: { kc: { seo_desc: 'نو', country: 'فنلاند' } }, brands: { kc: { _post: { title: 'ک', status: 'publish' }, blocks: [] } } };
-  const run = async (srv, extra = {}) => {
+  const run = async (srv, extra = {}, body = pay) => {
     const s = server({}, srv);
-    const r = await publishDoc({ assets: [] }, pay, { fetch: s.fetch, base, auth: 'x', read, apply: true, ...extra });
+    const r = await publishDoc({ assets: [] }, body, { fetch: s.fetch, base, auth: 'x', read, apply: true, ...extra });
     return { r, writes: s.calls.filter((c) => /\/brand\/61$/.test(c.url)), imports: s.calls.filter((c) => c.url.endsWith('/content/import')) };
   };
   let t = await run({ brands: { kc: { seo_desc: 'کهنه', country: 'فنلاند', brand_color: '#ffcc00' } } });
@@ -144,6 +144,9 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
   ok(t.writes.length === 0, 'ورود ردشده (ویرایش پنل) = هویت برند هم نوشته نمی‌شود');
   await rejects(run({ brands: { kc: { seo_desc: 'کهنه' } }, dropAcf: ['seo_desc'] }), /نوشته نشد: seo_desc/, 'وردپرس فیلد را بی‌صدا نادیده گرفت = خطا، نه سبز');
   await rejects(run({}), /پیدا نشد/, 'برند ناموجود = خطا');
+  // null = پاک شود. سال تأسیس بی‌منبع بریما در وردپرس بود و حذف کلید از فایل آن را نگه می‌داشت.
+  t = await run({ brands: { kc: { name_en: 'KC', seo_desc: 'نو', country: 'فنلاند', founded_year: '2008' } } }, {}, { ...pay, _brandFields: { kc: { seo_desc: 'نو', country: 'فنلاند', founded_year: null } } });
+  ok(t.writes[0]?.init.body === JSON.stringify({ acf: { name_en: 'KC', founded_year: '' } }), 'هویت برند: null مقدار قدیمی را پاک می‌کند');
   // ⚠️ ۲۲ آذر ۱۴۰۵، اشتال: name_en در ACF اجباری است. چون از پیش درست بود فرستاده نشد و وردپرس کل درخواست را با ۴۰۰ رد کرد.
   t = await run({ brands: { kc: { name_en: 'Konecranes', seo_desc: 'کهنه', country: 'فنلاند', brand_color: '#ffcc00' } } });
   ok(t.writes[0].init.body === JSON.stringify({ acf: { name_en: 'Konecranes', seo_desc: 'نو' } }), 'هویت برند: name_en (اجباری ACF) همیشه همراه می‌رود، حتی بی تغییر');

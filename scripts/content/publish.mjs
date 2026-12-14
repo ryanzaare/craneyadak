@@ -168,7 +168,10 @@ export async function publishDoc(doc, payload, opt) {
   // گام، صفحه‌ی کونه‌کرین با متن تازه ولی توضیح متای قدیمی منتشر می‌شد. گروه show_in_rest دارد؛ نسخه‌ی تازه‌ی افزونه لازم نیست.
   // ⚠️ فقط کلیدهای همان فایل فرستاده می‌شوند (رنگ و گروه برند که در پنل تعیین شده دست نمی‌خورد) و پاسخ با خواسته مقایسه
   // می‌شود: وردپرس کلید ناشناخته‌ی acf را بی‌صدا نادیده می‌گیرد و ۲۰۰ می‌دهد.
-  for (const [slug, want] of Object.entries(_brandFields)) {
+  // null در فایل یعنی «این فیلد پاک شود» (سال تأسیس بی‌منبع بریما، ۲۳ آذر ۱۴۰۵): حذف کلید از فایل مقدار قدیمی وردپرس را نگه می‌داشت
+  // و عدد ساختگی در متن و JSON-LD می‌ماند. ACF رشته‌ی خالی می‌خواهد، نه null.
+  for (const [slug, raw] of Object.entries(_brandFields)) {
+    const want = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v ?? '']));
     const found = await call(f, `${base}/wp/v2/brand?slug=${encodeURIComponent(slug)}&context=edit`, { headers: json }, `هویت برند ${slug}`);
     const post = Array.isArray(found) ? found.find((x) => x.slug === slug) : null;
     if (!post) throw new Error(`هویت برند: «${slug}» در وردپرس پیدا نشد`);

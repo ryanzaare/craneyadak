@@ -75,6 +75,7 @@ export const SITE_SUFFIX = ' | کرین یدک';
 /** آغاز H1 صفحه‌ی برند — همان رشته‌ی src/pages/brands/[slug].astro (content.test.mjs هر دو را با هم می‌سنجد). */
 export const BRAND_H1_PREFIX = 'قطعات ';
 /** فیلدهای هویت برند که فایل محتوا حق نوشتنشان را دارد (گروه ACF «هویت برند»؛ publish.mjs گام ۴). */
+export const BRAND_CLEARABLE = ['founded_year', 'headquarters', 'official_url'];
 export const BRAND_FIELDS = ['name_en', 'seo_anchor', 'seo_desc', 'country', 'founded_year', 'headquarters', 'official_url'];
 export const TITLE_MAX = 60;
 export const DESC_MIN = 70;
@@ -253,7 +254,9 @@ export function lintDoc(doc, ctx = {}) {
     if (!bf) err('brand-fields', 'brandFields باید فهرست کلید: مقدار باشد');
     for (const [k, v] of Object.entries(bf ?? {})) {
       if (!BRAND_FIELDS.includes(k)) err('brand-fields', `brandFields.${k} شناخته نیست — مجاز: ${BRAND_FIELDS.join('، ')}`);
-      else if (typeof v !== 'string' || !v.trim()) err('brand-fields', `brandFields.${k} باید متن پر باشد (عدد را در گیومه بنویسید؛ مقدار خالی = فیلد وردپرس پاک می‌شد)`);
+      // null = پاک‌کردن آگاهانه‌ی مقدار بی‌منبع قدیمی؛ فقط برای حقیقت‌های اختیاری. نام، توضیح متا و کشور هرگز خالی نمی‌شوند.
+      else if (v === null && BRAND_CLEARABLE.includes(k)) continue;
+      else if (typeof v !== 'string' || !v.trim()) err('brand-fields', `brandFields.${k} باید متن پر باشد (عدد را در گیومه بنویسید؛ مقدار خالی = فیلد وردپرس پاک می‌شد؛ پاک‌کردن آگاهانه = null، فقط سال، دفتر و سایت)`);
       for (const re of FORBIDDEN) if (re.test(String(v))) err('dealer-claim', `brandFields.${k}: ادعای نمایندگی رسمی/مجاز (CLAUDE.md قاعده‌ی ۳)`);
     }
     const sd = String(bf?.seo_desc ?? '');
