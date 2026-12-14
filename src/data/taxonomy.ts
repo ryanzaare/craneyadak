@@ -169,7 +169,9 @@ export const BRANDS: Brand[] = [
   { slug: 'podem', nameFa: 'پودم', nameEn: 'Podem', logoText: 'PODEM', brandClass: 'oem', country: 'بلغارستان', seoDesc: 'وینچ و بالابرهای پودم' },
   { slug: 'balkancar', nameFa: 'بالکانکار', nameEn: 'Balkancar', logoText: 'BALKANCAR', brandClass: 'oem', country: 'بلغارستان', seoDesc: 'تجهیزات جابه‌جایی و بالابری بالکانکار' },
   { slug: 'balkansko-echo', nameFa: 'بالکانسکو اکو', nameEn: 'Balkansko Echo', logoText: 'BALKANSKO', brandClass: 'oem', country: 'بلغارستان', seoDesc: 'قطعات بالابر بالکانسکو اکو' },
-  { slug: 'rexon', nameFa: 'رکسون', nameEn: 'Rexon', logoText: 'REXON', brandClass: 'oem', country: 'تایوان', seoDesc: 'بالابر و تجهیزات رکسون' },
+  // ⚠️ کشور عمداً خالی (۲۳ آذر ۱۴۰۵): «تایوان» مال Rexon Industrial (ابزار برقی) بود، شرکتی دیگر؛ REXON DRIVE کشور ساخت را
+  // منتشر نکرده است. با مدرک (پلاک یا کارتن) در وردپرس پر شود.
+  { slug: 'rexon', nameFa: 'رکسون', nameEn: 'Rexon', logoText: 'REXON', brandClass: 'oem', country: '', seoDesc: 'بالابر و تجهیزات رکسون', aka: ['رکسون درایو', 'Rexon Drive'] },
 
   // --- سازندگان سیستم کنترل و ریموت ---
   { slug: 'telecrane', nameFa: 'تله‌کرین', nameEn: 'Telecrane', logoText: 'TELECRANE', brandClass: 'control', country: 'تایوان', seoDesc: 'ریموت کنترل رادیویی صنعتی تله‌کرین' },

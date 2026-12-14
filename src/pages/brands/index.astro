@@ -106,7 +106,7 @@ import { fa } from '../../components/catalog-presence';
             <div class="cy-brands bg-white rounded-3xl p-5 md:p-8">
               <ul role="list">
                 {items.map((brand) => (
-                  <li><a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}><b dir="ltr">{brand.logoText}</b><small>{brand.nameFa}، {brand.country}</small></a></li>
+                  <li><a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}><b dir="ltr">{brand.logoText}</b><small>{[brand.nameFa, brand.country].filter(Boolean).join('، ')}</small></a></li>
                 ))}
               </ul>
             </div>

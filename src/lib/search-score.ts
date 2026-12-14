@@ -147,7 +147,7 @@ export function brandEntry(b: { slug: string; nameFa: string; nameEn: string; lo
     label: b.nameFa,
     kind: 'brand',
     href: `/brands/${b.slug}`,
-    context: `برند ${b.nameEn} — ${b.country}`,
+    context: [`برند ${b.nameEn}`, b.country].filter(Boolean).join(' — '),
     haystack: variants([b.nameFa, b.nameEn, b.slug, b.logoText, ...(b.aka ?? [])]),
   };
 }

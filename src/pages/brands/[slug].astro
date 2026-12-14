@@ -192,12 +192,12 @@ const showProductArea = products.length > 0 || noindexBrand;
           <span class="flex items-center justify-between gap-2 px-3 py-2.5 bg-steel-50 bg-blueprint border-b border-steel-200">
             <b class="font-mono font-bold text-base tracking-wider uppercase text-steel-900 truncate" dir="ltr">{brand.logoText}</b>
           </span>
-          <span class="block px-3 py-2 text-xs font-bold text-steel-800">{brand.nameFa} · {brand.country}</span>
+          <span class="block px-3 py-2 text-xs font-bold text-steel-800">{[brand.nameFa, brand.country].filter(Boolean).join(' · ')}</span>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2 mb-2">
             <span class="inline-block px-2 py-0.5 rounded-lg bg-steel-100 text-steel-700 text-xs font-bold border border-steel-200">{classMeta.name}</span>
-            <span class="inline-block px-2 py-0.5 rounded-lg bg-steel-100 text-steel-700 text-xs font-bold border border-steel-200">ساخت {brand.country}</span>
+            {brand.country && <span class="inline-block px-2 py-0.5 rounded-lg bg-steel-100 text-steel-700 text-xs font-bold border border-steel-200">ساخت {brand.country}</span>}
           </div>
           {/* {' '} لازم است: فاصله‌ی دو خط در خروجی فشرده حذف می‌شد و «کونه کرین(Konecranes)» چسبیده بود. */}
           <h1 class="text-2xl md:text-3xl font-black mb-2 leading-relaxed">
