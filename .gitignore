@@ -29,3 +29,7 @@ craneyadak-final.zip
 !wordpress-plugin/*.zip
 # باندل جستجوی فوری — astro.config.mjs در هر build/dev با esbuild می‌سازد (O32)
 public/scripts/search-overlay.js
+
+# PDFهای منبع اشتال که کارفرما داده؛ برای صفحه‌های محصول بعدی لازم‌اند (docs/research/stahl.md).
+# ⚠️ این مخزن عمومی است: کامیت‌شان یعنی بازنشر سند سازنده، که تصمیم کارفرماست.
+content/catalogs/stahl-sources/
