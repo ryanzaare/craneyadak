@@ -279,8 +279,10 @@ const showProductArea = products.length > 0 || noindexBrand;
   </ContentBlocks>
 
   {/* ---------------- کاتالوگ PDF سازنده (فقط با سند واقعی) ---------------- */}
+  {/* ⚠️ بی cv-below (۲۴ آذر ۱۴۰۵): content-visibility با ارتفاع فرضی ۹۰۰px برای ۱۵ کارت HBC (ارتفاع واقعی موبایل ~۳۰۰۰px)
+       کم بود؛ پیش از رسم، پیوند «همه‌ی کاتالوگ‌ها» زیر پانویس می‌افتاد و Lighthouse موبایل دسترس‌پذیری را ۹۷ داد (target-size). */}
   {catalogs.length > 0 && (
-    <section id="catalogs" class="cv-below bg-white px-4 py-8 md:py-10 border-t border-steel-100 print:hidden scroll-mt-(--bar-off)" aria-labelledby="brand-catalogs-heading">
+    <section id="catalogs" class="bg-white px-4 py-8 md:py-10 border-t border-steel-100 print:hidden scroll-mt-(--bar-off)" aria-labelledby="brand-catalogs-heading">
       <div class="max-w-7xl mx-auto">
         <h2 id="brand-catalogs-heading" class="text-xl md:text-2xl font-bold text-steel-900 mb-3">کاتالوگ‌های {brand.nameFa}</h2>
         <p class="text-steel-600 leading-8 mb-6 max-w-3xl">فایل PDF خود سازنده. کد و ابعاد قطعه را از آن بخوانید و پیش از سفارش با پلاک دستگاه تطبیق دهید.</p>
