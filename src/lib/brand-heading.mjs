@@ -7,7 +7,8 @@
  */
 export const DEFAULT_BRAND_NOUN = 'قطعات';
 /** @type {Record<string, string>} */
-const BRAND_NOUNS = { ikusi: 'ریموت کنترل' };
+// تله کرین (۲۴ آذر ۱۴۰۵): سازنده فقط ریموت رادیویی می‌سازد؛ صفحه برای «ریموت کنترل تله کرین» نوشته شد.
+const BRAND_NOUNS = { ikusi: 'ریموت کنترل', telecrane: 'ریموت کنترل' };
 
 /** @param {string} slug @returns {string} */
 export const brandNoun = (slug) => BRAND_NOUNS[slug] ?? DEFAULT_BRAND_NOUN;
