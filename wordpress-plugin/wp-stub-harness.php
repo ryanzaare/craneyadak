@@ -1689,6 +1689,14 @@ $price_cases = [
 	[ '۹ روز پیش = معتبر', $mk( 'p-9d', [ 'price' => 5000 ], 'publish', 9 ), true, 5000.0, null, false ],
 	[ 'پیش‌نویس', $mk( 'p-draft', [ 'price' => 5000 ], 'draft' ), false, null, 'not_published', false ],
 	[ 'ارقام فارسی در قیمت', $mk( 'p-fa', [ 'price' => '۵۰۰۰' ] ), true, 5000.0, null, false ],
+	// سقف درگاه (پیش‌فرض ۱٬۰۰۰٬۰۰۰٬۰۰۰ ریال): قیمت جاری می‌ماند، فقط پرداخت آنلاین نه.
+	[ 'بالای سقف درگاه = پیش‌فاکتور', $mk( 'p-over', [ 'price' => 1920000000 ] ), false, 1920000000.0, 'over_limit', false ],
+	[ 'دقیقاً برابر سقف = آنلاین', $mk( 'p-at-max', [ 'price' => 1000000000 ] ), true, 1000000000.0, null, false ],
+	[ 'تخفیف زیر سقف = آنلاین', $mk( 'p-sale-under', [ 'price' => 1100000000, 'sale_price' => 990000000 ] ), true, 990000000.0, null, true ],
+	[ 'فقط پیش‌فاکتور (دستی)', $mk( 'p-inv', [ 'buy_mode' => 'invoice', 'price' => 5000 ] ), false, 5000.0, 'invoice_only', false ],
+	[ 'پیش‌فاکتور منقضی = آخرین قیمت', $mk( 'p-inv-old', [ 'buy_mode' => 'invoice', 'price' => 5000 ], 'publish', 11 ), false, 5000.0, 'price_expired', false ],
+	[ 'پیش‌فاکتور ناموجود', $mk( 'p-inv-order', [ 'buy_mode' => 'invoice', 'price' => 5000, 'stock_status' => 'on_order' ] ), false, 5000.0, 'not_in_stock', false ],
+	[ 'حالت ناشناخته = استعلامی', $mk( 'p-mode-junk', [ 'buy_mode' => 'CART ', 'price' => 5000 ] ), false, null, 'rfq', false ],
 ];
 $price_fail = [];
 foreach ( $price_cases as [ $label, $pid, $want_pay, $want_eff, $want_reason, $want_sale ] ) {
@@ -1703,6 +1711,38 @@ $ttl_p = cyh_product_pricing( $mk( 'p-ttl', [ 'price' => 5000 ], 'publish', 4 ),
 update_option( CYH_PRICE_TTL_OPTION, 10 );
 if ( 'price_expired' !== $ttl_p['reason'] ) {
 	$price_fail[] = 'مدت اعتبار از تنظیمات خوانده نشد (۳ روز، قیمت ۴ روزه باید منقضی باشد)';
+}
+// offer/channel: پیش‌فاکتور «پیشنهاد جاری» است (JSON-LD و پیش‌فاکتور قیمت‌دار)، آخرین قیمت نه.
+$oc = static function ( $slug ) use ( $now ) {
+	$id = 0;
+	foreach ( $GLOBALS['cyh_test_posts'] as $pid => $post ) {
+		$id = $slug === ( is_array( $post ) ? ( $post['post_name'] ?? '' ) : ( $post->post_name ?? '' ) ) ? (int) $pid : $id;
+	}
+	$p = cyh_product_pricing( $id, $now );
+	return [ $p['offer'], $p['channel'] ];
+};
+foreach ( [ 'p-ok' => [ true, 'online' ], 'p-over' => [ true, 'invoice' ], 'p-inv' => [ true, 'invoice' ], 'p-inv-old' => [ false, null ], 'p-order' => [ false, null ], 'p-rfq' => [ false, null ] ] as $slug => $want ) {
+	if ( $oc( $slug ) !== $want ) {
+		$price_fail[] = "offer/channel $slug: " . wp_json_encode( $oc( $slug ) ) . ' انتظار ' . wp_json_encode( $want );
+	}
+}
+// سقف از تنظیمات — ورودی خراب: ۰ = بدون سقف؛ متن/خالی = پیش‌فرض (هرگز «بدون سقف» از سر خطا)؛ ارقام فارسی.
+$over_id = $mk( 'p-over2', [ 'price' => 1920000000 ] );
+foreach ( [ [ 0, true ], [ '0', true ], [ 'abc', false ], [ '', false ], [ '۲۰۰۰۰۰۰۰۰۰', true ], [ 1500000000, false ] ] as [ $opt, $want_pay ] ) {
+	update_option( CYH_ZP_MAX_OPTION, $opt );
+	if ( cyh_product_pricing( $over_id, $now )['payable'] !== $want_pay ) {
+		$price_fail[] = 'سقف درگاه با تنظیم ' . var_export( $opt, true ) . ' باید payable=' . var_export( $want_pay, true ) . ' بدهد';
+	}
+}
+delete_option( CYH_ZP_MAX_OPTION );
+if ( 1000000000 !== cyh_zp_max_amount() || 1000000000 !== cyh_sanitize_zp_max( '۱٬۰۰۰٬۰۰۰٬۰۰۰' ) || 0 !== cyh_sanitize_zp_max( '0' ) || CYH_ZP_MAX_DEFAULT !== cyh_sanitize_zp_max( 'هیچ' ) ) {
+	$price_fail[] = 'cyh_zp_max_amount/cyh_sanitize_zp_max: پیش‌فرض ۱ میلیارد، ارقام فارسی با جداکننده، ۰ = بدون سقف، متن = پیش‌فرض';
+}
+// گراف‌کیوال: سقف و متن پیش‌فاکتور برای build.
+$gql_rules = ( $GLOBALS['cyh_test_gql_fields']['RootQuery.cranePaymentRules']['resolve'] ?? null );
+$gql_out   = $gql_rules ? $gql_rules() : null;
+if ( ! $gql_out || 1000000000.0 !== $gql_out['maxOnlineAmount'] || '' === (string) $gql_out['invoiceNote'] ) {
+	$price_fail[] = 'cranePaymentRules: ' . wp_json_encode( $gql_out );
 }
 if ( $price_fail ) {
 	$errors[] = "cyh_product_pricing:\n   - " . implode( "\n   - ", $price_fail );
@@ -1749,6 +1789,25 @@ if (
 	$errors[] = 'استعلام: نام باید از وردپرس بیاید و محصول پیش‌نویس نباید قیمت قطعی بگیرد';
 } else {
 	echo "✓ استعلام نام قلم را از وردپرس می‌خواند و به محصول پیش‌نویس قیمت نمی‌دهد\n";
+}
+
+/* قلم «فقط پیش‌فاکتور» (بالای سقف یا دستی) در استعلام قیمت‌دار است: پیش‌فاکتور با همان عدد صفحه.
+   ⚠️ استعلام با time() واقعی می‌سنجد، نه $now ثابت — تاریخ قیمت تازه لازم است. */
+foreach ( [ 'q-over' => [ 'price' => 1920000000 ], 'q-inv' => [ 'buy_mode' => 'invoice', 'price' => 5000 ] ] as $qi_slug => $qi_f ) {
+	update_post_meta( $mk( $qi_slug, $qi_f ), CYH_PRICE_UPDATED_META, time() - 3600 );
+}
+delete_transient( 'cyh_rl_' . md5( '0.0.0.0' ) );
+cyh_rest_submit_quote( new WP_REST_Request( [
+	'name'    => 'خریدار',
+	'phone'   => '09121234567',
+	'website' => '',
+	'items'   => [ [ 'slug' => 'q-over', 'qty' => 1 ], [ 'slug' => 'q-inv', 'qty' => 2 ] ],
+] ) );
+$qi_items = get_post_meta( max( array_keys( $GLOBALS['cyh_test_posts'] ) ), 'cyh_items', true );
+if ( 'cart' !== ( $qi_items[0]['buy_mode'] ?? '' ) || 1920000000.0 !== ( $qi_items[0]['unit'] ?? null ) || 5000.0 !== ( $qi_items[1]['unit'] ?? null ) ) {
+	$errors[] = 'استعلام قلم پیش‌فاکتوری باید قیمت صفحه را نگه دارد: ' . wp_json_encode( $qi_items );
+} else {
+	echo "✓ قلم «فقط پیش‌فاکتور» (بالای سقف و دستی) در استعلام قیمت‌دار ثبت می‌شود\n";
 }
 
 
@@ -2131,6 +2190,46 @@ $co_check(
 	410 === $co_pay( $co_sess['session'] )->get_status() && 410 === $co_pay( 'ساختگی' )->get_status(),
 	'نشست پرداخت یک‌بارمصرف است؛ نشست ساختگی ۴۱۰',
 	'استفاده‌ی دوباره از نشست پرداخت باید ۴۱۰ بدهد'
+);
+
+/* ۶۷-الف: سقف درگاه. (۱) قلم بالای سقف به سبد پیش‌فاکتور منتقل می‌شود با دلیل روشن؛ (۲) جمع سبد بالای سقف
+   (چند قلم، یا مالیات فاکتور رسمی) پیش از ساختن سفارش و تماس با زرین‌پال ۴۲۲ می‌گیرد و نشست مصرف نمی‌شود.
+   پیش‌تر درگاه رد می‌کرد، خریدار «اتصال برقرار نشد» می‌دید و سفارش «ناموفق» ثبت می‌شد. */
+$cl_over = $mk( 'co-over', [ 'price' => 1920000000 ], 'publish', null );
+update_post_meta( $cl_over, CYH_PRICE_UPDATED_META, time() - 3600 );
+$co_reset_rl();
+$cl_s1 = cyh_rest_checkout_session( new WP_REST_Request( [ 'items' => [ [ 'slug' => 'co-over', 'qty' => 1 ], [ 'slug' => 'co-remote', 'qty' => 1 ] ] ] ) )->get_data();
+$co_check(
+	1 === count( $cl_s1['lines'] ) && 'co-over' === ( $cl_s1['moved'][0]['slug'] ?? '' )
+		&& false !== strpos( (string) ( $cl_s1['moved'][0]['reason'] ?? '' ), 'سقف پرداخت آنلاین' ) && 1000000000 === $cl_s1['maxAmount'],
+	'سقف درگاه: قلم بالای سقف از سبد خرید به پیش‌فاکتور می‌رود با دلیل «سقف پرداخت آنلاین»؛ نشست سقف را می‌دهد',
+	'سقف درگاه در نشست: ' . wp_json_encode( $cl_s1 )
+);
+// ⚠️ co-remote در ۶۶ به ۹٬۹۰۰٬۰۰۰ رسید؛ کالای جدای ۳٬۰۰۰٬۰۰۰.
+update_post_meta( $mk( 'co-lim', [ 'price' => 3000000 ], 'publish', null ), CYH_PRICE_UPDATED_META, time() - 3600 );
+update_option( CYH_ZP_MAX_OPTION, 5000000 );
+$cl_s2     = cyh_rest_checkout_session( new WP_REST_Request( [ 'items' => [ [ 'slug' => 'co-lim', 'qty' => 2 ] ] ] ) )->get_data();
+$cl_posts  = count( $GLOBALS['cyh_test_posts'] );
+$GLOBALS['cyh_test_remote_post_calls'] = [];
+$cl_r2     = $co_pay( $cl_s2['session'] );
+$co_check(
+	422 === $cl_r2->get_status() && true === ( $cl_r2->get_data()['overLimit'] ?? null ) && count( $GLOBALS['cyh_test_posts'] ) === $cl_posts
+		&& [] === $GLOBALS['cyh_test_remote_post_calls'] && false !== get_transient( cyh_checkout_session_key( $cl_s2['session'] ) ),
+	'سقف درگاه: جمع سبد بالای سقف ۴۲۲ بی سفارش، بی تماس با درگاه، نشست سالم می‌ماند',
+	'جمع بالای سقف: ' . wp_json_encode( [ $cl_r2->get_status(), $cl_r2->get_data(), count( $GLOBALS['cyh_test_remote_post_calls'] ) ] )
+);
+// مالیات: ۳٬۰۰۰٬۰۰۰ زیر سقف ۳٬۲۰۰٬۰۰۰ است، با ٪۱۰ مالیات ۳٬۳۰۰٬۰۰۰ نیست.
+update_option( CYH_ZP_MAX_OPTION, 3200000 );
+$cl_inv = [ 'wanted' => true, 'type' => 'legal', 'name' => 'شرکت الف', 'national_id' => '10380284790', 'economic_code' => '411111111111', 'reg_no' => '12345', 'postal' => '1234567891', 'landline' => '02112345678', 'address' => 'نشانی فاکتور' ];
+$cl_s3  = cyh_rest_checkout_session( new WP_REST_Request( [ 'items' => [ [ 'slug' => 'co-lim', 'qty' => 1 ] ] ] ) )->get_data();
+$cl_r3  = $co_pay( $cl_s3['session'], $cl_inv );
+$GLOBALS['cyh_test_remote_queue'] = [ [ 'data' => [ 'code' => 100, 'authority' => 'S000000000000000000000000000000cl03' ], 'errors' => [] ] ];
+$cl_r4  = $co_pay( $cl_s3['session'] );
+delete_option( CYH_ZP_MAX_OPTION );
+$co_check(
+	422 === $cl_r3->get_status() && 200 === $cl_r4->get_status(),
+	'سقف درگاه با مالیات سنجیده می‌شود؛ بی فاکتور رسمی همان سبد پرداخت می‌شود',
+	'سقف و مالیات: ' . wp_json_encode( [ $cl_r3->get_status(), $cl_r3->get_data(), $cl_r4->get_status(), $cl_r4->get_data() ] )
 );
 
 /* ۶۷-ب: رد درخواست از سوی درگاه (مثلاً IP/دامنه مجاز نیست) — علت باید برای مدیر ثبت شود،

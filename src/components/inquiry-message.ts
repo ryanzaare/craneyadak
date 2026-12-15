@@ -23,11 +23,17 @@ export interface InquiryItem {
    * قیمت را روی صفحه می‌بیند استعلام قیمت نمی‌کند؛ پرسشش سازگاری، ولتاژ یا ارسال است.
    */
   priced?: boolean;
+  /**
+   * قیمت جاری دارد ولی با پیش‌فاکتور فروخته می‌شود (بالای سقف درگاه یا «فقط پیش‌فاکتور»، ۲۴ آذر ۱۴۰۵). خریدار قیمت
+   * را دیده و می‌خواهد سفارش دهد؛ پیام «استعلام قیمت» یا «پرسش» نیست. بر priced مقدم است.
+   */
+  invoice?: boolean;
 }
 
-export function inquiryText({ name, sku, url, priced = false }: InquiryItem): string {
+export function inquiryText({ name, sku, url, priced = false, invoice = false }: InquiryItem): string {
   const code = (sku ?? '').trim();
-  return `${priced ? 'پرسش درباره‌ی' : 'استعلام قیمت:'} ${name.trim()} — ${code ? `کد فنی ${code}` : url}`;
+  const lead = invoice ? 'درخواست پیش‌فاکتور:' : priced ? 'پرسش درباره‌ی' : 'استعلام قیمت:';
+  return `${lead} ${name.trim()} — ${code ? `کد فنی ${code}` : url}`;
 }
 
 export function whatsappInquiryHref(whatsappHref: string | null | undefined, item: InquiryItem): string | null {

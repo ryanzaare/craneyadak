@@ -8,7 +8,9 @@
 // از همین کامپوننت و همان محاسبه‌ی `computePrice` استفاده می‌کند.
 //
 // سه حالت (src/lib/pricing.ts):
-//   • پرداخت‌پذیر  → قیمت + «معتبر تا …»
+//   • پیشنهاد جاری (offer) → قیمت + «معتبر تا …». راهش یا درگاه است (payable) یا پیش‌فاکتور
+//                    (channel = invoice: بالای سقف درگاه یا «فقط پیش‌فاکتور» در پنل). قیمت *همان* است؛
+//                    کارت فقط برچسب کوچک «خرید با پیش‌فاکتور» می‌گیرد، جعبه‌ی خرید توضیح کامل را.
 //   • مرجع         → «آخرین قیمت (تاریخ)» کم‌رنگ + «استعلام قیمت روز».
 //                    تصمیم مدیرعامل (ایست ۲): قلم منقضی/ناموجود قیمت قبلی را
 //                    با تاریخ نشان دهد. ⚠️ این عدد وارد JSON-LD نمی‌شود.
@@ -43,7 +45,7 @@ const validUntilLabel = validUntilDay ? faDate(`${validUntilDay}T12:00:00+03:30`
 const priceDateLabel = faDate(price.priceDate);
 ---
 
-{price.payable && price.effective !== null ? (
+{price.offer && price.effective !== null ? (
   <div class:list={['flex flex-wrap items-baseline gap-x-3 gap-y-1', className]}>
     {price.onSale && price.previous !== null && (
       <>
@@ -77,6 +79,10 @@ const priceDateLabel = faDate(price.priceDate);
     >
       {formatPrice(price.effective)}
     </span>
+    {price.channel === 'invoice' && !isPage && (
+      /* basis-full: برچسب خط خودش را دارد، کنار قیمت باریک کارت نمی‌شکند. */
+      <span class="basis-full text-xs font-bold text-steel-600">خرید با پیش‌فاکتور</span>
+    )}
   </div>
 ) : price.reference && price.effective !== null ? (
   <div class:list={['flex flex-col gap-1', className]}>
@@ -112,7 +118,7 @@ const priceDateLabel = faDate(price.priceDate);
   </span>
 )}
 
-{price.payable && validUntilLabel && isPage && (
+{price.offer && validUntilLabel && isPage && (
   /* data-price-valid-until: محافظ مرورگر (فاز سبدها) پس از این لحظه دکمه‌ی
      خرید را به استعلام تبدیل می‌کند — بی‌نیاز از rebuild. */
   <p class="text-xs text-steel-600 mt-2" data-price-valid-until={price.validUntil}>

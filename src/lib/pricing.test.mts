@@ -65,6 +65,33 @@ ok(ref.reference && ref.hasPrice, 'قلم ناموجود «مرجع» علامت
 ok(!ref.onSale && ref.previous === null && ref.discountPercent === null, 'تخفیف روی قلم غیرقابل‌خرید نمایش داده نمی‌شود');
 ok(schemaPriceValidUntil(ref) === null, 'قلم مرجع priceValidUntil اسکیما ندارد');
 
+console.log('\n── سقف درگاه و «فقط پیش‌فاکتور»: همان موارد هارنس PHP ──');
+const MAX = 1_000_000_000;
+// [برچسب, ورودی, payable, offer, channel, invoiceReason, effective]
+const inv: [string, PricingInput, boolean, boolean, string | null, string | null, number | null][] = [
+  ['بالای سقف درگاه = پیش‌فاکتور', mk({ price: 1_920_000_000, maxOnlineAmount: MAX }), false, true, 'invoice', 'over_limit', 1_920_000_000],
+  ['دقیقاً برابر سقف = آنلاین', mk({ price: MAX, maxOnlineAmount: MAX }), true, true, 'online', null, MAX],
+  ['تخفیف زیر سقف = آنلاین', mk({ price: 1_100_000_000, salePrice: 990_000_000, maxOnlineAmount: MAX }), true, true, 'online', null, 990_000_000],
+  ['فقط پیش‌فاکتور (دستی)', mk({ buyMode: 'invoice', price: 5000, maxOnlineAmount: MAX }), false, true, 'invoice', 'manual', 5000],
+  ['پیش‌فاکتور منقضی = آخرین قیمت', mk({ buyMode: 'invoice', price: 5000 }, 11), false, false, null, null, 5000],
+  ['پیش‌فاکتور ناموجود', mk({ buyMode: 'invoice', price: 5000, stockStatus: 'on_order' }), false, false, null, null, 5000],
+  // ورودی خراب/نبود قاعده: افزونه‌ی قدیمی سقف نمی‌دهد ⇒ قاعده در صفحه خاموش (سرور هنوز می‌سنجد).
+  ['سقف نامعلوم (null) = آنلاین', mk({ price: 1_920_000_000, maxOnlineAmount: null }), true, true, 'online', null, 1_920_000_000],
+  ['سقف ۰ = بدون سقف', mk({ price: 1_920_000_000, maxOnlineAmount: 0 }), true, true, 'online', null, 1_920_000_000],
+  ['سقف منفی = بدون سقف', mk({ price: 1_920_000_000, maxOnlineAmount: -5 }), true, true, 'online', null, 1_920_000_000],
+];
+for (const [label, input, pay, offer, channel, why, eff] of inv) {
+  const r = computePrice(input, now);
+  ok(
+    r.payable === pay && r.offer === offer && r.channel === channel && r.invoiceReason === why && r.effective === eff,
+    label,
+    JSON.stringify({ payable: r.payable, offer: r.offer, channel: r.channel, invoiceReason: r.invoiceReason, effective: r.effective }),
+  );
+}
+const invSale = computePrice(mk({ buyMode: 'invoice', price: 5000, salePrice: 4000 }), now);
+ok(invSale.onSale && invSale.previous === 5000 && !invSale.reference, 'تخفیف روی قلم پیش‌فاکتوری نمایش داده می‌شود (خریدنی است)');
+ok(schemaPriceValidUntil(invSale) !== null, 'قلم پیش‌فاکتوری priceValidUntil اسکیما دارد (پیشنهاد جاری)');
+
 console.log('\n── قالب تاریخ: همان سه قالب PHP ──');
 const a = saleBoundary('2026-10-02', true)?.getTime();
 ok(a !== undefined && a === saleBoundary('20261002', true)?.getTime(), 'Ymd و Y-m-d یک لحظه‌اند');

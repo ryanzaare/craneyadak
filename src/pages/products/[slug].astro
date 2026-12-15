@@ -59,6 +59,7 @@ import {
   productPath,
   inquiryHref,
   formatPrice,
+  getPaymentRules,
   type CraneProduct,
 } from '../../lib/wp';
 
@@ -79,6 +80,8 @@ interface Props {
 
 const { product, related } = Astro.props as Props;
 const price = computePrice(product);
+// متن زیر قیمت قلم «خرید با پیش‌فاکتور» — از وردپرس (تنظیمات ← پرداخت آنلاین؛ قاعده‌ی ۱۰).
+const { invoiceNote } = await getPaymentRules();
 
 /* بلوک‌های محتوای اختیاری این محصول. برند و دسته از همان ابتدا این را
    داشتند؛ محصول فقط هرگز صدا زده نشده بود. */
@@ -117,7 +120,7 @@ const metaBrand = product.brandNameFa ? `برند ${product.brandNameFa}` : null
 const metaSku = product.sku ? `کد فنی ${product.sku}` : null;
 
 // ⚠️ قلم قیمت‌دار «استعلام قیمت» نمی‌گوید (کارفرما، ۲۲ آذر ۱۴۰۵). خود عدد هم این‌جا نمی‌آید: گوگل توضیح کهنه را هفته‌ها نشان می‌دهد.
-const metaPrice = price.payable ? 'قیمت روز و خرید آنلاین' : 'استعلام قیمت';
+const metaPrice = price.payable ? 'قیمت روز و خرید آنلاین' : price.offer ? 'قیمت روز و پیش‌فاکتور' : 'استعلام قیمت';
 
 const description = buildDescription(
   product.summary,
@@ -213,7 +216,8 @@ const recentThumb = product.images[0]
 // خط همراه «تماس فوری» (فاز ۳): جعبه‌ی خرید و نوار پایین؛ ثابت ۰۲۱ در فوتر و صفحه‌ی تماس می‌ماند.
 const mobile = mobileLine(contact);
 // نوار پایین: برچسب کوتاه قیمت + همان عمل اصلی ردیف ۱ جعبه‌ی خرید (معماری «۱ + ۲»، فاز ۳ — جای تصمیم ۴ را گرفت).
-const barPriceLabel = price.payable && price.effective !== null ? formatPrice(price.effective) : 'فروش استعلامی';
+// قلم «خرید با پیش‌فاکتور» هم قیمت دارد: نوار همان عدد را نشان می‌دهد، نه «فروش استعلامی».
+const barPriceLabel = price.offer && price.effective !== null ? formatPrice(price.effective) : 'فروش استعلامی';
 /* نوار بخش‌ها و زمینه‌ی یک‌درمیان. ⚠️ ترتیب این فهرست = ترتیب صفحه: SectionNav بخش فعال را از روی ترتیب پیدا می‌کند. */
 const hasDescription = Boolean(product.summary || product.bodyHtml);
 const blockNav = (list: typeof blocks) => list.map((b) => ({ id: b.anchor, label: b.navLabel })).filter((b) => b.label !== '');
@@ -326,7 +330,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
             ⚠️ id="buy-box" قرارداد §7 است (لنگر و اسکریپت‌ها). سه نسخه‌ی تکراری اعتماد که این‌جا بود (قرص‌های بالای
             قیمت، TrustBadges، فهرست سه‌تایی) حذف شد — اعتماد یک‌بار، پایین‌تر (§4b). */}
         <section id="buy-box" class="md:col-start-1 md:col-span-6 md:row-start-2 cy-lift rounded-2xl md:rounded-3xl p-4 md:p-6 print:hidden" aria-label="قیمت و خرید">
-          <BuyBox slug={product.slug} name={product.name} sku={product.sku} url={canonical} price={price} whatsappHref={contact.whatsappHref} mobile={mobile} />
+          <BuyBox slug={product.slug} name={product.name} sku={product.sku} url={canonical} price={price} whatsappHref={contact.whatsappHref} mobile={mobile} invoiceNote={invoiceNote} />
         </section>
 
         {/* ── ۵) چیپ‌های مشخصه‌ی کلیدی (حداکثر ۴) → جدول کامل ──
@@ -528,6 +532,20 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
           <button type="button" class={BAR_PRIMARY} data-cart-add={product.slug} data-basket-name={product.name} data-basket-sku={product.sku ?? ''}
             data-guard-until={price.validUntil} data-payable-only>
             <span data-basket-label>افزودن به سبد</span>
+          </button>
+          <button type="button" class={BAR_PRIMARY} hidden data-quote-add={product.slug} data-quote-mode="rfq" data-basket-name={product.name}
+            data-basket-sku={product.sku ?? ''} data-guard-until={price.validUntil} data-expired-only>
+            <span data-basket-label>درخواست پیش‌فاکتور</span>
+          </button>
+        </>
+      ) : price.offer ? (
+        /* خرید با پیش‌فاکتور: پیش‌فاکتور *قیمت‌دار* (quote-mode cart) تا اعتبار قیمت؛ پس از آن استعلام قیمت روز. */
+        <>
+          /* ⚠️ برچسب کوتاه «پیش‌فاکتور»: قیمت ده‌رقمی (۱٬۹۲۰٬۰۰۰٬۰۰۰ ریال) کنار «دریافت پیش‌فاکتور» روی ۳۷۵px جا نمی‌شد و «ریال»
+             بریده می‌شد (همان خطای O42 در L6). aria-label نه: پس از افزودن، برچسب «✓ در سبد استعلام» می‌شود و نام ثابت با متن دیده‌شده نمی‌خواند. */
+          <button type="button" class={BAR_PRIMARY} data-quote-add={product.slug} data-quote-mode="cart" data-basket-name={product.name}
+            data-basket-sku={product.sku ?? ''} data-guard-until={price.validUntil} data-payable-only>
+            <span data-basket-label>پیش‌فاکتور</span>
           </button>
           <button type="button" class={BAR_PRIMARY} hidden data-quote-add={product.slug} data-quote-mode="rfq" data-basket-name={product.name}
             data-basket-sku={product.sku ?? ''} data-guard-until={price.validUntil} data-expired-only>

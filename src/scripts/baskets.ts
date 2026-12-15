@@ -162,14 +162,18 @@ export function setQty(store: KeyValueStore, kind: BasketKind, slug: string, qty
  * برای دو حالت: (۱) قیمت در مرورگر منقضی شد؛ (۲) سرور هنگام پرداخت گفت
  * این قلم دیگر پرداخت‌پذیر نیست (تصمیم کارفرما: جابه‌جایی خودکار با پیام).
  * اگر قلم از قبل در سبد استعلام هست، تکرار نمی‌شود.
+ *
+ * `pricedSlugs`: اقلامی که قیمت جاری‌شان می‌ماند و فقط راه پرداخت عوض شده (بالای سقف درگاه، «فقط پیش‌فاکتور»،
+ * یا تبدیل کل سبد به پیش‌فاکتور) — در سبد استعلام «قیمت‌دار» (mode cart) می‌مانند. بقیه 'rfq'.
  */
-export function moveToQuote(store: KeyValueStore, slugs: string[]): BasketItem[] {
+export function moveToQuote(store: KeyValueStore, slugs: string[], pricedSlugs: string[] = []): BasketItem[] {
   const wanted = new Set(slugs);
   const cart = readBasket(store, 'cart');
   const moving = cart.filter((x) => wanted.has(x.slug));
   if (moving.length === 0) return [];
   let quote = readBasket(store, 'quote');
-  for (const item of moving) quote = upsert(quote, { ...item, mode: 'rfq' });
+  const priced = new Set(pricedSlugs);
+  for (const item of moving) quote = upsert(quote, { ...item, mode: priced.has(item.slug) ? 'cart' : 'rfq' });
   writeBasket(store, 'quote', quote);
   writeBasket(store, 'cart', cart.filter((x) => !wanted.has(x.slug)));
   return moving;

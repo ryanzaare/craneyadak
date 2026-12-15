@@ -128,13 +128,17 @@ function cyh_prices_apply_row( $post_id, array $input, $user_id ) {
 	return [ 'ok' => true, 'changed' => $changed, 'error' => null ];
 }
 
-/** محصولات حالت «خرید آنلاین»، مرتب بر اساس نزدیک‌ترین انقضا (بدون تاریخ اول). */
+/**
+ * محصولات قیمت‌دار («خرید آنلاین» و «فقط پیش‌فاکتور»)، مرتب بر اساس نزدیک‌ترین انقضا (بدون تاریخ اول).
+ * ⚠️ «فقط پیش‌فاکتور» هم این‌جاست: قیمتش روی سایت دیده می‌شود و همان مدت اعتبار را دارد. ست L12 در حالت
+ * استعلامی از این جدول بیرون بود و قیمتش دو ماه کهنه ماند.
+ */
 function cyh_prices_rows( $now = null ) {
 	$now  = null === $now ? time() : (int) $now;
 	$rows = [];
 	foreach ( get_posts( [ 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => -1 ] ) as $post ) {
 		$p = cyh_product_pricing( $post->ID, $now );
-		if ( 'cart' !== $p['buy_mode'] ) {
+		if ( 'rfq' === $p['buy_mode'] ) {
 			continue; // استعلامی قیمت ندارد؛ جایش در این جدول نیست.
 		}
 		$p['id']           = (int) $post->ID;
@@ -306,7 +310,9 @@ function cyh_prices_render() {
 	echo '<div class="wrap"><h1>قیمت‌ها</h1>';
 	echo '<p>قیمت‌ها به <strong>ریال</strong> ذخیره می‌شوند. قیمت هر قلم پس از <strong>'
 		. (int) cyh_price_ttl_days() . ' روز</strong> بدون تغییر یا تأیید، از فروش آنلاین خارج و استعلامی می‌شود. '
-		. 'فقط اقلام «خرید آنلاین» این‌جا هستند.</p>';
+		. 'اقلام «خرید آنلاین» و «فقط پیش‌فاکتور» این‌جا هستند. '
+		. ( cyh_zp_max_amount() > 0 ? 'قلم گران‌تر از سقف درگاه (' . esc_html( number_format( cyh_zp_max_amount() ) ) . ' ریال) خودکار «پیش‌فاکتور» می‌شود.' : '' )
+		. '</p>';
 
 	if ( is_array( $result ) ) {
 		if ( $result['saved'] ) {
@@ -347,7 +353,13 @@ function cyh_prices_render() {
 			$who = $r['confirmed_by'] ? get_userdata( $r['confirmed_by'] ) : null;
 
 			echo '<tr>';
-			printf( '<td><a href="%s">%s</a><br><code>%s</code></td>', esc_url( get_edit_post_link( $id ) ), esc_html( $r['name'] ), esc_html( $r['sku'] ) );
+			printf(
+				'<td><a href="%s">%s</a><br><code>%s</code>%s</td>',
+				esc_url( get_edit_post_link( $id ) ),
+				esc_html( $r['name'] ),
+				esc_html( $r['sku'] ),
+				cyh_prices_channel_badge( $r )
+			);
 			foreach ( [ 'price' => $r['base'], 'sale_price' => $r['sale'] ] as $name => $val ) {
 				printf(
 					'<td><input type="text" inputmode="numeric" dir="ltr" class="cyh-rial" name="rows[%1$d][%2$s]" value="%3$s" data-old="%4$s" style="width:11em">'
@@ -419,6 +431,17 @@ function cyh_prices_render() {
 	<?php
 }
 
+/** برچسب راه فروش: «پیش‌فاکتور — بالای سقف درگاه» (خودکار) یا «پیش‌فاکتور — دستی». آنلاین بی برچسب. */
+function cyh_prices_channel_badge( array $p ) {
+	if ( 'invoice' === $p['buy_mode'] ) {
+		return '<br><small style="color:#996800;font-weight:700">پیش‌فاکتور — دستی</small>';
+	}
+	if ( 'over_limit' === $p['reason'] ) {
+		return '<br><small style="color:#996800;font-weight:700">پیش‌فاکتور — بالای سقف درگاه</small>';
+	}
+	return '';
+}
+
 /* -------------------- ستون قیمت در فهرست محصولات -------------------- */
 
 function cyh_product_price_column( $columns ) {
@@ -440,7 +463,7 @@ function cyh_product_price_column_content( $column, $post_id = 0 ) {
 	}
 	$p = cyh_product_pricing( $post_id );
 	// ⚠️ حالت «استعلام» سایت هیچ قیمتی نشان نمی‌دهد؛ ستون هم نباید وانمود کند که دارد.
-	if ( 'cart' !== $p['buy_mode'] ) {
+	if ( 'rfq' === $p['buy_mode'] ) {
 		echo '<span style="color:#646970">استعلامی</span>';
 		return;
 	}
@@ -459,6 +482,7 @@ function cyh_product_price_column_content( $column, $post_id = 0 ) {
 	if ( null === $p['valid_until'] || $p['valid_until'] < time() ) {
 		echo '<br><small style="color:#b32d2e;font-weight:700">منقضی</small>';
 	}
+	echo cyh_prices_channel_badge( $p ); // phpcs:ignore WordPress.Security.EscapeOutput -- رشته‌ی ثابت
 }
 add_action( 'manage_product_posts_custom_column', 'cyh_product_price_column_content', 10, 2 );
 

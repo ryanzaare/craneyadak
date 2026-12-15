@@ -83,6 +83,16 @@ const moved = moveToQuote(s, ['m1']);
 ok(moved.length === 1 && slugs(s, 'cart') === 'm2' && slugs(s, 'quote') === 'm1', 'm1 منتقل شد، m2 ماند');
 ok(readBasket(s, 'quote')[0]?.qty === 7, 'تعداد با انتقال حفظ شد — انتخاب کاربر از دست نمی‌رود');
 
+ok(readBasket(s, 'quote')[0]?.mode === 'rfq', 'انتقال بی pricedSlugs = استعلامی (پیش‌فرض امن)');
+
+// سقف درگاه / تبدیل سبد به پیش‌فاکتور: قیمت جاری می‌ماند، فقط راه پرداخت عوض می‌شود.
+s = mem();
+addToCart(s, item('big', 'cart'), now);
+addToCart(s, item('old', 'cart'), now);
+moveToQuote(s, ['big', 'old'], ['big']);
+const qm = Object.fromEntries(readBasket(s, 'quote').map((x) => [x.slug, x.mode]));
+ok(qm.big === 'cart' && qm.old === 'rfq' && slugs(s, 'cart') === '', 'pricedSlugs قیمت‌دار می‌ماند، بقیه استعلامی', JSON.stringify(qm));
+
 s = mem();
 addToQuote(s, { ...item('dup', 'rfq'), qty: 2 });
 addToCart(s, item('dup', 'cart'), now);

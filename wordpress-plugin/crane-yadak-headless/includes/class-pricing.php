@@ -37,6 +37,38 @@ const CYH_PRICE_CONFIRMED_META = '_cyh_price_confirmed_by';
 const CYH_PRICE_TTL_OPTION     = 'cyh_price_ttl_days';
 const CYH_PRICE_TTL_DEFAULT    = 10;
 
+/*
+ * سقف یک پرداخت درگاه (کارفرما، ۲۴ آذر ۱۴۰۵: «زرین‌پال حداکثر ۱٬۰۰۰٬۰۰۰٬۰۰۰ می‌پذیرد؛ شاید بعداً
+ * طرحشان را ارتقا دهند»). ریال، همان واحد amount در درخواست زرین‌پال (currency: IRR).
+ *
+ * ⚠️ چرا این قاعده: پیش از آن، کالای گران‌تر از سقف «خرید آنلاین» می‌ماند، خریدار تا درگاه می‌رفت و
+ * پیام «اتصال به درگاه برقرار نشد» می‌دید — نادرست، و یک سفارش «ناموفق» هم ثبت می‌شد. حالا کالای
+ * بالای سقف قیمتش را *نشان می‌دهد* ولی راهش پیش‌فاکتور است (channel = invoice)، و سبدی که جمعش
+ * از سقف می‌گذرد پیش از تماس با درگاه متوقف می‌شود (class-checkout.php).
+ * مقدار ۰ = بدون سقف (قاعده خاموش). در «تنظیمات ← پرداخت آنلاین» عوض می‌شود.
+ */
+const CYH_ZP_MAX_OPTION         = 'cyh_zarinpal_max_amount';
+const CYH_ZP_MAX_DEFAULT        = 1000000000;
+const CYH_INVOICE_NOTE_OPTION   = 'cyh_invoice_only_note';
+/* ⚠️ هیچ روش پرداختی (حواله، کارت‌به‌کارت، چک) نام نمی‌برد: کارفرما هنوز نگفته کدام را می‌پذیرد (قاعده‌ی ۲). */
+const CYH_INVOICE_NOTE_DEFAULT  = 'خرید این قطعه با پیش‌فاکتور رسمی است؛ مبلغ آن از سقف پرداخت آنلاین درگاه بیشتر است.';
+
+/** سقف یک پرداخت درگاه به ریال؛ ۰ = بدون سقف. نامعتبر/ثبت‌نشده → پیش‌فرض. */
+function cyh_zp_max_amount() {
+	$raw = get_option( CYH_ZP_MAX_OPTION, CYH_ZP_MAX_DEFAULT );
+	$raw = is_string( $raw ) ? trim( cyh_to_latin_digits( $raw ) ) : $raw;
+	if ( '' === $raw || null === $raw || ! is_numeric( $raw ) ) {
+		return CYH_ZP_MAX_DEFAULT;
+	}
+	return max( 0, (int) $raw );
+}
+
+/** متن زیر قیمت کالای «فقط پیش‌فاکتور» (قاعده‌ی ۱۰: متن در وردپرس). خالی = بی متن. */
+function cyh_invoice_only_note() {
+	$raw = get_option( CYH_INVOICE_NOTE_OPTION, CYH_INVOICE_NOTE_DEFAULT );
+	return trim( (string) ( false === $raw ? CYH_INVOICE_NOTE_DEFAULT : $raw ) );
+}
+
 /**
  * ⚠️ ایران از ۱۴۰۱ ساعت تابستانی ندارد؛ منطقه‌ی زمانی ثابت +03:30.
  * تاریخ‌های تخفیف (Y-m-d) به وقت تهران تفسیر می‌شوند، شروع از ۰۰:۰۰ و
@@ -86,11 +118,17 @@ function cyh_price_date_ts( $raw, $end_of_day ) {
  *   exists: bool, published: bool, name: string, sku: string, slug: string,
  *   buy_mode: string, stock: string, base: float|null, sale: float|null,
  *   effective: float|null, on_sale: bool, updated_at: int|null,
- *   valid_until: int|null, payable: bool, reason: string|null
+ *   valid_until: int|null, offer: bool, channel: string|null,
+ *   payable: bool, reason: string|null
  * }
  *
+ * buy_mode: cart (خرید آنلاین) · invoice (قیمت‌دار، فقط پیش‌فاکتور) · rfq (استعلامی، بی قیمت).
+ * offer: قیمت جاری و فروشی (قیمت‌دار + موجود + معتبر) — چه آنلاین چه با پیش‌فاکتور.
+ * channel: online · invoice · null (بی پیشنهاد). payable = channel online.
+ *
  * `reason` وقتی payable نیست: not_found · not_published · rfq · no_price ·
- * not_in_stock · price_expired. همین کدها به کاربر پیام توضیحی می‌دهند.
+ * not_in_stock · price_expired · invoice_only · over_limit. همین کدها به کاربر
+ * پیام توضیحی می‌دهند.
  */
 function cyh_product_pricing( $post_id, $now = null ) {
 	$now  = null === $now ? time() : (int) $now;
@@ -112,6 +150,8 @@ function cyh_product_pricing( $post_id, $now = null ) {
 		'on_sale'     => false,
 		'updated_at'  => null,
 		'valid_until' => null,
+		'offer'       => false,
+		'channel'     => null,
 		'payable'     => false,
 		'reason'      => 'not_found',
 	];
@@ -131,7 +171,8 @@ function cyh_product_pricing( $post_id, $now = null ) {
 	$out['sku']       = trim( (string) $field( 'sku' ) );
 	$auth             = (string) $field( 'authenticity' );
 	$out['authenticity'] = in_array( $auth, [ 'original', 'non_original' ], true ) ? $auth : '';
-	$out['buy_mode']  = 'cart' === $field( 'buy_mode' ) ? 'cart' : 'rfq';
+	$mode             = (string) $field( 'buy_mode' );
+	$out['buy_mode']  = in_array( $mode, [ 'cart', 'invoice' ], true ) ? $mode : 'rfq';
 	$stock            = (string) $field( 'stock_status' );
 	$out['stock']     = in_array( $stock, [ 'in_stock', 'on_order' ], true ) ? $stock : 'unknown';
 
@@ -186,6 +227,23 @@ function cyh_product_pricing( $post_id, $now = null ) {
 		return $out;
 	}
 
+	// از این‌جا قیمت جاری است: روی صفحه، در JSON-LD و روی پیش‌فاکتور همین عدد.
+	// فقط راه پرداخت فرق می‌کند. ⚠️ سقف با قیمت بی مالیات سنجیده می‌شود؛ جمع سبد با مالیات را
+	// cyh_rest_checkout_pay جدا و پیش از تماس با درگاه می‌سنجد.
+	$out['offer'] = true;
+	$max          = cyh_zp_max_amount();
+	if ( 'invoice' === $out['buy_mode'] ) {
+		$out['channel'] = 'invoice';
+		$out['reason']  = 'invoice_only';
+		return $out;
+	}
+	if ( $max > 0 && $out['effective'] > $max ) {
+		$out['channel'] = 'invoice';
+		$out['reason']  = 'over_limit';
+		return $out;
+	}
+
+	$out['channel'] = 'online';
 	$out['payable'] = true;
 	$out['reason']  = null;
 	return $out;
@@ -210,6 +268,8 @@ function cyh_pricing_reason_label( $reason ) {
 		'no_price'      => 'قیمت این قطعه ثبت نشده است.',
 		'not_in_stock'  => 'این قطعه در حال حاضر موجود نیست؛ برای زمان تأمین استعلام بگیرید.',
 		'price_expired' => 'قیمت این قطعه به‌روز نیست؛ برای قیمت روز استعلام بگیرید.',
+		'invoice_only'  => 'این قطعه با پیش‌فاکتور فروخته می‌شود، نه پرداخت آنلاین.',
+		'over_limit'    => 'مبلغ این قطعه از سقف پرداخت آنلاین درگاه بیشتر است؛ با پیش‌فاکتور خریداری می‌شود.',
 	];
 	return $labels[ $reason ] ?? 'این قطعه آنلاین قابل خرید نیست.';
 }
@@ -252,12 +312,41 @@ add_filter( 'acf/update_value/key=field_cyh_product_sale_price', 'cyh_price_trac
    پایه‌ی محصولات (src/lib/wp.ts). دام «isDemo»: فیلد تازه در کوئری پایه
    یعنی تا نصب همین نسخه‌ی افزونه، کل کاتالوگ خالی می‌شود. */
 function cyh_register_pricing_graphql() {
-	if ( ! function_exists( 'register_graphql_field' ) ) {
+	if ( ! function_exists( 'register_graphql_field' ) || ! function_exists( 'register_graphql_object_type' ) ) {
 		return;
 	}
 	$iso = static function ( $ts ) {
 		return $ts ? gmdate( 'c', (int) $ts ) : null;
 	};
+	/*
+	 * قاعده‌های پرداخت — فیلد ریشه‌ی جدا (نه داخل craneSiteOptions): افزونه‌ی قدیمی آن را ندارد و
+	 * فرانت‌اند با پله‌ی خودش می‌خواندش؛ نبودش نه تماس را می‌برد نه قیمت را (src/lib/wp.ts).
+	 * ⚠️ Float نه Int: Int گراف‌کیوال ۳۲ بیتی است (حداکثر ~۲٫۱ میلیارد) و سقف ارتقایافته از آن می‌گذرد.
+	 */
+	register_graphql_object_type(
+		'CranePaymentRules',
+		[
+			'fields' => [
+				'maxOnlineAmount' => [ 'type' => 'Float', 'description' => 'سقف یک پرداخت درگاه (ریال)؛ null = بدون سقف.' ],
+				'invoiceNote'     => [ 'type' => 'String', 'description' => 'متن زیر قیمت کالای «فقط پیش‌فاکتور».' ],
+			],
+		]
+	);
+	register_graphql_field(
+		'RootQuery',
+		'cranePaymentRules',
+		[
+			'type'    => 'CranePaymentRules',
+			'resolve' => static function () {
+				$max  = cyh_zp_max_amount();
+				$note = cyh_invoice_only_note();
+				return [
+					'maxOnlineAmount' => $max > 0 ? (float) $max : null,
+					'invoiceNote'     => '' === $note ? null : $note,
+				];
+			},
+		]
+	);
 	register_graphql_field(
 		'CraneProduct',
 		'priceUpdatedAt',

@@ -145,6 +145,8 @@ export interface CraneProduct {
    */
   priceUpdatedAt: string | null;
   priceValidUntil: string | null;
+  /** سقف یک پرداخت درگاه (ریال) از cranePaymentRules؛ null = نامعلوم/بدون سقف. computePrice از آن می‌خواند. */
+  maxOnlineAmount: number | null;
 
   /**
    * شمار بازدید واقعی صفحه از وردپرس (class-product-views.php) — کوئری اختیاریِ جدا (fetchViewCounts).
@@ -481,7 +483,9 @@ interface RawProductNode {
 }
 
 function parseBuyMode(raw: unknown): BuyMode {
-  return asString(raw)?.toLowerCase() === 'cart' ? 'cart' : 'rfq';
+  // ⚠️ ناشناخته = استعلامی (بی قیمت) — همان cyh_product_pricing. «invoice» از افزونه‌ی ۲۴ آذر ۱۴۰۵.
+  const v = asString(raw)?.toLowerCase();
+  return v === 'cart' || v === 'invoice' ? v : 'rfq';
 }
 
 function parseStockStatus(raw: unknown): StockStatus {
@@ -523,6 +527,7 @@ function normalizeProduct(node: RawProductNode): CraneProduct | null {
     aka: [],
     priceUpdatedAt: null,
     priceValidUntil: null,
+    maxOnlineAmount: null,
     viewCount: null,
 
     images: toArray<RawImageNode>(f?.gallery)
@@ -994,6 +999,44 @@ async function fetchPriceValidity(): Promise<Map<string, { updatedAt: string | n
 let validityPromise: ReturnType<typeof fetchPriceValidity> | null = null;
 
 /*
+ * قاعده‌های پرداخت (سقف درگاه + متن «فقط پیش‌فاکتور») — پله‌ی جدای خودش، همان دلیل اعتبار قیمت.
+ * شکست/افزونه‌ی قدیمی = null: قاعده‌ی خودکار سقف در صفحه خاموش است، ولی سرور هنگام پرداخت مستقل
+ * می‌سنجد و قلم بالای سقف را به پیش‌فاکتور می‌برد — پس بدترین حالت «دکمه‌ی خرید و سپس انتقال»، نه پرداخت ناموفق.
+ */
+export interface PaymentRules {
+  maxOnlineAmount: number | null;
+  invoiceNote: string | null;
+}
+const PAYMENT_RULES_QUERY = `query CranePaymentRules { cranePaymentRules { maxOnlineAmount invoiceNote } }`;
+
+async function fetchPaymentRules(): Promise<PaymentRules> {
+  const none: PaymentRules = { maxOnlineAmount: null, invoiceNote: null };
+  if (!isWpConfigured()) return none;
+  try {
+    const data: any = await wpQuery(PAYMENT_RULES_QUERY, {});
+    const r = data?.cranePaymentRules;
+    const max = Number(r?.maxOnlineAmount);
+    return {
+      maxOnlineAmount: Number.isFinite(max) && max > 0 ? max : null,
+      invoiceNote: cleanLine(r?.invoiceNote),
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(
+      `\n💳 قاعده‌های پرداخت (سقف درگاه) از وردپرس خوانده نشد — قاعده‌ی خودکار «بالای سقف = پیش‌فاکتور» در صفحه‌ها خاموش است\n` +
+        `   (سرور هنگام پرداخت هنوز می‌سنجد). آخرین نسخه‌ی افزونه را نصب کنید. جزئیات: ${message.slice(0, 200)}\n`,
+    );
+    return none;
+  }
+}
+
+let rulesPromise: ReturnType<typeof fetchPaymentRules> | null = null;
+export function getPaymentRules(): Promise<PaymentRules> {
+  rulesPromise ??= fetchPaymentRules();
+  return rulesPromise;
+}
+
+/*
  * اصالت کالا (اصلی / غیر اصلی) — کوئری اختیاریِ **جدا**، همان دلیل اعتبار قیمت:
  * افزونه‌ی قدیمی این فیلد را نمی‌شناسد و نباید پرسش‌وپاسخ یا قیمت را با خود ببرد.
  * شکست = هیچ برچسبی نمایش داده نمی‌شود (هرگز پیش‌فرض «اصلی» نه) و audit ساخت خطا می‌دهد.
@@ -1122,15 +1165,16 @@ export async function getAllProducts(): Promise<CraneProduct[]> {
   akaPromise ??= fetchAka();
   viewsPromise ??= fetchViewCounts();
 
-  const [products, extras, validity, authenticity, aka, views] = await Promise.all([
+  const [products, extras, validity, authenticity, aka, views, rules] = await Promise.all([
     catalogPromise,
     extrasPromise,
     validityPromise,
     authenticityPromise,
     akaPromise,
     viewsPromise,
+    getPaymentRules(),
   ]);
-  if (extras.size === 0 && validity.size === 0 && authenticity.size === 0 && aka.size === 0 && views.size === 0) return products;
+  if (extras.size === 0 && validity.size === 0 && authenticity.size === 0 && aka.size === 0 && views.size === 0 && rules.maxOnlineAmount === null) return products;
 
   // ادغام — بدون تغییر آرایه‌ی اصلی.
   return products.map((product) => {
@@ -1143,6 +1187,7 @@ export async function getAllProducts(): Promise<CraneProduct[]> {
       authenticity: authenticity.get(product.slug) ?? null,
       aka: aka.get(product.slug) ?? [],
       viewCount: views.get(product.slug) ?? null,
+      maxOnlineAmount: rules.maxOnlineAmount,
     };
   });
 }
@@ -1253,18 +1298,20 @@ export function productJsonLd(
   if (properties.length > 0) node.additionalProperty = properties;
 
   /*
-   * ⚠️ Offer فقط برای قلم **پرداخت‌پذیر** (ایست ۲، ۷ مهر ۱۴۰۵).
+   * ⚠️ Offer فقط برای قلم دارای **پیشنهاد جاری** (ایست ۲، ۷ مهر ۱۴۰۵؛ PriceState.offer).
    *
    * «آخرین قیمت» قلم ناموجود یا منقضی روی صفحه نمایش داده می‌شود ولی
    * هرگز این‌جا نمی‌آید: Offer در JSON-LD یعنی «با این قیمت می‌فروشیم» و
-   * گوگل آن را قیمت جاری می‌خواند. پرداخت‌پذیر یعنی موجود در انبار،
+   * گوگل آن را قیمت جاری می‌خواند. پیشنهاد جاری یعنی موجود در انبار،
    * پس availability همیشه InStock است.
    *
    * priceValidUntil همیشه هست: اگر rebuild از کار بیفتد و صفحه‌ی کهنه
    * بماند، گوگل از روی همین تاریخ خودش به قیمت منقضی اعتماد نمی‌کند.
    * scripts/check-product-offers.mjs نبودش را در build می‌گیرد.
    */
-  if (price.payable && price.effective !== null) {
+  // ⚠️ offer، نه payable (۲۴ آذر ۱۴۰۵): قلم «فقط پیش‌فاکتور» (بالای سقف درگاه یا دستی) هم با همین قیمت و همین
+  // اعتبار فروخته می‌شود؛ فقط راه پرداخت فرق دارد. Offer در schema.org شرط پرداخت آنلاین ندارد.
+  if (price.offer && price.effective !== null) {
     const offer: Record<string, unknown> = {
       '@type': 'Offer',
       price: price.effective,

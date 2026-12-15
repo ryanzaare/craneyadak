@@ -194,9 +194,11 @@ function cyh_rest_submit_quote( $request ) {
 			]
 		);
 		$pricing  = $found ? cyh_product_pricing( $found[0]->ID ) : null;
-		$payable  = $pricing && $pricing['payable'];
-		$buy_mode = $payable ? 'cart' : 'rfq';
-		$unit     = $payable ? $pricing['effective'] : null;
+		// ⚠️ offer نه payable: قلم «فقط پیش‌فاکتور» (دستی یا بالای سقف درگاه) قیمت جاری دارد و پیش‌فاکتورش
+		// با همان عدد صفحه صادر می‌شود. 'cart' این‌جا یعنی «قیمت‌دار»، نه «پرداخت آنلاین».
+		$priced   = $pricing && $pricing['offer'];
+		$buy_mode = $priced ? 'cart' : 'rfq';
+		$unit     = $priced ? $pricing['effective'] : null;
 
 		$clean_items[] = [
 			'slug'     => $slug,

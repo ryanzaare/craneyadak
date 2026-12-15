@@ -5,6 +5,9 @@
 //
 //   ردیف ۱ — یک دکمه‌ی پر، تمام‌عرض (عمل اصلی سایت):
 //     • پرداخت‌پذیر: «افزودن به سبد خرید».
+//     • خرید با پیش‌فاکتور (قیمت جاری، بالای سقف درگاه یا «فقط پیش‌فاکتور» در پنل؛ ۲۴ آذر ۱۴۰۵): «دریافت پیش‌فاکتور»
+//       قیمت‌دار (سبد استعلام، quote-mode cart) — عدد صفحه روی پیش‌فاکتور می‌آید. بالای آن یک خط دلیل (متن پنل) و سه گام.
+//       ⚠️ خنثی، نه کهربایی: «پیش‌فاکتور» هشدار نیست، راه عادی خرید این کالاست. دکمه‌ی سبد خرید ندارد.
 //     • استعلامی/مرجع/بی‌قیمت: «درخواست پیش‌فاکتور» (سبد استعلام + کشوی آن؛ ۲۳ آذر ۱۴۰۵ کوتاه شد، هم‌نام نوار پایین).
 //   ردیف ۲ — دو دکمه‌ی ۵۰/۵۰، پاسخ فوری: «تماس فوری» با خط همراه ۰۹… | واتساپ با نشان سبز خودش.
 //   ردیف ۳ — فقط پرداخت‌پذیر: «دریافت پیش‌فاکتور» به‌صورت پیوند. علاقه‌مندی، مقایسه، اشتراک و چاپ ۲۳ آذر ۱۴۰۵ به ردیف
@@ -36,16 +39,19 @@ export interface Props {
   whatsappHref: string | null;
   /** خط همراه «تماس فوری» — mobileLine(getContact()). null = دکمه‌ی تماس رندر نمی‌شود. */
   mobile?: MobileLine | null;
+  /** متن زیر قیمت قلم «خرید با پیش‌فاکتور» — getPaymentRules().invoiceNote (وردپرس). null = بی متن. */
+  invoiceNote?: string | null;
   inert?: boolean;
 }
 
-const { slug, name, sku, url, price, whatsappHref, mobile = null, inert = false } = Astro.props;
+const { slug, name, sku, url, price, whatsappHref, mobile = null, invoiceNote = null, inert = false } = Astro.props;
+const invoice = price.channel === 'invoice';
 
 const hook = (attrs: Record<string, string | null | undefined | boolean>) => (inert ? {} : attrs);
 const basket = { 'data-basket-name': name, 'data-basket-sku': sku ?? '' };
-const inquiryHref = whatsappInquiryHref(whatsappHref, { name, sku, url, priced: price.payable });
+const inquiryHref = whatsappInquiryHref(whatsappHref, { name, sku, url, priced: price.payable, invoice });
 // ⚠️ قلم قیمت‌دار «استعلام» ندارد (کارفرما، ۲۲ آذر ۱۴۰۵): قیمت بالای همین دکمه است؛ واتساپ برای پرسش فنی می‌ماند.
-const waLabel = price.payable ? 'پرسش در واتساپ' : 'استعلام فوری در واتساپ';
+const waLabel = price.payable ? 'پرسش در واتساپ' : invoice ? 'سفارش در واتساپ' : 'استعلام فوری در واتساپ';
 
 const primary =
   'w-full inline-flex items-center justify-center gap-2 bg-action text-on-action rounded-lg px-4 min-h-14 font-bold text-base leading-6 hover:bg-action-hover transition-colors';
@@ -59,21 +65,45 @@ const quickCount = (mobile ? 1 : 0) + (inquiryHref ? 1 : 0);
 
 <div class="cy-buybox flex flex-col gap-3" data-buybox>
   {/* قلم غیرپرداخت‌پذیر: برچسب وضعیت به‌جای «استعلام قیمت» — دکمه‌های زیرش همان عمل را نام می‌برند (اصل ۵). */}
-  <PriceTag price={price} size="page" statusLabel={price.payable ? undefined : 'فروش استعلامی — قیمت روز'} />
+  <PriceTag price={price} size="page" statusLabel={price.offer ? undefined : 'فروش استعلامی — قیمت روز'} />
 
-  {price.payable && (
+  {invoice && (
+    /* پس از پایان اعتبار قیمت پنهان می‌شود (data-payable-only)؛ «اعتبار به پایان رسیده» جایش را می‌گیرد. */
+    <div class="flex flex-col gap-2" {...hook({ 'data-guard-until': price.validUntil, 'data-payable-only': true })}>
+      {invoiceNote && (
+        <p class="flex items-start gap-2 text-sm leading-7 text-steel-800 bg-steel-100 rounded-lg px-3 py-2">
+          <svg class="w-5 h-5 mt-1 shrink-0 text-steel-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+          <span>{invoiceNote}</span>
+        </p>
+      )}
+      <ol class="grid grid-cols-3 gap-2 text-xs font-bold text-steel-700 text-center" aria-label="مراحل خرید با پیش‌فاکتور">
+        <li class="rounded-lg border border-steel-200 px-2 py-1.5">۱. پیش‌فاکتور رسمی</li>
+        <li class="rounded-lg border border-steel-200 px-2 py-1.5">۲. پرداخت</li>
+        <li class="rounded-lg border border-steel-200 px-2 py-1.5">۳. ارسال</li>
+      </ol>
+    </div>
+  )}
+
+  {price.offer && (
     <p {...hook({ 'data-guard-until': price.validUntil, 'data-expired-only': true })} hidden class="text-sm leading-7 text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
       اعتبار این قیمت به پایان رسیده است. برای قیمت روز، استعلام بگیرید.
     </p>
   )}
 
   {/* ── ردیف ۱ ── */}
-  {price.payable ? (
+  {price.payable || invoice ? (
     <>
-      <button type="button" class={primary} data-primary-action
-        {...hook({ 'data-cart-add': slug, ...basket, 'data-guard-until': price.validUntil, 'data-payable-only': true })}>
-        <span data-basket-label>افزودن به سبد خرید</span>
-      </button>
+      {invoice ? (
+        <button type="button" class={primary} data-primary-action
+          {...hook({ 'data-quote-add': slug, 'data-quote-mode': 'cart', ...basket, 'data-guard-until': price.validUntil, 'data-payable-only': true })}>
+          <span data-basket-label>دریافت پیش‌فاکتور</span>
+        </button>
+      ) : (
+        <button type="button" class={primary} data-primary-action
+          {...hook({ 'data-cart-add': slug, ...basket, 'data-guard-until': price.validUntil, 'data-payable-only': true })}>
+          <span data-basket-label>افزودن به سبد خرید</span>
+        </button>
+      )}
       <button type="button" class={primary} hidden
         {...hook({ 'data-quote-add': slug, 'data-quote-mode': 'rfq', ...basket, 'data-guard-until': price.validUntil, 'data-expired-only': true })}>
         <span data-basket-label>درخواست پیش‌فاکتور</span>

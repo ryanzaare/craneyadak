@@ -176,7 +176,7 @@ function cyh_import_one( array $item, $update_existing = true ) {
 		}
 
 		if ( isset( $item['buy_mode'] ) ) {
-			$mode = 'cart' === $item['buy_mode'] ? 'cart' : 'rfq';
+			$mode = in_array( $item['buy_mode'], [ 'cart', 'invoice' ], true ) ? $item['buy_mode'] : 'rfq';
 			update_field( 'buy_mode', $mode, $post_id );
 		}
 

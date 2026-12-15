@@ -21,6 +21,8 @@ eq('فاصله‌ی اضافه در نام و کد بریده می‌شود', in
 // قلم قیمت‌دار (کارفرما، ۲۲ آذر ۱۴۰۵): پیام نباید «استعلام» بگوید وقتی قیمت روی همان صفحه است.
 eq('قیمت‌دار = پرسش، نه استعلام', inquiryText({ name: 'ریموت', sku: 'A-1', url: 'u', priced: true }), 'پرسش درباره‌ی ریموت — کد فنی A-1');
 eq('priced: false = همان استعلام', inquiryText({ name: 'ریموت', sku: 'A-1', url: 'u', priced: false }), 'استعلام قیمت: ریموت — کد فنی A-1');
+eq('پیش‌فاکتوری = درخواست پیش‌فاکتور، نه استعلام قیمت', inquiryText({ name: 'ریموت', sku: 'A-1', url: 'u', invoice: true }), 'درخواست پیش‌فاکتور: ریموت — کد فنی A-1');
+eq('invoice بر priced مقدم است', inquiryText({ name: 'ریموت', sku: 'A-1', url: 'u', priced: true, invoice: true }), 'درخواست پیش‌فاکتور: ریموت — کد فنی A-1');
 
 console.log('── لینک واتساپ');
 eq('بدون شماره = null (دکمه رندر نشود)', whatsappInquiryHref(null, { name: 'x', sku: 'A', url: 'u' }), null);

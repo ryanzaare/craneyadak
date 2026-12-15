@@ -192,6 +192,13 @@ const err = 'text-sm text-red-700 font-bold mt-1';
           </label>
           <p class={err} data-error="terms"></p>
 
+          {/* سقف یک پرداخت درگاه (۲۴ آذر ۱۴۰۵): جمع با مالیات بیشتر از سقف ⇒ دکمه‌ی پرداخت غیرفعال و راه پیش‌فاکتور.
+              ⚠️ خنثی، نه قرمز: خطا نیست، این سفارش راه دیگری دارد. سرور همین را مستقل می‌سنجد (۴۲۲ پیش از درگاه). */}
+          <div id="co-limit" hidden class="text-sm leading-7 text-steel-800 bg-steel-100 rounded-lg px-3 py-2 space-y-2" role="status">
+            <p id="co-limit-text"></p>
+            <button id="co-to-quote" type="button" class="w-full min-h-11 rounded-lg bg-steel-900 text-white font-bold hover:bg-steel-800">تبدیل سبد به پیش‌فاکتور</button>
+          </div>
+
           <button id="co-submit" type="submit" class="w-full bg-action text-on-action py-3 rounded-lg font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[48px] disabled:opacity-60">
             پرداخت آنلاین
           </button>
@@ -228,11 +235,13 @@ const err = 'text-sm text-red-700 font-bold mt-1';
     ok: boolean;
     session: string | null;
     lines: Line[];
-    moved: { slug: string; name: string; reason: string }[];
+    moved: { slug: string; name: string; reason: string; priced?: boolean }[];
     subtotal: number;
     vatRate: number;
     sandbox: boolean;
     gatewayReady: boolean;
+    /** سقف یک پرداخت درگاه (ریال)؛ null/نبود = بدون سقف یا افزونه‌ی قدیمی. */
+    maxAmount?: number | null;
     expiresAt: string | null;
   }
 
@@ -242,6 +251,8 @@ const err = 'text-sm text-red-700 font-bold mt-1';
   const form = $<HTMLFormElement>('co-form');
   const wanted = $<HTMLInputElement>('inv-wanted');
   let session: SessionData | null = null;
+  /** درخواست پرداخت در راه است — renderTotals دکمه را دوباره فعال نکند. */
+  let paying = false;
 
   function show(id: string, on: boolean) {
     const el = $(id);
@@ -277,9 +288,32 @@ const err = 'text-sm text-red-700 font-bold mt-1';
     set('co-vat', rial(t.vat));
     set('co-total', rial(t.total));
     show('co-vat-row', !!wanted?.checked);
+    const max = session?.maxAmount ?? null;
+    const over = max !== null && max > 0 && t.total > max;
+    set('co-limit-text', over
+      ? `جمع این سفارش (${rial(t.total)}) از سقف یک پرداخت آنلاین درگاه (${rial(max!)}) بیشتر است. کل سبد را به پیش‌فاکتور تبدیل کنید یا تعداد را کم کنید.`
+      : '');
+    show('co-limit', over);
     const btn = $<HTMLButtonElement>('co-submit');
-    if (btn && !btn.disabled) btn.textContent = `پرداخت آنلاین ${rial(t.total)}`;
+    if (btn && !paying) {
+      btn.disabled = over;
+      btn.textContent = over ? 'پرداخت آنلاین برای این مبلغ ممکن نیست' : `پرداخت آنلاین ${rial(t.total)}`;
+    }
   }
+
+  // کل سبد ← سبد پیش‌فاکتور، قیمت‌دار (قیمت‌ها همان عکس نشست‌اند و سرور هنگام ثبت دوباره می‌سنجد)، و کشوی آن باز.
+  $('co-to-quote')?.addEventListener('click', () => {
+    const slugs = readBasket(store, 'cart').map((x) => x.slug);
+    moveToQuote(store, slugs, slugs);
+    show('co-form', false);
+    show('co-limit', false);
+    const movedEl = $('co-moved');
+    if (movedEl) {
+      movedEl.textContent = 'سبد به پیش‌فاکتور تبدیل شد. نام و شماره‌ی تماس را در سبد استعلام بنویسید و «ارسال» را بزنید.';
+      movedEl.hidden = false;
+    }
+    $('quote-open')?.click();
+  });
 
   function renderShipping() {
     const code = shippingCode();
@@ -494,9 +528,9 @@ const err = 'text-sm text-red-700 font-bold mt-1';
        می‌رود — نه حذف بی‌صدا، نه خطای کل صفحه. */
     const movedEl = $('co-moved');
     if (session.moved.length && movedEl) {
-      moveToQuote(store, session.moved.map((m) => m.slug));
+      moveToQuote(store, session.moved.map((m) => m.slug), session.moved.filter((m) => m.priced).map((m) => m.slug));
       movedEl.textContent =
-        'این اقلام دیگر آنلاین قابل پرداخت نیستند و به سبد استعلام منتقل شدند: ' +
+        'این اقلام آنلاین قابل پرداخت نیستند و به سبد استعلام منتقل شدند: ' +
         session.moved.map((m) => `${m.name} (${m.reason})`).join('، ') +
         '. برای آن‌ها از سبد استعلام پیش‌فاکتور بگیرید.';
       movedEl.hidden = false;
@@ -671,10 +705,11 @@ const err = 'text-sm text-red-700 font-bold mt-1';
 
     const btn = $<HTMLButtonElement>('co-submit');
     if (btn) {
+      paying = true;
       btn.disabled = true;
       btn.textContent = 'در حال اتصال به درگاه…';
     }
-    const res = await api<{ ok?: boolean; redirect?: string; errors?: Record<string, string>; expired?: boolean; message?: string }>(
+    const res = await api<{ ok?: boolean; redirect?: string; errors?: Record<string, string>; expired?: boolean; message?: string; overLimit?: boolean; maxAmount?: number }>(
       '/checkout/pay',
       {
         method: 'POST',
@@ -695,7 +730,14 @@ const err = 'text-sm text-red-700 font-bold mt-1';
       location.href = res.data.redirect;
       return;
     }
+    paying = false;
     if (btn) btn.disabled = false;
+    // سرور سقف را رد کرد (صفحه سقف را نمی‌دانست یا عوض شده): همان پنل پیش‌فاکتور، بی پیام خطای قرمز.
+    if (res.status === 422 && res.data.overLimit && session && res.data.maxAmount) {
+      session.maxAmount = res.data.maxAmount;
+      renderTotals();
+      return;
+    }
     renderTotals();
     if (res.status === 401) {
       requireLogin();

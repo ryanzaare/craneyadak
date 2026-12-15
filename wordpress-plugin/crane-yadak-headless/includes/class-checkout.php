@@ -86,10 +86,22 @@ function cyh_sanitize_zp_merchant( $value = null ) {
 	return sanitize_text_field( trim( (string) $value ) );
 }
 
+/** سقف درگاه: ارقام فارسی و جداکننده‌ی هزارگان پذیرفته؛ خالی یا نامعتبر = پیش‌فرض، ۰ = بدون سقف. */
+function cyh_sanitize_zp_max( $value = null ) {
+	$digits = preg_replace( '/[^0-9]/', '', cyh_to_latin_digits( (string) $value ) );
+	return '' === $digits ? CYH_ZP_MAX_DEFAULT : (int) $digits;
+}
+
+function cyh_sanitize_invoice_note( $value = null ) {
+	return sanitize_text_field( (string) $value );
+}
+
 function cyh_register_payment_settings() {
 	register_setting( 'cyh_payment_group', CYH_ZP_MERCHANT_OPTION, [ 'sanitize_callback' => 'cyh_sanitize_zp_merchant' ] );
 	register_setting( 'cyh_payment_group', CYH_ZP_SANDBOX_OPTION, [ 'sanitize_callback' => 'rest_sanitize_boolean', 'default' => true ] );
 	register_setting( 'cyh_payment_group', CYH_VAT_RATE_OPTION, [ 'sanitize_callback' => 'cyh_sanitize_vat_rate', 'default' => 10 ] );
+	register_setting( 'cyh_payment_group', CYH_ZP_MAX_OPTION, [ 'sanitize_callback' => 'cyh_sanitize_zp_max', 'default' => CYH_ZP_MAX_DEFAULT ] );
+	register_setting( 'cyh_payment_group', CYH_INVOICE_NOTE_OPTION, [ 'sanitize_callback' => 'cyh_sanitize_invoice_note', 'default' => CYH_INVOICE_NOTE_DEFAULT ] );
 }
 add_action( 'admin_init', 'cyh_register_payment_settings' );
 
@@ -139,6 +151,28 @@ function cyh_render_payment_page() {
 						<input type="number" min="0" max="30" step="0.5" class="small-text" id="<?php echo esc_attr( CYH_VAT_RATE_OPTION ); ?>"
 							name="<?php echo esc_attr( CYH_VAT_RATE_OPTION ); ?>" value="<?php echo esc_attr( (string) cyh_checkout_vat_rate() ); ?>" />
 						<p class="description">فقط وقتی خریدار «درخواست فاکتور رسمی» را تیک بزند اضافه می‌شود. نرخ با قانون بودجه‌ی هر سال عوض می‌شود.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr( CYH_ZP_MAX_OPTION ); ?>">سقف یک پرداخت درگاه (ریال)</label></th>
+					<td>
+						<input type="text" inputmode="numeric" dir="ltr" class="regular-text code" id="<?php echo esc_attr( CYH_ZP_MAX_OPTION ); ?>"
+							name="<?php echo esc_attr( CYH_ZP_MAX_OPTION ); ?>" value="<?php echo esc_attr( (string) cyh_zp_max_amount() ); ?>" />
+						<p class="description">
+							بیشترین مبلغی که زرین‌پال در یک پرداخت می‌پذیرد (از پنل یا قرارداد زرین‌پال). کالای گران‌تر از این عدد
+							قیمتش را نشان می‌دهد ولی دکمه‌ی پرداخت آنلاین ندارد و با پیش‌فاکتور فروخته می‌شود؛ سبدی که جمعش
+							(با مالیات) بیشتر شود، پیش از رفتن به درگاه به پیش‌فاکتور راهنمایی می‌شود. ۰ = بدون سقف.
+							اکنون: <strong><?php echo esc_html( cyh_zp_max_amount() > 0 ? number_format( cyh_zp_max_amount() ) . ' ریال' : 'بدون سقف' ); ?></strong>
+							— با ارتقای طرح زرین‌پال همین‌جا عوض کنید و سایت را دوباره بسازید.
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr( CYH_INVOICE_NOTE_OPTION ); ?>">متن کالای «فقط پیش‌فاکتور»</label></th>
+					<td>
+						<input type="text" class="large-text" id="<?php echo esc_attr( CYH_INVOICE_NOTE_OPTION ); ?>"
+							name="<?php echo esc_attr( CYH_INVOICE_NOTE_OPTION ); ?>" value="<?php echo esc_attr( cyh_invoice_only_note() ); ?>" />
+						<p class="description">زیر قیمت همان کالاها دیده می‌شود. فقط روش‌های پرداختی را نام ببرید که واقعاً می‌پذیرید (حواله‌ی بانکی، کارت‌به‌کارت، چک…).</p>
 					</td>
 				</tr>
 			</table>
@@ -390,6 +424,9 @@ function cyh_checkout_build( $items, $now = null ) {
 				'slug'   => $slug,
 				'name'   => $pricing ? $pricing['name'] : $slug,
 				'reason' => cyh_pricing_reason_label( $pricing ? $pricing['reason'] : 'not_found' ),
+				// کد خام: مرورگر قلم «قیمت جاری، فقط راه پرداخت عوض شده» (offer) را در سبد استعلام قیمت‌دار نگه می‌دارد.
+				'code'   => $pricing ? (string) $pricing['reason'] : 'not_found',
+				'priced' => $pricing ? (bool) $pricing['offer'] : false,
 			];
 			continue;
 		}
@@ -488,6 +525,8 @@ function cyh_rest_checkout_session( $request ) {
 		'vatRate'      => cyh_checkout_vat_rate(),
 		'sandbox'      => cyh_zp_sandbox(),
 		'gatewayReady' => '' !== cyh_zp_merchant(),
+		// سقف یک پرداخت (ریال)؛ null = بدون سقف. صفحه‌ی پرداخت با آن جمعِ با مالیات را پیش از کلیک می‌سنجد.
+		'maxAmount'    => cyh_zp_max_amount() > 0 ? cyh_zp_max_amount() : null,
 		'session'      => null,
 		'expiresAt'    => null,
 	];
@@ -637,6 +676,27 @@ function cyh_rest_checkout_pay( $request ) {
 	}
 
 	$totals  = cyh_checkout_totals( $session['subtotal'], null !== $invoice, cyh_checkout_vat_rate() );
+
+	/* ⚠️ سقف درگاه پیش از ساختن سفارش و تماس با زرین‌پال. پیش‌تر درگاه رد می‌کرد، خریدار «اتصال برقرار نشد»
+	   می‌دید (نادرست) و یک سفارش «ناموفق» در پنل می‌ماند. هر قلم زیر سقف است (cyh_product_pricing)، ولی
+	   جمع چند قلم یا مالیات فاکتور رسمی می‌تواند از آن بگذرد. نشست مصرف نمی‌شود: خریدار می‌تواند تعداد را کم
+	   کند یا فاکتور رسمی را بردارد و دوباره بپردازد. */
+	$max = cyh_zp_max_amount();
+	if ( $max > 0 && $totals['total'] > $max ) {
+		return new WP_REST_Response(
+			[
+				'ok'        => false,
+				'overLimit' => true,
+				'maxAmount' => $max,
+				'message'   => sprintf(
+					'جمع این سفارش (%s ریال) از سقف یک پرداخت آنلاین درگاه (%s ریال) بیشتر است. سبد را به پیش‌فاکتور تبدیل کنید یا تعداد را کم کنید.',
+					number_format( $totals['total'] ),
+					number_format( $max )
+				),
+			],
+			422
+		);
+	}
 	$sandbox = cyh_zp_sandbox();
 	$code    = cyh_generate_tracking_code();
 	$origin  = cyh_checkout_return_origin( $request );

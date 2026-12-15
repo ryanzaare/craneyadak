@@ -18,7 +18,7 @@ import BuyBox from '../components/BuyBox.astro';
 import ActionBar from '../components/ActionBar.astro';
 import EmptyState from '../components/EmptyState.astro';
 import PriceTag from '../components/PriceTag.astro';
-import { computePrice, formatPrice } from '../lib/wp';
+import { computePrice, formatPrice, getPaymentRules } from '../lib/wp';
 import { getContact } from '../lib/site-options';
 import { mobileLine } from '../components/contact-mobile';
 
@@ -35,6 +35,9 @@ const base = { saleStart: null, saleEnd: null, salePrice: null, priceUpdatedAt: 
 const payable = computePrice({ ...base, buyMode: 'cart', stockStatus: 'in_stock', price: 24_500_000, priceValidUntil: new Date(now + 7 * day).toISOString() });
 const reference = computePrice({ ...base, buyMode: 'cart', stockStatus: 'on_order', price: 24_500_000, priceValidUntil: new Date(now + 7 * day).toISOString() });
 const inquiry = computePrice({ ...base, buyMode: 'rfq', stockStatus: 'unknown', price: null, priceValidUntil: null, priceUpdatedAt: null });
+// بالای سقف درگاه ⇒ قیمت جاری با پیش‌فاکتور (همان قاعده‌ی خودکار؛ سقف نمونه، نه عدد پنل).
+const invoice = computePrice({ ...base, buyMode: 'cart', stockStatus: 'in_stock', price: 1_920_000_000, priceValidUntil: new Date(now + 7 * day).toISOString(), maxOnlineAmount: 1_000_000_000 });
+const { invoiceNote } = await getPaymentRules();
 
 const sample = { slug: 'demo-0001', name: 'قطعه‌ی نمونه — ریموت کنترل', sku: 'DEMO-0001-L12', url: 'https://craneyadak.com/style-guide/' };
 
@@ -121,6 +124,7 @@ const frame = 'bg-steel-50 border border-steel-300 rounded-2xl p-3 md:p-5';
           <div class="bg-white p-4"><p class="text-xs text-steel-600 mb-2">پرداخت‌پذیر</p><PriceTag price={payable} size="page" /></div>
           <div class="bg-white p-4"><p class="text-xs text-steel-600 mb-2">مرجع (ناموجود/منقضی)</p><PriceTag price={reference} size="page" /></div>
           <div class="bg-white p-4"><p class="text-xs text-steel-600 mb-2">بدون قیمت</p><PriceTag price={inquiry} size="page" /></div>
+          <div class="bg-white p-4"><p class="text-xs text-steel-600 mb-2">خرید با پیش‌فاکتور (کارت)</p><PriceTag price={invoice} /></div>
         </div>
       </section>
 
@@ -131,6 +135,7 @@ const frame = 'bg-steel-50 border border-steel-300 rounded-2xl p-3 md:p-5';
           <div><p class="text-xs text-steel-600 mb-2">پرداخت‌پذیر</p><div class={frame}><BuyBox {...sample} price={payable} whatsappHref={wa} mobile={mobile} inert /></div></div>
           <div><p class="text-xs text-steel-600 mb-2">استعلامی</p><div class={frame}><BuyBox {...sample} price={inquiry} whatsappHref={wa} mobile={mobile} inert /></div></div>
           <div><p class="text-xs text-steel-600 mb-2">استعلامی، بدون واتساپ و همراه در وردپرس</p><div class={frame}><BuyBox {...sample} price={inquiry} whatsappHref={null} mobile={null} inert /></div></div>
+          <div><p class="text-xs text-steel-600 mb-2">خرید با پیش‌فاکتور (بالای سقف درگاه)</p><div class={frame}><BuyBox {...sample} price={invoice} whatsappHref={wa} mobile={mobile} invoiceNote={invoiceNote} inert /></div></div>
         </div>
       </section>
 

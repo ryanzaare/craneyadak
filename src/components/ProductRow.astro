@@ -43,7 +43,9 @@ export interface Props {
 const { slug, name, sku, url, brand, keySpec, stock, price, whatsappHref, inert = false, image = null, attrs = {} } = Astro.props;
 const hook = (attrs: Record<string, string | null | undefined | boolean>) => (inert ? {} : attrs);
 const basket = { 'data-basket-name': name, 'data-basket-sku': sku ?? '' };
-const inquiryHref = price.payable ? null : whatsappInquiryHref(whatsappHref, { name, sku, url });
+// قلم «خرید با پیش‌فاکتور» (بالای سقف درگاه یا دستی): پیش‌فاکتور قیمت‌دار، نه استعلام — همان ProductCard.
+const invoice = price.channel === 'invoice';
+const inquiryHref = price.payable ? null : whatsappInquiryHref(whatsappHref, { name, sku, url, invoice });
 const btn = 'inline-flex items-center justify-center min-h-11 px-3 rounded-lg text-sm font-bold whitespace-nowrap transition-colors';
 ---
 
@@ -84,13 +86,13 @@ const btn = 'inline-flex items-center justify-center min-h-11 px-3 rounded-lg te
       <>
         {inquiryHref && (
           <a href={inert ? '#style-guide' : inquiryHref} target={inert ? undefined : '_blank'} rel="noopener noreferrer"
-            class={`${btn} bg-action text-on-action hover:bg-action-hover`} aria-label={`استعلام قیمت ${name} در واتساپ`}>واتساپ</a>
+            class={`${btn} bg-action text-on-action hover:bg-action-hover`} aria-label={invoice ? `درخواست پیش‌فاکتور ${name} در واتساپ` : `استعلام قیمت ${name} در واتساپ`}>واتساپ</a>
         )}
         <button type="button"
           class={`${btn} ${inquiryHref ? 'text-accent-ink hover:text-accent-strong hover:underline' : 'bg-action text-on-action hover:bg-action-hover'}`}
-          {...hook({ 'data-quote-add': slug, 'data-quote-mode': 'rfq', ...basket })}
-          aria-label={`افزودن ${name} به سبد استعلام`}>
-          <span data-basket-label>+ استعلام</span>
+          {...hook({ 'data-quote-add': slug, 'data-quote-mode': invoice ? 'cart' : 'rfq', ...basket })}
+          aria-label={invoice ? `افزودن ${name} به پیش‌فاکتور` : `افزودن ${name} به سبد استعلام`}>
+          <span data-basket-label>{invoice ? '+ پیش‌فاکتور' : '+ استعلام'}</span>
         </button>
       </>
     )}
