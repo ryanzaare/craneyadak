@@ -27,7 +27,7 @@ export interface Props {
 
 const { images, productName } = Astro.props;
 // ⚠️ همان sizes در preload صفحه‌ی محصول (galleryPreload)؛ اگر یکی عوض شود و دیگری نه، عکس دو بار دانلود می‌شود.
-import { GALLERY_SIZES } from '../lib/gallery-preload';
+import { GALLERY_QUALITY, GALLERY_SIZES } from '../lib/gallery-preload';
 
 // ---------------------------------------------------------------------------
 // تفکیک «عکس رسمی سازنده» از «عکس نصب در محل».
@@ -85,6 +85,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
             height={900}
             eager={index === 0}
             sizes={GALLERY_SIZES}
+            quality={GALLERY_QUALITY}
             class="w-full h-full object-contain"
           />
         </div>

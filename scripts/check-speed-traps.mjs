@@ -6,12 +6,23 @@
 // ۱) منبع خودکار از مبدأ دیگر (عکس gravatar، iframe نقشه). Lighthouse تأخیر مبدأها را با هم می‌سنجد؛ یک CDN سریع در صفحه
 //    سرور خودمان را ~۲۰۰ms کند نشان می‌دهد و در ایران هم خیلی از این مبدأها بسته‌اند. پیوند (<a>) آزاد است.
 // ۲) عرض با واحد ch: با رسیدن فونت عوض می‌شود و ستون متن می‌پرد. em بنویسید (۱ch ≈ ۰٫۵۶۲em در Vazirmatn).
+// ۴) عکس preload‌شده (LCP صفحه‌ی محصول) در نسخه‌ای که Lighthouse موبایل می‌گیرد بالای ۲۴KiB (۲۴ آذر ۱۴۰۵). LCP موبایل با حجم
+//    همین فایل پله‌ای عوض می‌شود: ≤۲۵٫۴KB ⇒ ۲۱۰۵ms و ۰٫۹۹، ≥۲۷٫۳KB ⇒ ۲۲۵۴ms و ۰٫۹۸ (SAGA1-L12 و L10 با q72). گیت Lighthouse
+//    فقط ۸ صفحه را می‌سنجد، پس عکس سنگین محصول تازه را نمی‌دید. چاره: GALLERY_QUALITY یا عکس ساده‌تر، نه بالا بردن سقف.
 // ---------------------------------------------------------------------------
-import { readFileSync, globSync } from 'node:fs';
+import { readFileSync, globSync, statSync } from 'node:fs';
 
 const OWN = /^https?:\/\/(www\.)?craneyadak\.com(\/|$)/;
 
-export function speedTraps(html) {
+// Lighthouse موبایل: عرض ۴۱۲px، DPR ۱٫۷۵، قاب calc(100vw - 2rem) ⇒ ۳۸۰ × ۱٫۷۵ = ۶۶۵ پیکسل دستگاه؛ کوچک‌ترین نسخه‌ی ≥ آن.
+const MOBILE_DEVICE_PX = 665;
+export const LCP_IMAGE_BUDGET = 24 * 1024;
+// بدهی، فقط کوتاه می‌شود: عکس اول L6B ست هنوز چیدمان تبلیغاتی است (فهرست ویژگی، نشان، متن درشت) و با q54 هم ۲۸٫۸KB است.
+// چاره کارت استودیویی تازه از کارفرماست (backlog O54)، نه پایین بردن کیفیت همه‌ی گالری‌ها. با رسیدن عکس، از این فهرست برود.
+const LCP_IMAGE_DEBT = ['products/saga-saga1-l6b/index.html'];
+
+/** sizeOf(url) = حجم فایل روی دیسک (بایت)؛ پیش‌فرض: بی سنجش حجم. */
+export function speedTraps(html, sizeOf = () => 0) {
   const out = [];
   for (const [tag, name] of html.matchAll(/<(img|iframe|script|source|video|audio|embed|link)\b[^>]*>/gi)) {
     if (name.toLowerCase() === 'link' && !/rel="[^"]*(stylesheet|preload|modulepreload|preconnect|icon|manifest)/i.test(tag)) continue;
@@ -22,6 +33,10 @@ export function speedTraps(html) {
   // ۳) preload عکسی که هیچ <img> صفحه همان srcset را ندارد: عکس دو بار دانلود می‌شود (gallery-preload.ts).
   for (const [, set] of html.matchAll(/<link\b[^>]*rel="preload"[^>]*imagesrcset="([^"]+)"/gi)) {
     if (!html.includes(` srcset="${set}"`)) out.push(`preload عکس بی <img> هم‌نشان: ${set.slice(0, 60)}`);
+    const pick = set.split(/,\s+/).map((c) => c.trim().split(/\s+/)).map(([url, w]) => ({ url, w: parseInt(w, 10) }))
+      .filter((c) => c.w >= MOBILE_DEVICE_PX).sort((a, b) => a.w - b.w)[0];
+    const bytes = pick ? sizeOf(pick.url) : 0;
+    if (bytes > LCP_IMAGE_BUDGET) out.push(`عکس LCP موبایل ${(bytes / 1024).toFixed(1)}KiB > ${LCP_IMAGE_BUDGET / 1024}KiB: ${pick.url}`);
   }
   for (const [c] of html.matchAll(/(?:max-w|w|grid-cols)-\[[^\]"\s]*\dch\b[^\]"\s]*\]/g)) out.push(`عرض با ch: ${c}`);
   return [...new Set(out)];
@@ -34,15 +49,24 @@ if (process.argv.includes('--self-test')) {
     ['<a href="https://www.google.com/maps">نقشه</a>', 0], ['<img src="/a.avif" srcset="/a.avif 300w, /b.avif 600w">', 0],
     ['<link rel="preload" as="image" imagesrcset="/a.avif 450w"><img srcset="/b.avif 450w">', 1],
     ['<link rel="preload" as="image" imagesrcset="/a.avif 450w"><img srcset="/a.avif 450w">', 0],
+    ['<link rel="preload" as="image" imagesrcset="/s.avif 450w, /big.avif 675w"><img srcset="/s.avif 450w, /big.avif 675w">', 1],
+    ['<link rel="preload" as="image" imagesrcset="/big.avif 450w, /ok.avif 675w"><img srcset="/big.avif 450w, /ok.avif 675w">', 0],
     ['<link rel="canonical" href="https://craneyadak.com/">', 0], ['<article class="max-w-[38.2em]">', 0], ['<img src="data:image/png;base64,AA">', 0],
   ];
-  const bad = cases.filter(([h, n]) => speedTraps(h).length !== n);
+  // حجم ساختگی: big = ۳۰KiB (سنگین)، بقیه ۲۰KiB. نسخه‌ی ۴۵۰w سنگین مهم نیست؛ موبایل ۶۷۵w را می‌گیرد.
+  const fakeSize = (u) => (u.includes('big') ? 30 : 20) * 1024;
+  const bad = cases.filter(([h, n]) => speedTraps(h, fakeSize).length !== n);
   if (bad.length) { console.error('❌ خودآزمون دام سرعت:', bad); process.exit(1); }
-  console.log(`✅ خودآزمون دام سرعت گذشت (${cases.length} ورودی، ۶ خراب).`);
+  console.log(`✅ خودآزمون دام سرعت گذشت (${cases.length} ورودی، ۷ خراب).`);
 } else {
   const files = globSync(`${process.argv[2] || 'dist'}/**/*.html`);
   if (!files.length) { console.error('❌ dist خالی است.'); process.exit(1); }
-  const bad = files.flatMap((f) => speedTraps(readFileSync(f, 'utf8')).map((p) => `${f}: ${p}`));
+  const root = process.argv[2] || 'dist';
+  const sizeOf = (url) => { try { return statSync(`${root}${decodeURI(url.split('?')[0])}`).size; } catch { return 0; } };
+  const isDebt = (f, p) => p.startsWith('عکس LCP') && LCP_IMAGE_DEBT.some((d) => f.endsWith(d));
+  const all = files.flatMap((f) => speedTraps(readFileSync(f, 'utf8'), sizeOf).map((p) => ({ f, p })));
+  for (const { f, p } of all.filter(({ f, p }) => isDebt(f, p))) console.log(`⚠️ بدهی (O54): ${f}: ${p}`);
+  const bad = all.filter(({ f, p }) => !isDebt(f, p)).map(({ f, p }) => `${f}: ${p}`);
   if (bad.length) { console.error(`❌ ${bad.length} دام سرعت:\n${bad.slice(0, 20).join('\n')}`); process.exit(1); }
-  console.log(`✅ دام سرعت: ${files.length} صفحه، بی منبع بیرونی و بی عرض ch.`);
+  console.log(`✅ دام سرعت: ${files.length} صفحه، بی منبع بیرونی، بی عرض ch و عکس LCP موبایل ≤ ${LCP_IMAGE_BUDGET / 1024}KiB.`);
 }
