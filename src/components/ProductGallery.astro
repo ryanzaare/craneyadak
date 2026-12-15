@@ -287,6 +287,164 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
     });
   }
 
+  // -------------------------------------------------------------------------
+  // بزرگ‌نمایی هاور دسکتاپ (کارفرما، ۲۴ آذر ۱۴۰۵: «تا موس روی عکس رفت بزرگ شود؛ کلیک و پنجره‌ی جدا دست‌وپاگیر است»).
+  // موس روی قاب ⇒ عکس ×۲٫۵ و نقطه‌ی زیر موس زیر موس می‌ماند؛ حرکت موس یا اسکرول صفحه ⇒ جابه‌جایی روی عکس.
+  // Ctrl+چرخ (و نیشگون ترک‌پد که مرورگر همان Ctrl+wheel می‌فرستد) ⇒ تغییر بزرگ‌نمایی ×۱٫۵ تا ×۴.
+  //
+  // ⚠️ فقط (hover: hover) and (pointer: fine) و pointerType غیر لمسی. روی لمس، «هاور» با اولین تماس جعل می‌شود و
+  // عکس زیر انگشت بزرگ می‌شد و کشیدن برای اسلاید بعدی را می‌شکست. موبایل همان ضربه ⇒ نمای بزرگ <dialog> می‌ماند
+  // (viewport تا ×۵ نیشگون بومی را اجازه می‌دهد).
+  // ⚠️ چرخ ساده عمداً گرفته نمی‌شود: عکس نیمی از صفحه‌ی دسکتاپ است و موسی که هنگام اسکرول رویش بماند صفحه را قفل می‌کرد.
+  // اسکرول صفحه خودش عکس را زیر موس جابه‌جا می‌کند، پس به رویداد scroll گوش می‌دهیم، نه wheel. (ستون گالری در دسکتاپ
+  // چسبان است و با اسکرول کم جابه‌جا می‌شود؛ گوش‌دادن به scroll فقط نقطه‌ی زیر موس را درست نگه می‌دارد. پیمایش اصلی = موس.)
+  // ⚠️ عکس پرجزئیات = همان srcset ۱۶۰۰پیکسلی <dialog> (همان فایل‌های getImage، بی هیچ فایل تازه در build)، و فقط در اولین
+  // هاور ساخته می‌شود: وزن صفحه، LCP و Lighthouse (که هاور نمی‌کند) دست نمی‌خورند. تا رسیدنش، عکس ۹۰۰ پیکسلیِ از پیش
+  // بارشده بزرگ می‌شود (تار ولی آنی) و نسخه‌ی تیز با محوشدن رویش می‌نشیند. باز کردن بعدی <dialog> از کش می‌خواند.
+  // ⚠️ نرمی با درون‌یابی در requestAnimationFrame، نه transition CSS: transition روی transformی که هر mousemove عوض
+  // می‌شود هر بار از نو شروع و «کش‌دار» می‌شود. کاهش حرکت ⇒ ضریب ۱ (پرش مستقیم، بی انیمیشن).
+  // -------------------------------------------------------------------------
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (figure && dialog) {
+    const MIN = 1.5;
+    const MAX = 4;
+    let level = 2.5;
+    let layer: HTMLDivElement | null = null;
+    let stage: HTMLDivElement;
+    let base: HTMLImageElement;
+    let sharp: HTMLImageElement;
+    let shownIndex = -1;
+    let active = false;
+    let frame = 0;
+    let last = 0;
+    let cx = 0;
+    let cy = 0;
+    const now = { s: 1, x: 0, y: 0 };
+    const goal = { s: 1, x: 0, y: 0 };
+
+    // ⚠️ سبک لایه این‌جا inline است، نه در global.css: CSS سراسری render-blocking است و هر بایتش روی FCP/LCP همه‌ی
+    // صفحه‌ها می‌نشیند، برای قابلیتی که فقط با هاور دسکتاپ ساخته می‌شود. absolute روی قاب ⇒ CLS صفر. z-index ۵ زیر z-10
+    // (نشان منبع و دکمه‌ی بزرگ‌نمایی) تا هر دو دیده و کلیک‌پذیر بمانند؛ pointer-events: none تا کلیک به figure برسد و
+    // <dialog> مثل قبل باز شود. زمینه‌ی سفید = cy-lift، تا حاشیه‌ی object-contain عکسِ زیرین را نشان ندهد.
+    // transition محوشدن inline است و !important قاعده‌ی سراسری prefers-reduced-motion هنوز بر آن می‌چربد.
+    const fill = 'position:absolute;inset:0;';
+    const ensureLayer = () => {
+      if (layer) return;
+      layer = document.createElement('div');
+      layer.className = 'gallery-zoom-layer';
+      layer.style.cssText = `${fill}z-index:5;overflow:hidden;pointer-events:none;background:#fff`;
+      layer.setAttribute('aria-hidden', 'true'); // تکرار تصویری همان عکس؛ متن جایگزین روی اسلاید اصلی است.
+      layer.hidden = true;
+      stage = document.createElement('div');
+      stage.style.cssText = `${fill}transform-origin:0 0;will-change:transform`;
+      base = new Image();
+      sharp = new Image();
+      for (const img of [base, sharp]) img.style.cssText = `${fill}width:100%;height:100%;object-fit:contain`;
+      sharp.style.opacity = '0';
+      sharp.style.transition = 'opacity 160ms ease-out';
+      base.alt = sharp.alt = '';
+      sharp.decoding = 'async';
+      sharp.addEventListener('load', () => { sharp.style.opacity = '1'; });
+      stage.append(base, sharp);
+      layer.append(stage);
+      figure.append(layer);
+    };
+
+    const sizeSharp = (width: number) => { sharp.sizes = `${Math.round(width * level)}px`; };
+
+    const loadSlide = (index: number, width: number) => {
+      if (index === shownIndex) return;
+      shownIndex = index;
+      const small = figure.querySelector<HTMLImageElement>(`.gallery-slide[data-index="${index}"] img`);
+      const big = dialog.querySelector<HTMLImageElement>(`.gallery-zoom-slide[data-index="${index}"] img`);
+      sharp.style.opacity = '0';
+      sharp.removeAttribute('srcset');
+      base.src = small?.currentSrc || small?.src || '';
+      if (big?.srcset) {
+        sizeSharp(width);
+        sharp.srcset = big.srcset;
+        sharp.src = big.src;
+        if (sharp.complete && sharp.naturalWidth) sharp.style.opacity = '1';
+      }
+    };
+
+    const aim = () => {
+      const r = figure.getBoundingClientRect();
+      const px = Math.min(Math.max(cx - r.left, 0), r.width);
+      const py = Math.min(Math.max(cy - r.top, 0), r.height);
+      goal.s = active ? level : 1;
+      goal.x = px * (1 - goal.s);
+      goal.y = py * (1 - goal.s);
+    };
+
+    const tick = (t: number) => {
+      // ضریب مستقل از نرخ فریم (۶۰ و ۱۲۰ هرتز یک حس): ۲۲٪ فاصله در هر ۱۶٫۷ms.
+      const k = reduceMotion.matches ? 1 : 1 - Math.pow(0.78, Math.min(t - last || 16.7, 64) / 16.7);
+      last = t;
+      now.s += (goal.s - now.s) * k;
+      now.x += (goal.x - now.x) * k;
+      now.y += (goal.y - now.y) * k;
+      const done = Math.abs(goal.s - now.s) < 0.002 && Math.abs(goal.x - now.x) < 0.3 && Math.abs(goal.y - now.y) < 0.3;
+      if (done) Object.assign(now, goal);
+      stage.style.transform = `translate3d(${now.x}px, ${now.y}px, 0) scale(${now.s})`;
+      if (done) {
+        frame = 0;
+        if (!active && layer) layer.hidden = true;
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      aim();
+      if (!frame) { last = 0; frame = requestAnimationFrame(tick); }
+    };
+
+    const onScroll = () => {
+      const r = figure.getBoundingClientRect();
+      if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) { stop(); return; }
+      run();
+    };
+    const start = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || !finePointer.matches) return;
+      const current = figure.querySelector<HTMLElement>('.gallery-slide:not([hidden])');
+      if (!current) return;
+      ensureLayer();
+      const r = figure.getBoundingClientRect();
+      loadSlide(Number(current.dataset.index ?? 0), r.width);
+      cx = e.clientX;
+      cy = e.clientY;
+      active = true;
+      layer!.hidden = false;
+      addEventListener('scroll', onScroll, { passive: true });
+      run();
+    };
+    function stop() {
+      if (!active) return;
+      active = false;
+      removeEventListener('scroll', onScroll);
+      run();
+    }
+
+    figure.addEventListener('pointerenter', start);
+    figure.addEventListener('pointermove', (e) => {
+      if (!active) { start(e); return; }
+      cx = e.clientX;
+      cy = e.clientY;
+      run();
+    });
+    figure.addEventListener('pointerleave', stop);
+    // ⚠️ بزرگ‌نمایی پیش از باز شدن نمای بزرگ بسته می‌شود؛ وگرنه پس از بستن <dialog> لایه روی عکس دیگری (کلید جهت) می‌ماند.
+    figure.addEventListener('click', stop);
+    figure.addEventListener('wheel', (e) => {
+      if (!active || !e.ctrlKey) return;
+      e.preventDefault();
+      level = Math.min(MAX, Math.max(MIN, level * Math.exp(-e.deltaY / 200)));
+      sizeSharp(figure.getBoundingClientRect().width);
+      run();
+    }, { passive: false });
+  }
+
   closeBtn?.addEventListener('click', () => dialog?.close());
 
   // کلیک روی پس‌زمینه هم می‌بندد — رفتار مورد انتظار کاربر.
