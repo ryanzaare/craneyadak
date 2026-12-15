@@ -66,7 +66,6 @@ export const KEYWORD_DEBT = new Set([]); // ۱۸ آذر: عبارت‌های ه�
 export const PHOTO_DEBT = new Set([
   'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
   'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
-  'product/saga-saga1-l10', 'product/saga-saga1-l12',
 ]);
 /** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
