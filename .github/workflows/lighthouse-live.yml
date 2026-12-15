@@ -10,13 +10,11 @@ on:
         type: choice
         options: [live, build]
         default: live
-  push:
-    branches: [speed-99]
 permissions:
   contents: read
 jobs:
   build:
-    if: github.event_name == 'push' || inputs.target == 'build'
+    if: inputs.target == 'build'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
