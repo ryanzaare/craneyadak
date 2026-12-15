@@ -71,7 +71,7 @@ assert.equal(JSON.parse(ld).a, '</script><script>steal()</script>');
 const SINKS: Record<string, string[]> = {
   'components/Baskets.astro': ["head('cart', 'سبد خرید')", "head('quote', 'سبد استعلام')"],
   'components/CategoryFilterBar.astro': ['chev'],
-  'components/ContentBlocks.astro': ['safeJsonLd(faqJsonLd)', 'bodies[i]', 'asides[i]', 'faqAnswerHtml(f.answer)'],
+  'components/ContentBlocks.astro': ['safeJsonLd(faqJsonLd)', 'safeJsonLd(v)', 'bodies[i]', 'asides[i]', 'faqAnswerHtml(f.answer)'],
   'components/Questions.astro': ['q.answerHtml'],
   'layouts/Layout.astro': ['safeJsonLd(jsonLdOut)'],
   'pages/index.astro': ['faq.a'],

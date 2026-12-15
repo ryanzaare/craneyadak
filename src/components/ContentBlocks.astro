@@ -19,6 +19,9 @@ import { findCategory, categoryPath } from '../data/taxonomy';
 import type { ContentBlock } from '../lib/content-blocks';
 import { faqAnswerHtml, faqAnswerText } from '../lib/faq-answer';
 import { parseVideoUrl, videoBlocksFirst } from '../lib/video-embed';
+import { aparatVideoObject, fetchAparatVideo } from '../lib/video-schema';
+import { withTrailingSlash } from '../lib/urls.mjs';
+import { SITE } from '../data/site';
 import RemoteImage from './RemoteImage.astro';
 import Logo from './Logo.astro';
 
@@ -38,6 +41,16 @@ const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این ص�
 // ⚠️ بلوک‌های ویدیودار همیشه اول (کارفرما، ۲۵ آبان ۱۴۰۵: «بلوک ویدیو بالای هر محتوا»). مرتب‌سازی پایدار؛ شماره‌گذاری و
 // نوار ناوبری از همین ترتیب ساخته می‌شوند، پس با چیدمان روی صفحه یکی می‌مانند.
 const blocks = videoBlocksFirst(rawBlocks);
+// VideoObject برای هر ویدیوی آپارات (چرا و ⚠️ شکست بی‌صدا: src/lib/video-schema.ts). در reviewMode ساخته نمی‌شود:
+// پیش‌نمایش noindex است و درخواست شبکه‌ای فقط build را کند می‌کند.
+const pageUrl = withTrailingSlash(new URL(Astro.url.pathname, SITE.url).href);
+const videoJsonLd = reviewMode ? [] : (await Promise.all(
+  blocks.flatMap((b) => b.media.filter((m) => m.kind === 'video' && m.videoUrl).map(async (m) => {
+    const embed = parseVideoUrl(m.videoUrl);
+    if (embed?.provider !== 'aparat') return null;
+    return aparatVideoObject(await fetchAparatVideo(embed.id), { id: embed.id, pageUrl, fallbackName: m.alt || b.heading || title });
+  })),
+)).filter((v) => v !== null).map((v) => ({ '@context': 'https://schema.org', ...v }));
 // ستون کناری صفحه (ContentRail، کارفرما ۲۹ آبان ۱۴۰۵): وقتی صفحه آن را می‌دهد، یک ستون چسبان کنار *همه‌ی* بلوک‌ها
 // می‌نشیند و نکته‌ی هر بلوک (aside) زیر خود بلوک می‌آید، نه در ستون جدا — دو ستون کناری روی هم جا نمی‌شوند.
 const hasRail = Astro.slots.has('rail');
@@ -156,6 +169,9 @@ const rail = (b: ContentBlock): string =>
     {faqJsonLd && (
       <script type="application/ld+json" set:html={safeJsonLd(faqJsonLd)} />
     )}
+    {videoJsonLd.map((v) => (
+      <script type="application/ld+json" set:html={safeJsonLd(v)} />
+    ))}
 
     {sectionNav && <SectionNav sections={nav} eyebrow={eyebrow} ariaLabel={`بخش‌های ${title}`} />}
 
