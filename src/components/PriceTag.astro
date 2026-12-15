@@ -46,11 +46,13 @@ const priceDateLabel = faDate(price.priceDate);
 {price.offer && price.effective !== null ? (
   <div class:list={['flex flex-wrap items-baseline gap-x-3 gap-y-1', className]}>
     {price.onSale && price.previous !== null && (
-      <>
+      <span class:list={[isPage ? 'contents' : 'inline-flex flex-wrap items-center gap-x-1.5 gap-y-1']}>
+        {/* کارت: قیمت قبلی text-xs و نشان تخفیف در یک خط (گوشی ۳۷۵px: دقیقاً ۱۴۰px، هم‌عرض کارت). در گوشی باریک‌تر
+            نشان به خط بعد می‌رود (flex-wrap)، نه این‌که بیرون بزند. */}
         {/* قیمت قبلی فقط زمانی رندر می‌شود که واقعاً یک قیمت عادیِ ثبت‌شده
             وجود داشته باشد و از قیمت فعلی بیشتر باشد — نگاه کنید به
             computePrice در src/lib/pricing.ts. */}
-        <s class:list={['text-steel-500 tabular-nums', isPage ? 'text-xl' : 'text-sm']}>
+        <s class:list={['text-steel-500 tabular-nums', isPage ? 'text-xl' : 'text-xs']}>
           {formatPrice(price.previous)}
         </s>
         {/* ⚠️ کارت: نشان کوچک کنار قیمت قبلی، نه روی عکس (کارفرما، ۲۴ آذر ۱۴۰۵، اسکرین‌شات چهار کارت: «نشان تخفیف روی
@@ -66,7 +68,7 @@ const priceDateLabel = faDate(price.priceDate);
         >
           ٪{price.discountPercent}
         </span>
-      </>
+      </span>
     )}
     {/* ⚠️ صفحه‌ی محصول: قیمت تخفیف‌خورده همیشه خط خودش را دارد (basis-full، ۲۳ آذر ۱۴۰۵). در جعبه‌ی ۵۹۲px با فونت جایگزین
         کنار قیمت قبلی جا می‌شد و با رسیدن Vazirmatn به خط دوم می‌رفت: جعبه ۵۰px بلندتر ⇒ CLS زنده‌ی L6 برابر ۰٫۰۴۹. */}
