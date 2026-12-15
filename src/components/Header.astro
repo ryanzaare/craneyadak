@@ -387,7 +387,7 @@ const moreLinks = [{ href: '/about', label: 'درباره ما' }];
   import { api, cacheName, cachedName, getToken, logout } from '../scripts/account';
 
   /* ارتفاع واقعی هدر ← --hdr-h (global.css). ResizeObserver، نه scroll: فقط وقتی اندازه واقعاً عوض شود (چرخش، تغییر عرض،
-     شکستن خط) اجرا می‌شود — بی هزینه‌ی اسکرول و بی layout thrashing. top منفی (.cy-hdr در گوشی) کم می‌شود: --hdr-h بخش چسبیده‌ی هدر است، نه کل آن. */
+     شکستن خط) اجرا می‌شود — بی هزینه‌ی اسکرول و بی layout thrashing. top منفی، اگر روزی هدری فقط بخشی‌اش بچسبد، کم می‌شود: --hdr-h بخش چسبیده‌ی هدر است، نه کل آن (از ۲۴ آذر ۱۴۰۵ هدر گوشی یک ردیف و کامل چسبان است). */
   {
     const hdr = document.querySelector<HTMLElement>('header');
     if (hdr && 'ResizeObserver' in window) {

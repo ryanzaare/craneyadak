@@ -75,12 +75,13 @@ const priceDateLabel = faDate(price.priceDate);
         کنار قیمت قبلی جا می‌شد و با رسیدن Vazirmatn به خط دوم می‌رفت: جعبه ۵۰px بلندتر ⇒ CLS زنده‌ی L6 برابر ۰٫۰۴۹. */}
     <span
       class:list={[
-        'font-black text-steel-900 tabular-nums',
+        'cy-price font-black text-steel-900 tabular-nums',
         isPage ? 'text-3xl md:text-4xl' : 'text-base',
         isPage && price.onSale && price.previous !== null && 'basis-full',
       ]}
     >
-      {formatPrice(price.effective)}
+      {/* کارت: واحد در span خودش تا کارت باریک گوشی آن را کوچک کند و قیمت کنار دکمه‌ی «+» جا شود (global.css، .cy-card). */}
+      {isPage ? formatPrice(price.effective) : <>{price.effective.toLocaleString('fa-IR')} <span class="cy-unit">ریال</span></>}
     </span>
     {price.channel === 'invoice' && !isPage && (
       /* basis-full: برچسب خط خودش را دارد، کنار قیمت باریک کارت نمی‌شکند. */

@@ -734,22 +734,71 @@
   .prose-crane .cy-compare td[data-label]::before { content: attr(data-label) ': '; display: inline; margin: 0; font-size: inherit; }
 }
 
-/* ---- هدر صفحه‌های داخلی در گوشی ----
-   ⚠️ کارفرما، ۲۳ آذر ۱۴۰۵: «نسخه‌ی موبایل شلوغ است». هدر دوردیفه (۱۲۹px) + نوار بخش‌ها + نوار خرید ۳۱٪ صفحه‌ی گوشی را
-   همیشه می‌گرفتند. حالا ردیف نشان (نام، حساب) با اسکرول می‌رود و فقط ردیف دوم (جستجو، سبدها، منو) می‌چسبد: top منفی، بی
-   جاوااسکریپت اسکرول و بی پرش. سبد و منو به همین دلیل به ردیف دوم آمدند؛ display: contents آیکن‌ها را عضو همان flex می‌کند.
-   ۴rem = ردیف نشان (۳٫۵rem) + فاصله (۰٫۵rem). --hdr-h را اسکریپت Header با کم‌کردن همین top می‌نویسد. صفحه‌ی اصلی یک ردیف است
-   (جستجویش در هیرو است) و این قاعده را ندارد. بیرون از @layer تا بر کلاس‌های Tailwind بچربد. */
+/* ---- هدر صفحه‌های داخلی در گوشی: یک ردیف ----
+   ⚠️ کارفرما، ۲۳ آذر ۱۴۰۵: «نسخه‌ی موبایل شلوغ است»؛ ۲۴ آذر ماکت «یک ردیف» را دید و گفت «بهترین را بساز». پیش‌تر دو ردیف بود
+   (نام و حساب بالا، که با اسکرول می‌رفت؛ جستجو و منو پایین، چسبان): ۱۲۹px تا اسکرول. حالا یک ردیف ۶۴px و همیشه همان:
+   نشان (پیوند صفحه‌ی اصلی، aria-label نام برند را دارد) | جستجو | سبدها | حساب | منو. نام نوشتاری «کرین یدک» در گوشی فقط در
+   صفحه‌ی اصلی است؛ روی عکس هر کالا و در فوتر هم هست. display: contents آیکن‌ها را عضو همان flex می‌کند. صفحه‌ی اصلی این
+   قاعده را ندارد (جستجویش در هیرو است). بیرون از @layer تا بر کلاس‌های Tailwind بچربد. */
 @media (max-width: 767px) {
-  .cy-hdr { top: -4rem; }
-  .cy-hdr > div:first-child { column-gap: 0.5rem; }
-  .cy-hdr > div:first-child > a { flex: 0 0 calc(100% - 3.25rem); height: 3.5rem; }
+  .cy-hdr > div:first-child { flex-wrap: nowrap; column-gap: 0.5rem; }
+  .cy-hdr > div:first-child > a { flex: 0 0 auto; padding: 0; }
+  .cy-hdr > div:first-child > a > span:first-child { display: none; }
+  .cy-hdr .brand-mark { width: 2.75rem; height: 2.75rem; }
   .cy-hdr-icons:is(.cy-hdr *) { display: contents; }
-  .cy-hdr :is(#account-link, #account-menu-wrap) { order: 1; }
   .cy-hdr .cy-hdr-search { order: 2; flex: 1 1 0; min-width: 0; }
   .cy-hdr #quote-open { order: 3; }
   .cy-hdr #cart-open { order: 4; }
-  .cy-hdr #mobile-menu-btn { order: 5; margin-inline-end: -0.5rem; }
+  .cy-hdr :is(#account-link, #account-menu-wrap) { order: 5; }
+  .cy-hdr #account-link { padding: 0.375rem; }
+  .cy-hdr #mobile-menu-btn { order: 6; margin-inline-end: -0.5rem; }
+}
+
+/* ---- کارت کالا در گوشی (ProductCard.astro) ----
+   ⚠️ کارفرما، ۲۴ آذر ۱۴۰۵: «نسخه‌ی موبایل شلوغ است»؛ ماکت «شبکه‌ی آرام» را دید و گفت «بهترین را بساز». هر کارت دو ستونی گوشی
+   ۸ جزء و ۳ قاب داشت (قاب کارت، جعبه‌ی سبز موجودی، خط جداکننده، دکمه‌ی تمام‌عرض). حالا: قاب کارت می‌رود و فقط عکس قاب دارد؛
+   نام اول؛ کد و «اصلی» یک خط خاکستری؛ موجودی متن سبز بی جعبه؛ قیمت و دکمه‌ی «+» در یک ردیف. هیچ داده‌ای حذف نشد؛ نام
+   دسترس‌پذیر دکمه در aria-label است. ⚠️ موجودی عمداً در خط کد نیامد: «SAGA1-L6B RX» کنارش با «…» بریده می‌شد. فقط زیر md و فقط در کارت باریک
+   (container زیر ۱۶rem)؛ دسکتاپ دست نخورده. */
+@media (max-width: 767px) {
+  .cy-card { border-color: transparent; background: transparent; overflow: visible; }
+  .cy-card:hover { border-color: transparent; box-shadow: none; }
+  .cy-card-img { border-radius: 1rem; border-bottom-width: 0; box-shadow: 0 0 0 1px var(--color-steel-200); }
+  @container (max-width: 16rem) {
+    .cy-card-body { padding: 0.625rem 0 0; gap: 0.25rem; }
+    .cy-card-body > h3 { order: -1; }
+    .cy-card-meta > p { font-weight: 400; color: var(--color-steel-600); }
+    .cy-card-buy { border-top-width: 0; padding-top: 0.25rem; }
+    /* StockPill: همان متن («موجود در انبار» / «تامین به‌سفارش»)، بی جعبه، خط خودش. */
+    .cy-card-buy > div:first-child { min-height: 0; row-gap: 0.125rem; }
+    .cy-card-buy > div:first-child > span:first-child { flex-basis: 100%; border-width: 0; background: transparent; padding: 0; }
+    .cy-card-buy s { font-size: 0.75rem; }
+    .cy-unit { font-size: 0.75rem; font-weight: 400; color: var(--color-steel-600); }
+    .cy-card-buy:has(> button[data-cart-add]) { display: flex; align-items: flex-end; gap: 0.25rem; }
+    .cy-card-buy:has(> button[data-cart-add]) > * { margin: 0; }
+    .cy-card-buy:has(> button[data-cart-add]) > div:first-child { flex: 1 1 0; min-width: 0; }
+    /* ۰٫۸۷۵rem: «۴۷۹٬۴۹۹٬۹۹۹ ریال» در ۱۵px برابر ۱۲۲px بود و ردیف ۱۱۴px (اندازه‌گیری ۳۷۵px). در گوشی باریک‌تر (۳۲۰px) «ریال»
+       به خط بعد می‌رود؛ عمداً nowrap نیست، وگرنه زیر دکمه می‌رفت و بریده می‌شد (دیده شد). */
+    .cy-card-buy:has(> button[data-cart-add]) .cy-price { font-size: 0.875rem; }
+    .cy-card-buy > button[data-cart-add] { width: 2.5rem; min-height: 2.5rem; height: 2.5rem; padding: 0; flex-shrink: 0; border-radius: 0.5rem; }
+    .cy-card-buy > button[data-cart-add] [data-basket-label] { font-size: 0; }
+    .cy-card-buy > button[data-cart-add] [data-basket-label]::after { content: '+'; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+    .cy-card-buy > button[data-cart-add][data-in-basket='1'] [data-basket-label]::after { content: '✓'; font-size: 1.25rem; }
+  }
+  /* گوشی ۳۲۰px (کارت ۱۳۸px): عدد قیمت ۳px بیش از جای کنار دکمه بود و به آن می‌چسبید؛ دکمه زیر قیمت، تمام‌عرض. */
+  @container (max-width: 9.5rem) {
+    .cy-card-buy:has(> button[data-cart-add]) { flex-wrap: wrap; }
+    .cy-card-buy:has(> button[data-cart-add]) > div:first-child { flex-basis: 100%; }
+    .cy-card-buy > button[data-cart-add] { width: 100%; }
+  }
+}
+
+/* ---- خط برند، اصالت و موجودی بالای نام کالا در گوشی ----
+   ⚠️ ۲۴ آذر ۱۴۰۵ (پاک‌سازی موبایل): دو جعبه‌ی رنگی کنار نام برند، یک خط متن ساده شدند؛ همان رنگ و همان متن («اصالت کالا: اصلی»،
+   «موجود در انبار»)، بی قاب. ترتیب «هویت پیش از گالری» (کامنت بالای سرصفحه در products/[slug].astro) عمداً ماند: خریدارِ آمده از
+   گوگل اول باید ببیند کد همان است؛ ماکت «عکس اول» با همین تصمیم ثبت‌شده در تضاد بود. */
+@media (max-width: 767px) {
+  .cy-prod-badges > span { border-width: 0; background: transparent; padding-inline: 0; }
 }
 
 /* ---- ردیف‌های جدول مشخصات (SpecTable.astro) ----
@@ -851,11 +900,11 @@
   text-align: center;
 }
 
-/* ⚠️ هدر موبایل زیر ۳۶۰px با هر دو سبد پر (Header.astro): جای نشان لوگو
+/* ⚠️ هدر صفحه‌ی اصلی در گوشی زیر ۳۶۰px با هر دو سبد پر (Header.astro): جای نشان لوگو
    نیست و نام برند رویش می‌افتاد. فقط در همین حالت نشان پنهان می‌شود؛ نام
    برند می‌ماند. با یک سبد یا عرض ۳۶۰px به بالا، جا کافی است. */
 @media (max-width: 359px) {
-  header:has(#cart-open:not([hidden])):has(#quote-open:not([hidden])) .brand-mark {
+  header:not(.cy-hdr):has(#cart-open:not([hidden])):has(#quote-open:not([hidden])) .brand-mark {
     display: none;
   }
 }
