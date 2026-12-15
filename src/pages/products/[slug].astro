@@ -20,6 +20,7 @@ import { valueDir } from '../../lib/text-dir';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ProductGallery from '../../components/ProductGallery.astro';
+import { firstGalleryImage, galleryPreload } from '../../lib/gallery-preload';
 import PartNumber from '../../components/PartNumber.astro';
 import AuthenticityBadge from '../../components/AuthenticityBadge.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
@@ -209,6 +210,7 @@ const guides = await relatedGuidesForProduct(product.slug);
 // کاتالوگ PDF این محصول (اختیاری؛ کارفرما ۳۰ آبان ۱۴۰۵) — از منوی «کاتالوگ‌ها»ی وردپرس، پیوندخورده به همین محصول.
 const catalogs = await catalogsForProduct(product.slug);
 // «بازدیدهای اخیر» (ExploreMore): نسخه‌ی ۱۶۰px بهینه‌ی عکس اول، نه JPEG اصلی وردپرس.
+const preloadImage = await galleryPreload(firstGalleryImage(product.images)?.url);
 const recentThumb = product.images[0]
   ? (await getImage({ src: product.images[0].url, width: 160, height: 160, format: 'avif', inferSize: false })).src
   : null;
@@ -242,7 +244,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
 
 ---
 
-<Layout title={title} description={description} jsonLd={jsonLd} ogImage={heroImage?.url} noindex={!productReadiness(product).ready} mobileBar={false}
+<Layout title={title} description={description} jsonLd={jsonLd} ogImage={heroImage?.url} noindex={!productReadiness(product).ready} mobileBar={false} preloadImage={preloadImage}
   explore={{ products: related, guides, recordSelf: { href: productPath(product), name: product.name, image: recentThumb } }}>
   {product.isDemo && (
     /* رکورد نمایشی — عمداً پررنگ و غیرقابل‌چشم‌پوشی. اگر روزی سهواً روی

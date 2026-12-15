@@ -28,6 +28,12 @@ export interface Props {
    * زمینه (تازه‌ترین قطعات و مقاله‌ها)؛ صفحه زمینه‌اش را می‌دهد؛ false فقط برای پرداخت و حساب کاربری.
    */
   explore?: false | ExploreProps;
+  /**
+   * عکس LCP صفحه، برای preload در <head>. ⚠️ (۲۴ آذر ۱۴۰۵) عکس اول گالری محصول در HTML پس از ~۱۰۰KB CSS درون‌خطی و هدر
+   * می‌آید (بایت ۱۴۰٬۰۰۰ از ۲۸۰٬۰۰۰) و مرورگر تا آن‌جا آن را نمی‌بیند؛ LCP موبایل همه‌ی محصول‌ها ~۱۹۶۰ms و امتیاز روی مرز
+   * ۹۸/۹۹ بود. srcset و sizes باید *عیناً* همان <img> باشند، وگرنه عکس دو بار دانلود می‌شود.
+   */
+  preloadImage?: { srcset: string; sizes: string };
 }
 
 const {
@@ -39,6 +45,7 @@ const {
   ogImage = `${SITE.url}/og-default.jpg`,
   mobileBar = true,
   explore = {},
+  preloadImage,
 } = Astro.props;
 
 /* ⚠️ محدودیت طول *اینجا* اعمال می‌شود، نه در تک‌تک صفحه‌ها.
@@ -63,6 +70,7 @@ const jsonLdOut = jsonLd ? normalizeJsonLdUrls(jsonLd, SITE.url) : undefined;
     <meta name="theme-color" content="#0E1729" />
     
     <!-- LCP Preload Strategy -->
+    {preloadImage && <link rel="preload" as="image" type="image/avif" imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />}
     <link rel="preload" href="/fonts/Vazirmatn-fa-400-900.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />

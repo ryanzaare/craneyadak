@@ -26,6 +26,8 @@ export interface Props {
 }
 
 const { images, productName } = Astro.props;
+// ⚠️ همان sizes در preload صفحه‌ی محصول (galleryPreload)؛ اگر یکی عوض شود و دیگری نه، عکس دو بار دانلود می‌شود.
+import { GALLERY_SIZES } from '../lib/gallery-preload';
 
 // ---------------------------------------------------------------------------
 // تفکیک «عکس رسمی سازنده» از «عکس نصب در محل».
@@ -39,7 +41,7 @@ const { images, productName } = Astro.props;
 // ---------------------------------------------------------------------------
 const manufacturerShots = images.filter((img) => img.source !== 'field');
 const fieldShots = images.filter((img) => img.source === 'field');
-const gallery = [...manufacturerShots, ...fieldShots].slice(0, 8);
+const gallery = [...manufacturerShots, ...fieldShots].slice(0, 8); // ⚠️ ترتیب = firstGalleryImage در lib/gallery-preload
 // هر دو ردیف بندانگشتی (سازنده و نصب واقعی) یک ظاهر دارند؛ فرقشان را عنوان بالای ردیف می‌گوید. ⚠️ خط نارنجی فقط یعنی
 // «انتخاب‌شده»: ردیف نصب پیش‌تر همیشه قاب نارنجی کم‌رنگ داشت و با عکس انتخاب‌شده اشتباه می‌شد (۲۳ آذر ۱۴۰۵).
 const thumb = 'gallery-thumb aspect-square w-full bg-white rounded-lg ring-1 ring-steel-200 overflow-hidden transition-shadow hover:ring-steel-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-ink/40 aria-[current=true]:ring-2 aria-[current=true]:ring-accent-ink';
@@ -82,7 +84,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
             width={900}
             height={900}
             eager={index === 0}
-            sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1279px) 47vw, 592px"
+            sizes={GALLERY_SIZES}
             class="w-full h-full object-contain"
           />
         </div>

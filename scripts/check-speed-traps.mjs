@@ -19,6 +19,10 @@ export function speedTraps(html) {
       for (const part of v.split(/,\s+/)) if (/^(https?:)?\/\//i.test(part.trim()) && !OWN.test(part.trim())) out.push(`مبدأ بیرونی: <${name}> ${part.trim().slice(0, 70)}`);
     }
   }
+  // ۳) preload عکسی که هیچ <img> صفحه همان srcset را ندارد: عکس دو بار دانلود می‌شود (gallery-preload.ts).
+  for (const [, set] of html.matchAll(/<link\b[^>]*rel="preload"[^>]*imagesrcset="([^"]+)"/gi)) {
+    if (!html.includes(` srcset="${set}"`)) out.push(`preload عکس بی <img> هم‌نشان: ${set.slice(0, 60)}`);
+  }
   for (const [c] of html.matchAll(/(?:max-w|w|grid-cols)-\[[^\]"\s]*\dch\b[^\]"\s]*\]/g)) out.push(`عرض با ch: ${c}`);
   return [...new Set(out)];
 }
@@ -28,11 +32,13 @@ if (process.argv.includes('--self-test')) {
     ['<img src="https://secure.gravatar.com/avatar/x">', 1], ['<iframe src="https://www.google.com/maps?q=x"></iframe>', 1],
     ['<article class="max-w-[68ch]">', 1], ['<div class="lg:grid-cols-[minmax(0,70ch)_18rem]">', 1], ['<link rel="stylesheet" href="//cdn.x.com/a.css">', 1],
     ['<a href="https://www.google.com/maps">نقشه</a>', 0], ['<img src="/a.avif" srcset="/a.avif 300w, /b.avif 600w">', 0],
+    ['<link rel="preload" as="image" imagesrcset="/a.avif 450w"><img srcset="/b.avif 450w">', 1],
+    ['<link rel="preload" as="image" imagesrcset="/a.avif 450w"><img srcset="/a.avif 450w">', 0],
     ['<link rel="canonical" href="https://craneyadak.com/">', 0], ['<article class="max-w-[38.2em]">', 0], ['<img src="data:image/png;base64,AA">', 0],
   ];
   const bad = cases.filter(([h, n]) => speedTraps(h).length !== n);
   if (bad.length) { console.error('❌ خودآزمون دام سرعت:', bad); process.exit(1); }
-  console.log(`✅ خودآزمون دام سرعت گذشت (${cases.length} ورودی، ۵ خراب).`);
+  console.log(`✅ خودآزمون دام سرعت گذشت (${cases.length} ورودی، ۶ خراب).`);
 } else {
   const files = globSync(`${process.argv[2] || 'dist'}/**/*.html`);
   if (!files.length) { console.error('❌ dist خالی است.'); process.exit(1); }
