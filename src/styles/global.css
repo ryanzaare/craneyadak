@@ -921,3 +921,46 @@
   .cy-pagehead { background: #fff; color: #000; padding-block: 0; }
   .cy-pagehead h1, .cy-pagehead :where(strong, b, [aria-current="page"]) { color: #000; }
 }
+
+/* ---------------------------------------------------------------------------
+   حرکت (کارفرما، ۲۴ آذر ۱۴۰۵: «انیمیشن نرم و ظریف، بی هیچ افت سرعت»).
+   ⚠️ همه CSS، بی یک بایت JS و بی کتابخانه؛ فقط opacity/translate/scale، جز باز شدن <details> که فقط پس از کلیک کاربر
+   است (Lighthouse جابه‌جایی ۵۰۰ms پس از ورودی را CLS نمی‌شمارد). هیچ‌کدام روی بار اول صفحه یا عکس LCP اجرا نمی‌شود.
+   مرورگری که پشتیبانی نکند همان رفتار قبلی را می‌بیند. کاهش حرکت سراسری (@layer base) همه را خاموش می‌کند.
+   در @layer base، تا کلاس‌های Tailwind (utilities) همیشه برنده باشند.
+   --------------------------------------------------------------------------- */
+@layer base {
+  /* ۱) گذر نرم بین صفحه‌ها (View Transitions بین سندها؛ Chrome/Edge ۱۲۶+، Safari ۱۸٫۲+). هدر نام خودش را دارد، پس
+     ثابت می‌ماند و فقط محتوا محو می‌شود. ⚠️ نام view-transition در هر صفحه یکتا است؛ آن را به عنصر دیگری ندهید. */
+  @view-transition { navigation: auto; }
+  body > header { view-transition-name: cy-header; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 160ms; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+
+  /* ۲) باز شدن منوها: مگا-منو، منوی موبایل و حساب با «hidden» باز می‌شوند (display: none ⇒ block). @starting-style
+     حالت اول را می‌دهد؛ بستن عمداً بی‌درنگ است. */
+  #mega-menu, #mobile-menu, #account-menu {
+    transition: opacity 160ms ease-out, translate 160ms cubic-bezier(.2, 0, 0, 1);
+    @starting-style { opacity: 0; translate: 0 -6px; }
+  }
+
+  /* ۳) پرسش‌ها و فهرست‌های تاشو: ارتفاع نرم. ⚠️ فهرست قطعه‌های صفحه‌ی اصلی (.cy-parts) بیرون است: آن‌جا اسکریپت درون‌خطی
+     در دسکتاپ هنگام بار صفحه بازشان می‌کند و انیمیشن ارتفاع همان لحظه پرش چیدمان (CLS) می‌شد. */
+  :root { interpolate-size: allow-keywords; }
+  details:not(.cy-parts details)::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition: block-size 200ms cubic-bezier(.2, 0, 0, 1), content-visibility 200ms allow-discrete;
+  }
+  details[open]:not(.cy-parts details)::details-content { block-size: auto; }
+
+  /* ۴) بازخورد لمس: دکمه هنگام فشار کمی فرو می‌رود. ویژگی scale جدا از transform است، پس با translate هاور کارت تداخل
+     ندارد. */
+  button:not(:disabled):active, summary:active { scale: 0.97; }
+
+  /* ۵) بزرگ‌نمایی عکس گالری (<dialog>): محو و بزرگ شدن نرم. */
+  #gallery-dialog[open] { animation: cy-pop 180ms cubic-bezier(.2, 0, 0, 1); }
+  #gallery-dialog[open]::backdrop { animation: cy-fade 180ms ease-out; }
+}
+@keyframes cy-pop { from { opacity: 0; scale: 0.96; } }
+@keyframes cy-fade { from { opacity: 0; } }

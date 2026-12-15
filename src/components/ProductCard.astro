@@ -80,9 +80,6 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-1
     {product.isDemo && (
       <span class="absolute top-3 left-3 z-10 bg-amber-400 text-amber-950 text-xs font-bold px-2 py-1 rounded-lg">نمونه‌ی نمایشی</span>
     )}
-    {!product.isDemo && price.onSale && price.discountPercent !== null && (
-      <span class="absolute top-2 left-2 @[16rem]:top-3 @[16rem]:left-3 bg-rose-700 text-white text-xs font-bold px-1.5 py-0.5 @[16rem]:px-2 @[16rem]:py-1 rounded-lg tabular-nums">٪{price.discountPercent} تخفیف</span>
-    )}
   </div>
 
   <div class="p-3 @[16rem]:p-4 flex flex-col grow gap-1.5 @[16rem]:gap-2">
@@ -115,7 +112,7 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-1
     <div class="mt-auto pt-2 @[16rem]:pt-3 border-t border-steel-200 space-y-2 @[16rem]:space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 min-h-8">
         <StockPill status={product.stockStatus} />
-        <PriceTag price={price} discountShown />
+        <PriceTag price={price} />
       </div>
       {price.payable ? (
         <button type="button" class={`${btn} w-full bg-action text-on-action hover:bg-action-hover`}

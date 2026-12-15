@@ -158,7 +158,7 @@ view.
 - **Icons:** one outline set at 1.5px stroke (current Heroicons-style), no emoji, no decorative icons.
 - **Images:** supplied by the client, **already carrying the Crane Yadak logo and info** (client, 9 Azar 1405 — a photo without it is
   rejected). The site never draws on the image; it shows the whole image (`fit="contain"`, never cropped) in a fixed square frame (CLS 0).
-- **Motion:** state transitions ≤ 150ms; nothing else; `prefers-reduced-motion` respected.
+- **Motion:** state transitions ≤ 200ms, CSS only (client, 24 Azar 1405: smooth but never slower). The full list is the «حرکت» block at the end of `global.css`: page cross-fade (View Transitions), menu fade-in, `<details>` height, button press, gallery zoom. Nothing runs on first load or on the LCP image; `prefers-reduced-motion` turns all of it off.
 
 ## 6. Performance budget (the Lighthouse gate stays)
 
