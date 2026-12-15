@@ -543,8 +543,8 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
       ) : price.offer ? (
         /* خرید با پیش‌فاکتور: پیش‌فاکتور *قیمت‌دار* (quote-mode cart) تا اعتبار قیمت؛ پس از آن استعلام قیمت روز. */
         <>
-          /* ⚠️ برچسب کوتاه «پیش‌فاکتور»: قیمت ده‌رقمی (۱٬۹۲۰٬۰۰۰٬۰۰۰ ریال) کنار «دریافت پیش‌فاکتور» روی ۳۷۵px جا نمی‌شد و «ریال»
-             بریده می‌شد (همان خطای O42 در L6). aria-label نه: پس از افزودن، برچسب «✓ در سبد استعلام» می‌شود و نام ثابت با متن دیده‌شده نمی‌خواند. */
+          {/* ⚠️ برچسب کوتاه «پیش‌فاکتور»: قیمت ده‌رقمی (۱٬۹۲۰٬۰۰۰٬۰۰۰ ریال) کنار «دریافت پیش‌فاکتور» روی ۳۷۵px جا نمی‌شد و «ریال»
+             بریده می‌شد (همان خطای O42 در L6). aria-label نه: پس از افزودن، برچسب «✓ در سبد استعلام» می‌شود و نام ثابت با متن دیده‌شده نمی‌خواند. */}
           <button type="button" class={BAR_PRIMARY} data-quote-add={product.slug} data-quote-mode="cart" data-basket-name={product.name}
             data-basket-sku={product.sku ?? ''} data-guard-until={price.validUntil} data-payable-only>
             <span data-basket-label>پیش‌فاکتور</span>
