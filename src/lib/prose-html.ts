@@ -173,7 +173,18 @@ export async function optimizeProseImages(
       if (!src || src.startsWith('data:') || src.endsWith('.svg')) return [full, full] as const;
 
       try {
-        const out = await getImage({ src, format: 'avif', inferSize: true, widths: PROSE_WIDTHS });
+        // ⚠️ سه تلاش (۲۴ آذر ۱۴۰۵): inferSize عکس را از وردپرس می‌گیرد و زیر بار موازی build گاهی یک درخواست شکست
+        // می‌خورد. پیش‌تر همان عکس با نشانی خام وردپرس (JPG ۱۶۰۰px، ۳۰۰KB) در صفحه می‌ماند؛ حالا check-speed-traps
+        // چنین build‌ی را می‌شکند، پس یک خطای گذرا نباید کل انتشار را بیندازد.
+        let out: Awaited<ReturnType<typeof getImage>> | undefined;
+        for (let attempt = 1; !out; attempt++) {
+          try {
+            out = await getImage({ src, format: 'avif', inferSize: true, widths: PROSE_WIDTHS });
+          } catch (error) {
+            if (attempt >= 3) throw error;
+            await new Promise((r) => setTimeout(r, 1500 * attempt));
+          }
+        }
         const w = out.attributes?.width;
         const h = out.attributes?.height;
 
