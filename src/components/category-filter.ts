@@ -34,8 +34,13 @@ export interface ItemData {
   discount: boolean;
   /** کاتالوگ/دفترچه‌ی PDF پیوندشده در وردپرس دارد. */
   catalog: boolean;
-  /** «درجه حفاظت» در مشخصات IP65 است (کارفرما ۱۸ آذر ۱۴۰۵: همه‌ی ریموت‌ها گواهی IP65 دارند). */
-  ip65: boolean;
+  /**
+   * کد IP یکسان‌شده از ردیف «درجه حفاظت» («IP65»)؛ '' = ثبت نشده. (۲۳ آذر ۱۴۰۵) جای چیپ بله/نه «IP65» را گرفت:
+   * موتور و لیمیت‌سوییچ معمولاً IP54/55/66‌اند و کلید IP65 برای خریدارشان بی‌معنا بود.
+   */
+  ip: string;
+  /** نشانه‌های «سازگار با جرثقیل» (fitTokens): b:<برند> و m:<برند>|<مدل>، از compatibleModels وردپرس. */
+  fits: string[];
 }
 
 export type SortMode = 'relevant' | 'popular' | 'newest' | 'cheapest' | 'expensive';
@@ -58,13 +63,17 @@ export interface FilterState {
   pmax: number | null;
   discount: boolean;
   catalog: boolean;
-  ip65: boolean;
+  /** کدهای IP انتخاب‌شده (داخل گروه OR). ⚠️ «حداقل IP» عمداً نیست: طبق IEC 60529 مثلاً IP67 خودبه‌خود IP65 را
+   *  تضمین نمی‌کند (غوطه‌وری ≠ فشار آب)، پس مقایسه‌ی «بزرگ‌تر» ادعای فنی نادرست می‌ساخت. */
+  ips: string[];
+  /** نشانه‌های سازگاری انتخاب‌شده (برند یا مدل جرثقیل)؛ OR. */
+  fits: string[];
 }
 
 // ⚠️ نمای پیش‌فرض «کارت» (کارفرما، ۳ آبان ۱۴۰۵): ردیف جدولی برای ویترین فروشگاه کوچک بود. پس فقط جدول در URL می‌آید.
 export const EMPTY: FilterState = {
   stock: 'all', brands: [], specs: {}, ranges: {}, view: 'grid', cats: [], sort: 'relevant', original: false,
-  q: '', pmin: null, pmax: null, discount: false, catalog: false, ip65: false,
+  q: '', pmin: null, pmax: null, discount: false, catalog: false, ips: [], fits: [],
 };
 
 /** یکسان‌سازی جستجو: ی/ک عربی، ارقام فارسی، نیم‌فاصله/فاصله/خط تیره — «SAGA1L10» همان «SAGA1-L10». */
@@ -72,6 +81,48 @@ export function normText(s: string): string {
   return s.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک')
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
     .replace(/[\u200c\s_\-\u2011]+/g, '');
+}
+
+/**
+ * کد IP از مقدار «درجه حفاظت»: «NEMA 4 (IP65)» و «ip 65» هر دو IP65‌اند (ارقام فارسی هم). null = کدی نیست.
+ * ⚠️ فقط از همان ردیف خوانده می‌شود (filter-attrs.ts)، نه از کل مشخصات، تا «IP65» وسط جمله‌ی بی‌ربط گواهی حساب نشود.
+ */
+export function parseIp(raw: string): string | null {
+  const t = raw.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+  const m = t.match(/\bIP\s?([0-6X])([0-9X]K?)\b/i);
+  return m ? `IP${m[1]}${m[2]}`.toUpperCase() : null;
+}
+
+/** کلید پایدار برند/مدل جرثقیل: حروف کوچک، ی/ک عربی، فاصله‌ها → «-». «Demag  DR-Pro» = «demag-dr-pro». */
+export function fitKey(s: string): string {
+  return s.trim().toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c|]+/g, '-');
+}
+
+/**
+ * نشانه‌های سازگاری یک کالا. هر مدل دو نشانه دارد: برند (همه‌ی مدل‌های آن برند) و برند+مدل.
+ * ⚠️ «Demag» و «دماگ» دو برند جدا می‌شوند؛ یکسان‌سازی نام برند جرثقیل کار وردپرس است، نه حدس اینجا.
+ */
+export function fitTokens(models: readonly { craneBrand: string; modelName: string }[]): string[] {
+  const out = new Set<string>();
+  for (const m of models) {
+    const b = fitKey(m.craneBrand), md = fitKey(m.modelName);
+    if (!b) continue;
+    out.add(`b:${b}`);
+    if (md) out.add(`m:${b}|${md}`);
+  }
+  return [...out];
+}
+
+/**
+ * آرشیو /products/: گروه مشخصه فقط وقتی دیده می‌شود که دست‌کم نیمی از کالاهای «دامنه» آن مشخصه را داشته باشند.
+ * دامنه = کالاهای دسته‌های تیک‌خورده، یا همه اگر دسته‌ای انتخاب نشده.
+ * ⚠️ چرا (۲۳ آذر ۱۴۰۵): فروشگاه فقط ریموت داشت و «نوع: فرستنده/گیرنده» برای همه نشان داده می‌شد. با آمدن سیم‌بکسل،
+ * خریدار سیم‌بکسل همان گروه ریموت را می‌دید. حالا با تیک «سیم‌بکسل» گروه‌های ریموت کنار می‌روند و گروه‌های خودش می‌آیند.
+ */
+export function facetVisible(items: readonly ItemData[], cats: readonly string[], specId: string, threshold = 0.5): boolean {
+  const scope = cats.length ? items.filter((i) => cats.some((c) => i.categories.includes(c))) : items;
+  if (!scope.length) return false;
+  return scope.filter((i) => i.specs[specId]).length / scope.length >= threshold;
 }
 
 /** اولین عدد یک مقدار مشخصه، با ارقام فارسی/عربی — «۱۶ mm» → 16. */
@@ -90,7 +141,8 @@ export function matches(item: ItemData, s: FilterState): boolean {
   if (s.original && !item.original) return false;
   if (s.discount && !item.discount) return false;
   if (s.catalog && !item.catalog) return false;
-  if (s.ip65 && !item.ip65) return false;
+  if (s.ips.length && !s.ips.includes(item.ip)) return false;
+  if (s.fits.length && !s.fits.some((t) => item.fits.includes(t))) return false;
   if (s.q && !normText(item.text).includes(normText(s.q))) return false;
   // ⚠️ بازه‌ی قیمت: کالای استعلامی (بی‌قیمت) بیرون می‌ماند — قیمتی ندارد که در بازه باشد؛ همان رفتار دیجی‌کالا.
   if ((s.pmin !== null || s.pmax !== null) && item.price === null) return false;
@@ -172,7 +224,9 @@ export function parseState(p: URLSearchParams): FilterState {
     pmax: money(p.get('pmax')),
     discount: p.get('disc') === '1',
     catalog: p.get('doc') === '1',
-    ip65: p.get('ip65') === '1',
+    // ip65=1 = پیوند قدیمی (چیپ بله/نه تا ۲۳ آذر ۱۴۰۵).
+    ips: [...new Set([...many(p, 'ip').map((v) => parseIp(v)).filter((v): v is string => !!v), ...(p.get('ip65') === '1' ? ['IP65'] : [])])],
+    fits: many(p, 'fit'),
   };
   for (const [k, v] of p) {
     if (k.startsWith('f_') && v) (s.specs[k.slice(2)] ??= []).push(v);
@@ -191,7 +245,8 @@ export function toQuery(s: FilterState): string {
   if (s.original) p.set('orig', '1');
   if (s.discount) p.set('disc', '1');
   if (s.catalog) p.set('doc', '1');
-  if (s.ip65) p.set('ip65', '1');
+  for (const v of s.ips) p.append('ip', v);
+  for (const v of s.fits) p.append('fit', v);
   if (s.q) p.set('q', s.q);
   if (s.pmin !== null) p.set('pmin', String(s.pmin));
   if (s.pmax !== null) p.set('pmax', String(s.pmax));

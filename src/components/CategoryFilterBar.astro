@@ -5,8 +5,11 @@
 // با فیلتر تخصصی پشت یک <details> بسته. حالا:
 //   • دسکتاپ (lg+): ستون کناری راست با گروه‌های تاشونده — همیشه دیده می‌شود، فهرست کنارش.
 //   • موبایل: دکمه‌ی «فیلترها (n)» برگه‌ی تمام‌صفحه باز می‌کند؛ پایینش «نمایش n کالا». فیلتر زنده اعمال می‌شود.
-//   • گروه‌ها: موجودی و قیمت، «فقط کالای اصل»، دسته (آرشیو)، برند، مشخصه‌های وردپرس + خودکار (src/data/filters.ts
-//     allFacets — «نوع» ست/فرستنده/گیرنده از همین‌جا می‌آید). شمار کالای هر گزینه کنارش.
+//   • گروه‌ها: موجودی و قیمت، «فقط کالای اصل»، دسته (آرشیو)، برند، سازگار با جرثقیل، درجه حفاظت (IP)، مشخصه‌های
+//     وردپرس + خودکار (src/data/filters.ts allFacets/archiveFacets). شمار کالای هر گزینه کنارش.
+//   • (۲۳ آذر ۱۴۰۵، «فیلترها بیشتر مال ریموت است») هیچ گروهی مخصوص یک نوع کالا نیست: IP از کلید بله/نه IP65 به
+//     گروه کدهای IP رسید، «سازگار با جرثقیل» از compatibleModels آمد، و در آرشیو گروه مشخصه با تیک دسته جابه‌جا
+//     می‌شود (scoped + facetVisible) تا خریدار سیم‌بکسل گروه ریموت نبیند.
 //   • چیپ فیلترهای فعال بالای فهرست، هر کدام با ×، و «حذف همه».
 //   • مرتب‌سازی همه‌جا (پیش از این فقط آرشیو)، شمار نتیجه‌ی برجسته، جابه‌جایی نمای کارت/جدول.
 // همه‌چیز ترکیب‌پذیر و در URL (stock، orig، brand، cat، f_<id>، max_<id>، sort، view) تا نشانی فیلترشده قابل
@@ -20,9 +23,9 @@
 import type { ResolvedFacet } from '../data/filters';
 import { BRANDS } from '../data/taxonomy';
 import { computePrice, type CraneProduct } from '../lib/wp';
-import { hasIp65 } from '../lib/filter-attrs';
+import { ipCode } from '../lib/filter-attrs';
 import { valueDir } from '../lib/text-dir';
-import { priceScale } from './category-filter';
+import { priceScale, fitKey } from './category-filter';
 
 interface Props {
   products: CraneProduct[];
@@ -34,9 +37,14 @@ interface Props {
   related?: { name: string; href: string; current: boolean }[];
   /** شمار کالاهای دارای کاتالوگ PDF (همان مجموعه‌ای که data-catalog کارت‌ها از آن ساخته شده). */
   docCount?: number;
+  /**
+   * آرشیو: گروه‌های مشخصه با دسته‌ی انتخاب‌شده دیده/پنهان می‌شوند (facetVisible). صفحه‌ی دسته نه: آنجا همه‌ی کالاها
+   * یک نوع‌اند و فیلتری که کارفرما در وردپرس برای دسته تعریف کرده نباید به‌خاطر داده‌ی ناقص پنهان شود.
+   */
+  scoped?: boolean;
 }
 
-const { products, facets, categories = [], related = [], docCount = 0 } = Astro.props;
+const { products, facets, categories = [], related = [], docCount = 0, scoped = false } = Astro.props;
 
 const brandCounts = new Map<string, number>();
 for (const p of products) if (p.brandSlug) brandCounts.set(p.brandSlug, (brandCounts.get(p.brandSlug) ?? 0) + 1);
@@ -46,7 +54,27 @@ const inStock = products.filter((p) => p.stockStatus === 'in_stock').length;
 const rfq = products.filter((p) => !computePrice(p).payable).length;
 const originals = products.filter((p) => p.authenticity === 'original').length;
 const prices = products.map((p) => computePrice(p)).filter((x) => x.payable && x.effective !== null).map((x) => x.effective as number);
-const ip65Count = products.filter(hasIp65).length;
+// درجه حفاظت: کد IP یکسان‌شده → شمار کالا، به ترتیب کد.
+const ipCounts = new Map<string, number>();
+for (const p of products) { const c = ipCode(p); if (c) ipCounts.set(c, (ipCounts.get(c) ?? 0) + 1); }
+const ips = [...ipCounts.keys()].sort();
+// سازگار با جرثقیل: برند → مدل‌ها. نام نمایشی = اولین نوشته‌ی وردپرس؛ شمار = کالاهای متمایز.
+type FitModel = { key: string; name: string; slugs: Set<string> };
+const fitBrands = new Map<string, { key: string; name: string; slugs: Set<string>; models: Map<string, FitModel> }>();
+for (const p of products) for (const m of p.compatibleModels) {
+  const bk = fitKey(m.craneBrand), mk = fitKey(m.modelName);
+  if (!bk) continue;
+  const fb = fitBrands.get(bk) ?? { key: bk, name: m.craneBrand.trim(), slugs: new Set(), models: new Map() };
+  fb.slugs.add(p.slug);
+  if (mk) {
+    const md = fb.models.get(mk) ?? { key: mk, name: m.modelName.trim(), slugs: new Set() };
+    md.slugs.add(p.slug);
+    fb.models.set(mk, md);
+  }
+  fitBrands.set(bk, fb);
+}
+const fits = [...fitBrands.values()].sort((a, b) => a.name.localeCompare(b.name, 'fa'))
+  .map((b) => ({ ...b, models: [...b.models.values()].sort((x, y) => x.name.localeCompare(y.name, 'fa')) }));
 const discounted = products.filter((p) => { const st = computePrice(p); return st.payable && st.onSale; }).length;
 const usefulSpecs = facets.filter((f) => (f.kind === 'range' ? f.min !== f.max : f.values.length >= 2));
 
@@ -88,9 +116,6 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
         )}
         {docCount > 0 && (
           <label class={opt}><input type="checkbox" data-cat-doc class={box} /><span class="flex-1 text-base text-steel-900">دارای کاتالوگ PDF</span><span class="text-sm text-steel-600 tabular-nums">{fa(docCount)}</span></label>
-        )}
-        {ip65Count > 0 && (
-          <label class={opt}><input type="checkbox" data-cat-ip65 class={box} /><span class="flex-1 text-base text-steel-900">دارای گواهی IP65 (ضدگرد و آب)</span><span class="text-sm text-steel-600 tabular-nums">{fa(ip65Count)}</span></label>
         )}
         {rfq > 0 && rfq < products.length && (
           <label class={opt}><input type="checkbox" data-cat-rfq class={box} /><span class="flex-1 text-base text-steel-900">فقط استعلامی (بدون قیمت آنلاین)</span><span class="text-sm text-steel-600 tabular-nums">{fa(rfq)}</span></label>
@@ -161,8 +186,48 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
         </details>
       )}
 
+      {/* سازگار با جرثقیل (۲۳ آذر ۱۴۰۵): تنها فیلتری که برای *هر* قطعه معنا دارد — خریدار جرثقیلش را می‌شناسد، نه
+          مشخصات قطعه را. برند = همه‌ی مدل‌هایش؛ مدل زیر برند. داده: compatibleModels وردپرس؛ بی‌داده گروه نیست. */}
+      {fits.length > 0 && (
+        <details class={group} open>
+          <summary class={summary}>سازگار با جرثقیل <Fragment set:html={chev} /></summary>
+          <fieldset class="px-4 pb-3"><legend class="sr-only">سازگار با جرثقیل</legend>
+            {fits.map((b) => (
+              <>
+                <label class={opt}>
+                  <input type="checkbox" data-cat-fit value={`b:${b.key}`} data-chip={`سازگار با ${b.name}`} class={box} />
+                  <span class="flex-1 text-base text-steel-800" dir={valueDir(b.name)}>{b.name}</span>
+                  <span class="text-sm text-steel-600 tabular-nums">{fa(b.slugs.size)}</span>
+                </label>
+                {b.models.map((m) => (
+                  <label class={`${opt} ps-8`}>
+                    <input type="checkbox" data-cat-fit value={`m:${b.key}|${m.key}`} data-chip={`سازگار با ${b.name} ${m.name}`} class={box} />
+                    <span class="flex-1 text-base text-steel-700" dir={valueDir(m.name)}>{m.name}</span>
+                    <span class="text-sm text-steel-600 tabular-nums">{fa(m.slugs.size)}</span>
+                  </label>
+                ))}
+              </>
+            ))}
+          </fieldset>
+        </details>
+      )}
+
+      {/* درجه حفاظت (۲۳ آذر ۱۴۰۵) — جای کلید بله/نه «IP65» که فقط به کار ریموت می‌آمد. هر کد یک گزینه، بی «حداقل»
+          (category-filter.ts ips: IP67 خودبه‌خود IP65 نیست). */}
+      {ips.length > 0 && (
+        <details class={group} open>
+          <summary class={summary}>درجه حفاظت (IP) <Fragment set:html={chev} /></summary>
+          <fieldset class="px-4 pb-3"><legend class="sr-only">درجه حفاظت</legend>
+            <p class="text-sm text-steel-600 leading-7 mb-2">رقم اول: حفاظت در برابر گرد و غبار؛ رقم دوم: در برابر آب (IEC 60529).</p>
+            {ips.map((c) => (
+              <label class={opt}><input type="checkbox" data-cat-ip value={c} class={box} /><span class="flex-1 text-base text-steel-800 text-right" dir="ltr">{c}</span><span class="text-sm text-steel-600 tabular-nums">{fa(ipCounts.get(c) ?? 0)}</span></label>
+            ))}
+          </fieldset>
+        </details>
+      )}
+
       {usefulSpecs.map((facet, i) => (
-        <details class={group} open={i < 3}>
+        <details class={group} open={i < 3} data-facet={scoped ? facet.id : undefined}>
           <summary class={summary}>
             <span>{facet.label}{facet.unit && <span class="font-normal text-steel-600 text-sm"> ({facet.unit})</span>}</span>
             <Fragment set:html={chev} />
@@ -236,7 +301,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
 </div>
 
 <script>
-  import { matches, parseState, toQuery, compareItems, EMPTY, type FilterState, type ItemData, type SortMode } from './category-filter';
+  import { matches, parseState, toQuery, compareItems, facetVisible, EMPTY, type FilterState, type ItemData, type SortMode } from './category-filter';
 
   const root = document.querySelector<HTMLElement>('[data-category-filters]');
   if (root) {
@@ -255,7 +320,9 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
     const origBox = root.querySelector<HTMLInputElement>('[data-cat-original]');
     const discBox = root.querySelector<HTMLInputElement>('[data-cat-discount]');
     const docBox = root.querySelector<HTMLInputElement>('[data-cat-doc]');
-    const ipBox = root.querySelector<HTMLInputElement>('[data-cat-ip65]');
+    const ipBoxes = [...root.querySelectorAll<HTMLInputElement>('[data-cat-ip]')];
+    const fitBoxes = [...root.querySelectorAll<HTMLInputElement>('[data-cat-fit]')];
+    const facetGroups = [...root.querySelectorAll<HTMLElement>('[data-facet]')];
     const qEl = root.querySelector<HTMLInputElement>('[data-cat-q]');
     const pminEl = root.querySelector<HTMLInputElement>('[data-cat-pmin]');
     const pmaxEl = root.querySelector<HTMLInputElement>('[data-cat-pmax]');
@@ -292,7 +359,8 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
         stock: el.dataset.stock ?? '', priced: el.dataset.priced === '1', brand: el.dataset.brand ?? '', specs,
         categories: (el.dataset.categories ?? '').split(' ').filter(Boolean), price, modified: el.dataset.modified ?? '',
         original: el.dataset.original === '1', views: Number(el.dataset.views) || 0,
-        text: el.dataset.text ?? '', discount: el.dataset.discount === '1', catalog: el.dataset.catalog === '1', ip65: el.dataset.ip65 === '1',
+        text: el.dataset.text ?? '', discount: el.dataset.discount === '1', catalog: el.dataset.catalog === '1',
+        ip: el.dataset.ip ?? '', fits: (el.dataset.fits ?? '').split(' ').filter(Boolean),
       };
     };
     const itemData = new Map(items.map((el) => [el, data(el)]));
@@ -304,7 +372,8 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       original: !!origBox?.checked,
       discount: !!discBox?.checked,
       catalog: !!docBox?.checked,
-      ip65: !!ipBox?.checked,
+      ips: ipBoxes.filter((b) => b.checked).map((b) => b.value),
+      fits: fitBoxes.filter((b) => b.checked).map((b) => b.value),
       q: (qEl?.value ?? '').trim(),
       pmin: priceOf(pminEl, 'min'),
       pmax: priceOf(pmaxEl, 'max'),
@@ -322,7 +391,8 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       if (origBox) origBox.checked = s.original;
       if (discBox) discBox.checked = s.discount;
       if (docBox) docBox.checked = s.catalog;
-      if (ipBox) ipBox.checked = s.ip65;
+      for (const b of ipBoxes) b.checked = s.ips.includes(b.value);
+      for (const b of fitBoxes) b.checked = s.fits.includes(b.value);
       if (qEl) qEl.value = s.q;
       // خود range مقدار بیرون از بازه را به لبه می‌آورد؛ پیوند وارونه (از > تا) کل بازه را باز می‌کند.
       if (pminEl) pminEl.value = s.pmin === null ? pminEl.min : String(s.pmin);
@@ -358,7 +428,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
     const textOf = (el: HTMLInputElement) => el.closest('label')?.querySelector('span')?.textContent?.trim() ?? el.value;
     const renderChips = () => {
       const on: { label: string; off: () => void }[] = [];
-      for (const b of [inStockBox, rfqBox, origBox, discBox, docBox, ipBox]) if (b?.checked) on.push({ label: textOf(b), off: () => (b.checked = false) });
+      for (const b of [inStockBox, rfqBox, origBox, discBox, docBox]) if (b?.checked) on.push({ label: textOf(b), off: () => (b.checked = false) });
       if (qEl?.value.trim()) on.push({ label: `جستجو: ${qEl.value.trim()}`, off: () => (qEl.value = '') });
       const lo = priceOf(pminEl, 'min'), hi = priceOf(pmaxEl, 'max');
       if (lo !== null || hi !== null) on.push({
@@ -366,6 +436,8 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
         off: resetPrice,
       });
       for (const b of [...catBoxes, ...brandBoxes]) if (b.checked) on.push({ label: textOf(b), off: () => (b.checked = false) });
+      for (const b of fitBoxes) if (b.checked) on.push({ label: b.dataset.chip ?? b.value, off: () => (b.checked = false) });
+      for (const b of ipBoxes) if (b.checked) on.push({ label: `درجه حفاظت: ${b.value}`, off: () => (b.checked = false) });
       for (const b of specBoxes) if (b.checked) on.push({ label: `${b.dataset.label}: ${b.value}`, off: () => (b.checked = false) });
       for (const r of ranges) if (r.value !== r.max) on.push({ label: `${r.dataset.label}: تا ${r.value}`, off: () => (r.value = r.max) });
       activeList.replaceChildren(...on.map((c) => {
@@ -386,7 +458,22 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
       return on.length;
     };
 
+    // آرشیو: گروه مشخصه‌ای که با دسته‌های انتخاب‌شده بی‌ربط است پنهان می‌شود و تیک‌هایش برداشته می‌شود — فیلتر پنهانِ
+    // فعال، فهرست را بی‌دلیلِ دیدنی خالی می‌کرد.
+    const allData = [...itemData.values()];
+    const scope = () => {
+      const cats = catBoxes.filter((b) => b.checked).map((b) => b.value);
+      for (const g of facetGroups) {
+        const show = facetVisible(allData, cats, g.dataset.facet!);
+        g.hidden = !show;
+        if (show) continue;
+        for (const b of g.querySelectorAll<HTMLInputElement>('[data-cat-spec]')) b.checked = false;
+        for (const r of g.querySelectorAll<HTMLInputElement>('[data-cat-range]')) r.value = r.max;
+      }
+    };
+
     const apply = (push = true) => {
+      scope();
       const s = read();
       const shown = new Set<string>();
       for (const el of items) {
@@ -427,7 +514,7 @@ const chev = '<svg class="w-5 h-5 text-steel-500 transition-transform" fill="non
 
     inStockBox?.addEventListener('change', () => { if (inStockBox.checked && rfqBox) rfqBox.checked = false; apply(); });
     rfqBox?.addEventListener('change', () => { if (rfqBox.checked && inStockBox) inStockBox.checked = false; apply(); });
-    for (const el of [origBox, discBox, docBox, ipBox, ...brandBoxes, ...specBoxes, ...catBoxes]) el?.addEventListener('change', () => apply());
+    for (const el of [origBox, discBox, docBox, ...ipBoxes, ...fitBoxes, ...brandBoxes, ...specBoxes, ...catBoxes]) el?.addEventListener('change', () => apply());
     // جستجو و قیمت: کمی درنگ — هر کلید یا هر پیکسلِ کشیدن یک بار کل فهرست را نمی‌چیند. عدد بالای لغزنده بی‌درنگ عوض می‌شود.
     let typing: number | undefined;
     const later = (ms: number) => { clearTimeout(typing); typing = window.setTimeout(() => apply(), ms); };

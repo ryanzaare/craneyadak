@@ -214,9 +214,41 @@ export function autoFacets(products: Pick<CraneProduct, 'technicalSpecs'>[], exc
     .map(({ l }) => ({ id: labelId(l), label: l, specLabel: l, kind: 'checkbox' as const }));
 }
 
+/**
+ * برچسب ردیف درجه‌ی حفاظت. ⚠️ نه فیلتر خودکار و نه فیلتر وردپرس: گروه «درجه حفاظت (IP)» نوار (filter-attrs.ts ipCode)
+ * جایش را می‌گیرد و «NEMA 4 (IP65)» و «IP65» را یکی می‌شمارد؛ فیلتر مشخصه همان‌ها را گزینه‌های جدا نشان می‌داد.
+ */
+export const IP_LABEL = 'درجه حفاظت';
+
+/** تعریف‌های فیلتر یک مجموعه کالا: وردپرس + خودکار، بی تکرار برچسب و بی ردیف IP. */
+function facetDefs(products: Pick<CraneProduct, 'technicalSpecs'>[], wpFacets: SpecFacet[]): SpecFacet[] {
+  const wp = wpFacets.filter((f) => f.specLabel.trim() !== IP_LABEL);
+  return [...wp, ...autoFacets(products, [...wp.map((f) => f.specLabel), IP_LABEL])];
+}
+
 /** فیلترهای وردپرس + خودکار (بی تکرار برچسب)، با داده‌ی واقعی. هم نوار فیلتر و هم صفت‌های داده‌ی کارت از همین. */
 export function allFacets(products: CraneProduct[], wpFacets: SpecFacet[]): ResolvedFacet[] {
-  // ⚠️ «درجه حفاظت» فیلتر خودکار نمی‌شود: چیپ «دارای گواهی IP65» (filter-attrs.ts hasIp65) جایش را می‌گیرد و
-  // مقدارهایی مثل «NEMA 4 (IP65)» و «IP65» را یکی می‌شمارد؛ فیلتر خودکار همان‌ها را سه گزینه‌ی جدا نشان می‌داد.
-  return resolveFacets(products, [...wpFacets, ...autoFacets(products, [...wpFacets.map((f) => f.specLabel), 'درجه حفاظت'])]);
+  return resolveFacets(products, facetDefs(products, wpFacets));
+}
+
+/**
+ * فیلترهای آرشیو /products/ (۲۳ آذر ۱۴۰۵): برای *هر دسته جدا* ساخته و یکی می‌شوند.
+ * ⚠️ پیش از این allFacets روی کل فروشگاه با سقف ۸ گروه بود: پرشمارترین نوع کالا (امروز ریموت) همه‌ی جاها را
+ * می‌گرفت و برچسب‌های سیم‌بکسل یا موتور یا هرگز ساخته نمی‌شدند یا با هم قاطی. حالا هر دسته فیلتر وردپرس خودش + خودکار
+ * خودش را می‌آورد؛ برچسب تکراری (همان specLabel در دو دسته) یک گروه است. دیده‌شدن هر گروه در مرورگر با facetVisible.
+ */
+export function archiveFacets(products: CraneProduct[], wpBySlug: ReadonlyMap<string, SpecFacet[]>): ResolvedFacet[] {
+  const slugs = [...new Set(products.flatMap((p) => p.categorySlugs))].sort();
+  const seen = new Set<string>();
+  const defs: SpecFacet[] = [];
+  for (const slug of slugs) {
+    const inCat = products.filter((p) => p.categorySlugs.includes(slug));
+    for (const f of facetDefs(inCat, wpBySlug.get(slug) ?? [])) {
+      const key = f.specLabel.trim();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      defs.push(f);
+    }
+  }
+  return resolveFacets(products, defs);
 }

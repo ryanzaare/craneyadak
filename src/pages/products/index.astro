@@ -36,7 +36,8 @@ import { getContact } from '../../lib/site-options';
 import { fa } from '../../components/catalog-presence';
 import { SITE } from '../../data/site';
 import { productReadiness } from '../../lib/indexability';
-import { allFacets } from '../../data/filters';
+import { archiveFacets } from '../../data/filters';
+import { getAllCategoryFacets } from '../../lib/category-facets';
 import { filterAttrs } from '../../lib/filter-attrs';
 import { getCatalogs } from '../../lib/catalogs';
 
@@ -100,10 +101,11 @@ const jsonLd = {
   ],
 };
 
-// فیلترهای مشخصه‌ی آرشیو: فقط خودکار (برچسب‌های مشترک؛ src/data/filters.ts) — فیلتر وردپرس مال یک دسته است.
-// ⚠️ پیش از ۳ آذر ۱۴۰۵ آرشیو هیچ فیلتر مشخصه‌ای نداشت («مشخصه‌ها بین دسته‌ها هم‌معنا نیستند»). فیلتر خودکار فقط
-// برچسبی را می‌گیرد که مقدارش بین کالاها مشترک است، پس هم‌معنایی را خود داده تضمین می‌کند.
-const facets = allFacets(products, []);
+// فیلترهای مشخصه‌ی آرشیو: وردپرس + خودکار *به تفکیک دسته* (src/data/filters.ts archiveFacets)، و در مرورگر هر گروه
+// فقط وقتی دیده می‌شود که به دسته‌های تیک‌خورده بخورد (scoped، category-filter.ts facetVisible).
+// ⚠️ ۳ تا ۲۳ آذر ۱۴۰۵ آرشیو فقط فیلتر خودکارِ سراسری داشت با سقف ۸ گروه؛ فروشگاهی که فقط ریموت داشت فیلترهای ریموت
+// نشان می‌داد و نوع کالای دوم یا گروهی نمی‌گرفت یا گروه ریموت را می‌دید (کارفرما: «فیلترها بیشتر مال ریموت است»).
+const facets = archiveFacets(products, await getAllCategoryFacets());
 const docSlugs = new Set((await getCatalogs()).flatMap((c) => c.productSlugs));
 const facetAttrs = (p: (typeof products)[number]) => filterAttrs(p, facets, docSlugs);
 ---
@@ -130,7 +132,7 @@ const facetAttrs = (p: (typeof products)[number]) => filterAttrs(p, facets, docS
         <EmptyState title="هنوز محصولی منتشر نشده است." text="کاتالوگ در حال تکمیل است. کد فنی یا عکس پلاک را بفرستید تا مستقیم استعلام کنیم."
           whatsappHref={contact.whatsappHref} telHref={contact.telHref} />
       ) : (
-        <CategoryFilterBar products={products} facets={facets} categories={categoryChips} docCount={products.filter((p) => docSlugs.has(p.slug)).length}>
+        <CategoryFilterBar products={products} facets={facets} categories={categoryChips} scoped docCount={products.filter((p) => docSlugs.has(p.slug)).length}>
 
           <div data-cat-view="list" class="@container" hidden>
             <div class="hidden @4xl:grid @4xl:grid-cols-[5rem_8rem_1fr_7rem_8rem_auto] gap-x-3 px-3 py-2 text-xs font-bold text-steel-600 bg-steel-100 border border-steel-300 border-b-0 rounded-t">

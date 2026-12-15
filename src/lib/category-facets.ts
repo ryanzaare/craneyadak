@@ -143,3 +143,9 @@ export async function getCategoryFacets(slug: string): Promise<SpecFacet[]> {
   cache ??= fetchFacets();
   return (await cache).get(slug) ?? [];
 }
+
+/** همه‌ی فیلترهای وردپرس، به تفکیک دسته — آرشیو /products/ (archiveFacets). */
+export async function getAllCategoryFacets(): Promise<ReadonlyMap<string, SpecFacet[]>> {
+  cache ??= fetchFacets();
+  return cache;
+}

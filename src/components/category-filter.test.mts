@@ -2,7 +2,7 @@
 // فیلتر صفحه‌ی دسته (Frontend v2، فاز ۲ — تصمیم ۲ کارفرما، docs/frontend-v2.md §10): چیپ‌های «همه / موجود /
 // استعلامی» + برند + مشخصه، ترکیب‌پذیر و در URL. ورودی خراب عمداً هست (قاعده‌ی ۶)؛ پیش از پیاده‌سازی، روی
 // stub قرمز دیده شد.
-import { matches, parseState, toQuery, compareItems, money, priceScale, EMPTY, type FilterState, type ItemData } from './category-filter.ts';
+import { matches, parseState, toQuery, compareItems, money, priceScale, parseIp, fitKey, fitTokens, facetVisible, EMPTY, type FilterState, type ItemData } from './category-filter.ts';
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -11,7 +11,7 @@ const eq = (name: string, got: unknown, want: unknown) => {
   if (!ok) failed++;
 };
 
-const item = (o: Partial<ItemData>): ItemData => ({ stock: 'in_stock', priced: false, brand: 'saga', specs: {}, categories: [], price: null, modified: '', original: false, views: 0, text: '', discount: false, catalog: false, ip65: false, ...o });
+const item = (o: Partial<ItemData>): ItemData => ({ stock: 'in_stock', priced: false, brand: 'saga', specs: {}, categories: [], price: null, modified: '', original: false, views: 0, text: '', discount: false, catalog: false, ip: '', fits: [], ...o });
 const S = (o: Partial<FilterState>): FilterState => ({ ...EMPTY, ...o, specs: { ...(o.specs ?? {}) }, ranges: { ...(o.ranges ?? {}) } });
 
 console.log('── چیپ موجودی');
@@ -47,8 +47,39 @@ const rt = parseState(new URLSearchParams(toQuery(S({ q: 'ساگا', pmin: 100, 
 eq('URL رفت‌وبرگشت', [rt.q, rt.pmin, rt.pmax, rt.discount, rt.catalog], ['ساگا', 100, 900, true, true]);
 eq('URL خراب: pmin=abc ⇒ null', parseState(new URLSearchParams('pmin=abc&pmax=-1')).pmin, null);
 
-eq('IP65', [matches(item({ ip65: false }), S({ ip65: true })), matches(item({ ip65: true }), S({ ip65: true })), matches(item({ ip65: false }), S({}))], [false, true, true]);
-eq('URL: ip65=1 رفت‌وبرگشت', parseState(new URLSearchParams(toQuery(S({ ip65: true })))).ip65, true);
+console.log('── درجه حفاظت IP (۲۳ آذر ۱۴۰۵؛ جای کلید بله/نه IP65)');
+eq('parseIp: گونه‌های نوشتاری', [parseIp('IP65'), parseIp('NEMA 4 (IP65)'), parseIp('ip 54'), parseIp('IP۶۶'), parseIp('IPX5'), parseIp('IP69K')], ['IP65', 'IP65', 'IP54', 'IP66', 'IPX5', 'IP69K']);
+// ورودی خراب (قاعده‌ی ۶): رقم اول بیش از ۶ وجود ندارد؛ IP65 وسط کلمه‌ی دیگر یا بی کد ⇒ null.
+eq('parseIp: خراب ⇒ null', [parseIp('IP95'), parseIp('SHIP650'), parseIp('ضد آب'), parseIp('')], [null, null, null, null]);
+eq('IP: OR داخل گروه، بی کد حذف', [matches(item({ ip: 'IP65' }), S({ ips: ['IP65', 'IP54'] })), matches(item({ ip: 'IP54' }), S({ ips: ['IP65', 'IP54'] })), matches(item({ ip: 'IP66' }), S({ ips: ['IP65'] })), matches(item({ ip: '' }), S({ ips: ['IP65'] }))], [true, true, false, false]);
+// ⚠️ IP67 «بالاتر» از IP65 حساب نمی‌شود (IEC 60529: غوطه‌وری ≠ فشار آب).
+eq('IP: IP67 جای IP65 نمی‌نشیند', matches(item({ ip: 'IP67' }), S({ ips: ['IP65'] })), false);
+eq('IP بی انتخاب ⇒ همه', matches(item({ ip: '' }), S({})), true);
+eq('URL: ip رفت‌وبرگشت', parseState(new URLSearchParams(toQuery(S({ ips: ['IP54', 'IP65'] })))).ips, ['IP54', 'IP65']);
+eq('URL قدیمی ip65=1 ⇒ IP65', parseState(new URLSearchParams('ip65=1')).ips, ['IP65']);
+eq('URL خراب ip=abc ⇒ نادیده', parseState(new URLSearchParams('ip=abc&ip=ip66')).ips, ['IP66']);
+
+console.log('── سازگار با جرثقیل (۲۳ آذر ۱۴۰۵)');
+eq('fitKey: فاصله و ی/ک و حروف', [fitKey(' Demag  DR-Pro '), fitKey('كونه‌كرين'), fitKey('A|B')], ['demag-dr-pro', 'کونه-کرین', 'a-b']);
+const tk = fitTokens([{ craneBrand: 'Demag', modelName: 'DR Pro' }, { craneBrand: 'Demag', modelName: 'DC' }, { craneBrand: ' ', modelName: 'X' }]);
+eq('fitTokens: برند یک‌بار، هر مدل یک نشانه، برند خالی رد', tk, ['b:demag', 'm:demag|dr-pro', 'm:demag|dc']);
+eq('سازگاری: برند همه‌ی مدل‌ها را می‌گیرد', matches(item({ fits: tk }), S({ fits: ['b:demag'] })), true);
+eq('سازگاری: مدل دیگر حذف', matches(item({ fits: tk }), S({ fits: ['m:demag|dk'] })), false);
+eq('سازگاری: بی داده حذف (وقتی فیلتر فعال است)', matches(item({ fits: [] }), S({ fits: ['b:demag'] })), false);
+eq('URL: fit رفت‌وبرگشت', parseState(new URLSearchParams(toQuery(S({ fits: ['b:demag', 'm:demag|dc'] })))).fits, ['b:demag', 'm:demag|dc']);
+
+console.log('── دامنه‌ی گروه مشخصه در آرشیو (۲۳ آذر ۱۴۰۵)');
+// ورودی خراب (قاعده‌ی ۶): فروشگاه مخلوط — ۳ ریموت با «نوع» و ۵ سیم‌بکسل با «قطر». نسخه‌ی قبل گروه «نوع» ریموت را به
+// خریدار سیم‌بکسل هم نشان می‌داد.
+const mixed = [
+  ...[1, 2, 3].map(() => item({ categories: ['remote-control'], specs: { kind: 'فرستنده' } })),
+  ...[1, 2, 3, 4, 5].map(() => item({ categories: ['wire-rope'], specs: { dia: '۱۶ mm' } })),
+];
+eq('بی دسته: نوع ریموت (۳ از ۸) پنهان، قطر (۵ از ۸) دیده', [facetVisible(mixed, [], 'kind'), facetVisible(mixed, [], 'dia')], [false, true]);
+eq('دسته‌ی ریموت: نوع دیده، قطر پنهان', [facetVisible(mixed, ['remote-control'], 'kind'), facetVisible(mixed, ['remote-control'], 'dia')], [true, false]);
+eq('دسته‌ی سیم‌بکسل: نوع پنهان', facetVisible(mixed, ['wire-rope'], 'kind'), false);
+eq('فروشگاه تک‌نوع (امروز): نوع دیده', facetVisible(mixed.slice(0, 3), [], 'kind'), true);
+eq('دامنه‌ی خالی ⇒ پنهان', facetVisible(mixed, ['nothing'], 'kind'), false);
 
 console.log('── مقیاس لغزنده‌ی قیمت (۲۲ آذر ۱۴۰۵)');
 const real = [179000001, 599999999, 949000011, 170000000];
