@@ -8,7 +8,8 @@
 export const DEFAULT_BRAND_NOUN = 'قطعات';
 /** @type {Record<string, string>} */
 // تله کرین (۲۴ آذر ۱۴۰۵): سازنده فقط ریموت رادیویی می‌سازد؛ صفحه برای «ریموت کنترل تله کرین» نوشته شد.
-const BRAND_NOUNS = { ikusi: 'ریموت کنترل', telecrane: 'ریموت کنترل' };
+// اچ بی سی (۲۴ آذر ۱۴۰۵): سازنده ریموت رادیویی و باتری/گیرنده‌ی همان را می‌سازد؛ صفحه برای «ریموت کنترل اچ بی سی» نوشته شد.
+const BRAND_NOUNS = { ikusi: 'ریموت کنترل', telecrane: 'ریموت کنترل', hbc: 'ریموت کنترل' };
 
 /** @param {string} slug @returns {string} */
 export const brandNoun = (slug) => BRAND_NOUNS[slug] ?? DEFAULT_BRAND_NOUN;
