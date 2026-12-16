@@ -12,7 +12,7 @@ brand: saga
 authenticity: original
 categories: [remote-control]
 gallery:
-  - { file: images/saga1-l10-set-push-studio-01.jpg, alt: ریموت کنترل جرثقیل ساگا SAGA1-L10 با فرستنده‌ی ۸ کلید و کلید استارت فشاری، کنار گیرنده‌ی نارنجی }
+  - { file: images/saga1-l10-set-card-studio-01.jpg, alt: ریموت کنترل جرثقیل ساگا SAGA1-L10 با فرستنده‌ی ۸ کلید و کلید استارت فشاری، کنار گیرنده‌ی نارنجی }
   - { file: images/saga1-l10-receiver-infographic-02.jpg, alt: گیرنده ریموت ساگا SAGA1-L10 RX با آنتن بیرونی و پلاک نقشه سیم‌بندی }
 specs:
   - { label: تعداد نقاط فرمان, value: ۸ دو سرعته + استارت + توقف اضطراری }
