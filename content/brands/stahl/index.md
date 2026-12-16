@@ -1,5 +1,6 @@
 ---
 kind: brand
+panelCatalogs: [stahl-st-chain-hoist, stahl-st-05-parts-cutaway, stahl-crane-electrics] # در پنل بارگذاری شده؛ نه در content/catalogs/
 slug: stahl
 intent: commercial
 reviewAfterProducts: 5

@@ -188,6 +188,7 @@ export function compileContent(src, opt = {}) {
   if (sawH1) ctx.errors.push('عنوان سطح ۱ (# ) در متن هست — H1 صفحه همان title است؛ بخش‌ها با ## شروع شوند');
 
   const blocks = [];
+  const videos = [];
   for (const s of sections) {
     const md = s.lines.join('\n').trim();
     if (!md && !s.heading) continue;
@@ -201,6 +202,8 @@ export function compileContent(src, opt = {}) {
       }
       if (d.name === 'video') {
         blocks.push({ type: 'media', ...base, media: [{ kind: 'video', video_url: d.args.url ?? '', alt: d.args.alt ?? s.heading, caption: d.args.caption ?? '' }] });
+        // فهرست جدا برای lint (قاعده‌ی ۱۹: هر صفحه دست‌کم یک ویدیو)؛ بلوک‌ها عیناً به ACF می‌روند.
+        videos.push({ url: d.args.url ?? '' });
         continue;
       }
       if (d.name === 'parts') {
@@ -229,7 +232,7 @@ export function compileContent(src, opt = {}) {
     if (g && typeof g === 'object') ctx.assets.push({ file: path.posix.normalize(String(g.file ?? '')), alt: String(g.alt ?? ''), role: 'gallery' });
   }
 
-  return { file: opt.file ?? '', meta, blocks, assets: ctx.assets, errors: ctx.errors };
+  return { file: opt.file ?? '', meta, blocks, videos, assets: ctx.assets, errors: ctx.errors };
 }
 
 /**

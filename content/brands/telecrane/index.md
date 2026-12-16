@@ -1,5 +1,6 @@
 ---
 kind: brand
+panelCatalogs: [telecrane-f21-e1-manual] # در پنل بارگذاری شده (FCC 273602، backlog O77)
 slug: telecrane
 intent: commercial
 reviewAfterProducts: 5

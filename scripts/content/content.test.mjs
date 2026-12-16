@@ -2,7 +2,7 @@
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
 import { brandNoun } from '../../src/lib/brand-heading.mjs';
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
-import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT } from './lint.mjs';
+import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT, MEDIA_DEBT } from './lint.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 
 let failed = 0;
@@ -196,11 +196,26 @@ console.log('── هرگز تکرار (کارفرما، ۲۹ آبان ۱۴۰۵
   hasNot('متن مستقل = سالم', lintDoc(base, { registry: [{ ...copy, shingles: shingles('متنی کاملاً دیگر درباره‌ی گیرنده با واژه‌های خودش که هیچ جمله‌ی مشترکی ندارد و فقط برای آزمون نوشته شده است') }] }), 'text-dup');
 }
 
+console.log('── ویدیو + کاتالوگ برند (قاعده‌ی ۱۹، ۲۵ آذر ۱۴۰۵)');
+{
+  const NOVID = GOOD.replace(/## ویدیو\n:::video[^\n]*\n/, '');
+  eq('NOVID واقعاً بی ویدیو است', compileContent(NOVID, { file: 'a.md' }).videos.length, 0);
+  has('صفحه بی ویدیو = خطا', lintDoc(compileContent(NOVID, { file: 'a.md' }), {}), 'media');
+  has('ویدیو بی نشانی شمرده نمی‌شود', lintDoc(compileContent(NOVID + '\n\n## ویدیو\n:::video alt="خالی"\n', { file: 'a.md' }), {}), 'media');
+  hasNot('صفحه با یک ویدیو = سالم', lintDoc(compileContent(GOOD, { file: 'a.md' }), {}), 'media');
+  const BR = GOOD.replace('kind: article', 'kind: brand\nbrandFields: { seo_desc: قطعات ساگا با کد فنی. }').replace(/title: .*/, 'title: ساگا').replace(/slug: .*/, 'slug: saga');
+  has('برند بی کاتالوگ = خطا', lintDoc(compileContent(BR, { file: 'b.md' }), { registry: [] }), 'brand-catalog');
+  hasNot('برند با کاتالوگ = سالم', lintDoc(compileContent(BR, { file: 'b.md' }), { registry: [{ file: 'c.md', kind: 'catalog', slug: 'c', brand: 'saga', shingles: new Set() }] }), 'brand-catalog');
+  hasNot('برند با کاتالوگ پنل = سالم', lintDoc(compileContent(BR.replace('kind: brand', 'kind: brand\npanelCatalogs: [saga-manual]'), { file: 'b.md' }), { registry: [] }), 'brand-catalog');
+  has('panelCatalogs با نامک نامعتبر شمرده نمی‌شود', lintDoc(compileContent(BR.replace('kind: brand', 'kind: brand\npanelCatalogs: ["دفترچه"]'), { file: 'b.md' }), { registry: [] }), 'brand-catalog');
+  hasNot('برند با noCatalog مستدل = سالم', lintDoc(compileContent(BR.replace('kind: brand', 'kind: brand\nnoCatalog: سازنده هیچ PDF عمومی منتشر نمی‌کند'), { file: 'b.md' }), { registry: [] }), 'brand-catalog');
+}
+
 console.log('── فهرست بدهی فقط کوتاه می‌شود');
-for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT], ['photos', PHOTO_DEBT]]) {
+for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT], ['photos', PHOTO_DEBT], ['media', MEDIA_DEBT]]) {
   for (const page of debt) {
     const [kind, slug] = page.split('/');
-    const file = `content/${kind}s/${slug}/index.md`;
+    const file = `content/${kind === 'category' ? 'categories' : `${kind}s`}/${slug}/index.md`; // ⚠️ «categorys» نه: بدهی دسته بی‌صدا «درست‌شده» دیده می‌شد
     const still = existsSync(file) && lintDoc(compileContent(readFileSync(file, 'utf8'), { file }), {}).some((i) => i.rule === rule);
     eq(`${page} هنوز در ${rule} بدهکار است (وگرنه از فهرست حذف شود)`, still, true);
   }

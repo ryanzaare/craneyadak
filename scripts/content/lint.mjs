@@ -67,6 +67,21 @@ export const PHOTO_DEBT = new Set([
   'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
   'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
 ]);
+/* ───────── قاعده‌ی ۱۹ CLAUDE.md (کارفرما، ۲۵ آذر ۱۴۰۵؛ backlog O79) ─────────
+   «همه‌ی صفحه‌ها ویدیو دارند (موشن‌گرافیک یا فیلم؛ کارفرما: «فرقی ندارند»)، و همه‌ی کاتالوگ‌های مفیدِ در دسترس هر برند
+   منتشر می‌شود؛ صفحه‌ای که با نسخه‌ی قدیمی نوشته شده ارتقا می‌یابد».
+   ⚠️ صفحه‌های قدیمی بی ویدیو نام‌به‌نام اینجا هستند و فقط هشدار می‌گیرند. فهرست فقط کوتاه می‌شود (content.test.mjs).
+   صفحه‌ی تازه بی ویدیو = خطا. */
+export const MEDIA_DEBT = new Set([
+  'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
+  'brand/hbc', 'brand/konecranes',
+  'category/remote-receiver', 'category/remote-transmitter',
+  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
+  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
+]);
+/** برندهایی که پیش از قاعده‌ی ۱۹ (و قاعده‌ی ۱۸) بی هیچ کاتالوگی در content/catalogs/ منتشر شدند. */
+export const BRAND_CATALOG_DEBT = new Set(['brand/brima', 'brand/konecranes']);
+
 /** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
 
@@ -219,6 +234,15 @@ export function lintDoc(doc, ctx = {}) {
     ].filter(Boolean);
     if (photoMissing.length) (PHOTO_DEBT.has(page) ? warn : err)('photos', `${photoMissing.join('؛ ')} — قاعده‌ی ۱۵`);
   }
+
+  // ── ویدیو در هر صفحه، کاتالوگ برای هر برند (قاعده‌ی ۱۹) ──
+  if (['product', 'article', 'brand', 'category'].includes(m.kind) && !(doc.videos ?? []).some((v) => v.url))
+    (MEDIA_DEBT.has(page) ? warn : err)('media', 'صفحه هیچ ویدیویی (:::video) ندارد — موشن‌گرافیک یا فیلم، هر کدام — قاعده‌ی ۱۹');
+  // ⚠️ برخی PDFها مستقیم در پنل بارگذاری شدند (fccid.io به رانر GitHub ۴۰۳ می‌دهد؛ backlog O77/O78) و در content/ نیستند؛
+  // نامک آن‌ها در panelCatalogs فایل برند نوشته می‌شود، وگرنه این قاعده برند دارای کاتالوگ را بی‌کاتالوگ می‌شمرد.
+  const panelCats = Array.isArray(m.panelCatalogs) ? m.panelCatalogs.filter((x) => typeof x === 'string' && /^[a-z0-9-]+$/.test(x)) : [];
+  if (m.kind === 'brand' && ctx.registry && !panelCats.length && !ctx.registry.some((o) => o.kind === 'catalog' && o.brand === m.slug) && String(m.noCatalog ?? '').trim().length < 10)
+    (BRAND_CATALOG_DEBT.has(page) ? warn : err)('brand-catalog', 'برند هیچ کاتالوگی در content/catalogs/ ندارد — کاتالوگ‌های رسمی سازنده را بیابید و با اجازه‌ی کارفرما منتشر کنید، یا با noCatalog بنویسید چرا ندارد — قاعده‌ی ۱۹');
 
   // ── هر عبارت هدف در متن مرئی (قاعده‌ی ۱۳) ──
   const visible = norm([m.title, desc, ...(Array.isArray(m.aka) ? m.aka : []), plainText(doc)].join(' \n '));

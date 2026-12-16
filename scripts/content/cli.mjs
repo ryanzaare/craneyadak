@@ -65,7 +65,7 @@ const docs = all.map((f) => compileFile(f));
 // shingles و cover برای نگهبان «هرگز تکرار» (lint.mjs): متن و تصویر اول هر صفحه با همه‌ی صفحه‌های دیگر مقایسه می‌شود.
 const registry = docs.map((d) => {
   const g0 = d.meta.kind === 'product' ? d.assets.find((a) => a.role === 'gallery') : null;
-  return { file: d.file, kind: d.meta.kind, slug: d.meta.slug, primaryKeyword: d.meta.primaryKeyword, products: d.meta.kind === 'catalog' ? d.meta.products : undefined, shingles: shingles(plainText(d)), cover: g0 ? assetKey(g0) : null };
+  return { file: d.file, kind: d.meta.kind, slug: d.meta.slug, primaryKeyword: d.meta.primaryKeyword, products: d.meta.kind === 'catalog' ? d.meta.products : undefined, brand: d.meta.kind === 'catalog' ? d.meta.brand : undefined, shingles: shingles(plainText(d)), cover: g0 ? assetKey(g0) : null };
 });
 
 // نشانی‌های معتبر برای لینک داخلی: هر صفحه‌ی ساخته‌شده در dist/ + هر صفحه‌ای که در مخزن محتوا تعریف شده.
