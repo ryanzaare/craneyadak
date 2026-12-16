@@ -152,7 +152,7 @@ console.log('── متن محصول از قیمت خبر نمی‌دهد (کا
   const withText = (s) => lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product') + `\n\n## قیمت و خرید\n${s}\n`, { file: 'p.md' }), {});
   has('«قیمتی روی صفحه نمی‌گذاریم»', withText('قیمتی روی صفحه نمی‌گذاریم؛ زنگ بزنید.'), 'price-state');
   has('«فروش استعلامی است»', withText('فروش استعلامی است و قیمت روز با پیش‌فاکتور اعلام می‌شود.'), 'price-state');
-  has('بخش با برچسب ناوبری «استعلام»', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product') + '\n\n## دستک می‌خواهید؟ {nav="استعلام"}\nعکس پلاک را بفرستید.\n', { file: 'p.md' }), {}), 'price-state');
+  has('بخش با برچسب ناوبری «استعلام»', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product') + '\n\n## دسته می‌خواهید؟ {nav="استعلام"}\nعکس پلاک را بفرستید.\n', { file: 'p.md' }), {}), 'price-state');
   hasNot('ارجاع به جعبه‌ی خرید = سالم', withText('قیمت در جعبه‌ی خرید بالای همین صفحه است.'), 'price-state');
   hasNot('مقاله می‌تواند از استعلام بنویسد', lintDoc(compileContent(GOOD + '\n\n## خرید\nبرای استعلام زنگ بزنید.\n', { file: 'a.md' }), {}), 'price-state');
 }

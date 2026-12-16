@@ -82,6 +82,9 @@ console.log('── گونه‌های نوشتاری مدل (مدیرعامل ۶
 eq('normalizeFa: «ال ۱۲»/«ال۱۲»/«اِل 12» ⇒ l12', [normalizeFa('ساگا ال ۱۲'), normalizeFa('ساگا ال۱۲'), normalizeFa('ساگا اِل 12')], ['ساگا l12', 'ساگا l12', 'ساگا l12']);
 eq('normalizeFa: واژه‌ی «الکتروموتور ۳» دست نمی‌خورد', normalizeFa('الکتروموتور ۳'), 'الکتروموتور 3');
 eq('normalizeFa: «ساگآ» ⇒ «ساگا»، «ساگا۱۰» ⇒ «ساگا 10»', [normalizeFa('ساگآ'), normalizeFa('ساگا۱۰')], ['ساگا', 'ساگا 10']);
+eq('normalizeFa: «دستک»/«دستک‌ها» ⇒ «دسته» (متن سایت «دسته» است)', [normalizeFa('دستک ساگا ال ۱۰'), normalizeFa('دستک‌ها')], ['دسته ساگا l10', 'دسته ها']);
+eq('normalizeFa: «دستکش» (واژه‌ی دیگر) دست نمی‌خورد', normalizeFa('دستکش کار'), 'دستکش کار');
+eq('ورودی خراب: بی نگاشت، «دستک» با «دسته» یکی نیست', 'دستک ساگا' === normalizeFa('دسته ساگا'), false);
 eq('«ریموت ساگا ال۱۲» ⇒ L12 اول', top('ریموت ساگا ال۱۲'), '/products/saga-saga1-l12/');
 const l10 = productEntry({ slug: 'saga-saga1-l10', name: 'ریموت کنترل ساگا L10', sku: 'SAGA1-L10', brandNameFa: 'ساگا', brandNameEn: 'Saga', oemPartNumbers: [] });
 eq('«ساگا ال ۱۰» ⇒ L10 اول، نه L12', suggest([saga, l10, magnet, category], 'ساگا ال ۱۰', 3)[0]?.href, '/products/saga-saga1-l10/');
