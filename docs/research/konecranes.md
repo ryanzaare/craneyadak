@@ -91,3 +91,49 @@
 - `…-vs-kone-comparison-01`، `…-capacity-chart-02`، `…-overhaul-parts-diagram-03`: از داده‌ی همین سند کشیده شده‌اند.
 - 🔶 `…-nameplate-photo-04` و زمینه‌ی `…-parts-ad-05`: صحنه‌ی عمومی ساختگی (AI) است، نه بالابر واقعی کونه‌کرین؛ زیرنویس ۰۴
   «تصویر نمادین» می‌گوید و نام یا لوگوی سازنده روی دستگاه نیست. با اولین عکس واقعی کارفرما جایگزین شود.
+
+---
+
+## کاتالوگ‌های رسمی (قاعده‌ی ۱۸ و ۱۹؛ ۲۵ آذر ۱۴۰۵)
+
+جستجو در konecranes.com؛ هر فایل دانلود و خوانده شد (sha256 دوازده رقم اول). **منتظر اجازه‌ی انتشار کارفرما.**
+PDF در مخزن کامیت نمی‌شود؛ انتشار از `content/catalogs/konecranes-*/index.md` با `fileUrl` و `sha256`.
+
+| # | سند | ص | حجم | چرا برای خریدار ما | نشانی |
+|---|---|---|---|---|---|
+| 1 | CXT Electric Wire Rope Hoist (2012) | 5 | 7.7 MB | خود بالابر CXT؛ بخش «جدول CXT» | `/sites/default/files/download/cxtelectricwireropehoist_2012_05_23_e.pdf` (e54571c8f531) |
+| 2 | CXT for hazardous environments (EXCXT) | 4 | 0.36 MB | نسخه‌ی ضدانفجار CXT | `/sites/default/files/download/excxt-wire_rope_hoist.pdf` (1fe0b18f6727) |
+| 3 | CXT Cranes (2024) | 5 | 2.5 MB | جرثقیل CXT امروز | `/sites/default/files/2025-01/brochure_cxt_cranes_2024.pdf` (4f61d54ae706) |
+| 4 | CLX Electric Chain Hoist (2019) | 8 | 1.2 MB | پرسش «بالابر زنجیری هم دارد؟»؛ جدول ظرفیت | `/sites/default/files/2019-10/final_clx_brochure_eng_low_res.pdf` (a61355b7fa23) |
+| 5 | Crane radio control (REMOX، MiniJoystick) | 12 | 1.7 MB | «ریموت کنترل کونه کرین» | `/sites/default/files/download/konecranes_brochure_cranes_radio_control_en.pdf` (074f18da2197) |
+| 6 | Parts for all makes and models (2024) | 5 | 2.7 MB | Genuine / Equivalent / Performance | `/sites/default/files/2024-09/brochure_parts_2024.pdf` (030bfe18d184) |
+| 7 | General Overhaul (2024) | 3 | 1.1 MB | بخش «اورهال» (منبع فعلی صفحه) | `/sites/default/files/2026-07/brochure_general_overhaul_2024.pdf` (382787908189) |
+| 8 | Core of Lifting: Controls | 10 | 0.87 MB | اینورتر، ترمز، لیمیت؛ کم‌اولویت‌تر | `/sites/default/files/download/core_of_lifting_controls_1.pdf` (ecb054626eee) |
+| 9 | S-series crane (2024) | 7 | 2.9 MB | بالابر سری S (در جدول معرفی صفحه) | `/sites/default/files/2025-01/brochure_s-series_2024_with_lh_0.pdf` (1e4e0b99cdc6) |
+| 10 | Industrial Cranes (2026) | 8 | 4.4 MB | نمای کلی همه‌ی جرثقیل‌ها؛ کم‌اولویت‌تر | `/sites/default/files/2026-06/brochure_industrial_cranes_2026.pdf` (214a48e4863b) |
+
+کنار گذاشته: `konecranes_brochure_clx_chain_hoist_en.pdf` (نسخه‌ی قدیمی‌تر همان CLX)، بروشورهای ۲۰۱۴ و ۲۰۱۶ (نسخه‌ی تازه‌تر هست).
+دفترچه‌ی نصب/نگهداری CXT روی سایت عمومی نیست (فقط پورتال مشتری)؛ ساخته یا از منبع غیررسمی آورده نمی‌شود.
+
+## دستور ویدیو (قاعده‌ی ۱۹؛ O76)
+
+**یک ویدیو، موشن برند، ۶۰ تا ۷۰ ثانیه، ۱۶:۹** — جای آن: پس از بخش «KONE با Konecranes فرق دارد».
+⚠️ سطح کار بالاتر از تله‌کرین (کارفرما: «ساده و مبتدی»): نه ستون متن راست + عکس بریده چپ. مفهوم: **«پلاک‌خوانی»** — دوربین
+روی پلاک و قلاب حرکت می‌کند، شمار رشته‌های سیم‌بکسل با خط نور شمرده می‌شود و جدول CXT از همان شمارش ساخته می‌شود؛ پارالاکس
+سه‌لایه، جاروی نور روی فلز، تایپوگرافی جنبشی برای کد KM. پیش از ساخت کامل، **آزمون سبک ۱۰ ثانیه‌ای** به کارفرما نشان داده شود.
+مواد: عکس‌های خود صفحه (`content/brands/konecranes/images/`)، کلیپ Flow سالن جرثقیل
+(`gemini/photos/categories/remote/Crane_lifting_steel_I-beam_2cff3537.mp4`). کتاب برند: Vazirmatn، JetBrains Mono برای کد، سرمه‌ای فولادی، #F97316.
+هر عدد روی تصویر فقط از متن صفحه. لوگوی Konecranes ساخته یا بازکشیده نمی‌شود؛ نام برند با حروف ساده.
+
+**متن گوینده (کارفرما ضبط می‌کند؛ فقط از متن صفحه):**
+
+| زمان | فارسی | معنی |
+|---|---|---|
+| 0–6 | کونه کرین، سازنده‌ی فنلاندی جرثقیل و بالابر. | Konecranes, Finnish maker of cranes and hoists. |
+| 6–14 | کونه کرین با کونه فرق دارد؛ کونه آسانسور می‌سازد. | Konecranes is not KONE; KONE makes elevators. |
+| 14–21 | کد قطعه با KM شروع می‌شود؟ پیش از پرداخت بپرسید برای جرثقیل است یا آسانسور. | Code starts with KM? Before paying, ask: crane or elevator? |
+| 21–32 | پلاک خوانا نیست؟ رشته‌های سیم‌بکسل زیر قلاب را بشمارید. ده تن با چهار رشته، یعنی CXT500. | Nameplate unreadable? Count rope falls under the hook. 10 t on 4 falls means CXT500. |
+| 32–38 | این جدول برای شناختن قطعه است؛ بار مجاز همان است که روی پلاک نوشته شده. | The table identifies parts; rated load is what the plate says. |
+| 38–48 | در اورهال CXT، ترمز، گیربکس، کوپلینگ، بلبرینگ، قلاب و لیمیت سوئیچ عوض می‌شود. | In a CXT overhaul: brake, gearbox, coupling, bearings, hook, limit switch are replaced. |
+| 48–56 | بار پس از توقف پایین می‌رود؟ بار را زمین بگذارید و جرثقیل را از کار خارج کنید. | Load creeps after stopping? Set it down and take the crane out of service. |
+| 56–66 | عکس پلاک، عکس قطعه و نشانه‌ی خرابی را بفرستید. کرین یدک. | Send nameplate photo, part photo and the fault. Crane Yadak. |
