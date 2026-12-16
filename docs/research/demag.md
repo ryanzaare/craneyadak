@@ -82,26 +82,14 @@
 - گونه‌های املایی دیده‌شده: دماگ، DEMAG، Demage، مانسمان دماگ / Mannesmann Demag، «طرح دماگ». «دمگ» و «دیماگ» دیده نشد.
 
 ## ۵. دستور عکس (پیش از ساخت؛ قاعده‌ی ۱۵ و ۹)
-صفحه‌ی برند گالری ندارد؛ کف: دو تصویر میان متن (یکی نمودار) + عکس تبلیغاتی پایانی. همه با لوگوی کرین یدک از پیش (قاعده‌ی ۹).
-1. **demag-dc-model-code-diagram** — نمودار، میان بخش ۳. داده عیناً از 20357144 §1.4. مرجع: همان صفحه‌ی PDF. نباید عوض شود: ترتیب
-   اجزا، حروف، مثال. رد اگر: هر حرف یا عددی که در PDF نیست.
-   پرامپت: «Clean technical infographic, white background, Crane Yadak logo small top-left. Centre: the code
-   "DC-Pro 10-1000 2/1 H5 V6/1,5" in large monospace. Thin leader lines from each part to Persian labels: اندازه، ظرفیت کل
-   (کیلوگرم)، رشته‌ی زنجیر، مسیر قلاب (متر)، V دو سرعته / VS بی‌پله، سرعت اصلی/آهسته (متر بر دقیقه). Below, a small row of
-   trolley prefixes: K, L, D, U, E, R, CF 5 with Persian labels. Dark navy text, one accent yellow #ffcc00. No photos, no
-   extra numbers.»
-2. **demag-hoist-generations-map** — نمودار نسل‌ها، بخش ۵. فقط ترتیب منبع‌دار. پرامپت: «Two horizontal timelines on white,
-   Crane Yadak logo top-left. Top row "بالابر زنجیری": PK → DK → DC-Com / DC-Pro → DC-II. Bottom row "بالابر سیم‌بکسلی":
-   P and DH (old, cone motor) → DR / DMR → DH / DHR / DVR (new). A small warning tag on both DH boxes: «دو محصول با یک نام».
-   Simple line icons of a chain hoist and a rope hoist, no years, no brand logos of Demag.»
-3. **demag-chain-hoist-studio** — عکس میان متن، بخش ۵ یا ۶. مرجع: عکس محصول DC-Pro در demagcranes.com. نباید عوض شود: بدنه‌ی
-   آلومینیومی خاکستری-آبی و جعبه‌ی زنجیر، شکل قلاب. رد اگر: لوگوی دماگ ساختگی یا تغییر شکل بدنه.
-   پرامپت: «Studio product card in Crane Yadak style (white background, small Crane Yadak logo top-left, Persian title
-   "بالابر زنجیری برقی دماگ" top-right, dark contact bar at bottom). A single electric chain hoist faithful to the Demag
-   DC-Pro reference photo: same housing shape, colour and chain container; load hook below. No feature list, no badges.»
-4. **demag-parts-ad** — عکس تبلیغاتی پایانی، لینک به تماس، بی قیمت. پرامپت: «Crane Yadak promotional banner: on a workbench,
-   a rope guide, a brake disc with lining, a control pendant and a coiled load chain, softly lit. Persian headline
-   «قطعات دماگ را با عکس پلاک استعلام کنید». Crane Yadak logo and contact bar. No prices, no Demag logo.»
+پرامپت کامل پنج تصویر و فایل‌های مرجع (۲۵ آذر) در پوشه‌ی مشترک جمینای است، نه در این مخزن عمومی:
+`gemini/photos/brands/demag/references/demag-image-prompts.md`. خلاصه:
+1. `demag-dc-model-code-diagram-02` — نمودار رمز مدل؛ مرجع: صفحه‌ی ۱۰ سند 20357144 (هر حرف و عدد از همان).
+2. `demag-hoist-generations-map-03` — نمودار نسل‌ها؛ فقط ترتیب، بی سال (🔶 سال‌ها منبع ندارند).
+3. `demag-chain-hoist-studio-04` — کارت استودیویی DC-II؛ مرجع: عکس رسمی DC-II در demagcranes.com؛ قالب: کارت استودیویی L8B.
+4. `demag-dh-rope-hoist-studio-05` — کارت استودیویی DH تازه؛ مرجع: بنر رسمی DH (بالاتر از کف قاعده‌ی ۱۵).
+5. `demag-parts-ad-06` — عکس تبلیغاتی پایانی؛ قالب: hbc-parts-ad-06؛ بی قیمت، بی لوگوی دماگ، بی «نمایندگی».
+شماره‌ی ۰۱ عمداً خالی است: صفحه‌ی برند گالری ندارد.
 
 ## ۶. ویدیو (قاعده‌ی ۱۹)
 موشن ۶۰ ثانیه‌ای «پلاک دماگ را بخوانید»: کد DC-Pro تکه‌تکه روشن می‌شود (همان نمودار ۱)، بعد شماره‌ی سند …۴۴ و «پلاک بالابر، نه
