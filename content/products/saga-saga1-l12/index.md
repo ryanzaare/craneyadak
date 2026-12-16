@@ -12,7 +12,7 @@ brand: saga
 authenticity: original
 categories: [remote-control]
 gallery:
-  - { file: images/saga1-l12-studio-01.jpg, alt: ست ریموت کنترل جرثقیل ساگا SAGA1-L12؛ فرستنده‌ی ۱۱ کلید روی گیرنده‌ی نارنجی }
+  - { file: images/saga1-l12-set-full-studio-01.jpg, alt: ست ریموت کنترل جرثقیل ساگا SAGA1-L12؛ فرستنده‌ی ۱۱ کلید روی گیرنده‌ی نارنجی }
   - { file: images/saga1-l12-saga-overview-02.jpg, alt: مشخصات کلیدی ریموت کنترل جرثقیل سقفی ساگا مدل SAGA1-L12 }
 specs:
   - { label: تعداد نقاط فرمان, value: ۱۱ دو سرعته + START (تک‌پله) + توقف اضطراری }
