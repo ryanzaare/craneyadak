@@ -31,8 +31,11 @@ The advertising and infographic style stays, **from position 2 onwards**: key ma
 in-hand photo, and the ad at the end of the page (rule 15). These keep the same frame (logo top-left, dark contact strip at
 the bottom), so the gallery still looks like one family.
 
-Every current product's `images[0]` matches this standard (25 Azar 1405; backlog O54). L10 and L12 (set, TX, RX) were
-converted on 25 Azar. Also done: L6B TX (21 Azar), L6B RX (22 Azar), L6B set (25 Azar 1405).
+Products whose `images[0]` does not yet match — backlog O54: L12 set and L12 TX (the first studio cards were withdrawn: the
+cropped reference cut off the antenna tip and the long rubber boot, so the part came out incomplete). Done on 25 Azar: L10 set,
+TX and RX; L12 RX.
+
+⚠️ A reference photo must show the whole part. A cropped cut-out lets the AI invent the missing ends. Also done: L6B TX (21 Azar), L6B RX (22 Azar), L6B set (25 Azar 1405).
 
 ## 0. Hard rules (they protect the SEO and trust value of the site)
 
