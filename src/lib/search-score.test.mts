@@ -103,6 +103,15 @@ for (const q of ['کونه کرین', 'کنه کرین', 'کنه‌کرین', '�
 eq('«تله کرین» هنوز تله‌کرین اول است', firstBrand(brands, 'تله کرین'), '/brands/telecrane');
 eq('ورودی خراب: بی aka همان باگ برمی‌گردد (آزمون کور نیست)', firstBrand([telecrane, brandOf('konecranes', 'کونه‌کرین', 'Konecranes')], 'کنه کرین') === '/brands/konecranes', false);
 
+console.log('── بریما (۲۵ آذر ۱۴۰۵: برند فقط-وردپرس در جستجو نبود)');
+{
+  const brima = brandOf('brima', 'بریما', 'BRIMA', akaOf('brima'));
+  for (const q of ['بریما', 'بربما', 'بالابر بریما', 'brima', 'Berima', 'BRIMA HOIST']) eq(`«${q}» → بریما اول`, firstBrand([telecrane, brima, ...brands], q), '/brands/brima');
+  // ⚠️ باگ واقعی نبودِ ردیف در BRANDS بود، نه نبودِ aka (تطبیق فازی «بربما» و Berima را بی aka هم می‌گیرد).
+  eq('ردیف بریما در taxonomy.ts هست (وگرنه جستجو بریما را نمی‌شناسد)', akaOf('brima').length > 0, true);
+  eq('ورودی خراب: بی ردیف بریما، «بریما» به صفحه‌ی برند نمی‌رسد', firstBrand([telecrane, ...brands], 'بریما') === '/brands/brima', false);
+}
+
 if (failed) {
   console.error(`\n❌ ${failed} آزمون جستجو شکست خورد.`);
   process.exit(1);

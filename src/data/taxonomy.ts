@@ -171,6 +171,9 @@ export const BRANDS: Brand[] = [
   { slug: 'balkansko-echo', nameFa: 'بالکانسکو اکو', nameEn: 'Balkansko Echo', logoText: 'BALKANSKO', brandClass: 'oem', country: 'بلغارستان', seoDesc: 'قطعات بالابر بالکانسکو اکو' },
   // ⚠️ کشور عمداً خالی (۲۳ آذر ۱۴۰۵): «تایوان» مال Rexon Industrial (ابزار برقی) بود، شرکتی دیگر؛ REXON DRIVE کشور ساخت را
   // منتشر نکرده است. با مدرک (پلاک یا کارتن) در وردپرس پر شود.
+  // ۲۵ آذر ۱۴۰۵: بریما فقط در وردپرس بود و جستجوی داخلی (search-index.ts از همین BRANDS) آن را نمی‌شناخت؛ «بریما» به صفحه‌ی
+  // برند نمی‌رسید. aka = املای بازار (رقبا «بربما» و نام فایل berima نوشته‌اند)، قاعده‌ی ۱۱.
+  { slug: 'brima', nameFa: 'بریما', nameEn: 'BRIMA', logoText: 'BRIMA', brandClass: 'oem', country: 'چین', seoDesc: 'بالابر زنجیری برقی بریما و قطعات یدکی آن', aka: ['بربما', 'بریما هویست', 'Berima', 'BRIMA HOIST'] },
   { slug: 'rexon', nameFa: 'رکسون', nameEn: 'Rexon', logoText: 'REXON', brandClass: 'oem', country: '', seoDesc: 'بالابر و تجهیزات رکسون', aka: ['رکسون درایو', 'Rexon Drive'] },
 
   // --- سازندگان سیستم کنترل و ریموت ---
