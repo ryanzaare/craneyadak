@@ -12,7 +12,7 @@ brand: saga
 authenticity: original
 categories: [remote-control, remote-transmitter]
 gallery:
-  - { file: images/saga1-l12-transmitter-studio-01.jpg, alt: فرستنده ریموت ساگا L12 مدل SAGA1-L12 TX با شستی قارچی قرمز، ۱۱ کلید دو سرعته و کلید سبز START }
+  - { file: images/saga1-l12-transmitter-card-studio-01.jpg, alt: فرستنده ریموت ساگا L12 مدل SAGA1-L12 TX با شستی قارچی قرمز، ۱۱ کلید دو سرعته و کلید سبز START }
   - { file: images/saga1-l12-transmitter-front-02.jpg, alt: صفحه کلید فرستنده ساگا L12 از روبه‌رو؛ برچسب کلیدها، چراغ LED و شستی توقف اضطراری }
 specs:
   - { label: نوع, value: فرستنده (دسته) تنها، بدون گیرنده }
