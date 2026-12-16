@@ -95,7 +95,7 @@ export function buildChecks(origin = SITE_ORIGIN) {
   // ⚠️ دارایی‌های هش‌دار و فونت باید کش یک‌ساله بگیرند (Lighthouse «cache lifetime»؛ بازدید دوم بدون شبکه).
   checks.push({
     name: 'فونت: Cache-Control یک‌ساله',
-    url: `${origin}/fonts/Vazirmatn-fa-400-900.woff2`,
+    url: `${origin}/fonts/Vazirmatn-fa2-400-900.woff2`,
     redirect: 'follow',
     check: (r) => (r.status !== 200 ? `کد ${r.status}` : /max-age=31536000/.test(r.cacheControl ?? '') ? null : `Cache-Control = «${r.cacheControl ?? ''}»`),
   });
