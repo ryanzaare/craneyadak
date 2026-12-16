@@ -48,6 +48,9 @@ const LEGAL_SLUGS: { slug: string; label: string }[] = [
   { slug: 'privacy', label: 'حریم خصوصی' },
   { slug: 'returns', label: 'رویه بازگشت کالا' },
   { slug: 'shipping', label: 'شرایط ارسال' },
+  // کارفرما، ۲۵ آذر ۱۴۰۵: «همه‌ی محتوای سایت را خودمان می‌سازیم؛ رقیب بداند کپی بی اجازه پیگرد دارد». متن در پنل (برگه با
+  // نامک copyright)، مثل بقیه‌ی اسناد حقوقی؛ نوار پایانی Footer یک خط کوتاه هشدار با پیوند به همین صفحه دارد.
+  { slug: 'copyright', label: 'حقوق مالکیت محتوا' },
 ];
 
 interface RawPage {
