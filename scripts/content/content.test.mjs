@@ -2,7 +2,7 @@
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
 import { brandNoun } from '../../src/lib/brand-heading.mjs';
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
-import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT, MEDIA_DEBT } from './lint.mjs';
+import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT } from './lint.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 
 let failed = 0;
@@ -200,8 +200,10 @@ console.log('── ویدیو + کاتالوگ برند (قاعده‌ی ۱۹،
 {
   const NOVID = GOOD.replace(/## ویدیو\n:::video[^\n]*\n/, '');
   eq('NOVID واقعاً بی ویدیو است', compileContent(NOVID, { file: 'a.md' }).videos.length, 0);
-  has('صفحه بی ویدیو = خطا', lintDoc(compileContent(NOVID, { file: 'a.md' }), {}), 'media');
-  has('ویدیو بی نشانی شمرده نمی‌شود', lintDoc(compileContent(NOVID + '\n\n## ویدیو\n:::video alt="خالی"\n', { file: 'a.md' }), {}), 'media');
+  // کارفرما ۲۵ آذر: ویدیو یادآور است، نه مانع انتشار — هشدار، هرگز خطا.
+  has('صفحه بی ویدیو = هشدار', lintDoc(compileContent(NOVID, { file: 'a.md' }), {}), 'media', 'warn');
+  hasNot('صفحه بی ویدیو خطا نیست', lintDoc(compileContent(NOVID, { file: 'a.md' }), {}).filter((i) => i.level === 'error'), 'media');
+  has('ویدیو بی نشانی شمرده نمی‌شود', lintDoc(compileContent(NOVID + '\n\n## ویدیو\n:::video alt="خالی"\n', { file: 'a.md' }), {}), 'media', 'warn');
   hasNot('صفحه با یک ویدیو = سالم', lintDoc(compileContent(GOOD, { file: 'a.md' }), {}), 'media');
   const BR = GOOD.replace('kind: article', 'kind: brand\nbrandFields: { seo_desc: قطعات ساگا با کد فنی. }').replace(/title: .*/, 'title: ساگا').replace(/slug: .*/, 'slug: saga');
   has('برند بی کاتالوگ = خطا', lintDoc(compileContent(BR, { file: 'b.md' }), { registry: [] }), 'brand-catalog');
@@ -212,7 +214,7 @@ console.log('── ویدیو + کاتالوگ برند (قاعده‌ی ۱۹،
 }
 
 console.log('── فهرست بدهی فقط کوتاه می‌شود');
-for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT], ['photos', PHOTO_DEBT], ['media', MEDIA_DEBT]]) {
+for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT], ['photos', PHOTO_DEBT]]) {
   for (const page of debt) {
     const [kind, slug] = page.split('/');
     const file = `content/${kind === 'category' ? 'categories' : `${kind}s`}/${slug}/index.md`; // ⚠️ «categorys» نه: بدهی دسته بی‌صدا «درست‌شده» دیده می‌شد

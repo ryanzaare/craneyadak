@@ -68,19 +68,11 @@ export const PHOTO_DEBT = new Set([
   'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
 ]);
 /* ───────── قاعده‌ی ۱۹ CLAUDE.md (کارفرما، ۲۵ آذر ۱۴۰۵؛ backlog O79) ─────────
-   «همه‌ی صفحه‌ها ویدیو دارند (موشن‌گرافیک یا فیلم؛ کارفرما: «فرقی ندارند»)، و همه‌ی کاتالوگ‌های مفیدِ در دسترس هر برند
-   منتشر می‌شود؛ صفحه‌ای که با نسخه‌ی قدیمی نوشته شده ارتقا می‌یابد».
-   ⚠️ صفحه‌های قدیمی بی ویدیو نام‌به‌نام اینجا هستند و فقط هشدار می‌گیرند. فهرست فقط کوتاه می‌شود (content.test.mjs).
-   صفحه‌ی تازه بی ویدیو = خطا. */
-export const MEDIA_DEBT = new Set([
-  'product/saga-saga1-l10-receiver', 'product/saga-saga1-l10-transmitter',
-  'brand/hbc', 'brand/konecranes',
-  'category/remote-receiver', 'category/remote-transmitter',
-  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
-  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
-]);
+   «هر صفحه ویدیو (موشن یا فیلم؛ فرقی ندارند) و هر برند همه‌ی کاتالوگ‌های مفید». ⚠️ ویدیو فقط *هشدار* است، نه خطا: کارفرما
+   همان روز گفت «لازم نیست انتشار را برای ویدیو ببندید؛ ساختن ویدیو وقت می‌برد، فقط یادمان باشد کدام صفحه ندارد». هر اجرای
+   lint صفحه‌های بی ویدیو را چاپ می‌کند؛ همین یادآور است. کاتالوگ برند خطاست (جستجو و انتشارش در همان روز شدنی است). */
 /** برندهایی که پیش از قاعده‌ی ۱۹ (و قاعده‌ی ۱۸) بی هیچ کاتالوگی در content/catalogs/ منتشر شدند. */
-export const BRAND_CATALOG_DEBT = new Set(['brand/brima', 'brand/konecranes']);
+export const BRAND_CATALOG_DEBT = new Set(['brand/brima']);
 
 /** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
@@ -237,7 +229,7 @@ export function lintDoc(doc, ctx = {}) {
 
   // ── ویدیو در هر صفحه، کاتالوگ برای هر برند (قاعده‌ی ۱۹) ──
   if (['product', 'article', 'brand', 'category'].includes(m.kind) && !(doc.videos ?? []).some((v) => v.url))
-    (MEDIA_DEBT.has(page) ? warn : err)('media', 'صفحه هیچ ویدیویی (:::video) ندارد — موشن‌گرافیک یا فیلم، هر کدام — قاعده‌ی ۱۹');
+    warn('media', 'صفحه هیچ ویدیویی (:::video) ندارد — موشن‌گرافیک یا فیلم، هر کدام — قاعده‌ی ۱۹ (یادآور، نه مانع انتشار)');
   // ⚠️ برخی PDFها مستقیم در پنل بارگذاری شدند (fccid.io به رانر GitHub ۴۰۳ می‌دهد؛ backlog O77/O78) و در content/ نیستند؛
   // نامک آن‌ها در panelCatalogs فایل برند نوشته می‌شود، وگرنه این قاعده برند دارای کاتالوگ را بی‌کاتالوگ می‌شمرد.
   const panelCats = Array.isArray(m.panelCatalogs) ? m.panelCatalogs.filter((x) => typeof x === 'string' && /^[a-z0-9-]+$/.test(x)) : [];
