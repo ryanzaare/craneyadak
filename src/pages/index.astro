@@ -408,8 +408,10 @@ const jsonLd = {
               <Fragment>
                 <input type="radio" name="cy-set" id={`set-${i}`} checked={i === 0} />
                 <label for={`set-${i}`}><span><b>{keys.split('؛')[0].replace(/\s*\+\s*توقف اضطراری$/, '')}</b><small dir="ltr">{p.sku ?? p.name}</small></span><i>{price}</i></label>
+                {/* ⚠️ alt با نام (۲۵ آذر ۱۴۰۵): پیوند aria-hidden است، پس صفحه‌خوان آن را تکرار نمی‌کند؛ ولی این عکس در صفحه‌ی اصلی فقط
+                    همین‌جاست و alt خالی یعنی گوگل تصاویر هیچ متنی برایش ندارد. */}
                 <div class="cy-set">
-                  <a href={productPath(p)} tabindex="-1" aria-hidden="true"><RemoteImage src={p.images[0]?.url} alt="" width={460} height={460} sizes="(max-width: 1023px) 136px, 390px" quality={55} /></a>
+                  <a href={productPath(p)} tabindex="-1" aria-hidden="true"><RemoteImage src={p.images[0]?.url} alt={p.images[0]?.altText || p.name} width={460} height={460} sizes="(max-width: 1023px) 136px, 390px" quality={55} /></a>
                   <div>
                     <h3 class="text-base leading-7 lg:text-2xl lg:leading-9 font-black text-steel-900">{p.name}</h3>
                     <dl>{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
