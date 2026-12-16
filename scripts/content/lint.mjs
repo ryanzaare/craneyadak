@@ -230,6 +230,9 @@ export function lintDoc(doc, ctx = {}) {
   const internal = [...html.matchAll(/href="(\/[^"]*)"/g)].map((x) => x[1]);
   for (const href of internal) {
     const p = href.split(/[?#]/)[0];
+    // ⚠️ فایل PDF کاتالوگ (۲۵ آذر ۱۴۰۵) تنها استثناست: نشانی فایل با «/» پایانی ۴۰۴ می‌شود. فقط /catalogs/files/*.pdf که
+    // src/pages/catalogs/files/[slug].pdf.ts می‌سازد؛ هر پسوند دیگری (صفحه با .html، عکس) همچنان خطاست.
+    if (/^\/catalogs\/files\/[a-z0-9-]+\.pdf$/.test(p)) continue;
     if (!p.endsWith('/')) err('link-slash', `لینک ${href} «/» پایانی ندارد (CLAUDE.md: همه‌ی نشانی‌ها با «/»)`);
     else if (ctx.routes && !ctx.routes.has(p)) warn('link-target', `لینک ${href} به صفحه‌ای که در سایت یا مخزن محتوا نیست`);
   }

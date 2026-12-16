@@ -122,6 +122,9 @@ has('بی منبع (قاعده‌ی ۲)', bad([/sources:\n.*\n/, '']), 'sources'
 has('ادعای نمایندگی رسمی (قاعده‌ی ۳)', bad(['هم‌مدل و هم‌کانال.', 'نمایندگی رسمی ساگا در ایران.']), 'dealer-claim');
 has('نشان 🔶 مانده', bad(['هم‌مدل و هم‌کانال.', 'ولتاژ 🔶']), 'unverified');
 has('لینک بی «/» پایانی', bad(['(/products/saga-saga1-l12/)', '(/products/saga-saga1-l12)']), 'link-slash');
+hasNot('پیوند فایل PDF کاتالوگ بی «/» مجاز', bad(['(/products/saga-saga1-l12/)', '(/catalogs/files/saga-l12-manual.pdf)']), 'link-slash');
+has('فقط PDF کاتالوگ استثناست، نه هر پسوند', bad(['(/products/saga-saga1-l12/)', '(/catalogs/files/saga-l12.html)']), 'link-slash');
+has('PDF بیرون از /catalogs/files/ استثنا نیست', bad(['(/products/saga-saga1-l12/)', '(/products/saga-l12.pdf)']), 'link-slash');
 has('مقاله با کمتر از ۳ لینک داخلی', lintDoc(compileContent(GOOD.replace('و [راهنمای عیب‌یابی](/blog/saga-troubleshooting/)', '').replace('](/contact/)', '](https://example.com/)'), { file: 'a.md' }), { registry: [] }), 'internal-links');
 has('تصویر بی alt', bad(['![مراحل جفت کردن فرستنده با گیرنده]', '![]']), 'alt');
 has('FAQ بی‌پاسخ', bad(['بی‌اثر است.', '']), 'faq');
