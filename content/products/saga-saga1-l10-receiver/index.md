@@ -12,7 +12,7 @@ brand: saga
 authenticity: original
 categories: [remote-control, remote-receiver]
 gallery:
-  - { file: images/saga1-l10-receiver-studio-01.jpg, alt: گیرنده ریموت ساگا L10 مدل SAGA1-L10 RX با بدنه‌ی نارنجی، آنتن روی در و پلاک سیم‌بندی }
+  - { file: images/saga1-l10-receiver-card-studio-01.jpg, alt: گیرنده ریموت ساگا L10 مدل SAGA1-L10 RX با بدنه‌ی نارنجی، آنتن روی در و پلاک سیم‌بندی }
   - { file: images/saga1-l10-receiver-plate-map-02.jpg, alt: پلاک گیرنده ساگا L10 با جای مدل، S/N و CH، سه سر ولتاژ، دو کنتاکت رله‌ی اصلی و فیوزها }
 specs:
   - { label: نوع, value: گیرنده (رسیور) تنها، بدون فرستنده }

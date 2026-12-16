@@ -12,7 +12,7 @@ brand: saga
 authenticity: original
 categories: [remote-control, remote-transmitter]
 gallery:
-  - { file: images/saga1-l10-transmitter-push-studio-01.jpg, alt: فرستنده ریموت ساگا L10 مدل SAGA1-L10 TX با شستی قارچی قرمز، ۸ کلید دو پله و کلید استارت فشاری سبز }
+  - { file: images/saga1-l10-transmitter-studio-01.jpg, alt: فرستنده ریموت ساگا L10 مدل SAGA1-L10 TX با شستی قارچی قرمز، ۸ کلید دو پله و کلید استارت فشاری سبز }
   - { file: images/saga1-l10-transmitter-catalog-02.jpg, alt: فرستنده تکی ریموت ساگا وان مدل SAGA1-L10؛ ۸ کلید دو پله، شستی قارچی توقف اضطراری، بدنه IP65 ساخت تایوان }
 specs:
   - { label: نوع, value: فرستنده (دستک) تنها، بدون گیرنده }
