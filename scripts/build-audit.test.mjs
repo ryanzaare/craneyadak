@@ -1,6 +1,6 @@
 // scripts/build-audit.test.mjs — node scripts/build-audit.test.mjs
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): اگر ممیزی چیزی را نگیرد، این‌جا قرمز می‌شود.
-import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, shrinkageProblems, emptyListingProblems, selfLinkProblems, sitemapLastmod, addSitemapLastmod, SITE_ORIGIN } from './build-audit.mjs';
+import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, shrinkageProblems, emptyListingProblems, selfLinkProblems, sitemapLastmod, addSitemapLastmod, hubLastmod, SITE_ORIGIN } from './build-audit.mjs';
 
 let failed = 0;
 const eq = (name, got, want) => {
@@ -133,6 +133,19 @@ eq('تاریخ ناممکن رد می‌شود', sitemapLastmod(page({ ld: [{ da
 eq('رشته‌ی غیرتاریخ رد می‌شود', sitemapLastmod(page({ ld: [{ dateModified: 'دیروز' }] }), NOW), null);
 eq('lastmod پس از loc درج می‌شود', addSitemapLastmod('<url><loc>https://x/a/</loc></url>', '2026-09-12'), '<url><loc>https://x/a/</loc><lastmod>2026-09-12</lastmod></url>');
 eq('lastmod موجود دوباره‌نویسی نمی‌شود', addSitemapLastmod('<url><loc>https://x/a/</loc><lastmod>2026-01-01</lastmod></url>', '2026-09-12'), '<url><loc>https://x/a/</loc><lastmod>2026-01-01</lastmod></url>');
+
+console.log('\n── lastmod صفحه‌ی فهرستی: تازه‌ترین محصول/مقاله‌ی پیوندشده در <main> ──');
+const DATES = new Map([['/products/a/', '2026-12-10'], ['/products/b/', '2026-12-15'], ['/blog/c/', '2026-09-12']]);
+const hub = (main, extra = '') => `<html><body><header><a href="/products/b/">x</a></header>${extra}<main>${main}</main><footer><a href="/products/b">x</a></footer></body></html>`;
+eq('دسته: تازه‌ترین محصول main', hubLastmod('categories/x/', hub('<a href="/products/a/">a</a><a class="k" href="/products/b/">b</a>'), DATES), '2026-12-15');
+eq('پیوند بی «/» پایانی هم شمرده می‌شود', hubLastmod('brands/saga/', hub('<a href="/products/a">a</a>'), DATES), '2026-12-10');
+eq('صفحه‌ی اصلی (rel خالی) تاریخ می‌گیرد', hubLastmod('', hub('<a href="/products/a/">a</a>'), DATES), '2026-12-10');
+eq('پیوند سرصفحه/پاورقی شمرده نمی‌شود (همان باگ تاریخ یکسان)', hubLastmod('categories/x/', hub('<a href="/contact/">c</a>'), DATES), null);
+eq('صفحه‌ی غیرفهرستی (درباره) تاریخ نمی‌گیرد', hubLastmod('about/', hub('<a href="/products/b/">b</a>'), DATES), null);
+eq('fault-finder فهرستی نیست', hubLastmod('fault-finder/', hub('<a href="/products/b/">b</a>'), DATES), null);
+eq('بی <main> = null', hubLastmod('categories/x/', '<a href="/products/b/">b</a>', DATES), null);
+eq('پیوند به صفحه‌ی بی‌تاریخ = null (ساختگی ممنوع)', hubLastmod('blog/', hub('<a href="/products/zzz/">z</a>'), DATES), null);
+eq('پیوند بیرونی و لنگر نادیده', hubLastmod('blog/', hub('<a href="https://x.com/products/b/">b</a><a href="#top">t</a><a href="/blog/c/">c</a>'), DATES), '2026-09-12');
 eq('بدون تاریخ، بلوک دست‌نخورده', addSitemapLastmod('<url><loc>https://x/a/</loc></url>', null), '<url><loc>https://x/a/</loc></url>');
 
 if (failed) {

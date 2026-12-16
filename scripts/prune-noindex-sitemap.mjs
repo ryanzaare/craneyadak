@@ -14,7 +14,7 @@
 // ---------------------------------------------------------------------------
 import { readFileSync, writeFileSync, existsSync, globSync } from 'node:fs';
 import path from 'node:path';
-import { sitemapLastmod, addSitemapLastmod } from './build-audit.mjs';
+import { sitemapLastmod, addSitemapLastmod, hubLastmod } from './build-audit.mjs';
 
 const dist = process.argv[2] || 'dist';
 const maps = globSync(`${dist}/sitemap-*.xml`).filter((f) => !f.endsWith('sitemap-index.xml'));
@@ -23,30 +23,52 @@ if (!maps.length) {
   process.exit(1);
 }
 
+const BLOCK = /<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g;
+const pageOf = (loc) => {
+  const rel = decodeURIComponent(new URL(loc).pathname).replace(/^\/+/, '');
+  const file = rel === '' || rel.endsWith('/') ? path.join(dist, rel, 'index.html') : path.join(dist, rel);
+  const target = existsSync(file) ? file : path.join(dist, rel, 'index.html');
+  return { rel, html: existsSync(target) ? readFileSync(target, 'utf8') : '' };
+};
+const isNoindex = (html) => /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+
+// گذر اول: تاریخ واقعی هر صفحه‌ی تاریخ‌دار (محصول/مقاله/حقوقی) که در sitemap می‌ماند. صفحه‌های فهرستی در
+// گذر دوم از روی همین جدول تاریخ می‌گیرند؛ ترتیب نشانی‌ها در sitemap مهم نیست.
+const datesByPath = new Map();
+for (const map of maps) {
+  for (const [, loc] of readFileSync(map, 'utf8').matchAll(BLOCK)) {
+    const { html } = pageOf(loc);
+    const d = !isNoindex(html) && sitemapLastmod(html);
+    if (d) datesByPath.set(new URL(loc).pathname, d);
+  }
+}
+
 const pruned = [];
 let kept = 0;
 let dated = 0;
+let hubs = 0;
 for (const map of maps) {
   const xml = readFileSync(map, 'utf8');
-  const out = xml.replace(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (block, loc) => {
-    const rel = decodeURIComponent(new URL(loc).pathname).replace(/^\/+/, '');
-    const file = rel === '' || rel.endsWith('/') ? path.join(dist, rel, 'index.html') : path.join(dist, rel);
-    const target = existsSync(file) ? file : path.join(dist, rel, 'index.html');
-    const html = existsSync(target) ? readFileSync(target, 'utf8') : '';
-    if (/<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)) {
+  const out = xml.replace(BLOCK, (block, loc) => {
+    const { rel, html } = pageOf(loc);
+    if (isNoindex(html)) {
       pruned.push(loc);
       return '';
     }
     kept++;
-    // lastmod فقط از تاریخ واقعی خود صفحه (مقاله/حقوقی/محصول)؛ بقیه بدون lastmod می‌مانند — دلیل در build-audit.mjs.
-    const withDate = addSitemapLastmod(block, sitemapLastmod(html));
+    // lastmod فقط از تاریخ واقعی: خود صفحه (مقاله/حقوقی/محصول)، یا برای صفحه‌ی فهرستی تازه‌ترین محصول/مقاله‌ی
+    // پیوندشده در <main> آن. بقیه (درباره، تماس…) بی lastmod می‌مانند — دلیل در build-audit.mjs.
+    const own = sitemapLastmod(html);
+    const hub = own ? null : hubLastmod(rel, html, datesByPath);
+    const withDate = addSitemapLastmod(block, own ?? hub);
     if (withDate !== block) dated++;
+    if (hub && withDate !== block) hubs++;
     return withDate;
   });
   if (out !== xml) writeFileSync(map, out);
 }
 
-console.log(`✅ sitemap: ${kept} نشانی ایندکس‌پذیر (${dated} با lastmod واقعی)؛ ${pruned.length} نشانی noindex برداشته شد.`);
+console.log(`✅ sitemap: ${kept} نشانی ایندکس‌پذیر (${dated} با lastmod واقعی، ${hubs} از آن‌ها صفحه‌ی فهرستی)؛ ${pruned.length} نشانی noindex برداشته شد.`);
 // ⚠️ هر نوع صفحه‌ی noindex جدا چاپ می‌شود تا «صفحه‌ی ناقص» دیده شود نه فراموش.
 // دلیل ناقص‌بودن هر محصول در لاگ `[seo]` مرحله‌ی واکشی هست (src/lib/indexability.ts).
 for (const [label, re] of [

@@ -259,6 +259,34 @@ export function sitemapLastmod(html, now = Date.now()) {
   return m[1];
 }
 
+/**
+ * صفحه‌های فهرستی (صفحه‌ی اصلی، /products/، /blog/، دسته، برند) تاریخ خودشان را ندارند؛ lastmodشان
+ * = تازه‌ترین تاریخ صفحه‌های تاریخ‌دار (محصول/مقاله) که *داخل `<main>`* همین صفحه به آن‌ها پیوند هست.
+ *
+ * ⚠️ چرا (۲۵ آذر ۱۴۰۵): Search Console ۱۱ صفحه‌ی «Discovered – currently not indexed» نشان داد و خزش
+ * پس از روز اول ۰ تا ۵ در روز بود؛ کارفرما: «نباید برای هر صفحه دستی درخواست ایندکس بدهم». گوگل
+ * محصول تازه را از راه همین صفحه‌های فهرستی پیدا می‌کند، ولی آن‌ها در sitemap بی تاریخ بودند، پس گوگل
+ * نمی‌دانست کارت تازه‌ای رویشان آمده. این تاریخ ساختگی نیست: کارت محصول (نام، عکس، قیمت) بخشی از
+ * همین صفحه است و با تغییر محصول عوض می‌شود. زمان build هرگز (دلیل در sitemapLastmod).
+ * فقط `<main>`: پیوندهای سرصفحه و پاورقی در همه‌ی صفحه‌ها یکی‌اند و تاریخ همه را یکسان و بی‌معنا می‌کردند.
+ *
+ * @param {string} rel مسیر نسبی صفحه، مثل '' یا 'categories/x/' (بی «/» آغازین)
+ * @param {string} html
+ * @param {Map<string,string>} datesByPath مسیر با «/» آغازین و پایانی ← YYYY-MM-DD (فقط صفحه‌های تاریخ‌دار sitemap)
+ * @returns {string|null}
+ */
+export function hubLastmod(rel, html, datesByPath) {
+  if (!/^(|products\/|blog\/|categories\/.+|brands\/.+)$/.test(rel)) return null;
+  const main = /<main\b[\s\S]*?<\/main>/i.exec(html)?.[0];
+  if (!main) return null;
+  let best = null;
+  for (const [, href] of main.matchAll(/<a\b[^>]*\bhref=["'](\/[^"'#?]*)["']/gi)) {
+    const d = datesByPath.get(href.endsWith('/') ? href : `${href}/`);
+    if (d && (!best || d > best)) best = d;
+  }
+  return best;
+}
+
 /** `<lastmod>` را پس از `<loc>` یک بلوک `<url>` می‌گذارد؛ اگر تاریخ نیست یا lastmod هست، دست نمی‌زند. */
 export function addSitemapLastmod(block, date) {
   if (!date || /<lastmod>/.test(block)) return block;
