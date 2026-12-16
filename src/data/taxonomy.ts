@@ -160,7 +160,8 @@ export const BRAND_CLASSES: Record<BrandClass, { name: string; slug: string; int
 
 export const BRANDS: Brand[] = [
   // --- سازندگان جرثقیل و بالابر ---
-  { slug: 'demag', nameFa: 'دماگ', nameEn: 'Demag', logoText: 'DEMAG', brandClass: 'oem', country: 'آلمان', seoDesc: 'جرثقیل سقفی و بالابرهای دماگ' },
+  // دماگ (۲۵ آذر ۱۴۰۵): املاهای بازار که روی صفحه‌ی برند هم آمده‌اند (قاعده‌ی ۱۱)؛ «مانسمان» نام قدیمی گروه است.
+  { slug: 'demag', nameFa: 'دماگ', nameEn: 'Demag', logoText: 'DEMAG', brandClass: 'oem', country: 'آلمان', seoDesc: 'جرثقیل سقفی و بالابرهای دماگ', aka: ['Demage', 'مانسمان دماگ', 'Mannesmann Demag', 'Demag Cranes'] },
   { slug: 'stahl', nameFa: 'اشتال', nameEn: 'Stahl', logoText: 'STAHL', brandClass: 'oem', country: 'آلمان', seoDesc: 'وینچ و بالابرهای اشتال' },
   { slug: 'konecranes', nameFa: 'کونه‌کرین', nameEn: 'Konecranes', logoText: 'KONECRANES', brandClass: 'oem', country: 'فنلاند', seoDesc: 'جرثقیل و تجهیزات بالابری کونه‌کرین', aka: ['کنه کرین', 'کونه کرینز', 'کونکرین', 'Kone Cranes'] },
   { slug: 'abus', nameFa: 'آبوس', nameEn: 'ABUS', logoText: 'ABUS', brandClass: 'oem', country: 'آلمان', seoDesc: 'جرثقیل سقفی و بالابرهای آبوس' },

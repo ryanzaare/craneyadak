@@ -115,6 +115,14 @@ console.log('── بریما (۲۵ آذر ۱۴۰۵: برند فقط-وردپر
   eq('ورودی خراب: بی ردیف بریما، «بریما» به صفحه‌ی برند نمی‌رسد', firstBrand([telecrane, ...brands], 'بریما') === '/brands/brima', false);
 }
 
+console.log('── دماگ (۲۵ آذر ۱۴۰۵: املاهای بازار)');
+{
+  const demag = brandOf('demag', 'دماگ', 'Demag', akaOf('demag'));
+  for (const q of ['دماگ', 'قطعات دماگ', 'demag', 'Demage', 'مانسمان دماگ', 'Mannesmann']) eq(`«${q}» → دماگ اول`, firstBrand([telecrane, demag, ...brands], q), '/brands/demag');
+  // ورودی خراب: بی aka، «Mannesmann» هیچ ربطی به «Demag» ندارد و به صفحه‌ی برند نمی‌رسد.
+  eq('ورودی خراب: بی aka، «Mannesmann» به دماگ نمی‌رسد', firstBrand([telecrane, brandOf('demag', 'دماگ', 'Demag'), ...brands], 'Mannesmann') === '/brands/demag', false);
+}
+
 if (failed) {
   console.error(`\n❌ ${failed} آزمون جستجو شکست خورد.`);
   process.exit(1);
