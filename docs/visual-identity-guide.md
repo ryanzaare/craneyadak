@@ -31,8 +31,8 @@ The advertising and infographic style stays, **from position 2 onwards**: key ma
 in-hand photo, and the ad at the end of the page (rule 15). These keep the same frame (logo top-left, dark contact strip at
 the bottom), so the gallery still looks like one family.
 
-Products whose `images[0]` does not yet match (20 Azar 1405) — backlog O54: L6B set (ad layout), L6B TX (ad layout), L10 set,
-L10 TX, L10 RX, L12 set, L12 TX, L12 RX (plain photo without the logo and contact strip).
+Products whose `images[0]` does not yet match — backlog O54: L10 set, L10 TX, L10 RX, L12 set, L12 TX, L12 RX (plain photo
+without the logo and contact strip). Done: L6B TX (21 Azar), L6B RX (22 Azar), L6B set (25 Azar 1405).
 
 ## 0. Hard rules (they protect the SEO and trust value of the site)
 

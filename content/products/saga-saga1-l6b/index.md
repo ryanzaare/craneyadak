@@ -12,7 +12,8 @@ authenticity: original
 brand: saga
 categories: [remote-control]
 gallery:
-  - { file: images/saga1-l6b-saga-studio-01.jpg, alt: ریموت کنترل جرثقیل ساگا مدل SAGA1-L6B؛ فرستنده آبی ۴ کلید با شستی قارچی و گیرنده خاکستری با برچسب سیم‌بندی }
+  - { file: images/saga1-l6b-set-studio-01.jpg, alt: ریموت کنترل جرثقیل ساگا مدل SAGA1-L6B؛ فرستنده آبی ۴ کلید با شستی قارچی و گیرنده آبی‌خاکستری با برچسب سیم‌بندی و برچسب AC220V }
+  - { file: images/saga1-l6b-saga-studio-01.jpg, alt: ریموت ساگا وان SAGA1-L6B؛ ۴ کلید دوسرعته، توقف اضطراری و استارت، ولتاژ ۲۲۰ ولت AC، IP65 و برد تا ۱۰۰ متر }
   - { file: images/saga1-l6b-saga-key-map-02.jpg, alt: نقشه‌ی کلیدهای فرستنده‌ی ساگا SAGA1-L6B؛ UP و DOWN، EAST و WEST، شستی توقف اضطراری و کلید استارت START / Ro }
 specs:
   - { label: نوع, value: ست کامل؛ فرستنده و گیرنده }
