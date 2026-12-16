@@ -21,17 +21,6 @@
         "127.0.0.1"
       ],
       "port": 4399
-    },
-    {
-      "name": "stahl-upload-tmp",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-I",
-        "/private/tmp/claude-501/s/945038372570/scratchpad/srv/cors_pdf_server.py",
-        "4398",
-        "/Users/mathew/Documents/web design/craneyadak 5/content/catalogs/stahl-sources/upload-to-media-25-azar"
-      ],
-      "port": 4398
     }
   ]
 }

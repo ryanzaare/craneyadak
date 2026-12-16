@@ -29,6 +29,8 @@ secondaryKeywords:
   - "زنجیر بالابر اشتال"
   - "دسته فرمان اشتال"
   - "کلید ضد انفجار اشتال"
+  - "کاتالوگ اشتال"
+  - "دفترچه بالابر اشتال"
   - "نمایندگی اشتال"
   - "اشتال ساخت کدام کشور است"
   - "STAHL CraneSystems"
@@ -50,6 +52,11 @@ sources:
   - { title: "STAHL CraneSystems: The ST chain hoist (brochure 02.2016)", url: "https://www.stahlcranes.com/" }
   - { title: "STAHL CraneSystems: ST 05 chain hoist, cutaway view (07.2015)", url: "https://www.stahlcranes.com/" }
   - { title: "STAHL CraneSystems: Crane electrics, Product information (07.2016)", url: "https://www.stahlcranes.com/" }
+  - { title: "STAHL CraneSystems: ST chain hoists, Product information 09.2024", url: "https://www.cmco.com/globalassets/inriver/resources/ch-st-n-dsh-stahl-cranesystems-electric-chain-hoist-emea-en-de-fr.pdf" }
+  - { title: "STAHL CraneSystems: SH / AS wire rope hoists, Product information 10.2025", url: "https://www.cmco.com/globalassets/inriver/resources/pi_sh_as_11-2024.pdf" }
+  - { title: "STAHL CraneSystems: Travel drives, Product information 01.2019", url: "https://www.cmco.com/globalassets/inriver/resources/pi_fahrantriebe_rev_2020-05-25.pdf" }
+  - { title: "STAHL CraneSystems: SXF wire rope hoist, original instructions 05.2025", url: "https://www.cmco.com/globalassets/inriver/resources/sxf-wire-rope-hoist-manual-en.pdf" }
+  - { title: "Columbus McKinnon: STAHL CraneSystems document library", url: "https://www.cmco.com/en-de/resources/new-document-library/stahl-cranesystems/" }
   - { title: "Columbus McKinnon: STAHL CraneSystems", url: "https://www.cmco.com/en-de/our-brands/stahlcranes/" }
   - { title: "KCI Konecranes: acquisition of R. STAHL Fördertechnik closed (2005)", url: "https://investors.konecranes.com/press/kci-konecranes-acquisition-rstahl-fordertechnik-closed-1738723" }
   - { title: "Columbus McKinnon Completes Acquisition of STAHL CraneSystems (2017)", url: "https://investors.cmco.com/investor-news/news-details/2017/Columbus-McKinnon-Completes-Acquisition-of-STAHL-CraneSystems/default.aspx" }
@@ -225,6 +232,26 @@ SH 4 دو نوع درام دارد. درام یک‌شیاره با سیم ۸٫�
 | بالابر، کالسکه و پل جرثقیل | STH 1302-022 | 17 390 55 21 9 | CPS06 |
 
 هم‌رده یعنی همان تعداد حرکت؛ تعداد رشته‌ی کابل و سوکت را باز باید تطبیق داد. کد روی بدنه‌ی [کلید فرمان](/categories/control-safety/control-switch/) را با تعداد سیم‌های کابل بفرستید.
+
+## کاتالوگ‌های اشتال: پرسش شما در کدام فایل است؟ {nav="کاتالوگ‌ها"}
+اشتال ۲۵ سند عمومی برای بالابرها و قطعه‌هایش منتشر کرده که همه در بخش کاتالوگ کرین یدک هست: از کاتالوگ اشتال برای هر مدل تا دفترچه بالابر اشتال سری SXF. بیشترشان انگلیسی‌اند و چندتا سه‌زبانه (آلمانی، انگلیسی، فرانسوی). لازم نیست همه را بخوانید. پرسشتان را در ستون اول پیدا کنید:
+
+| پرسش شما | فایل | چه چیزی در آن می‌یابید |
+|---|---|---|
+| نام این قطعه‌ی بالابر زنجیری چیست؟ | [نقشه‌ی برش ST 05](/catalogs/files/stahl-st-05-parts-cutaway.pdf)، [نقشه‌ی برش ST 10 تا ST 60](/catalogs/files/stahl-st-10-60-parts-cutaway.pdf) | یک صفحه؛ هر قطعه شماره و نام دارد، مثل کلاچ لغزشی |
+| نام این قطعه‌ی بالابر سیم‌بکسلی چیست؟ | [نقشه‌ی برش SH](/catalogs/files/stahl-sh-parts-cutaway.pdf)، [نقشه‌ی برش AS 7](/catalogs/files/stahl-as7-parts-cutaway.pdf) | یک صفحه؛ روپ گاید، ترمز، لیمیت سوئیچ و موتور با شماره |
+| مدل ST من چه ظرفیت و سرعتی دارد؟ | [مشخصات کامل ST (۰۹.۲۰۲۴)](/catalogs/files/stahl-st-chain-hoist-product-info.pdf)، [برگه‌ی مشخصات ST](/catalogs/files/stahl-st-chain-hoist-datasheet.pdf) | جدول ST 05 تا ST 60؛ برگه‌ی دوصفحه‌ای برای نگاه سریع |
+| مدل SH یا AS من چه مشخصاتی دارد؟ | [مشخصات کامل SH و AS (۱۰.۲۰۲۵)](/catalogs/files/stahl-sh-as-wire-rope-hoist-product-info.pdf) | SH 3 تا SH 6، SHR 6 و AS 7؛ ترمز، لیمیت سوئیچ، روپ گاید و موتور حرکت |
+| موتور یا گیربکس حرکت کالسکه و پل را می‌خواهم | [موتور و گیربکس حرکت SF، SA، SU](/catalogs/files/stahl-travel-drives-product-info.pdf) | موتورهای سری SF (مثل SF 11 و SF 18) و گیربکس‌های SA-C، با ابعاد |
+| بالابرم در محیط قابل انفجار کار می‌کند | [بالابر ضد انفجار SH و AS](/catalogs/files/stahl-ex-wire-rope-hoists.pdf)، [برق ضد انفجار](/catalogs/files/stahl-ex-crane-electrics.pdf)، [موتور حرکت ضد انفجار](/catalogs/files/stahl-ex-travel-drives.pdf) | نسخه‌ی ضد انفجار بالابر، کلید فرمان SWH و موتور حرکت |
+| نگهداری و بازرسی بالابر سیم‌بکسلی | [دفترچه‌ی کار SXF (۰۵.۲۰۲۵)](/catalogs/files/stahl-sxf-wire-rope-hoist-manual.pdf) | تنها دفترچه‌ی کار عمومی اشتال؛ بازرسی روپ گاید، لیمیت سوئیچ و ترمز |
+| کلید فرمان و تابلوی برق جرثقیل | [تجهیزات برقی جرثقیل (۲۰۱۶)](/catalogs/files/stahl-crane-electrics.pdf) | کلید فرمان STH و CPS و تابلو |
+| چرخ، کله‌گی و بلوک چرخ جرثقیل | [کله‌گی جرثقیل (۱۰.۲۰۲۵)](/catalogs/files/stahl-endcarriages-product-info.pdf)، [بلوک چرخ](/catalogs/files/stahl-wheel-blocks-product-info.pdf)، [بلوک چرخ SR](/catalogs/files/stahl-sr-wheel-block-brochure.pdf) | ابعاد چرخ و کله‌گی برای سفارش قطعه‌ی حرکت |
+| کل خانواده‌ی اشتال را یک‌جا ببینم | [جرثقیل و بالابرهای اشتال (۰۴.۲۰۲۵)](/catalogs/files/stahl-crane-technology-2025.pdf) | تازه‌ترین نمای کلی محصولات |
+
+بروشورهای تک‌مدل هم هست: [ST (۲۰۲۵)](/catalogs/files/stahl-st-chain-hoist-brochure-2025.pdf)، [SH](/catalogs/files/stahl-sh-wire-rope-hoist-brochure.pdf)، [AS 7](/catalogs/files/stahl-as7-wire-rope-hoist-brochure.pdf)، [محافظ اضافه‌بار AS 7](/catalogs/files/stahl-as7-overload-protection.pdf)، [SXD و SXF](/catalogs/files/stahl-sxd-sxf-wire-rope-hoist-brochure.pdf)، [وینچ SHW 8](/catalogs/files/stahl-shw8-winch-brochure.pdf) و [بروشور ضد انفجار](/catalogs/files/stahl-ex-explosion-protection-brochure.pdf).
+
+فهرست قطعات یدکی و دفترچه‌ی تعمیر اشتال عمومی نیست و فقط برای مشتریان ثبت‌نام‌شده‌ی سازنده باز است. پس برای سفارش قطعه، کاتالوگ جای عکس پلاک را نمی‌گیرد. شماره‌ی قطعه را از نقشه‌ی برش بخوانید و کنار عکس پلاک بفرستید؛ تطبیق نهایی کار ماست.
 
 ## قیمت و خرید قطعات اشتال {nav="قیمت و خرید"}
 **قیمت قطعات اشتال** به سه چیز بستگی دارد: اصلی یا معادل بودن، مدل بالابر، و موجود یا سفارشی بودن قطعه. برای **خرید قطعات اشتال** این‌ها را بفرستید:
