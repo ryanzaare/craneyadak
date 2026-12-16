@@ -72,7 +72,7 @@ export const PHOTO_DEBT = new Set([
    همان روز گفت «لازم نیست انتشار را برای ویدیو ببندید؛ ساختن ویدیو وقت می‌برد، فقط یادمان باشد کدام صفحه ندارد». هر اجرای
    lint صفحه‌های بی ویدیو را چاپ می‌کند؛ همین یادآور است. کاتالوگ برند خطاست (جستجو و انتشارش در همان روز شدنی است). */
 /** برندهایی که پیش از قاعده‌ی ۱۹ (و قاعده‌ی ۱۸) بی هیچ کاتالوگی در content/catalogs/ منتشر شدند. */
-export const BRAND_CATALOG_DEBT = new Set(['brand/brima']);
+export const BRAND_CATALOG_DEBT = new Set([]); // ۲۵ آذر ۱۴۰۵: کونه‌کرین و بریما کاتالوگ گرفتند. فهرست فقط کوتاه می‌شود.
 
 /** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
