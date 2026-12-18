@@ -10,6 +10,10 @@ on:
         type: choice
         options: [live, build]
         default: live
+      only:
+        description: 'فقط این مسیرها، با فاصله (مثلاً /brands/ /). خالی = همه‌ی sitemap'
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -66,6 +70,6 @@ jobs:
           sudo tc qdisc add dev lo root handle 1: prio bands 4
           sudo tc qdisc add dev lo parent 1:4 handle 40: netem delay 100ms
           for d in sport dport; do sudo tc filter add dev lo protocol ip parent 1: prio 1 u32 match ip $d 4173 0xffff flowid 1:4; done
-          node scripts/lighthouse-live.mjs --dist dist --shard ${{ matrix.shard }}/6
+          node scripts/lighthouse-live.mjs --dist dist --shard ${{ matrix.shard }}/6 ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
       - if: needs.build.result != 'success'
-        run: node scripts/lighthouse-live.mjs --shard ${{ matrix.shard }}/6
+        run: node scripts/lighthouse-live.mjs --shard ${{ matrix.shard }}/6 ${{ inputs.only && format('--only {0}', inputs.only) || '' }}

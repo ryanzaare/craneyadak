@@ -57,7 +57,10 @@ for (const url of mine) {
         const { categories: c, audits: a, runtimeError } = JSON.parse(stdout);
         if (runtimeError || c.performance.score === null) continue;
         const n = (k) => Math.round(a[k]?.numericValue ?? -1);
-        got.push({ s: Object.values(c).map((x) => Math.round(x.score * 100)), fcp: n('first-contentful-paint'), lcp: n('largest-contentful-paint'), si: n('speed-index'), tbt: n('total-blocking-time'), cls: +(a['cumulative-layout-shift'].numericValue).toFixed(3), rtt: n('network-rtt'), srv: n('network-server-latency') });
+        /* ⚠️ ۲۷ آذر ۱۴۰۵: /brands/ در CI سه بار best-practices=96 گرفت و روی دستگاه محلی (همان نسخه، همان پرچم‌ها) ۱۰۰؛
+           خروجی نمی‌گفت کدام ممیزی. حالا ممیزی‌های رد‌شده‌ی هر دسته‌ی زیر ۱۰۰ چاپ می‌شوند تا LOW بعدی قابل تشخیص باشد. */
+        const failed = Object.values(c).filter((x) => x.score < 1).flatMap((x) => x.auditRefs.filter((r) => r.weight > 0 && a[r.id]?.score !== null && a[r.id]?.score < 1).map((r) => r.id));
+        got.push({ failed, s: Object.values(c).map((x) => Math.round(x.score * 100)), fcp: n('first-contentful-paint'), lcp: n('largest-contentful-paint'), si: n('speed-index'), tbt: n('total-blocking-time'), cls: +(a['cumulative-layout-shift'].numericValue).toFixed(3), rtt: n('network-rtt'), srv: n('network-server-latency') });
       } catch { /* اجرای شکسته شمرده نمی‌شود؛ بی هیچ اجرای سالم = خطا */ }
     }
     const path = url.replace(ORIGIN, '');
@@ -66,7 +69,8 @@ for (const url of mine) {
     const m = (k) => median(got.map((g) => g[k]));
     const ok = scores.every((s) => s >= 99);
     if (!ok) bad++;
-    rows.push(`${ok ? 'OK ' : 'LOW'} ${form} ${path} ${scores.join('/')} runs=${got.map((g) => g.s[0])} fcp=${m('fcp')} lcp=${m('lcp')} si=${m('si')} tbt=${m('tbt')} cls=${m('cls')} rtt=${m('rtt')} srv=${m('srv')}`);
+    const fails = [...new Set(got.flatMap((g) => g.failed))].filter((id) => !/^(largest-contentful-paint|first-contentful-paint|speed-index|total-blocking-time|cumulative-layout-shift)$/.test(id));
+    rows.push(`${ok ? 'OK ' : 'LOW'} ${form} ${path} ${scores.join('/')} runs=${got.map((g) => g.s[0])} fcp=${m('fcp')} lcp=${m('lcp')} si=${m('si')} tbt=${m('tbt')} cls=${m('cls')} rtt=${m('rtt')} srv=${m('srv')}${!ok && fails.length ? ` audits=${fails.join(',')}` : ''}`);
     console.log(rows.at(-1));
   }
 }
