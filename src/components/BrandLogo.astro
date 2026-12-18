@@ -1,0 +1,51 @@
+---
+/**
+ * لوگوی رسمی برند (ACF `logo`) — بی لوگو چیزی نمی‌کشد و فقط نام متنی کنار آن می‌ماند.
+ *
+ * ⚠️ تصمیم کارفرما (۲۷ آذر ۱۴۰۵): «خیلی‌ها شرکت را از لوگویش می‌شناسند»؛ لوگوی واقعی کنار نام
+ * می‌آید. پیش از آن دیوار برندها عمداً فقط نام لاتین داشت (علامت تجاری). قاعده‌ی ۳ هنوز برقرار
+ * است: لوگو فقط برای *شناساندن* سازنده است، هرگز نشانه‌ی نمایندگی، و فقط فایل رسمی خود سازنده
+ * (فهرست منبع‌ها: پوشه‌ی مشترک gemini/photos/brands/logos/sources.md). لوگوی ساختگی یا بازکشیده ممنوع است.
+ *
+ * ⚠️ ابعاد همیشه از mediaDetails وردپرس می‌آید؛ بی ابعاد، brands.ts لوگو را null می‌کند (CLS).
+ */
+import { Image } from 'astro:assets';
+import type { BrandLogo } from '../lib/brands';
+
+interface Props {
+  logo: BrandLogo | null;
+  /** ارتفاع نمایش به پیکسل CSS. */
+  height?: number;
+  /** سقف عرض نمایش؛ لوگوهای خیلی پهن (تله‌کرین ۵:۱) کوچک‌تر می‌شوند تا ردیف نشکند. */
+  maxWidth?: number;
+  /** نام برند برای alt. */
+  name: string;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const { logo, height = 40, maxWidth = 160, name, loading = 'lazy', class: cls } = Astro.props;
+let w = 0;
+let h = 0;
+if (logo) {
+  const ratio = logo.width / logo.height;
+  h = height;
+  w = Math.round(h * ratio);
+  if (w > maxWidth) {
+    w = maxWidth;
+    h = Math.round(w / ratio);
+  }
+}
+---
+{logo && (
+  <Image
+    src={logo.url}
+    width={w}
+    height={h}
+    densities={[1, 2]}
+    alt={`لوگوی ${name}`}
+    loading={loading}
+    decoding="async"
+    class:list={['cy-brand-logo', cls]}
+  />
+)}

@@ -15,6 +15,7 @@
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/brand-wall.css';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
 import { SITE } from '../../data/site';
 import { BRAND_CLASSES, type BrandClass } from '../../data/taxonomy';
 import { getBrands } from '../../lib/brands';
@@ -106,7 +107,7 @@ import { fa } from '../../components/catalog-presence';
             <div class="cy-brands bg-white rounded-3xl p-5 md:p-8">
               <ul role="list">
                 {items.map((brand) => (
-                  <li><a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}><b dir="ltr">{brand.logoText}</b><small>{[brand.nameFa, brand.country].filter(Boolean).join('، ')}</small></a></li>
+                  <li><a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}><BrandLogo logo={brand.logo} name={brand.nameFa} /><span><b dir="ltr">{brand.logoText}</b><small>{[brand.nameFa, brand.country].filter(Boolean).join('، ')}</small></span></a></li>
                 ))}
               </ul>
             </div>

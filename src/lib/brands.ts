@@ -50,6 +50,14 @@ export interface EnrichedBrand extends Brand {
   foundedYear: string | null;
   headquarters: string | null;
   officialUrl: string | null;
+  /** لوگوی رسمی برند از رسانه‌ی وردپرس (ACF `logo`). `null` = فقط نام متنی. */
+  logo: BrandLogo | null;
+}
+
+export interface BrandLogo {
+  url: string;
+  width: number;
+  height: number;
 }
 
 // ⚠️ آرگومان `where` عمداً حذف شد.
@@ -85,7 +93,24 @@ const CORE_BRAND_FIELDS = `
           country
 `;
 
+// ⚠️ لوگو (۲۷ آذر ۱۴۰۵) پله‌ی خودش را دارد، نه داخل CORE: فیلد `logo` فقط پس از نصب افزونه‌ی ۳.۴۱
+// و Sync گروه ACF در اسکیماست. بی این پله، نبودِ آن کل کوئری را می‌شکست و همه‌ی برندها به داده‌ی
+// محلی برمی‌گشتند (همان دامِ media و supplyStatus در docs/architecture.md).
+const LOGO_FIELD = `logo { node { sourceUrl mediaDetails { width height } } }`;
+
 const BRAND_SHAPES = [
+  {
+    name: 'با لوگو',
+    query: `query CraneBrands($first: Int!) {
+      craneBrands(first: $first) { nodes { databaseId title slug brandFields {
+        ${CORE_BRAND_FIELDS}
+        foundedYear
+        headquarters
+        officialUrl
+        ${LOGO_FIELD}
+      } } }
+    }`,
+  },
   {
     name: 'با فیلدهای هویتی تازه',
     query: `query CraneBrands($first: Int!) {
@@ -118,6 +143,7 @@ interface RawBrand {
     foundedYear?: string | null;
     headquarters?: string | null;
     officialUrl?: string | null;
+    logo?: { node?: { sourceUrl?: string | null; mediaDetails?: { width?: number | null; height?: number | null } | null } | null } | null;
     brandClass?: string | null;
     country?: string | null;
   } | null;
@@ -130,6 +156,16 @@ interface RawBrand {
    می‌شد و ویرایش کارفرما در پنل **بی‌صدا دور ریخته می‌شد**.
    حالا از مرز مشترک می‌آید. */
 const clean = acfString;
+
+/** لوگو فقط با نشانی https و ابعاد مثبت پذیرفته می‌شود؛ بی ابعاد، تصویر CLS می‌سازد. */
+function cleanLogo(value: unknown): BrandLogo | null {
+  const node = (value as { node?: { sourceUrl?: unknown; mediaDetails?: { width?: unknown; height?: unknown } | null } | null } | null)?.node;
+  const url = typeof node?.sourceUrl === 'string' ? node.sourceUrl.trim() : '';
+  const width = Number(node?.mediaDetails?.width);
+  const height = Number(node?.mediaDetails?.height);
+  if (!/^https:\/\//.test(url) || !(width > 0) || !(height > 0)) return null;
+  return { url, width, height };
+}
 
 /** مقادیر مجاز — همان choices در ACF. */
 const BRAND_CLASS_VALUES = ['control', 'electrical', 'oem'] as const;
@@ -194,10 +230,14 @@ async function fetchBrands(): Promise<EnrichedBrand[]> {
       }
 
       if (shape !== BRAND_SHAPES[0]) {
+        /* هر پله چیزی را کم دارد؛ پیام باید همان را بگوید (پیام قبلی همیشه «سال تأسیس» را می‌گفت،
+           حتی وقتی فقط لوگو نبود). */
+        const lost = shape === BRAND_SHAPES[BRAND_SHAPES.length - 1]
+          ? 'لوگو، سال تأسیس، دفتر مرکزی و سایت رسمی خوانده نمی‌شوند (افزونه‌ی ۳.۰.۱+ نصب است؟)'
+          : 'لوگوی برندها خوانده نمی‌شود (افزونه‌ی ۳.۴۱+ نصب و گروه «Brand Fields» در ACF همگام‌سازی شده؟)';
         console.warn(
-          `\n📋 «${shape.name}» استفاده شد — سال تأسیس، دفتر مرکزی و سایت رسمی\n` +
-            `   خوانده نمی‌شوند. علت: ${failures[0] ?? 'نامشخص'}\n` +
-            `   افزونه‌ی کرین یدک ۳.۰.۱ یا بالاتر نصب است؟\n`
+          `\n📋 «${shape.name}» استفاده شد — ${lost}\n` +
+            `   علت: ${failures[0] ?? 'نامشخص'}\n`
         );
       }
       break;
@@ -274,6 +314,7 @@ async function fetchBrands(): Promise<EnrichedBrand[]> {
       foundedYear: clean(f?.foundedYear) ?? null,
       headquarters: clean(f?.headquarters) ?? null,
       officialUrl: clean(f?.officialUrl) ?? null,
+      logo: cleanLogo(f?.logo),
       country: clean(f?.country) ?? base.country,
       /* ⚠️ گروه: وردپرس فقط وقتی برنده است که *صریحاً* مقداری ثبت شده باشد.
          باگی که اینجا رخ داد: فیلد ACF با `default_value: 'oem'` ساخته شده
@@ -317,6 +358,7 @@ async function fetchBrands(): Promise<EnrichedBrand[]> {
       foundedYear: clean(f?.foundedYear) ?? null,
       headquarters: clean(f?.headquarters) ?? null,
       officialUrl: clean(f?.officialUrl) ?? null,
+      logo: cleanLogo(f?.logo),
       color: cleanHex(f?.brandColor),
       seoAnchor: clean(f?.seoAnchor),
       fromWordPress: true,

@@ -29,6 +29,23 @@
             "graphql_field_name": "logoText"
         },
         {
+            "key": "field_cyh_brand_logo",
+            "label": "لوگوی برند",
+            "name": "logo",
+            "type": "image",
+            "instructions": "فایل لوگوی رسمی برند (PNG یا WebP شفاف، روی زمینه‌ی روشن خوانا؛ وردپرس SVG نمی‌پذیرد). کنار نام برند در صفحه‌ی برندها، صفحه‌ی اصلی و صفحه‌ی برند نشان داده می‌شود. خالی = فقط نام متنی.",
+            "required": 0,
+            "return_format": "array",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "png,webp,jpg,jpeg",
+            "wrapper": {
+                "width": "50"
+            },
+            "show_in_graphql": 1,
+            "graphql_field_name": "logo"
+        },
+        {
             "key": "field_cyh_brand_color",
             "label": "رنگ برند (Hex)",
             "name": "brand_color",
@@ -146,5 +163,5 @@
     "graphql_types": [
         "CraneBrand"
     ],
-    "modified": 1787244722
+    "modified": 1797633307
 }

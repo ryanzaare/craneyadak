@@ -12,6 +12,7 @@
 // آرایه‌ی mockProducts قبلی (نام و کد فنی جعلی + Offer بدون price +
 // availability ساختگی) کاملاً حذف شده؛ محصولات واقعی از وردپرس می‌آیند.
 // ---------------------------------------------------------------------------
+import BrandLogo from '../../components/BrandLogo.astro';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ProductCard from '../../components/ProductCard.astro';
@@ -184,13 +185,19 @@ const showProductArea = products.length > 0 || noindexBrand;
   {/* نوار پایین هدر با رنگ اختصاصی برند. اگر برند رنگی ثبت نکرده باشد،
       `var(--brand, …)` به رنگ پیش‌فرض سایت برمی‌گردد. */}
   {/* Frontend v2 فاز ۵: نوار روشن + پلاک دوطبقه‌ی برند (هم‌خانواده‌ی کاشی‌های صفحه‌ی اصلی). رنگ اختصاصی برند (ACF) فقط
-      خط ۴px پایین نوار است؛ نبودش = accent. ⚠️ لوگو تایپوگرافیک است، نه علامت تجاری جعلی (قاعده‌ی ۳). */}
+      خط ۴px پایین نوار است؛ نبودش = accent. ⚠️ لوگو یا فایل رسمی سازنده است یا نام تایپوگرافیک؛ هرگز علامت بازکشیده (قاعده‌ی ۳). */}
   <section class="cy-pagehead px-4 py-6 md:py-8 relative" style={brand.color ? `--brand:${brand.color}` : undefined}>
     <span class="cy-brand-bar absolute bottom-0 inset-x-0 h-1" aria-hidden="true"></span>
     <div class="max-w-7xl mx-auto">
       <Breadcrumb surface items={breadcrumbItems} />
       <div class="flex flex-col md:flex-row items-start gap-5 md:gap-8">
-        <div class="cy-on-light w-40 shrink-0 rounded-lg overflow-hidden bg-white" role="img" aria-label={`نشان ${brand.nameFa}`}>
+        {/* ۲۷ آذر ۱۴۰۵: لوگوی رسمی (اگر در وردپرس هست) بالای پلاک، نام لاتین همیشه کنارش — components/BrandLogo.astro. */}
+        <div class:list={['cy-on-light shrink-0 rounded-lg overflow-hidden bg-white', brand.logo ? 'min-w-40 max-w-56' : 'w-40']} role={brand.logo ? undefined : 'img'} aria-label={brand.logo ? undefined : `نشان ${brand.nameFa}`}>
+          {brand.logo && (
+            <span class="flex items-center justify-center px-4 py-3 border-b border-steel-200">
+              <BrandLogo logo={brand.logo} name={brand.nameFa} height={48} maxWidth={192} loading="eager" />
+            </span>
+          )}
           <span class="flex items-center justify-between gap-2 px-3 py-2.5 bg-steel-50 bg-blueprint border-b border-steel-200">
             <b class="font-mono font-bold text-base tracking-wider uppercase text-steel-900 truncate" dir="ltr">{brand.logoText}</b>
           </span>
