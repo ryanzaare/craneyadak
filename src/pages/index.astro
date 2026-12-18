@@ -547,7 +547,7 @@ const jsonLd = {
             <h3>{label}</h3>
             <ul role="list">
               {brandsByClass(c).map((brand) => (
-                <li><a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}><BrandLogo logo={brand.logo} name={brand.nameFa} /><span><b dir="ltr">{brand.logoText}</b><small>{[brand.nameFa, brand.country].filter(Boolean).join('، ')}</small></span></a></li>
+                <li><a href={`/brands/${brand.slug}/`} title={brand.seoAnchor ?? undefined}><span class="cy-brand-mark">{brand.logo ? <BrandLogo logo={brand.logo} name={brand.nameFa} height={44} maxWidth={148} /> : <b dir="ltr">{brand.logoText}</b>}</span><span class="cy-brand-cap"><strong>{brand.nameFa}</strong><small><span dir="ltr">{brand.logoText}</span>{brand.country && ` · ${brand.country}`}</small></span></a></li>
               ))}
             </ul>
           </div>
