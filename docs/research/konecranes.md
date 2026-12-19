@@ -145,6 +145,20 @@ PDF در مخزن کامیت نمی‌شود؛ انتشار از `content/catalo
 (`gemini/photos/categories/remote/Crane_lifting_steel_I-beam_2cff3537.mp4`). کتاب برند: Vazirmatn، JetBrains Mono برای کد، سرمه‌ای فولادی، #F97316.
 هر عدد روی تصویر فقط از متن صفحه. لوگوی Konecranes ساخته یا بازکشیده نمی‌شود؛ نام برند با حروف ساده.
 
-**متن گوینده را Gemini می‌نویسد، نه دستیار** (کارفرما، ۲۵ آذر ۱۴۰۵). دستور Gemini: بخش «PAGE NOTES — KONECRANES» در
+**۲۸ آذر ۱۴۰۵: متن را دستیار نوشت** (کارفرما: آزمون ۱۰ ثانیه‌ای لازم نیست؛ متن پژوهش‌شده و خلاقانه با تمرکز بر خود کونه‌کرین،
+تبلیغ کرین یدک فقط نام در پایان، ویدیویی که مخاطب نگه دارد و بفرستد). متن نهایی ۱۰ خطی (~۱۰۰ ثانیه) با منبع هر خط:
+`gemini/photos/brands/konecranes/konecranes-brand-voiceover-script.txt`؛ Gemini فقط ضبط می‌کند. منبع‌های تازه‌ی داستان (همه خوانده شد):
+- فروش ناتمام به Harnischfeger در ۱۹۹۳ و «حادثه پیش می‌آید»: forummag.ksfmedia.fi/gustavson-skramde-ivag-amerikanerna (۲۳ فوریه ۲۰۱۷)؛
+  تأیید سازنده بی نام خریدار: konecranes.com/discover/from-spin-off-to-liftoff-30-years-of-independent-konecranes. ⚠️ همان صفحه
+  می‌گوید «سال‌ها بعد همان شرکت آمریکایی را خریدیم» ولی نامش را نمی‌برد؛ پیوند آن با Morris/P&H (خرید ۲۰۰۶) منبع ندارد و در متن نیامد.
+- ۱۰۰ مهندس به دانشگاه، ۹۵ فوق‌لیسانس، ۵ دکترا، بیکاری نزدیک ۲۰٪: همان صفحه‌ی ۳۰ سالگی.
+- KONE به فنلاندی یعنی «ماشین»: en.wikipedia.org/wiki/Kone.
+- شرط کمیسیون اروپا برای MHPS: واگذاری STAHL CraneSystems (۸ اوت ۲۰۱۶، M.7792): investors.konecranes.com/press/european-commission-approves-konecranes-proposed-acquisition-terexs-mhps-business-subject.
+- گلیات ۲۰۰۰ تن، دهانه‌ی ۲۱۰ متر، کشتی‌سازی Ecovix-Engevix برزیل: konecranes.com/discover/worlds-largest-goliath-gantry-crane-by-konecranes
+  («one of the world's largest»؛ ادعای «بزرگ‌ترین» به تنهایی نیامد).
+- 🔶 کنار گذاشته: «نخستین پایش از راه دور دنیا» (TRUCONNECT ۲۰۱۱ است و ادعای «نخستین» منبع ندارد)؛ سال دقیق کارخانه‌ی Hyvinkää (فقط «دهه‌ی ۱۹۴۰»).
+- ⚠️ خط‌های ۱ تا ۴ و ۶ هنوز در صفحه‌ی برند نیستند؛ پیش از انتشار ویدیو یک بخش کوتاه «داستان کونه‌کرین» با همین منبع‌ها به صفحه افزوده شود.
+
+**پیشین (کنار گذاشته):** متن گوینده را Gemini می‌نوشت (کارفرما، ۲۵ آذر ۱۴۰۵). دستور Gemini: بخش «PAGE NOTES — KONECRANES» در
 `gemini/photos/categories/voiceover-brief-for-gemini.txt` (۲۷ آذر ۱۴۰۵). دستیار هر خط Gemini را پیش از ضبط با متن زنده‌ی صفحه
 می‌سنجد: عدد فقط از صفحه، جدول CXT فقط برای شناسایی (بار مجاز = پلاک)، بی ادعای نمایندگی. کارت پایانی: شماره‌های تماس از وردپرس.
