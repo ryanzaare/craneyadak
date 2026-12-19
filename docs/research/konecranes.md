@@ -145,15 +145,6 @@ PDF در مخزن کامیت نمی‌شود؛ انتشار از `content/catalo
 (`gemini/photos/categories/remote/Crane_lifting_steel_I-beam_2cff3537.mp4`). کتاب برند: Vazirmatn، JetBrains Mono برای کد، سرمه‌ای فولادی، #F97316.
 هر عدد روی تصویر فقط از متن صفحه. لوگوی Konecranes ساخته یا بازکشیده نمی‌شود؛ نام برند با حروف ساده.
 
-**متن گوینده (کارفرما ضبط می‌کند؛ فقط از متن صفحه):**
-
-| زمان | فارسی | معنی |
-|---|---|---|
-| 0–6 | کونه کرین، سازنده‌ی فنلاندی جرثقیل و بالابر. | Konecranes, Finnish maker of cranes and hoists. |
-| 6–14 | کونه کرین با کونه فرق دارد؛ کونه آسانسور می‌سازد. | Konecranes is not KONE; KONE makes elevators. |
-| 14–21 | کد قطعه با KM شروع می‌شود؟ پیش از پرداخت بپرسید برای جرثقیل است یا آسانسور. | Code starts with KM? Before paying, ask: crane or elevator? |
-| 21–32 | پلاک خوانا نیست؟ رشته‌های سیم‌بکسل زیر قلاب را بشمارید. ده تن با چهار رشته، یعنی CXT500. | Nameplate unreadable? Count rope falls under the hook. 10 t on 4 falls means CXT500. |
-| 32–38 | این جدول برای شناختن قطعه است؛ بار مجاز همان است که روی پلاک نوشته شده. | The table identifies parts; rated load is what the plate says. |
-| 38–48 | در اورهال CXT، ترمز، گیربکس، کوپلینگ، بلبرینگ، قلاب و لیمیت سوئیچ عوض می‌شود. | In a CXT overhaul: brake, gearbox, coupling, bearings, hook, limit switch are replaced. |
-| 48–56 | بار پس از توقف پایین می‌رود؟ بار را زمین بگذارید و جرثقیل را از کار خارج کنید. | Load creeps after stopping? Set it down and take the crane out of service. |
-| 56–66 | عکس پلاک، عکس قطعه و نشانه‌ی خرابی را بفرستید. کرین یدک. | Send nameplate photo, part photo and the fault. Crane Yadak. |
+**متن گوینده را Gemini می‌نویسد، نه دستیار** (کارفرما، ۲۵ آذر ۱۴۰۵). دستور Gemini: بخش «PAGE NOTES — KONECRANES» در
+`gemini/photos/categories/voiceover-brief-for-gemini.txt` (۲۷ آذر ۱۴۰۵). دستیار هر خط Gemini را پیش از ضبط با متن زنده‌ی صفحه
+می‌سنجد: عدد فقط از صفحه، جدول CXT فقط برای شناسایی (بار مجاز = پلاک)، بی ادعای نمایندگی. کارت پایانی: شماره‌های تماس از وردپرس.
