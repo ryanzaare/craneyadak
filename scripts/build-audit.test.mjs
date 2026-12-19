@@ -108,6 +108,14 @@ has('متن قالب (بی نشان بلوک محتوا) شمرده نمی‌ش�
 has('دسته با همان متن همچنان محصول می‌خواهد', emptyListingProblems([readyProduct, P('/categories/a/b/', { body: profile(900) })]), '/categories/a/b/');
 has('هاب /brands/ با متن کافی نیست', emptyListingProblems([P('/brands/', { body: profile(900) })]), '/brands/:');
 
+// ۲۸ آذر ۱۴۰۵: فقط دسته‌ی فهرست‌شده (electric-chain-hoist) با ≥۳۰۰ واژه و ≥۳ عکس بی محصول ایندکس‌پذیر است.
+eq('دسته‌ی محتوا-محور فهرست‌شده با ۳۰۰ واژه و ۳ عکس سالم است', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(300) })]), []);
+has('همان دسته با ۲۹۹ واژه رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(299) })]), '/categories/hoists/electric-chain-hoist/');
+has('همان دسته با دو عکس رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(900, undefined, 2) })]), '/categories/hoists/electric-chain-hoist/');
+has('متن قالب (بی نشان بلوک محتوا) در دسته‌ی فهرست‌شده شمرده نمی‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(900, '') })]), '/categories/hoists/electric-chain-hoist/');
+has('دسته‌ی فهرست‌نشده با همان متن رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/wire-rope-hoist/', { body: profile(900) })]), '/categories/hoists/wire-rope-hoist/');
+has('سیلو از استثنا بهره نمی‌برد', emptyListingProblems([readyProduct, P('/categories/hoists/', { body: profile(900) })]), '/categories/hoists/:');
+
 console.log('── لینک صفحه به خودش');
 const block = (href) => `<section data-content-block class="x"><p><a class="y" href="${href}">x</a></p></section>`;
 has('متن به خود صفحه لینک می‌دهد', selfLinkProblems([P('/brands/konecranes/', { body: block('/brands/konecranes/') })]), '/brands/konecranes/');

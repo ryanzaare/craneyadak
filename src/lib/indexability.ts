@@ -109,6 +109,15 @@ export function blocksImageCount(blocks: readonly BlockLike[] | null | undefined
  */
 export const POLICY = { brandByContent: true, categoryByContent: false } as const;
 
+/**
+ * ⚠️ استثنای صریح و تک‌نشانی (کارفرما، ۲۸ آذر ۱۴۰۵: «Add exception»): دسته‌ی زیر محتوای تخصصی نهایی (≥ ۳۰۰ واژه‌ی منبع‌دار،
+ * سه عکس و نمودار) دارد و بی محصول ایندکس می‌شود. فهرست *عمداً* کوتاه و دستی است — `categoryByContent: true` همه‌ی ~۳۳ دسته‌ی
+ * قالبی (~۷۸۸ واژه‌ی متن قالب) را ایندکس می‌کرد و بودجه‌ی خزش کم (O51) را هدر می‌داد. هر افزودن به این فهرست تصمیم کارفرماست.
+ * سیلو از این استثنا بهره نمی‌برد (siloReadiness فقط از محصول کامل می‌آید): سیلو متن عمومی دارد، نه محتوای تخصصی.
+ * هماهنگ با CONTENT_CATEGORIES در scripts/build-audit.mjs (آنجا عمداً کپی است تا نگهبان از منطق این فایل مستقل بماند).
+ */
+export const CONTENT_CATEGORIES: readonly string[] = ['electric-chain-hoist'];
+
 export interface PageInput {
   readyProducts: number;
   contentWords: number;
@@ -128,7 +137,9 @@ function pageReadiness(input: PageInput, minWords: number, policy: boolean): Rea
   };
 }
 
-export const categoryReadiness = (i: PageInput) => pageReadiness(i, THRESHOLDS.categoryWords, POLICY.categoryByContent);
+/** `slug` اختیاری است؛ بی آن فقط محصول کامل (یا کلید POLICY) دسته را باز می‌کند. */
+export const categoryReadiness = (i: PageInput & { slug?: string }) =>
+  pageReadiness(i, THRESHOLDS.categoryWords, POLICY.categoryByContent || (!!i.slug && CONTENT_CATEGORIES.includes(i.slug)));
 /** `contentImages` اجباری است تا هیچ فراخوانی بی‌صدا فقط کلمه را نسنجد. */
 export const brandReadiness = (i: PageInput & { contentImages: number }): Readiness => {
   const enough = i.contentImages >= THRESHOLDS.brandImages;

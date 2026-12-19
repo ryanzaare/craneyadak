@@ -109,6 +109,16 @@ export const BRAND_PROFILE_WORDS = 150;
 export const BRAND_PROFILE_IMAGES = 3;
 const BRAND_LEAF = /^\/brands\/[^/]+\/$/;
 
+/**
+ * ⚠️ دسته‌ی محتوا-محور (۲۸ آذر ۱۴۰۵، تصمیم صریح کارفرما: «Add exception»): فقط نامک‌های این فهرست بی محصول ایندکس‌پذیرند، و
+ * فقط اگر *روی خود صفحه* ≥ ۳۰۰ واژه و ≥ ۳ تصویر در بلوک‌های محتوا دیده شود. کپی عمدیِ CONTENT_CATEGORIES در
+ * src/lib/indexability.ts است تا نگهبان از منطق همان فایل مستقل بماند. دسته‌ی دیگر و سیلو همچنان محصول می‌خواهند.
+ */
+export const CONTENT_CATEGORIES = ['electric-chain-hoist'];
+export const CONTENT_CATEGORY_WORDS = 300;
+export const CONTENT_CATEGORY_IMAGES = 3;
+const CATEGORY_LEAF = /^\/categories\/[^/]+\/([^/]+)\/$/;
+
 export function emptyListingProblems(pages, { allowEmpty = false } = {}) {
   if (allowEmpty) return [];
   const indexableProducts = new Set(pages.filter((p) => /^\/products\/[^/]+\/$/.test(p.route) && isIndexable(p) && !isUtility(p.route)).map((p) => p.route));
@@ -120,6 +130,8 @@ export function emptyListingProblems(pages, { allowEmpty = false } = {}) {
     if (!isIndexable(p) || !LISTING.some((re) => re.test(p.route))) continue;
     if (direct(p)) continue;
     if (BRAND_LEAF.test(p.route) && (p.contentWords ?? 0) >= BRAND_PROFILE_WORDS && (p.contentImages ?? 0) >= BRAND_PROFILE_IMAGES) continue;
+    const catSlug = p.route.match(CATEGORY_LEAF)?.[1];
+    if (catSlug && CONTENT_CATEGORIES.includes(catSlug) && (p.contentWords ?? 0) >= CONTENT_CATEGORY_WORDS && (p.contentImages ?? 0) >= CONTENT_CATEGORY_IMAGES) continue;
     if (HUB.some((re) => re.test(p.route)) && (p.listingLinks ?? []).some((l) => l !== p.route && stocked.has(l))) continue;
     out.push(`${p.route}: ایندکس‌پذیر است ولی به هیچ صفحه‌ی محصولِ ایندکس‌پذیر لینک نمی‌دهد — صفحه‌ی خالی باید noindex باشد`);
   }

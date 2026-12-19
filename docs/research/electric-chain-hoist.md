@@ -1,7 +1,7 @@
 # بالابر زنجیری برقی — پژوهش دسته (۲۸ آذر ۱۴۰۵)
 
 صفحه: `content/categories/electric-chain-hoist/index.md` (`/categories/hoists/electric-chain-hoist/`).
-ایندکس‌پذیری: دسته‌ی بی محصول با متن بیش از ۳۰۰ واژه ایندکس می‌شود (`src/lib/indexability.ts`)؛ این صفحه ~۱٬۸۰۰ واژه است.
+ایندکس‌پذیری: ⚠️ دسته‌ی بی محصول به‌صورت پیش‌فرض noindex است حتی با ۱٬۸۰۰ واژه (`POLICY.categoryByContent` خاموش، تصمیم کارفرما ۱۹ مهر). این صفحه ۲۸ آذر با نخستین نسخه noindex منتشر شد؛ کارفرما همان روز استثنای تک‌نشانی را تأیید کرد: `CONTENT_CATEGORIES` در `src/lib/indexability.ts` (کپی عمدی در `scripts/build-audit.mjs`؛ شرط: ≥۳۰۰ واژه و ≥۳ عکس روی خود صفحه). سیلو و دسته‌های دیگر تغییری نکردند.
 
 ## رقبا (هشت سایت، ۲۸ آذر ۱۴۰۵)
 vaznehcrane.com، zinan.ir، craneset.com، maclift.ir، wikilift.ir، vaznehshop.com، novincrane.com، vaznehgostar.com.

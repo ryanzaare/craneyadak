@@ -114,6 +114,7 @@ const siblings = silo.categories.filter((c) => c.slug !== category.slug);
 // ⚠️ «آماده» یعنی محصولِ *کامل* (کد فنی، برند، تصویر، متن) یا محتوای تخصصی نهایی ≥ ۳۰۰ کلمه —
 // نه «هر محصولی»: محصول آزمایشی/ناقص دسته را ایندکس‌پذیر نمی‌کند (src/lib/indexability.ts).
 const readiness = categoryReadiness({
+  slug: category.slug,
   readyProducts: products.filter((p) => productReadiness(p).ready).length,
   contentWords: blocksWordCount(blocks),
   override: (process.env.INDEX_EMPTY_CATEGORIES ?? import.meta.env.INDEX_EMPTY_CATEGORIES) === '1',
