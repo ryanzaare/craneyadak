@@ -107,7 +107,7 @@ async function fetchAuthors(): Promise<Author[]> {
       const data = await wpQueryPublic<{ users?: { nodes?: RawUser[] } }>(shape.query, { first: 20 });
       nodes = data?.users?.nodes ?? [];
       if (shape !== AUTHOR_SHAPES[0]) {
-        console.info('[author] گروه ACF «پروفایل کارشناس» در اسکیما نیست — عنوان شغلی از زندگی‌نامه خوانده می‌شود.');
+        console.info(`[author] اسکیمای وردپرس شکل «${shape.name}» را دارد (فیلدهای نقش و عکس افزونه‌ی ۳.۴۲ در اسکیما نیست) — نویسنده‌ی نام‌دار ندارد.`);
       }
       break;
     } catch {
