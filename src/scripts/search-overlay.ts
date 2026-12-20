@@ -119,7 +119,7 @@ function mountSearch(input: HTMLInputElement): void {
         `<button type="button" data-recent="${esc(q)}" class="min-h-10 px-3 rounded-full border border-steel-300 text-sm text-steel-800 hover:border-action">${esc(q)}</button>`).join('')}
         <button type="button" data-recent-clear class="min-h-10 px-2 text-sm font-bold text-accent-ink hover:underline">پاک کردن</button></li>` : '') +
       head('کد را ندارید؟') +
-      `<li role="presentation" class="px-4 pb-3"><a href="/part-finder/" class="flex items-center justify-between gap-3 min-h-12 px-4 rounded-md border-2 border-dashed border-steel-300 text-base font-bold text-steel-900 hover:border-action">عکس پلاک را بفرستید — قطعه‌یاب<span aria-hidden="true">←</span></a></li>` +
+      `<li role="presentation" class="px-4 pb-3"><a href="/part-finder/" class="flex items-center justify-between gap-3 min-h-12 px-4 rounded-md border-2 border-dashed border-steel-300 text-base font-bold text-steel-900 hover:border-action">عکس پلاک را در قطعه‌یاب بفرستید<span aria-hidden="true">←</span></a></li>` +
       (cats.length ? head('دسته‌های دارای کالا') + cats.map((e, i) => option(e, 100 + i)).join('') : '');
     active = -1;
   }

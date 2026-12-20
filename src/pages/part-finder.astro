@@ -21,10 +21,10 @@ const description = 'قطعه‌ی جرثقیل سقفی را با کد فنی،
 const url = `${SITE.url}/part-finder/`;
 
 const plate = [
-  { field: 'MODEL', where: 'مدل دستگاه یا قطعه — مهم‌ترین داده', example: 'SAGA1-L12 RX' },
+  { field: 'MODEL', where: 'مدل دستگاه یا قطعه؛ مهم‌ترین داده', example: 'SAGA1-L12 RX' },
   { field: 'S/N', where: 'شماره‌ی سریال؛ نسخه و سال ساخت را مشخص می‌کند', example: '12005836' },
   { field: 'CH', where: 'فقط ریموت‌ها: کانال فرکانس، برای کریستال', example: '009' },
-  { field: 'V / Hz / A', where: 'ولتاژ، فرکانس برق و جریان — برای موتور، ترمز، گیرنده', example: '380V 50Hz' },
+  { field: 'V / Hz / A', where: 'ولتاژ، فرکانس برق و جریان؛ برای موتور، ترمز و گیرنده', example: '380V 50Hz' },
 ];
 
 const jsonLd = {
@@ -56,7 +56,7 @@ const jsonLd = {
       <Breadcrumb surface items={[{ label: 'صفحه اصلی', href: '/' }, { label: 'قطعه‌یاب' }]} />
       <h1 class="text-2xl md:text-3xl font-black text-steel-900 mb-2 tracking-tight">قطعه‌یاب: کد فنی، مدل یا عکس پلاک</h1>
       <p class="text-base text-steel-600 leading-8 max-w-3xl">
-        کد را از روی پلاک یا فاکتور قدیمی همان‌طور که هست تایپ کنید — خط تیره، فاصله، ارقام فارسی یا صفحه‌کلید انگلیسی فرقی
+        کد را از روی پلاک یا فاکتور قدیمی همان‌طور که هست تایپ کنید. خط تیره، فاصله، ارقام فارسی یا صفحه‌کلید انگلیسی فرقی
         نمی‌کند. اگر کد را ندارید یا پیدا نشد، عکس پلاک را بفرستید.
       </p>
     </div>
@@ -67,7 +67,7 @@ const jsonLd = {
       <h2 class="text-2xl font-bold text-steel-900 mb-3">۱. کد یا مدل را جستجو کنید</h2>
       {/* ⚠️ جعبه‌ی جستجوی جدا حذف شد (کارفرما ۴ آذر ۱۴۰۵: «جستجوی سایت و قطعه‌یاب چه فرقی دارند؟ تکرار را حذف کن»).
           همان موتور بود؛ حالا تنها جستجو ورودی هدر است که نتیجه را درجا نشان می‌دهد. کار ویژه‌ی این صفحه عکس پلاک است. */}
-      <p class="text-base text-steel-700 leading-8 mb-3">کد را در جستجوی بالای صفحه بنویسید — نتیجه همان‌جا، با تصویر و وضعیت موجودی، نشان داده می‌شود.</p>
+      <p class="text-base text-steel-700 leading-8 mb-3">کد را در جستجوی بالای صفحه بنویسید. نتیجه با تصویر و وضعیت موجودی همان‌جا نشان داده می‌شود.</p>
       <button type="button" data-focus-search class="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-lg bg-action text-on-action text-base font-bold hover:bg-action-hover mb-3"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" /></svg>جستجوی کد یا مدل</button>
       <p class="text-sm text-steel-600 leading-7">
         نتیجه‌ی جستجو تأیید سازگاری نیست: پیش از صدور پیش‌فاکتور، کد درخواستی را با پلاک دستگاه شما تطبیق می‌دهیم.

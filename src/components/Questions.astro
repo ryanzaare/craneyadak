@@ -72,7 +72,7 @@ const faDate = (iso: string) => {
       {questions.length === 0 ? (
         <p class="rounded-2xl bg-steel-100 px-6 py-8 text-steel-600 leading-8">
           هنوز پرسشی درباره‌ی این {entity === 'category' ? 'دسته' : 'محصول'} ثبت نشده است. اگر دستگاه یا کد فنی مشخصی
-          دارید، همین‌جا بپرسید — پاسخ کارشناس روی همین صفحه می‌آید.
+          دارید، همین‌جا بپرسید. پاسخ کارشناس روی همین صفحه می‌آید.
         </p>
       ) : (
         <ul class="space-y-4" role="list">
@@ -134,7 +134,7 @@ const faDate = (iso: string) => {
           />
 
           <label class="block text-sm font-bold text-steel-700 mb-1" for="qa-email">
-            ایمیل <span class="font-normal text-steel-500">(اختیاری — برای اطلاع از پاسخ)</span>
+            ایمیل <span class="font-normal text-steel-500">(اختیاری، برای اطلاع از پاسخ)</span>
           </label>
           <input
             id="qa-email" name="email" type="email" autocomplete="email"

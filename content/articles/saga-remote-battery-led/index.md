@@ -6,7 +6,7 @@ status: publish
 title: باتری ریموت ساگا و معنی چراغ LED دسته
 primaryKeyword: باتری ریموت ساگا
 secondaryKeywords: [چراغ LED ریموت ساگا, چراغ قرمز ریموت جرثقیل, چشمک زدن ریموت ساگا, باتری فرستنده ساگا, باتری شارژی ریموت جرثقیل]
-excerpt: باتری ریموت ساگا طبق دفترچه‌ی سازنده؛ دو قلمی AA آلکالاین، چرا شارژی نه، و معنی هر حالت چراغ LED دسته — سبز، قرمز هر ۲ ثانیه، سریع، کند و ثابت.
+excerpt: باتری ریموت ساگا طبق دفترچه‌ی سازنده؛ دو قلمی AA آلکالاین، چرا شارژی نه، و معنی هر حالت چراغ LED دسته (سبز، قرمز هر ۲ ثانیه، سریع، کند و ثابت).
 sources:
   - { title: "دفترچه‌ی بهره‌برداری SAGA1-L12 (Gain Electronic) — باتری فرستنده، هشدار LED، عیب‌یابی", url: "https://manualshive.com/en/manual/saga/saga1-l12/3412942" }
   - { title: "SAGAMATIC — SAGA1-L12 Series (عمر باتری)", url: "https://www.sagaradio.com.tw/products_detail/68" }
