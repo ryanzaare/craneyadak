@@ -1,13 +1,56 @@
 {
     "key": "group_cyh_author_profile",
-    "title": "پروفایل کارشناس (برای E-E-A-T)",
+    "title": "پروفایل کارکنان (نقش، عکس و E-E-A-T)",
     "fields": [
+        {
+            "key": "field_cyh_au_role",
+            "label": "نقش در کرین یدک",
+            "name": "staff_role",
+            "type": "select",
+            "instructions": "برچسبی که روی سایت کنار نام می‌آید. خالی («بی نقش») = این کاربر روی صفحه‌ی عمومی نویسنده نمی‌شود و مقاله‌ها به «تحریریه‌ی کرین یدک» نسبت داده می‌شوند. ⚠️ با گذاشتن نقش، بارگذاری عکس اجباری است. این نقش با نقش وردپرسی (مجوز ورود) فرق دارد.",
+            "choices": {
+                "ceo": "مدیرعامل",
+                "writer": "نویسنده",
+                "editor": "سردبیر",
+                "reviewer": "بازبین فنی",
+                "sales": "کارشناس فروش",
+                "other": "سایر"
+            },
+            "allow_null": 1,
+            "default_value": false,
+            "ui": 0,
+            "return_format": "value",
+            "multiple": 0,
+            "required": 0,
+            "show_in_graphql": 1,
+            "graphql_field_name": "staffRole",
+            "wrapper": {
+                "width": "50"
+            }
+        },
+        {
+            "key": "field_cyh_au_photo",
+            "label": "عکس",
+            "name": "photo",
+            "type": "image",
+            "instructions": "عکس واقعی خودِ همین فرد (JPG یا WebP، چهره‌ی مشخص، ترجیحاً مربع و دست‌کم ۴۰۰ پیکسل). عکس آدم دیگر یا عکس بانک تصویر ممنوع است. اگر «نقش در کرین یدک» انتخاب شده، بدون عکس ذخیره نمی‌شود.",
+            "required": 0,
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "jpg,jpeg,png,webp",
+            "show_in_graphql": 1,
+            "graphql_field_name": "photo",
+            "wrapper": {
+                "width": "50"
+            }
+        },
         {
             "key": "field_cyh_au_job",
             "label": "عنوان شغلی",
             "name": "job_title",
             "type": "text",
-            "instructions": "مثال: کارشناس ارشد فنی بالابر و مکانیزم حرکت. این عنوان زیر نام شما روی صفحات راهنما و در داده‌ی ساختاریافته‌ی Person می‌آید.",
+            "instructions": "سمتی که زیر نام روی سایت می‌آید (مثلاً «مدیرعامل» یا «نویسنده‌ی فنی»). فقط سمت واقعی؛ اگر خالی بماند همان برچسب «نقش در کرین یدک» می‌آید.",
             "placeholder": "کارشناس ارشد فنی بالابر",
             "show_in_graphql": 1,
             "required": 0
@@ -66,12 +109,12 @@
     "position": "normal",
     "style": "default",
     "active": true,
-    "description": "جایگزین قرارداد شکننده‌ی «عنوان — بیوگرافی» در فیلد زندگی‌نامه‌ی وردپرس.",
+    "description": "نقش در کرین یدک و عکس تعیین می‌کند چه کسی روی سایت به‌عنوان نویسنده دیده شود. کاربر بی نقش هرگز نام‌دار نمایش داده نمی‌شود.",
     "show_in_graphql": 1,
     "graphql_field_name": "authorProfile",
     "map_graphql_types_from_location_rules": 1,
     "graphql_types": [
         "User"
     ],
-    "modified": 1789060058
+    "modified": 1797803079
 }

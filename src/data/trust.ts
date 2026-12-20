@@ -42,11 +42,15 @@ export interface Author {
   bio: string;
   /** مدارک/تخصص‌ها — در اسکیما به‌عنوان knowsAbout. */
   expertise: string[];
+  /** کلید «نقش در کرین یدک» (ceo، writer، editor، reviewer…) — برچسبش در `jobTitle` اگر سمت صریح نبود. */
+  staffRole: string;
   /**
-   * تصویر نویسنده در `public/`. رشته‌ی خالی = هنوز عکس واقعی نداریم؛
-   * کامپوننت به حروف اول نام برمی‌گردد و هرگز تصویر آدم دیگری نشان نمی‌دهد.
+   * نشانی عکس واقعی کارمند در کتابخانه‌ی رسانه‌ی وردپرس. نویسنده‌ی بی عکس اصلاً ساخته نمی‌شود
+   * (authors.ts)، پس این همیشه پر است.
    */
   image: string;
+  imageWidth: number;
+  imageHeight: number;
   /** پروفایل‌های واقعی (لینکدین و…) — فقط لینک واقعی وارد sameAs می‌شود. */
   sameAs: string[];
   verified: boolean;

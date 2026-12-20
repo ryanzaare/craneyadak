@@ -106,7 +106,9 @@ for (const file of targets) {
       [ROOT_KEY[m.kind]]: {
         [m.slug]: {
           // content: '' — همه‌ی متن در بلوک‌هاست؛ متن قدیمی ویرایشگر پاک می‌شود (پشتیبانش در متای _cyh_content_backup).
-          _post: { title: m.title, excerpt: m.excerpt, status: m.status ?? 'publish', content: '' },
+          // author فقط اگر در فایل هست و فقط برای مقاله (۳۰ آذر ۱۴۰۵): نامک کاربر وردپرس؛ افزونه نقش و عکسش را پیش از نوشتن می‌سنجد.
+          // نبودنش نویسنده‌ی تعیین‌شده در پنل را پاک نمی‌کند — همان دام sku: ''.
+          _post: { title: m.title, excerpt: m.excerpt, status: m.status ?? 'publish', content: '', ...(m.kind === 'article' && m.author ? { author: m.author } : {}) },
           // ⚠️ sku فقط اگر در فایل هست (۳۰ آبان ۱۴۰۵): پیش‌تر sku: '' فرستاده می‌شد و کد فنی‌ای را که کارفرما از روی پلاک
           // در پنل وارد کرده بود (فرستنده‌ی L12) در انتشار بعدی پاک می‌کرد. نبودِ کد در فایل = «نمی‌دانیم»، نه «خالی کن».
           ...(m.kind === 'product'

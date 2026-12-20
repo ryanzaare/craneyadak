@@ -4,9 +4,12 @@ import Layout from '../../layouts/Layout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import { SITE } from '../../data/site';
 import { getPosts } from '../../lib/posts';
+import { getAuthorByName } from '../../lib/authors';
+import RemoteImage from '../../components/RemoteImage.astro';
 
 // ⚠️ پیش از اولین استفاده — JSON-LD بالاتر از این خط از `posts` می‌خواند.
 const posts = await getPosts();
+const bylines = await Promise.all(posts.map((p) => getAuthorByName(p.authorName)));
 
 const title = `مجله تخصصی و مقالات آموزشی جرثقیل سقفی | ${SITE.name}`;
 const description = 'مقالات تخصصی، آموزش‌های اورهال، راهنمای انتخاب قطعات و اخبار صنعت بالابر. مرجع علمی مهندسین نت برای تعمیر و نگهداری جرثقیل.';
@@ -51,7 +54,7 @@ const jsonLd = {
   <section class="py-8 md:py-10 px-4 md:px-8 bg-steel-50 min-h-[60vh]">
     <div class="max-w-7xl mx-auto">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {posts.map((post) => (
+        {posts.map((post, i) => (
           <article class="relative bg-white rounded-lg border border-steel-300 hover:border-steel-400 transition-colors overflow-hidden flex flex-col group">
             <div class="aspect-video bg-steel-50 relative flex items-center justify-center overflow-hidden">
               <svg class="w-16 h-16 text-steel-300 group-hover:scale-110 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -65,9 +68,17 @@ const jsonLd = {
                 <a href={`/blog/${post.slug}`} class="hover:text-accent-ink before:absolute before:inset-0 focus:outline-none focus:ring-4 focus:ring-accent-ink/30 rounded-lg">{post.title}</a>
               </h2>
               <p class="text-sm text-steel-600 leading-7 line-clamp-3 mb-6">{post.excerpt}</p>
-              <div class="mt-auto pt-4 border-t border-steel-100 flex items-center text-accent-ink font-bold text-sm">
-                <span>مطالعه مقاله</span>
-                <svg class="w-4 h-4 mr-2 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+              <div class="mt-auto pt-4 border-t border-steel-100 flex items-center gap-3 text-sm">
+                {bylines[i] ? (
+                  <span class="inline-flex items-center gap-2 min-w-0 text-steel-700 font-bold">
+                    <RemoteImage src={bylines[i]!.image} alt="" width={64} height={64} sizes="28px" class="w-7 h-7 rounded-full object-cover shrink-0" />
+                    <span class="truncate">{bylines[i]!.name}</span>
+                  </span>
+                ) : (
+                  <span class="text-steel-600 font-bold truncate">تحریریه‌ی {SITE.name}</span>
+                )}
+                <span class="ms-auto inline-flex items-center text-accent-ink font-bold">مطالعه مقاله
+                <svg class="w-4 h-4 mr-2 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></span>
               </div>
             </div>
           </article>

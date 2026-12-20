@@ -92,7 +92,7 @@ Offer/پرداخت نمی‌شود و قلم به سبد استعلام می‌�
 | Product Fields | `productFields` | CPT `product` | `acf-json/group_cyh_product_fields.json` |
 | Brand Fields | `brandFields` | CPT `brand` | `acf-json/group_cyh_brand_fields.json` |
 | بلوک‌های محتوا | `contentBlocks` | برند، دسته، محصول | `acf-json/group_cyh_content_blocks.json` |
-| پروفایل کارشناس | `authorProfile` | کاربر وردپرس (E-E-A-T) | `acf-json/group_cyh_author_profile.json` |
+| پروفایل کارکنان (نقش، عکس، سمت) | `authorProfile` | کاربر وردپرس (E-E-A-T)؛ نقش بی عکس ذخیره نمی‌شود (`class-staff.php`) | `acf-json/group_cyh_author_profile.json` |
 | متن‌های صفحه‌ی اصلی، شعار و نشان‌های اعتماد | `homeContentFields` | همان صفحه‌ی تنظیمات | `acf-json/group_cyh_home.json` |
 | تنظیمات سراسری سایت | `siteOptionsFields` | صفحه‌ی تنظیمات (`craneSiteSettings`) | `acf-json/group_cyh_site_options.json` |
 | کاتالوگ | `catalogFields` | CPT `cyh_catalog` | `acf-json/group_cyh_catalog_fields.json` |
@@ -154,7 +154,7 @@ query AllProducts($first: Int!, $after: String) {
 | `src/lib/acf.ts` | تنها مرز تبدیل مقادیر ACF |
 | `src/lib/category-facets.ts` | فیلترهای فنی دسته از `categoryMeta.spec_facets` |
 | `src/lib/posts.ts` | مقالات مجله از نوشته‌های وردپرس |
-| `src/lib/authors.ts` | نویسندگان از کاربران وردپرس (E-E-A-T) |
+| `src/lib/authors.ts` | نویسنده‌ی نام‌دار = کاربر وردپرس با نقش و عکس؛ وگرنه «تحریریه» (E-E-A-T) |
 | `src/lib/brands.ts` | اجتماع برندهای وردپرس و تاکسونومی |
 | `src/lib/site-options.ts` | تماس، ساعت کاری، پرسش‌های متداول |
 | `src/lib/search-index.ts` | فهرست جستجو، دو لایه |

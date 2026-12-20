@@ -15,9 +15,10 @@
 // دور نمی‌زنیم. نتیجه‌ی عملی: کارشناسی که هنوز چیزی ننوشته، در فهرست
 // نمی‌آید — که رفتار درستی هم هست.
 //
-// اگر هیچ نویسنده‌ای برنگردد (وردپرس تنظیم نشده یا هنوز محتوایی نیست)،
-// به نویسنده‌ی جای‌گذارِ trust.ts برمی‌گردیم تا صفحه نشکند — اما آن
-// جای‌گذار همچنان برچسب دارد و وارد JSON-LD نمی‌شود.
+// ⚠️ نویسنده‌ی نام‌دار = کاربری که «نقش در کرین یدک» *و* عکس دارد (۳۰ آذر ۱۴۰۵، کارفرما: «همه‌ی مقاله‌ها نباید به نام
+// رایان زارع باشند؛ هر کس مقاله می‌نویسد عکس داشته باشد»). کاربر بی نقش — مثل مدیر سایت که متخصص جرثقیل نیست — یا بی عکس
+// هرگز نویسنده‌ی عمومی نمی‌شود: مقاله به «تحریریه‌ی کرین یدک» نسبت داده می‌شود و اسکیما Organization می‌ماند. نام روی
+// مقاله ادعاست، نه تزئین. پیش‌تر هر کاربر با حروف اول نامش (و عنوان پیش‌فرض «کارشناس فنی») نویسنده می‌شد.
 // ---------------------------------------------------------------------------
 
 import { wpQueryPublic } from './wp';
@@ -38,11 +39,22 @@ import { type Author } from '../data/trust';
  * نویسنده از همه‌ی صفحات راهنما محو می‌شد. همان درسی که با `media` و
  * `supplyStatus` گرفتیم: فیلد تازه، پله‌ی تنزل خودش را می‌خواهد.
  */
-const USER_CORE = `slug name description avatar(size: 128) { url }`;
+const USER_CORE = `slug name description`;
 
+// ⚠️ نقش و عکس (افزونه‌ی ۳.۴۲) فقط در شکل اول‌اند. شکل‌های بعدی (افزونه‌ی قدیمی‌تر) نقش و عکس ندارند، پس هیچ نویسنده‌ی
+// نام‌داری نمی‌دهند — یعنی تحریریه. تنزل امن است، نه جعل نویسنده.
 const AUTHOR_SHAPES = [
   {
-    name: 'با پروفایل کارشناس',
+    name: 'با نقش و عکس کارکنان',
+    query: `query CraneAuthors($first: Int!) {
+      users(first: $first) { nodes {
+        ${USER_CORE}
+        authorProfile { staffRole photo { node { sourceUrl mediaDetails { width height } } } jobTitle yearsExperience profileUrl credentials { title } }
+      } }
+    }`,
+  },
+  {
+    name: 'پروفایل بی نقش و عکس',
     query: `query CraneAuthors($first: Int!) {
       users(first: $first) { nodes {
         ${USER_CORE}
@@ -56,13 +68,24 @@ const AUTHOR_SHAPES = [
   },
 ];
 
+/** برچسب نقش‌ها — همان کلیدهای `cyh_staff_roles()` در افزونه (class-staff.php). */
+const STAFF_ROLE_LABELS: Record<string, string> = {
+  ceo: 'مدیرعامل',
+  writer: 'نویسنده',
+  editor: 'سردبیر',
+  reviewer: 'بازبین فنی',
+  sales: 'کارشناس فروش',
+  other: 'سایر',
+};
+
 
 interface RawUser {
   slug?: string | null;
   name?: string | null;
   description?: string | null;
-  avatar?: { url?: string | null } | null;
   authorProfile?: {
+    staffRole?: string | string[] | null;
+    photo?: { node?: { sourceUrl?: string | null; mediaDetails?: { width?: number | null; height?: number | null } | null } | null } | null;
     jobTitle?: string | null;
     yearsExperience?: number | string | null;
     profileUrl?: string | null;
@@ -72,28 +95,6 @@ interface RawUser {
 
 function clean(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
-}
-
-/**
- * عکس نویسنده هنگام build خوانده و درون صفحه گذاشته می‌شود؛ مرورگر بازدیدکننده هرگز سراغ gravatar.com نمی‌رود.
- *
- * ⚠️ چرا (۲۳ آذر ۱۴۰۵): همه‌ی نوشته‌های مجله از gravatar عکس می‌گرفتند. Lighthouse تأخیر هر مبدأ را نسبت به سریع‌ترین مبدأ صفحه
- * می‌سنجد، پس یک درخواست به CDN سریع، سرور خودمان را ~۲۰۰ms کند نشان می‌داد (FCP دسکتاپ ۳۰۰ ← ۱۰۰۰ms، امتیاز ۹۵ تا ۹۸).
- * تصویر هم فقط سایه‌ی خاکستری پیش‌فرض بود. d=404 یعنی «پیش‌فرض نده»: بی عکس واقعی، AuthorBox حروف اول نام را می‌آورد.
- */
-async function selfHostedAvatar(url: string): Promise<string> {
-  if (!url) return '';
-  try {
-    const u = new URL(url);
-    if (/(^|\.)gravatar\.com$/.test(u.hostname)) u.searchParams.set('d', '404');
-    const res = await fetch(u, { signal: AbortSignal.timeout(8000) });
-    const type = res.headers.get('content-type') ?? '';
-    if (!res.ok || !type.startsWith('image/')) return '';
-    const bytes = Buffer.from(await res.arrayBuffer());
-    return bytes.length <= 20_000 ? `data:${type};base64,${bytes.toString('base64')}` : '';
-  } catch {
-    return '';
-  }
 }
 
 let authorsPromise: Promise<Author[]> | null = null;
@@ -114,29 +115,36 @@ async function fetchAuthors(): Promise<Author[]> {
     }
   }
 
-  const avatars = new Map(await Promise.all(nodes.map(async (u) => [u, await selfHostedAvatar(clean(u.avatar?.url))] as const)));
   const authors = nodes
     .filter((u) => clean(u.slug) && clean(u.name))
-    .map((u) => {
+    .flatMap((u) => {
       const p = u.authorProfile ?? null;
-      const fallback = splitBio(clean(u.description));
+      const rawRole = Array.isArray(p?.staffRole) ? p?.staffRole[0] : p?.staffRole;
+      const staffRole = clean(rawRole);
+      const roleLabel = STAFF_ROLE_LABELS[staffRole] ?? '';
+      const photo = p?.photo?.node ?? null;
+      const photoUrl = clean(photo?.sourceUrl);
+      // بی نقش یا بی عکس = نویسنده‌ی عمومی نیست (توضیح بالای فایل). افزونه هم ذخیره‌ی چنین پروفایلی را نمی‌پذیرد.
+      if (!roleLabel || !/^https?:\/\//i.test(photoUrl)) return [];
 
-      // فیلد صریح مقدم است؛ قرارداد «—» فقط پشتیبان است.
-      const jobTitle = clean(p?.jobTitle) || fallback.jobTitle;
-      const bio = clean(p?.jobTitle) ? clean(u.description) : fallback.bio;
+      const jobTitle = clean(p?.jobTitle) || roleLabel;
+      const bio = clean(u.description);
 
       const years = Number(p?.yearsExperience ?? NaN);
       const expertise = (p?.credentials ?? [])
         .map((c) => clean(c?.title))
         .filter((t) => t.length > 0);
 
-      return {
+      return [{
         slug: clean(u.slug),
         name: clean(u.name),
         jobTitle,
+        staffRole,
         bio,
         expertise: Number.isFinite(years) && years > 0 ? [...expertise, `${years} سال سابقه`] : expertise,
-        image: avatars.get(u) ?? '',
+        image: photoUrl,
+        imageWidth: Number(photo?.mediaDetails?.width) || 0,
+        imageHeight: Number(photo?.mediaDetails?.height) || 0,
         // ⚠️ فقط آدرس عمومی. اگر مدیر به‌اشتباه آدرس پنل را گذاشته باشد،
         // منتشر نمی‌شود — آن آدرس نباید در JSON-LD عمومی بیاید.
         sameAs: (() => {
@@ -144,62 +152,24 @@ async function fetchAuthors(): Promise<Author[]> {
           return url && !/admin\.|\/wp-admin/i.test(url) ? [url] : [];
         })(),
         verified: true,
-      };
+      }];
     });
 
   if (authors.length === 0) {
     console.warn(
-      '[author] هیچ نویسنده‌ای از وردپرس برنگشت — جعبه‌ی نویسنده و داده‌ی Person رندر نمی‌شود.\n' +
-        '         علت رایج: WPGraphQL کاربرِ بدون نوشته‌ی *منتشرشده* را عمداً پنهان می‌کند.',
+      '[author] هیچ نویسنده‌ی نام‌داری (نقش + عکس) از وردپرس برنگشت — مقاله‌ها «تحریریه‌ی کرین یدک» می‌شوند.\n' +
+        '         علت‌های رایج: افزونه‌ی ۳.۴۲ نصب نیست؛ نقش یا عکس در پروفایل کاربر خالی است؛ WPGraphQL کاربرِ بدون\n' +
+        '         نوشته‌ی *منتشرشده* را عمداً پنهان می‌کند.',
     );
   }
 
   return authors;
 }
 
-/**
- * قرارداد ساده برای عنوان شغلی:
- *   «کارشناس ارشد فنی — ۱۲ سال سابقه در تعمیر بالابر…»
- * خط اول تا اولین «—» عنوان شغلی، باقی بیوگرافی.
- */
-function splitBio(description: string): { jobTitle: string; bio: string } {
-  if (!description) return { jobTitle: 'کارشناس فنی', bio: '' };
-  const idx = description.indexOf('—');
-  if (idx === -1) return { jobTitle: 'کارشناس فنی', bio: description };
-  return {
-    jobTitle: description.slice(0, idx).trim() || 'کارشناس فنی',
-    bio: description.slice(idx + 1).trim(),
-  };
-}
-
 export function getAuthors(): Promise<Author[]> {
   authorsPromise ??= fetchAuthors();
   return authorsPromise;
 }
-
-/**
- * نویسنده‌ی اصلی صفحات راهنما — فقط اگر واقعی باشد.
- *
- * ⚠️ چرا `null` برمی‌گرداند و دیگر جای‌گذار نمی‌دهد:
- * نسخه‌ی قبل در نبودِ نویسنده‌ی وردپرس، `DEFAULT_AUTHOR` را برمی‌گرداند
- * — یعنی «میلاد مظفری، کارشناس ارشد فنی جرثقیل‌های سقفی»، شخصی که وجود
- * خارجی ندارد و من اسمش را ساخته بودم. این روی صفحه با برچسب «جای‌گذار»
- * نمایش داده می‌شد، اما یک نام و عنوان شغلی ساختگی روی محتوای فنی،
- * دقیقاً همان چیزی است که گوگل در ارزیابی E-E-A-T دنبالش می‌گردد و
- * سنگین‌ترین جریمه را دارد: جعل هویت نویسنده.
- *
- * حالا اگر نویسنده‌ی واقعی در وردپرس نباشد، جعبه‌ی نویسنده اصلاً رندر
- * نمی‌شود. صفحه بدون نویسنده بهتر از صفحه با نویسنده‌ی جعلی است.
- *
- * برای فعال شدن: در وردپرس یک کاربر واقعی با نقش «کارشناس فنی» بسازید،
- * نام و بیوگرافی واقعی‌اش را پر کنید.
- */
-export async function getPrimaryAuthor(): Promise<Author | null> {
-  const authors = await getAuthors();
-  return authors[0] ?? null;
-}
-
-/** یافتن نویسنده با اسلاگ — برای صفحات اختصاصی نویسنده در آینده. */
 
 /**
  * نویسنده بر اساس نامی که وردپرس روی نوشته گذاشته.

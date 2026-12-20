@@ -13,6 +13,8 @@ import { SITE } from '../../data/site';
 import { getPosts, type BlogPost } from '../../lib/posts';
 import { getAuthorByName } from '../../lib/authors';
 import AuthorBox from '../../components/AuthorBox.astro';
+import EditorialBox from '../../components/EditorialBox.astro';
+import RemoteImage from '../../components/RemoteImage.astro';
 import { buildToc } from '../../components/toc';
 import { relatedProductsForPost } from '../../components/related-products';
 import { getAllProducts } from '../../lib/wp';
@@ -50,6 +52,8 @@ const showToc = toc.items.length >= 3;
 // «محصولات مرتبط» شمرده می‌شود؛ وگرنه مقاله‌ی تمام‌بلوکی هیچ محصول مرتبطی نمی‌گرفت.
 const blocks = await getBlocks('post', post.slug);
 const blocksText = blocks.map((b) => [b.bodyHtml, ...b.faqs.map((f) => `${f.question} ${f.answer}`)].join(' ')).join(' ');
+// زمان مطالعه از شمار واژه‌های واقعی متن + بلوک‌ها (۱۸۰ واژه در دقیقه، نرخ خواندن فارسی)؛ عدد ساختگی نیست.
+const readingMinutes = Math.max(1, Math.round(`${post.bodyHtml} ${blocksText}`.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 180));
 const related = relatedProductsForPost({ title: post.title, bodyHtml: `${post.bodyHtml} ${blocksText}` }, await getAllProducts(), ALL_CATEGORIES, 4);
 
 const jsonLd = {
@@ -75,13 +79,13 @@ const jsonLd = {
       articleSection: post.category,
       inLanguage: SITE.lang,
       image: `${SITE.url}/og-default.jpg`,
-      /* ⚠️ نویسنده‌ی واقعی، نه سازمان. در دسته‌ی YMYL (قطعه‌ای که بار
-         چندتنی را نگه می‌دارد)، نویسنده‌ی قابل‌شناسایی یک سیگنال E-E-A-T
-         است و «Organization» آن را خنثی می‌کرد. */
+      /* ⚠️ نویسنده‌ی واقعی (نقش + عکس) اگر در پنل تعیین شده؛ وگرنه Organization — هرگز یک Person بی عکس یا بی نقش.
+         در دسته‌ی YMYL (قطعه‌ای که بار چندتنی را نگه می‌دارد) نویسنده‌ی قابل‌شناسایی سیگنال E-E-A-T است. */
       author: author
         ? {
             '@type': 'Person',
             name: author.name,
+            image: author.image,
             ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
             ...(author.expertise.length ? { knowsAbout: author.expertise } : {}),
             ...(author.bio ? { description: author.bio } : {}),
@@ -109,9 +113,19 @@ const jsonLd = {
       <Breadcrumb surface items={[{ label: 'صفحه اصلی', href: '/' }, { label: 'مجله تخصصی', href: '/blog' }, { label: post.title }]} />
       <span class="inline-block px-3 py-1 rounded-lg bg-steel-100 text-steel-700 text-xs font-bold mb-3 border border-steel-200">{post.category}</span>
       <h1 class="text-2xl md:text-3xl font-black mb-2 tracking-tight leading-tight">{post.title}</h1>
-      <time datetime={post.isoDate} class="text-sm text-steel-600 font-bold">
-        {post.date}{author ? ` — ${author.name}` : ''}
-      </time>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-steel-600 font-bold">
+        {author ? (
+          <span class="inline-flex items-center gap-2">
+            <RemoteImage src={author.image} alt="" width={64} height={64} sizes="32px" eager class="w-8 h-8 rounded-full object-cover border border-white shadow-sm" />
+            <span class="text-steel-900">{author.name}</span>
+            <span class="text-steel-600 font-normal">· {author.jobTitle}</span>
+          </span>
+        ) : (
+          <span class="text-steel-900">تحریریه‌ی {SITE.name}</span>
+        )}
+        <time datetime={post.isoDate}>{post.date}</time>
+        <span>{readingMinutes.toLocaleString('fa-IR')} دقیقه مطالعه</span>
+      </div>
     </div>
   </section>
 
@@ -133,8 +147,8 @@ const jsonLd = {
         {/* ⚠️ بدنه یک HTML واحد از ویرایشگر وردپرس است؛ `prose-crane` همان استایل بلوک‌های متن — مقاله و صفحه‌ی برند یک‌شکل. */}
         <div class="prose-crane" set:html={toc.html} />
 
-        {/* جعبه‌ی نویسنده — نویسنده‌ی واقعی از وردپرس؛ نبودِ پروفایل = بی‌جعبه. */}
-        {author && <AuthorBox author={author} reviewedAt={post.isoModified} class="mt-10" />}
+        {/* جعبه‌ی نویسنده — نویسنده‌ی نام‌دار (نقش + عکس) از وردپرس؛ در نبودش «تحریریه» (نه نام جعلی، نه بی‌نویسنده). */}
+        {author ? <AuthorBox author={author} reviewedAt={post.isoModified} class="mt-10" /> : <EditorialBox reviewedAt={post.isoModified} class="mt-10" />}
 
         {/* «محصولات مرتبط به این مقاله» به «ادامه‌ی مسیر» (ExploreMore، پایین صفحه) رفت — یک فهرست، یک جا. */}
 

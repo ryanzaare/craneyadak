@@ -257,6 +257,13 @@ class WP_Error {
 	/* ⚠️ این متد فقط روی *مسیر خطا* صدا زده می‌شود — دقیقاً مسیری که تست
 	   کمتر از همه به آن می‌رسد. نبودش یعنی هر بار که وردپرس واقعاً خطا
 	   برمی‌گرداند، به‌جای پیام خطا یک fatal می‌گرفتیم. */
+	/* ⚠️ add() فقط از مسیر `user_profile_update_errors` (class-staff.php) صدا زده می‌شود؛ وردپرس واقعی چند پیام را زیر یک
+	   کد نگه می‌دارد، اینجا آخرین پیام بسنده است. */
+	public function add( $code, $message, $data = '' ) {
+		$this->code    = $code;
+		$this->message = $message;
+		$this->data    = $data;
+	}
 	public function get_error_message() { return $this->message; }
 	public function get_error_code() { return $this->code; }
 	public function get_error_data() { return $this->data; }
@@ -636,6 +643,7 @@ class CYH_Test_WP_User {
 	public $user_login;
 	public $user_email;
 	public $user_pass;
+	public $user_nicename;
 	public $display_name;
 	public $roles = [];
 	public function __construct( $data ) {
@@ -659,7 +667,7 @@ function email_exists( $email ) {
 }
 
 function get_user_by( $field, $value ) {
-	$attr = [ 'id' => 'ID', 'email' => 'user_email', 'login' => 'user_login' ][ $field ] ?? null;
+	$attr = [ 'id' => 'ID', 'email' => 'user_email', 'login' => 'user_login', 'slug' => 'user_nicename' ][ $field ] ?? null;
 	if ( ! $attr ) { return false; }
 	foreach ( $GLOBALS['cyh_test_users'] as $u ) {
 		if ( (string) $u->$attr === (string) $value ) { return $u; }
@@ -753,6 +761,9 @@ function get_users( $args = [] ) {
 	}
 	return $out;
 }
+
+/* برای class-staff.php (یادآور صفحه‌ی ویرایش مقاله)؛ در هارنس صفحه‌ی ویرایشی نیست. */
+function get_the_ID() { return $GLOBALS['cyh_test_current_post_id'] ?? false; }
 
 function get_user_meta( $user_id, $key = '', $single = false ) {
 	$all = $GLOBALS['cyh_test_user_meta'][ $user_id ] ?? [];
@@ -3625,6 +3636,79 @@ if ( $hc_ok ) {
 } else {
 	$errors[] = 'متن‌های صفحه‌ی اصلی (class-home-content.php) درست کار نکرد';
 }
+
+// ── کارکنان: نقش، عکس اجباری و نویسنده‌ی مقاله (class-staff.php، ۳۰ آذر ۱۴۰۵) ──
+// قاعده: کاربرِ دارای نقش بی عکس ذخیره نمی‌شود؛ مقاله‌ی نویسنده‌ی بی‌عکس منتشر نمی‌ماند؛ بی‌نقش (مثل مدیر سایت) روی سایت
+// نام‌دار نمی‌شود ولی مسدود هم نیست. هر قاعده روی ورودی خراب سنجیده می‌شود.
+$st_ck = $mail_ck;
+$GLOBALS['cyh_test_users'][801] = new CYH_Test_WP_User( [ 'ID' => 801, 'user_login' => 'writer-ok', 'user_nicename' => 'writer-ok', 'display_name' => 'نویسنده‌ی عکس‌دار', 'user_email' => 'w1@example.com' ] );
+$GLOBALS['cyh_test_users'][802] = new CYH_Test_WP_User( [ 'ID' => 802, 'user_login' => 'writer-nophoto', 'user_nicename' => 'writer-nophoto', 'display_name' => 'نویسنده‌ی بی‌عکس', 'user_email' => 'w2@example.com' ] );
+$GLOBALS['cyh_test_users'][803] = new CYH_Test_WP_User( [ 'ID' => 803, 'user_login' => 'site-admin', 'user_nicename' => 'site-admin', 'display_name' => 'مدیر سایت', 'user_email' => 'a@example.com' ] );
+update_user_meta( 801, 'staff_role', 'writer' );
+update_user_meta( 801, 'photo', 5501 );
+update_user_meta( 802, 'staff_role', 'writer' );
+update_user_meta( 803, 'staff_role', '' );
+
+$st_ck( cyh_staff_missing_photo( 'writer', 0 ) && ! cyh_staff_missing_photo( 'writer', 9 ) && ! cyh_staff_missing_photo( '', 0 ),
+	'کارکنان: نقش بی عکس = ناقص؛ بی‌نقش هرگز ناقص نیست', 'منطق «نقش بی عکس» غلط است' );
+$st_ck( '' === cyh_staff_role_label( 'hacker' ) && 'نویسنده' === cyh_staff_role_label( 'writer' ) && 'writer' !== cyh_staff_profile( 801 )['photo'] && '' === cyh_staff_profile( 999 )['role'],
+	'کارکنان: نقش ناشناخته برچسب ندارد؛ نقش از usermeta خوانده می‌شود', 'نقش ناشناخته پذیرفته شد' );
+update_user_meta( 804, 'staff_role', 'god-mode' );
+$st_ck( '' === cyh_staff_profile( 804 )['role'], 'کارکنان: مقدار نقش خارج از فهرست (دست‌کاری usermeta) نادیده گرفته می‌شود', 'نقش دلبخواهی پذیرفته شد' );
+
+$_POST['acf'] = [ 'field_cyh_au_role' => 'writer', 'field_cyh_au_photo' => '' ];
+$st_err = new WP_Error();
+cyh_staff_validate_profile( $st_err, true, null );
+$st_ck( 'cyh_staff_photo' === $st_err->get_error_code(), 'کارکنان: ذخیره‌ی پروفایل با نقش و بی عکس خطا می‌دهد', 'پروفایل بی‌عکس با نقش ذخیره شد' );
+$_POST['acf'] = [ 'field_cyh_au_role' => 'writer', 'field_cyh_au_photo' => '77' ];
+$st_err = new WP_Error();
+cyh_staff_validate_profile( $st_err, true, null );
+$st_ck( '' === $st_err->get_error_code(), 'کارکنان: نقش + عکس بی خطا ذخیره می‌شود', 'پروفایل کامل رد شد' );
+$_POST['acf'] = [ 'field_cyh_au_role' => '', 'field_cyh_au_photo' => '' ];
+$st_err = new WP_Error();
+cyh_staff_validate_profile( $st_err, true, null );
+$st_ck( '' === $st_err->get_error_code(), 'کارکنان: بی نقش و بی عکس مسدود نمی‌شود (کاربر معمولی/مشتری)', 'کاربر بی‌نقش مسدود شد' );
+unset( $_POST['acf'] );
+$st_err = new WP_Error();
+cyh_staff_validate_profile( $st_err, true, null );
+$st_ck( '' === $st_err->get_error_code(), 'کارکنان: فرمی که فیلد ACF ندارد (مثلاً پروفایل ساده) بی‌صدا رد می‌شود', 'فرم بی ACF شکست خورد' );
+
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 802 ], [] );
+$st_ck( 'draft' === $st_d['post_status'] && '' !== (string) get_transient( 'cyh_staff_notice_' . get_current_user_id() ),
+	'کارکنان: انتشار مقاله‌ی نویسنده‌ی بی‌عکس به پیش‌نویس برمی‌گردد و پیام می‌ماند', 'مقاله‌ی نویسنده‌ی بی‌عکس منتشر شد' );
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], [] );
+$st_ck( 'publish' === $st_d['post_status'], 'کارکنان: نویسنده‌ی عکس‌دار منتشر می‌کند', 'نویسنده‌ی کامل مسدود شد' );
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 803 ], [] );
+$st_ck( 'publish' === $st_d['post_status'], 'کارکنان: مدیر بی‌نقش مقاله‌ی قدیمی را منتشر نگه می‌دارد (روی سایت نام‌دار نمی‌شود، مسدود هم نمی‌شود)', 'مدیر بی‌نقش مسدود شد' );
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'product', 'post_status' => 'publish', 'post_author' => 802 ], [] );
+$st_ck( 'publish' === $st_d['post_status'], 'کارکنان: فقط مقاله‌ها بررسی می‌شوند، نه محصول', 'نوع دیگر پست بررسی شد' );
+
+$st_ck( false !== strpos( cyh_staff_writer_cell( 'ا', '', 0 ), 'تحریریه' ) && false !== strpos( cyh_staff_writer_cell( 'ب', 'writer', 0 ), 'بی‌عکس' )
+		&& 'پ — نویسنده' === cyh_staff_writer_cell( 'پ', 'writer', 3 ),
+	'کارکنان: ستون پنل: بی‌نقش = «تحریریه»، بی‌عکس = هشدار، کامل = نام و نقش', 'متن ستون «نویسنده‌ی نمایشی» غلط است' );
+$st_cols = cyh_staff_post_columns( [ 'cb' => 'x', 'title' => 'عنوان', 'author' => 'نویسنده', 'date' => 'تاریخ' ] );
+$st_ck( isset( $st_cols['cyh_writer'] ) && ! isset( $st_cols['author'] ) && [ 'cb', 'title', 'cyh_writer', 'date' ] === array_keys( $st_cols ),
+	'کارکنان: ستون «نویسنده‌ی نمایشی» جای ستون نویسنده‌ی وردپرس می‌نشیند', 'ستون نویسنده جایگزین نشد' );
+
+// واردات: author در فایل مقاله (پیش از هر نوشتنی سنجیده می‌شود)
+$st_post = static function ( $author ) {
+	return [ 'articles' => [ 'staff-test-article' => [ '_post' => [ 'title' => 'مقاله‌ی آزمون', 'excerpt' => 'چکیده', 'status' => 'draft', 'author' => $author ], 'blocks' => [ [ 'type' => 'text', 'heading' => 'الف', 'body' => '<p>متن</p>' ] ] ] ] ];
+};
+$st_count = count( $GLOBALS['cyh_test_posts'] );
+foreach ( [ 'no-such-user', 'site-admin', 'writer-nophoto' ] as $st_bad ) {
+	$r = cyh_content_import( $st_post( $st_bad ), [ 'create' => true, 'apply' => true ] );
+	$st_ck( ! $r['ok'] && count( $GLOBALS['cyh_test_posts'] ) === $st_count, "کارکنان: واردات با نویسنده‌ی «{$st_bad}» خطا می‌دهد و هیچ نوشته‌ای نمی‌سازد", "واردات با نویسنده‌ی نامعتبر «{$st_bad}» پذیرفته شد" );
+}
+$r = cyh_content_import( $st_post( 'writer-ok' ), [ 'create' => true, 'apply' => true ] );
+$st_id = count( $GLOBALS['cyh_test_posts'] );
+$st_ck( $r['ok'] && $st_count + 1 === $st_id && 801 === (int) ( $GLOBALS['cyh_test_posts'][ $st_id ]['post_author'] ?? 0 ),
+	'کارکنان: واردات با نویسنده‌ی کامل، post_author را همان کارمند می‌گذارد', 'post_author از فایل نوشته نشد' );
+$st_noauth = $st_post( 'writer-ok' );
+unset( $st_noauth['articles']['staff-test-article']['_post']['author'] );
+$st_noauth['articles']['staff-test-article']['_post']['title'] = 'عنوان تازه‌ی آزمون';
+$r = cyh_content_import( $st_noauth, [ 'apply' => true, 'force' => true ] );
+$st_ck( $r['ok'] && 801 === (int) ( $GLOBALS['cyh_test_posts'][ $st_id ]['post_author'] ?? 0 ),
+	'کارکنان: فایل بی author نویسنده‌ی تعیین‌شده در پنل را پاک نمی‌کند', 'فایل بی author نویسنده را بازنشانی کرد' );
 
 echo "\n----------------------------------------\n";
 if ( empty( $errors ) ) {

@@ -160,6 +160,29 @@ function cyh_content_import( $payload, $opt = [] ) {
 			$post = (array) ( $entity['_post'] ?? [] );
 			$hash = md5( wp_json_encode( $entity ) );
 
+			// ── نویسنده‌ی مقاله (۳۰ آذر ۱۴۰۵) ── پیش از هر نوشتنی حل می‌شود: نامک کاربر وردپرس باید «نقش در کرین یدک» و عکس
+			// داشته باشد، وگرنه مقاله به نام کسی منتشر می‌شد که روی سایت نمی‌آید یا بی‌عکس نشان داده می‌شد. فقط وقتی در فایل
+			// هست؛ فایل بی author نویسنده‌ای را که در پنل گذاشته‌اند پاک نمی‌کند (همان دام sku: '' در ۳۰ آبان).
+			$author_id = 0;
+			if ( 'article' === $kind && ! empty( $post['author'] ) ) {
+				$author_user = get_user_by( 'slug', sanitize_title( (string) $post['author'] ) );
+				if ( ! $author_user ) {
+					$fail( 'نویسنده‌ی «' . esc_html( (string) $post['author'] ) . '» کاربر وردپرس نیست (نامک کاربر را بنویسید).' );
+					continue;
+				}
+				$author_profile = cyh_staff_profile( (int) $author_user->ID );
+				if ( '' === $author_profile['role'] ) {
+					$fail( 'کاربر «' . esc_html( (string) $post['author'] ) . '» «نقش در کرین یدک» ندارد؛ بی نقش روی سایت نمی‌آید. نقش را در پروفایلش بگذارید.' );
+					continue;
+				}
+				$photo_reason = cyh_staff_author_block_reason( (int) $author_user->ID );
+				if ( '' !== $photo_reason ) {
+					$fail( $photo_reason );
+					continue;
+				}
+				$author_id = (int) $author_user->ID;
+			}
+
 			if ( ! $target ) {
 				if ( 'category' === $kind ) {
 					$fail( 'دسته در وردپرس نیست. دسته ساخته نمی‌شود — تاکسونومی مرجعش پنل وردپرس است.' );
@@ -183,6 +206,7 @@ function cyh_content_import( $payload, $opt = [] ) {
 					'post_name'    => $slug,
 					'post_title'   => sanitize_text_field( $post['title'] ),
 					'post_excerpt' => sanitize_text_field( (string) ( $post['excerpt'] ?? '' ) ),
+					'post_author'  => $author_id ? $author_id : get_current_user_id(),
 					// بی status صریح: پیش‌نویس — مقاله‌ی تازه پیش از انتشار عمومی دیده می‌شود.
 					'post_status'  => in_array( (string) ( $post['status'] ?? '' ), [ 'publish', 'draft', 'pending' ], true ) ? (string) $post['status'] : 'draft',
 				] );
@@ -220,6 +244,10 @@ function cyh_content_import( $payload, $opt = [] ) {
 					'post_title'   => sanitize_text_field( (string) ( $post['title'] ?? get_the_title( $target ) ) ),
 					'post_excerpt' => sanitize_text_field( (string) ( $post['excerpt'] ?? '' ) ),
 				];
+				if ( $author_id ) {
+					$what[]                = 'نویسنده';
+					$update['post_author'] = $author_id;
+				}
 				/* ⚠️ متن ویرایشگر (۲۸ آبان ۱۴۰۵): محتوای فایل در بلوک‌هاست. اگر متن قدیمی ویرایشگر بماند، صفحه هر دو را نشان
 				   می‌دهد — متن قدیمی SAGA1-L12 (با Ni-MH و ادعاهای حذف‌شده) بالای بلوک‌های تازه. پس فایل متن ویرایشگر را هم
 				   تعیین می‌کند؛ نسخه‌ی قبلی یک بار در متا نگه داشته می‌شود تا برگشت‌پذیر باشد. */

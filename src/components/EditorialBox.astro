@@ -1,0 +1,32 @@
+---
+// src/components/EditorialBox.astro
+// ---------------------------------------------------------------------------
+// جعبه‌ی «تحریریه» برای مقاله‌ای که نویسنده‌ی نام‌دار (نقش + عکس) ندارد (۳۰ آذر ۱۴۰۵).
+//
+// چرا: نام روی مقاله ادعاست. پیش‌تر همه‌ی مقاله‌ها زیر نام طراح سایت می‌رفت و «کارشناس فنی» خوانده می‌شد. تا کسی در پنل
+// نویسنده‌ی واقعی را تعیین نکرده، صادقانه‌ترین نسبت‌دهی نام خودِ کسب‌وکار است. هیچ عکس یا نام شخصی جعل نمی‌شود، و
+// اسکیما در صفحه‌ی میزبان Organization می‌ماند.
+// ---------------------------------------------------------------------------
+import { SITE } from '../data/site';
+
+interface Props {
+  reviewedAt?: string | null;
+  class?: string;
+}
+const { reviewedAt = null, class: className = '' } = Astro.props;
+const reviewedLabel = reviewedAt
+  ? new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(reviewedAt))
+  : null;
+---
+
+<aside class={`rounded-2xl border border-steel-300 bg-steel-50 p-4 md:p-5 border-s-4 border-s-action ${className}`} aria-label="تحریریه">
+  <p class="text-xs font-bold text-steel-600 leading-5">منتشرشده توسط</p>
+  <p class="font-black text-steel-900 text-base md:text-xl leading-7">تحریریه‌ی {SITE.name}</p>
+  {
+    reviewedLabel && (
+      <p class="text-xs text-steel-600 mt-3">
+        آخرین به‌روزرسانی: <time datetime={reviewedAt!}>{reviewedLabel}</time>
+      </p>
+    )
+  }
+</aside>
