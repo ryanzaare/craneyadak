@@ -3676,10 +3676,8 @@ $st_ck( '' === $st_err->get_error_code(), 'کارکنان: فرمی که فیل�
 $st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 802 ], [] );
 $st_ck( 'draft' === $st_d['post_status'] && '' !== (string) get_transient( 'cyh_staff_notice_' . get_current_user_id() ),
 	'کارکنان: انتشار مقاله‌ی نویسنده‌ی بی‌عکس به پیش‌نویس برمی‌گردد و پیام می‌ماند', 'مقاله‌ی نویسنده‌ی بی‌عکس منتشر شد' );
-$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], [] );
-$st_ck( 'publish' === $st_d['post_status'], 'کارکنان: نویسنده‌ی عکس‌دار منتشر می‌کند', 'نویسنده‌ی کامل مسدود شد' );
-$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 803 ], [] );
-$st_ck( 'publish' === $st_d['post_status'], 'کارکنان: مدیر بی‌نقش مقاله‌ی قدیمی را منتشر نگه می‌دارد (روی سایت نام‌دار نمی‌شود، مسدود هم نمی‌شود)', 'مدیر بی‌نقش مسدود شد' );
+$st_ck( '' === cyh_staff_author_block_reason( 801 ), 'کارکنان: نویسنده‌ی عکس‌دار از نظر عکس مسدود نیست', 'نویسنده‌ی کامل مسدود شد' );
+$st_ck( '' === cyh_staff_author_block_reason( 803 ) && '' === cyh_staff_author_block_reason( 999 ), 'کارکنان: مدیر بی‌نقش از نظر عکس مسدود نمی‌شود (روی سایت نام‌دار نمی‌شود، مسدود هم نمی‌شود)', 'مدیر بی‌نقش مسدود شد' );
 $st_d = cyh_staff_guard_post( [ 'post_type' => 'product', 'post_status' => 'publish', 'post_author' => 802 ], [] );
 $st_ck( 'publish' === $st_d['post_status'], 'کارکنان: فقط مقاله‌ها بررسی می‌شوند، نه محصول', 'نوع دیگر پست بررسی شد' );
 
@@ -3709,6 +3707,94 @@ $st_noauth['articles']['staff-test-article']['_post']['title'] = 'عنوان ت�
 $r = cyh_content_import( $st_noauth, [ 'apply' => true, 'force' => true ] );
 $st_ck( $r['ok'] && 801 === (int) ( $GLOBALS['cyh_test_posts'][ $st_id ]['post_author'] ?? 0 ),
 	'کارکنان: فایل بی author نویسنده‌ی تعیین‌شده در پنل را پاک نمی‌کند', 'فایل بی author نویسنده را بازنشانی کرد' );
+
+// ── مقاله: دسته، تصویر شاخص و بازبین اجباری؛ فهرست عمومی کارکنان (class-staff.php، ۳۰ آذر ۱۴۰۵) ──
+$GLOBALS['cyh_test_users'][805] = new CYH_Test_WP_User( [ 'ID' => 805, 'user_login' => 'rev-ok', 'user_nicename' => 'rev-ok', 'display_name' => 'بازبین کامل', 'user_email' => 'r@example.com' ] );
+update_user_meta( 805, 'staff_role', 'reviewer' );
+update_user_meta( 805, 'photo', 5502 );
+update_user_meta( 805, 'description', 'یک خط زندگی‌نامه' );
+update_option( 'default_category', 1 );
+$GLOBALS['cyh_test_terms'][1]    = (object) [ 'term_id' => 1, 'slug' => 'uncategorized', 'name' => 'دسته‌بندی نشده', 'taxonomy' => 'category' ];
+$GLOBALS['cyh_test_terms'][9101] = (object) [ 'term_id' => 9101, 'slug' => 'tech', 'name' => 'آموزش فنی', 'taxonomy' => 'category' ];
+
+$st_ck( [] === cyh_staff_publish_problems( 801, 805, [ 9101 ], 1, 77 ), 'مقاله: دسته‌ی واقعی + عکس + بازبین کامل = بی مشکل', 'مقاله‌ی کامل رد شد' );
+$st_ck( 1 === count( cyh_staff_publish_problems( 801, 805, [ 1 ], 1, 77 ) ) && 1 === count( cyh_staff_publish_problems( 801, 805, [], 1, 77 ) ),
+	'مقاله: «دسته‌بندی نشده» یا بی‌دسته دسته‌ی واقعی نیست', '«دسته‌بندی نشده» به‌عنوان دسته پذیرفته شد' );
+$st_ck( 1 === count( cyh_staff_publish_problems( 801, 805, [ 9101 ], 1, 0 ) ), 'مقاله: بی تصویر شاخص منتشر نمی‌شود', 'مقاله‌ی بی عکس مجاز شد' );
+$st_ck( 1 === count( cyh_staff_publish_problems( 801, 0, [ 9101 ], 1, 77 ) ) && 1 === count( cyh_staff_publish_problems( 801, 802, [ 9101 ], 1, 77 ) ),
+	'مقاله: بی بازبین یا بازبین ناقص (نقش بی عکس) مجاز نیست', 'بازبین ناقص مجاز شد' );
+$st_ck( 1 === count( cyh_staff_publish_problems( 801, 801, [ 9101 ], 1, 77 ) ), 'مقاله: بازبین نمی‌تواند خودِ نویسنده باشد', 'بازبین = نویسنده پذیرفته شد' );
+$st_ck( 4 === count( cyh_staff_publish_problems( 802, 0, [], 1, 0 ) ), 'مقاله: چند ایراد با هم همه گزارش می‌شوند', 'ایرادها یکی‌یکی گزارش شد' );
+
+// guard: نوشته‌ی تازه ← پیش‌نویس؛ نوشته‌ی منتشرشده‌ی موجود دست‌نخورده؛ واردات فایل (پرچم) دست‌نخورده
+$_POST = [ 'acf' => [ 'field_cyh_art_reviewer' => '805' ] ];
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], [ 'post_category' => [ 1 ], '_thumbnail_id' => 0 ] );
+$st_ck( 'draft' === $st_d['post_status'], 'مقاله: انتشار تازه بی دسته و بی عکس به پیش‌نویس برمی‌گردد', 'مقاله‌ی ناقص منتشر شد' );
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], [ 'post_category' => [ 9101 ], '_thumbnail_id' => 77 ] );
+$st_ck( 'publish' === $st_d['post_status'], 'مقاله: انتشار کامل از پنل مجاز است', 'مقاله‌ی کامل مسدود شد' );
+$GLOBALS['cyh_test_posts'][9990] = [ 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'زنده', 'post_name' => 'live-old', 'post_author' => 803 ];
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 803 ], [ 'ID' => 9990, 'post_category' => [ 1 ] ] );
+$st_ck( 'publish' === $st_d['post_status'], 'مقاله: ویرایش مقاله‌ی منتشرشده‌ی ناقص آن را به پیش‌نویس برنمی‌گرداند (ایندکس گوگل حفظ می‌شود)', 'ویرایش مقاله‌ی زنده آن را پیش‌نویس کرد' );
+$GLOBALS['cyh_content_import_running'] = true;
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], [ 'post_category' => [ 1 ] ] );
+unset( $GLOBALS['cyh_content_import_running'] );
+$st_ck( 'publish' === $st_d['post_status'], 'مقاله: هنگام واردات فایل guard کنار می‌رود (واردات خودش سنجیده)', 'guard وسط واردات مداخله کرد' );
+$_POST = [];
+
+// بازبین در پنل
+$_POST = [ 'post_author' => '801' ];
+$st_ck( true === cyh_staff_validate_reviewer( true, 805 ), 'مقاله: بازبین کامل پذیرفته می‌شود', 'بازبین کامل رد شد' );
+$st_ck( is_string( cyh_staff_validate_reviewer( true, 802 ) ) && is_string( cyh_staff_validate_reviewer( true, 801 ) ) && is_string( cyh_staff_validate_reviewer( true, 803 ) ),
+	'مقاله: بازبین بی عکس، بی‌نقش یا همان نویسنده پیام خطا می‌گیرد', 'بازبین نامعتبر پذیرفته شد' );
+$_POST = [];
+
+// فهرست عمومی کارکنان
+$st_pub = cyh_staff_public( 805 );
+$st_ck( $st_pub && 'rev-ok' === $st_pub['slug'] && 'reviewer' === $st_pub['role'] && 0 === strpos( $st_pub['photoUrl'], 'https://' ) && ! isset( $st_pub['email'] ) && ! isset( $st_pub['login'] ),
+	'کارکنان: داده‌ی عمومی فقط فیلدهای نمایشی دارد (نه ایمیل و نام ورود)', 'داده‌ی عمومی کارمند ناقص یا نشت‌دار است' );
+$st_ck( null === cyh_staff_public( 802 ) && null === cyh_staff_public( 803 ) && null === cyh_staff_public( 999 ), 'کارکنان: بی‌عکس، بی‌نقش و ناموجود در فهرست عمومی نیستند', 'کاربر ناقص عمومی شد' );
+$st_slugs = array_column( cyh_staff_members(), 'slug' );
+sort( $st_slugs );
+$st_ck( [ 'rev-ok', 'writer-ok' ] === $st_slugs, 'کارکنان: فهرست عمومی دقیقاً کارمندان کامل است', 'فهرست عمومی کارکنان غلط است: ' . implode( ',', $st_slugs ) );
+$st_ck( isset( $GLOBALS['cyh_test_gql_fields']['RootQuery.craneStaff'], $GLOBALS['cyh_test_gql_fields']['Post.staffWriter'], $GLOBALS['cyh_test_gql_fields']['Post.staffReviewer'] ) || ( cyh_staff_register_graphql() || true ) && isset( $GLOBALS['cyh_test_gql_fields']['Post.staffReviewer'] ),
+	'کارکنان: سه فیلد گراف‌کیوال ثبت می‌شود', 'فیلدهای staff در گراف‌کیوال ثبت نشد' );
+
+// واردات مقاله با دسته/تصویر/بازبین
+$st_att = wp_insert_post( [ 'post_type' => 'attachment', 'post_name' => 'hero-img', 'post_status' => 'inherit' ] );
+update_post_meta( $st_att, CYH_MEDIA_KEY, 'staff-hero-01' );
+$st_art = static function ( array $over ) {
+	return [ 'articles' => [ 'staff-art-2' => [ '_post' => array_merge( [ 'title' => 'مقاله‌ی دوم', 'excerpt' => 'چکیده', 'status' => 'draft', 'author' => 'writer-ok', 'category' => 'آموزش فنی', 'featured' => 'images/staff-hero-01.webp', 'reviewer' => 'rev-ok' ], $over ), 'blocks' => [ [ 'type' => 'text', 'heading' => 'الف', 'body' => '<p>متن</p>' ] ] ] ] ];
+};
+$st_count = count( $GLOBALS['cyh_test_posts'] );
+foreach ( [
+	'دسته‌ی ناموجود'      => [ 'category' => 'هیچ' ],
+	'دسته‌ی بدون‌دسته'    => [ 'category' => 'دسته‌بندی نشده' ],
+	'تصویر بارگذاری‌نشده' => [ 'featured' => 'images/nope.webp' ],
+	'بازبین ناقص'         => [ 'reviewer' => 'writer-nophoto' ],
+	'بازبین = نویسنده'    => [ 'reviewer' => 'writer-ok' ],
+] as $st_label => $st_over ) {
+	$r = cyh_content_import( $st_art( $st_over ), [ 'create' => true, 'apply' => true ] );
+	$st_ck( ! $r['ok'] && count( $GLOBALS['cyh_test_posts'] ) === $st_count, "مقاله: واردات با «{$st_label}» خطا می‌دهد و هیچ نوشته‌ای نمی‌سازد", "واردات با «{$st_label}» پذیرفته شد" );
+}
+$r = cyh_content_import( $st_art( [] ), [ 'create' => true, 'apply' => true ] );
+$st_new = count( $GLOBALS['cyh_test_posts'] );
+$st_ck( $r['ok'] && $st_count + 1 === $st_new && [ 9101 ] === ( $GLOBALS['cyh_test_object_terms'][ $st_new ]['category'] ?? null )
+		&& (int) $st_att === (int) get_post_meta( $st_new, '_thumbnail_id', true ) && 805 === (int) get_field( 'reviewer', $st_new ),
+	'مقاله: واردات کامل دسته، تصویر شاخص و بازبین را می‌نویسد', 'دسته/تصویر شاخص/بازبین نوشته نشد' );
+
+// ویرایشگر بلوکی (REST): دسته و عکس از روی خود درخواست؛ guard کلاسیک کنار می‌رود (در ذخیره‌ی REST همه‌چیز «خالی» دیده می‌شد)
+$st_prep = static fn( $over = [] ) => (object) array_merge( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], $over );
+$st_r = cyh_staff_guard_rest( $st_prep(), new WP_REST_Request( [ 'categories' => [ 1 ], 'featured_media' => 0 ] ) );
+$st_ck( 'draft' === $st_r->post_status, 'REST: انتشار تازه بی دسته‌ی واقعی و بی تصویر شاخص به پیش‌نویس برمی‌گردد', 'REST: مقاله‌ی ناقص منتشر شد' );
+$st_r = cyh_staff_guard_rest( $st_prep(), new WP_REST_Request( [ 'categories' => [ 9101 ], 'featured_media' => 77 ] ) );
+$st_ck( 'publish' === $st_r->post_status, 'REST: مقاله‌ی کامل منتشر می‌شود (بازبین را ACF می‌سنجد، نه REST)', 'REST: مقاله‌ی کامل مسدود شد' );
+$st_r = cyh_staff_guard_rest( $st_prep( [ 'post_author' => 802 ] ), new WP_REST_Request( [ 'categories' => [ 9101 ], 'featured_media' => 77 ] ) );
+$st_ck( 'draft' === $st_r->post_status, 'REST: نویسنده‌ی نقش‌دار بی‌عکس مسدود است', 'REST: نویسنده‌ی بی‌عکس منتشر شد' );
+$st_r = cyh_staff_guard_rest( $st_prep( [ 'ID' => 9990 ] ), new WP_REST_Request( [ 'categories' => [ 1 ], 'featured_media' => 0 ] ) );
+$st_ck( 'publish' === $st_r->post_status, 'REST: ویرایش مقاله‌ی منتشرشده آن را پیش‌نویس نمی‌کند', 'REST: مقاله‌ی زنده پیش‌نویس شد' );
+define( 'REST_REQUEST', true );
+$st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], [ 'post_category' => [ 1 ], '_thumbnail_id' => 0 ] );
+$st_ck( 'publish' === $st_d['post_status'], 'REST: guard کلاسیک کنار می‌رود تا مقاله‌ی کامل ویرایشگر بلوکی را اشتباه پیش‌نویس نکند', 'guard کلاسیک در REST مداخله کرد' );
 
 echo "\n----------------------------------------\n";
 if ( empty( $errors ) ) {

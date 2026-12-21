@@ -3,6 +3,8 @@ kind: article
 slug: hoist-nameplate
 intent: informational
 status: publish
+blogCategory: راهنمای خرید
+featured: images/hoist-nameplate-hero-01.jpg
 title: "پلاک بالابر: کدام پلاک را عکس بگیریم؟"
 primaryKeyword: پلاک بالابر
 secondaryKeywords: [خواندن پلاک جرثقیل, عکس پلاک بالابر, شماره سریال بالابر, سال ساخت بالابر, پلاک موتور بالابر, پلاک ناخوانا بالابر, پلاک بالابر برقی, کدام پلاک را عکس بگیریم]

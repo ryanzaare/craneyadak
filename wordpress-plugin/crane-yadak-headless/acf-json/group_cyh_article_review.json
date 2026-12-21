@@ -1,0 +1,44 @@
+{
+    "key": "group_cyh_article_review",
+    "title": "بازبینی مقاله",
+    "fields": [
+        {
+            "key": "field_cyh_art_reviewer",
+            "label": "بازبین فنی",
+            "name": "reviewer",
+            "type": "user",
+            "instructions": "کسی که این مقاله را از نظر فنی بازبینی کرده و پای آن می‌ایستد. باید «نقش در کرین یدک» و عکس داشته باشد (پروفایل کاربر) و غیر از نویسنده‌ی مقاله باشد. پیش از انتشار اجباری است؛ نام او زیر مقاله می‌آید، پس فقط کسی را بگذارید که واقعاً بازبینی کرده.",
+            "required": 1,
+            "role": "",
+            "allow_null": 0,
+            "multiple": 0,
+            "return_format": "id",
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "post"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "بازبین فنی مقاله — از راه گراف‌کیوال با فیلد staffReviewer (افزونه) به سایت می‌رسد، نه با ACF.",
+    "show_in_rest": 0,
+    "show_in_graphql": 0,
+    "modified": 1797838257,
+    "graphql_field_name": "articleReview"
+}

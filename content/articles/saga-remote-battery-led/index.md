@@ -3,6 +3,8 @@ kind: article
 slug: saga-remote-battery-led
 intent: informational
 status: publish
+blogCategory: آموزش فنی
+featured: images/saga-remote-led-states-chart.jpg
 title: باتری ریموت ساگا و معنی چراغ LED دسته
 primaryKeyword: باتری ریموت ساگا
 secondaryKeywords: [چراغ LED ریموت ساگا, چراغ قرمز ریموت جرثقیل, چشمک زدن ریموت ساگا, باتری فرستنده ساگا, باتری شارژی ریموت جرثقیل]

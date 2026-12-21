@@ -3,6 +3,8 @@ kind: article
 slug: saga-remote-frequency-crystal
 intent: informational
 status: publish
+blogCategory: آموزش فنی
+featured: images/saga-remote-crystal-pair-diagram.jpg
 title: تغییر فرکانس ریموت ساگا با تعویض کریستال
 primaryKeyword: تغییر فرکانس ریموت ساگا
 secondaryKeywords: [کریستال ریموت ساگا, کریستال ریموت جرثقیل, کانال ریموت ساگا, تداخل ریموت جرثقیل, VHF و UHF ریموت ساگا]

@@ -49,8 +49,6 @@ export interface Author {
    * (authors.ts)، پس این همیشه پر است.
    */
   image: string;
-  imageWidth: number;
-  imageHeight: number;
   /** پروفایل‌های واقعی (لینکدین و…) — فقط لینک واقعی وارد sameAs می‌شود. */
   sameAs: string[];
   verified: boolean;

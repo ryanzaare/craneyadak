@@ -3,6 +3,8 @@ kind: article
 slug: saga-remote-pairing
 intent: informational
 status: publish
+blogCategory: آموزش فنی
+featured: images/saga1-l12-saga-anatomy-03.jpg
 title: جفت کردن ریموت ساگا با گیرنده؛ روش کد و کپیر
 primaryKeyword: جفت کردن ریموت ساگا
 secondaryKeywords: [تعریف فرستنده جدید ریموت ساگا, کپیر ساگا, کپی کد ریموت جرثقیل, تنظیم کد شناسه ریموت ساگا, فرستنده یدک ریموت ساگا]

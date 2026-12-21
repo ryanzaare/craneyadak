@@ -3,6 +3,8 @@ kind: article
 slug: chain-wear-replacement
 intent: informational
 status: publish
+blogCategory: ایمنی و نت
+featured: images/chain-wear-hero-01.jpg
 title: "سایش زنجیر بالابر: کی باید عوض شود؟"
 primaryKeyword: سایش زنجیر بالابر
 secondaryKeywords: [تعویض زنجیر بالابر, کشیدگی زنجیر بالابر, حد تعویض زنجیر, اندازه‌گیری سایش زنجیر با کولیس, طول پنج حلقه, زنجیر بالابر زنجیری برقی, زنجیر بالابر کیتو, زنجیر بالابر دماگ, کی زنجیر بالابر را عوض کنیم, عمر زنجیر بالابر]

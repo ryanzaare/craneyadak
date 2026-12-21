@@ -23,12 +23,12 @@ interface Props {
   author: Author;
   /** تاریخ آخرین به‌روزرسانی محتوا (ISO). سیگنال تازگی برای کاربر و گوگل. */
   reviewedAt?: string | null;
+  /** برچسب بالای نام: «نویسنده» یا «بازبینی فنی توسط». */
+  lead?: string;
   class?: string;
 }
 
-const { author, reviewedAt = null, class: className = '' } = Astro.props;
-
-const lead = author.staffRole === 'reviewer' ? 'بازبینی فنی توسط' : 'نویسنده';
+const { author, reviewedAt = null, lead = 'نویسنده', class: className = '' } = Astro.props;
 
 const reviewedLabel = reviewedAt
   ? new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(reviewedAt))

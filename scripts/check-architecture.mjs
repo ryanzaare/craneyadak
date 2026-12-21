@@ -62,10 +62,26 @@ for (const f of PHP) {
   }
 }
 
+/* ═══ گروه‌هایی که فرانت‌اند از راه *فیلد گراف‌کیوال خود افزونه* می‌خواند، نه فیلد خودکار ACF (۳۰ آذر ۱۴۰۵) ═══════════
+   چرا: WPGraphQL کاربرِ بدون نوشته‌ی منتشرشده را از `users` حذف می‌کند، پس مدیرعامل یا بازبینی که مقاله ننوشته با فیلد خودکار ACF
+   (`authorProfile` روی User، فیلد کاربر روی Post) هرگز دیده نمی‌شد. افزونه (class-staff.php) خودش `craneStaff`، `staffWriter` و
+   `staffReviewer` را ثبت می‌کند. این گروه‌ها فقط *فرم پنل* اند؛ پس show_in_graphql/graphql_types لازم نیست، اما سه شرط می‌ماند:
+   افزونه آن فیلد را واقعاً ثبت کرده باشد، فرانت‌اند همان را بخواند، و گروه در ALLOWED_GROUPS باشد. */
+const PLUGIN_EXPOSED = {
+  'group_cyh_author_profile.json': 'craneStaff',
+  'group_cyh_article_review.json': 'staffReviewer',
+};
+for (const [file, field] of Object.entries(PLUGIN_EXPOSED)) {
+  if (!PHP.some((f) => new RegExp(`register_graphql_field\\([^;]*'${field}'`).test(read(f)))) {
+    problems.push(`${file}: افزونه فیلد گراف‌کیوال «${field}» را ثبت نمی‌کند — فرانت‌اند هرگز این داده را نمی‌گیرد.`);
+  }
+}
+
 for (const f of globSync(`${ACF_DIR}/*.json`)) {
   let g;
   try { g = JSON.parse(read(f)); } catch { continue; }
   const name = path.basename(f);
+  if (PLUGIN_EXPOSED[name]) continue;
   const declared = g.graphql_types ?? [];
 
   // تایپ‌هایی که *باید* باشند، از روی قواعد مکان گروه.
@@ -311,7 +327,8 @@ const ALLOWED_GROUPS = {
   productFields: 'هویت و داده‌ی قابل کوئری محصول',
   brandFields: 'هویت برند',
   siteOptionsFields: 'تنظیمات سایت',
-  authorProfile: 'E-E-A-T نویسنده',
+  authorProfile: 'E-E-A-T نویسنده — نقش و عکس کارکنان (از راه craneStaff)',
+  articleReview: 'بازبین فنی مقاله (از راه staffReviewer)',
   catalogFields: 'کاتالوگ و دفترچه‌ی PDF سازنده (/catalogs/ و دکمه‌ی دانلود محصول)',
   faultFields: 'یابنده‌ی خرابی — هر نشانه با منبع و بند (قاعده‌ی ۱۰، ۷ آذر ۱۴۰۵)',
   homeContentFields: 'متن‌های صفحه‌ی اصلی و نشان‌های اعتماد (قاعده‌ی ۱۰، ۲۲ آذر ۱۴۰۵)',
@@ -344,7 +361,8 @@ for (const name of Object.keys(ALLOWED_GROUPS)) {
    می‌کند که هیچ‌جا دیده نمی‌شود — بدترین نوع آشغال، چون وقت انسان را هم
    می‌گیرد. */
 for (const [name, { file }] of Object.entries(groups)) {
-  if (!new RegExp(`\\b${name}\\b`).test(srcBlob)) {
+  const consumed = PLUGIN_EXPOSED[file] ?? name;
+  if (!new RegExp(`\\b${consumed}\\b`).test(srcBlob)) {
     problems.push(`گروه «${name}» (${file}) هیچ مصرف‌کننده‌ای در src/ ندارد — یا وصلش کنید یا حذفش.`);
   }
 }

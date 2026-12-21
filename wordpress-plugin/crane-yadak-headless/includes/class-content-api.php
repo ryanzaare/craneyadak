@@ -183,6 +183,42 @@ function cyh_content_import( $payload, $opt = [] ) {
 				$author_id = (int) $author_user->ID;
 			}
 
+			// ── دسته، تصویر شاخص و بازبین مقاله (۳۰ آذر ۱۴۰۵، کارفرما: «هر مقاله دسته، عکس و بازبینی دارد») ── همه پیش از
+			// هر نوشتنی حل می‌شوند؛ مقدار نامعتبر = خطا و هیچ چیز نوشته نمی‌شود. فقط وقتی در فایل هست (فایل بی آن‌ها چیزی را
+			// که در پنل گذاشته‌اند پاک نمی‌کند).
+			$art_cat_ids  = [];
+			$art_thumb    = 0;
+			$art_reviewer = 0;
+			if ( 'article' === $kind ) {
+				if ( ! empty( $post['category'] ) ) {
+					$cat_term = get_term_by( 'name', sanitize_text_field( (string) $post['category'] ), 'category' );
+					if ( ! $cat_term || is_wp_error( $cat_term ) || (int) $cat_term->term_id === (int) get_option( 'default_category' ) ) {
+						$fail( 'دسته‌ی مجله‌ی «' . esc_html( (string) $post['category'] ) . '» در وردپرس نیست (یا همان «دسته‌بندی نشده» است). دسته‌ها را مدیر در «نوشته‌ها ← دسته‌ها» می‌سازد.' );
+						continue;
+					}
+					$art_cat_ids = [ (int) $cat_term->term_id ];
+				}
+				if ( ! empty( $post['featured'] ) ) {
+					$art_thumb = cyh_content_media_id( (string) $post['featured'] );
+					if ( ! $art_thumb ) {
+						$fail( 'تصویر شاخص «' . esc_html( (string) $post['featured'] ) . '» در کتابخانه‌ی رسانه نیست — اسکریپت انتشار باید اول بارگذاری کند.' );
+						continue;
+					}
+				}
+				if ( ! empty( $post['reviewer'] ) ) {
+					$rev_user = get_user_by( 'slug', sanitize_title( (string) $post['reviewer'] ) );
+					if ( ! $rev_user || ! cyh_staff_is_complete( (int) $rev_user->ID ) ) {
+						$fail( 'بازبین «' . esc_html( (string) $post['reviewer'] ) . '» کاربر وردپرس با «نقش در کرین یدک» و عکس نیست.' );
+						continue;
+					}
+					$art_reviewer = (int) $rev_user->ID;
+					if ( $author_id && $art_reviewer === $author_id ) {
+						$fail( 'بازبین با نویسنده یکی است؛ بازبینی باید از دیگری باشد.' );
+						continue;
+					}
+				}
+			}
+
 			if ( ! $target ) {
 				if ( 'category' === $kind ) {
 					$fail( 'دسته در وردپرس نیست. دسته ساخته نمی‌شود — تاکسونومی مرجعش پنل وردپرس است.' );
@@ -201,6 +237,7 @@ function cyh_content_import( $payload, $opt = [] ) {
 					$done++;
 					continue;
 				}
+				$GLOBALS['cyh_content_import_running'] = true; // قواعد انتشار را خود واردات پیش‌تر سنجیده (class-staff.php)
 				$raw_id = wp_insert_post( [
 					'post_type'    => $post_type,
 					'post_name'    => $slug,
@@ -210,6 +247,7 @@ function cyh_content_import( $payload, $opt = [] ) {
 					// بی status صریح: پیش‌نویس — مقاله‌ی تازه پیش از انتشار عمومی دیده می‌شود.
 					'post_status'  => in_array( (string) ( $post['status'] ?? '' ), [ 'publish', 'draft', 'pending' ], true ) ? (string) $post['status'] : 'draft',
 				] );
+				unset( $GLOBALS['cyh_content_import_running'] );
 				if ( ! $raw_id || is_wp_error( $raw_id ) ) {
 					$fail( 'ساختن نوشته ناموفق بود.' );
 					continue;
@@ -260,7 +298,23 @@ function cyh_content_import( $payload, $opt = [] ) {
 					$update['post_content'] = wp_kses( (string) $post['content'], cyh_import_allowed_html() );
 				}
 				if ( $apply ) {
+					$GLOBALS['cyh_content_import_running'] = true;
 					wp_update_post( $update );
+					unset( $GLOBALS['cyh_content_import_running'] );
+				}
+			}
+			if ( 'article' === $kind ) {
+				if ( $art_cat_ids ) {
+					$what[] = 'دسته‌ی مجله';
+					$apply && wp_set_object_terms( $target, $art_cat_ids, 'category' );
+				}
+				if ( $art_thumb ) {
+					$what[] = 'تصویر شاخص';
+					$apply && update_post_meta( $target, '_thumbnail_id', $art_thumb );
+				}
+				if ( $art_reviewer ) {
+					$what[] = 'بازبین';
+					$apply && update_field( 'reviewer', $art_reviewer, $target );
 				}
 			}
 			if ( 'product' === $kind && $product ) {

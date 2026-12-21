@@ -3,6 +3,8 @@ kind: article
 slug: saga-receiver-installation
 intent: informational
 status: publish
+blogCategory: آموزش فنی
+featured: images/saga-receiver-installation-steps-diagram.jpg
 title: نصب گیرنده ریموت جرثقیل ساگا؛ محل و سیم‌کشی
 primaryKeyword: نصب گیرنده ریموت جرثقیل
 secondaryKeywords: [نصب رسیور ساگا, سیم کشی گیرنده ریموت جرثقیل, نصب ریموت کنترل جرثقیل سقفی, راه اندازی گیرنده ساگا, محل نصب گیرنده ریموت]

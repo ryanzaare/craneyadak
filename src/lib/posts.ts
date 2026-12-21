@@ -37,6 +37,12 @@ export interface BlogPost {
   bodyHtml: string;
   /** نام نویسنده از وردپرس. با پروفایل `authors.ts` تطبیق داده می‌شود. */
   authorName: string | null;
+  /** نامک نویسنده‌ی نام‌دار (نقش + عکس) از افزونه‌ی ۳.۴۳؛ null = تحریریه. */
+  writerSlug: string | null;
+  /** نامک بازبین فنی؛ null = تعیین نشده. */
+  reviewerSlug: string | null;
+  /** تصویر شاخص — هر مقاله‌ی تازه دارد (افزونه و lint اجبار می‌کنند)؛ null فقط برای مقاله‌ی قدیمی. */
+  image: { url: string; width: number; height: number } | null;
 }
 
 const CORE_POST_FIELDS = `
@@ -49,7 +55,17 @@ const CORE_POST_FIELDS = `
   categories(first: 1) { nodes { name } }
 `;
 
+// ⚠️ فیلدهای staffWriter، staffReviewer و featuredImage (افزونه‌ی ۳.۴۳) فقط در شکل اول‌اند؛ شکل‌های بعدی همان صفحه را بی
+// آن‌ها می‌سازند تا نصب‌نبودن افزونه‌ی تازه مجله را خالی نکند (قاعده‌ی نردبان کوئری).
 const POST_SHAPES = [
+  {
+    name: 'با کارکنان و تصویر شاخص',
+    query: `query CranePosts($first: Int!) {
+      posts(first: $first, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) {
+        nodes { ${CORE_POST_FIELDS} author { node { name } } staffWriter staffReviewer featuredImage { node { sourceUrl mediaDetails { width height } } } }
+      }
+    }`,
+  },
   {
     name: 'با نویسنده',
     query: `query CranePosts($first: Int!) {
@@ -77,6 +93,9 @@ interface RawPost {
   content?: string | null;
   categories?: { nodes?: { name?: string | null }[] } | null;
   author?: { node?: { name?: string | null } | null } | null;
+  staffWriter?: string | null;
+  staffReviewer?: string | null;
+  featuredImage?: { node?: { sourceUrl?: string | null; mediaDetails?: { width?: number | null; height?: number | null } | null } | null } | null;
 }
 
 /**
@@ -121,6 +140,15 @@ function normalizePost(node: RawPost): BlogPost | null {
        برنمی‌داشت، و صفحه‌ی مقاله به‌جایش «تیم مهندسی» را هاردکد چاپ
        می‌کرد. یعنی سیگنال E-E-A-T داشتیم و مصرفش نمی‌کردیم. */
     authorName: acfString(node.author?.node?.name),
+    writerSlug: acfString(node.staffWriter),
+    reviewerSlug: acfString(node.staffReviewer),
+    image: (() => {
+      const f = node.featuredImage?.node;
+      const url = acfString(f?.sourceUrl);
+      return url && /^https?:\/\//i.test(url)
+        ? { url, width: Number(f?.mediaDetails?.width) || 1200, height: Number(f?.mediaDetails?.height) || 675 }
+        : null;
+    })(),
   };
 }
 
@@ -138,6 +166,12 @@ async function fetchPosts(): Promise<BlogPost[]> {
       });
       const nodes = data?.posts?.nodes ?? [];
       const posts = nodes.map(normalizePost).filter((p): p is BlogPost => p !== null);
+
+      // مقاله‌ی بی تصویر شاخص یا بی دسته‌ی واقعی = بدهی (پنل و افزونه مقاله‌ی تازه‌ی ناقص را منتشر نمی‌کنند؛ این‌ها قدیمی‌اند).
+      const noImage = posts.filter((p) => !p.image).map((p) => p.slug);
+      const noCategory = posts.filter((p) => p.category === 'دسته‌بندی نشده' || p.category === 'مقاله').map((p) => p.slug);
+      if (shape === POST_SHAPES[0] && noImage.length) console.warn(`[blog] ⚠ ${noImage.length} مقاله تصویر شاخص ندارد: ${noImage.join('، ')}`);
+      if (noCategory.length) console.warn(`[blog] ⚠ ${noCategory.length} مقاله دسته‌ی واقعی ندارد: ${noCategory.join('، ')}`);
 
       // همیشه گزارش — سکوت همان چیزی بود که گذاشت این بخش ماه‌ها هاردکد بماند.
       if (posts.length) {

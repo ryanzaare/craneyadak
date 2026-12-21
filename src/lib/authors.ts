@@ -8,13 +8,6 @@
 // یک دیپلوی کامل بود. مدیر سایت باید بتواند این‌ها را از پنل وردپرس
 // مدیریت کند، دقیقاً مثل بقیه‌ی محتوا.
 //
-// ⚠️ نکته‌ی حیاتی WPGraphQL:
-// کاربران وردپرس به‌صورت پیش‌فرض در گراف‌کیوال عمومی دیده نمی‌شوند مگر
-// این‌که حداقل یک پست *منتشرشده* داشته باشند. این یک تصمیم امنیتی آگاهانه
-// در خود WPGraphQL است (جلوگیری از شمارش کاربران توسط مهاجم) و ما آن را
-// دور نمی‌زنیم. نتیجه‌ی عملی: کارشناسی که هنوز چیزی ننوشته، در فهرست
-// نمی‌آید — که رفتار درستی هم هست.
-//
 // ⚠️ نویسنده‌ی نام‌دار = کاربری که «نقش در کرین یدک» *و* عکس دارد (۳۰ آذر ۱۴۰۵، کارفرما: «همه‌ی مقاله‌ها نباید به نام
 // رایان زارع باشند؛ هر کس مقاله می‌نویسد عکس داشته باشد»). کاربر بی نقش — مثل مدیر سایت که متخصص جرثقیل نیست — یا بی عکس
 // هرگز نویسنده‌ی عمومی نمی‌شود: مقاله به «تحریریه‌ی کرین یدک» نسبت داده می‌شود و اسکیما Organization می‌ماند. نام روی
@@ -24,47 +17,13 @@
 import { wpQueryPublic } from './wp';
 import { type Author } from '../data/trust';
 
-// عمداً ساده و بدون فیلتر `hasPublishedPosts`.
-//
-// آن فیلتر یک enum از نوع محتوا می‌خواهد و نام enum نوع پست سفارشی ما
-// («product») در نسخه‌های مختلف WPGraphQL یکسان نیست. یک enum نامعتبر،
-// خطای سطح اسکیما می‌دهد — و در این پروژه خطای گراف‌کیوال عمداً بیلد را
-// متوقف می‌کند. یعنی یک حدس اشتباه درباره‌ی نام enum، کل سایت را از کار
-// می‌انداخت. WPGraphQL خودش کاربران بدون پست منتشرشده را از پاسخ عمومی
-// حذف می‌کند، پس این فیلتر عملاً اضافه بود.
-/*
- * ⚠️ دو شکل، چون `authorProfile` یک گروه ACF **تازه** است.
- *
- * اگر تک‌شکلی می‌بود، تا لحظه‌ی نصب افزونه‌ی جدید کوئری می‌افتاد و جعبه‌ی
- * نویسنده از همه‌ی صفحات راهنما محو می‌شد. همان درسی که با `media` و
- * `supplyStatus` گرفتیم: فیلد تازه، پله‌ی تنزل خودش را می‌خواهد.
- */
-const USER_CORE = `slug name description`;
-
-// ⚠️ نقش و عکس (افزونه‌ی ۳.۴۲) فقط در شکل اول‌اند. شکل‌های بعدی (افزونه‌ی قدیمی‌تر) نقش و عکس ندارند، پس هیچ نویسنده‌ی
-// نام‌داری نمی‌دهند — یعنی تحریریه. تنزل امن است، نه جعل نویسنده.
+// ⚠️ فهرست کارکنان از فیلد `craneStaff` افزونه‌ی ۳.۴۳ می‌آید، نه `users` خود WPGraphQL: آن کاربرِ بدون نوشته‌ی منتشرشده را
+// پنهان می‌کند و مدیرعامل یا بازبینی که خودش مقاله ننوشته هرگز نمی‌آمد. افزونه فقط کارمند «کامل» (نقش + عکس) و فقط فیلدهای
+// نمایشی را می‌دهد؛ ایمیل و نام ورود هرگز. نبودِ فیلد (افزونه‌ی قدیمی) = هیچ نویسنده‌ی نام‌داری = تحریریه، نه خطا.
 const AUTHOR_SHAPES = [
   {
-    name: 'با نقش و عکس کارکنان',
-    query: `query CraneAuthors($first: Int!) {
-      users(first: $first) { nodes {
-        ${USER_CORE}
-        authorProfile { staffRole photo { node { sourceUrl mediaDetails { width height } } } jobTitle yearsExperience profileUrl credentials { title } }
-      } }
-    }`,
-  },
-  {
-    name: 'پروفایل بی نقش و عکس',
-    query: `query CraneAuthors($first: Int!) {
-      users(first: $first) { nodes {
-        ${USER_CORE}
-        authorProfile { jobTitle yearsExperience profileUrl credentials { title } }
-      } }
-    }`,
-  },
-  {
-    name: 'فقط کاربر وردپرس',
-    query: `query CraneAuthors($first: Int!) { users(first: $first) { nodes { ${USER_CORE} } } }`,
+    name: 'فهرست کارکنان افزونه',
+    query: `query CraneStaff { craneStaff { slug name role jobTitle bio photoUrl profileUrl expertise yearsExperience } }`,
   },
 ];
 
@@ -79,18 +38,16 @@ const STAFF_ROLE_LABELS: Record<string, string> = {
 };
 
 
-interface RawUser {
+interface RawStaff {
   slug?: string | null;
   name?: string | null;
-  description?: string | null;
-  authorProfile?: {
-    staffRole?: string | string[] | null;
-    photo?: { node?: { sourceUrl?: string | null; mediaDetails?: { width?: number | null; height?: number | null } | null } | null } | null;
-    jobTitle?: string | null;
-    yearsExperience?: number | string | null;
-    profileUrl?: string | null;
-    credentials?: { title?: string | null }[] | null;
-  } | null;
+  role?: string | null;
+  jobTitle?: string | null;
+  bio?: string | null;
+  photoUrl?: string | null;
+  profileUrl?: string | null;
+  expertise?: (string | null)[] | null;
+  yearsExperience?: number | null;
 }
 
 function clean(value: unknown): string {
@@ -100,66 +57,48 @@ function clean(value: unknown): string {
 let authorsPromise: Promise<Author[]> | null = null;
 
 async function fetchAuthors(): Promise<Author[]> {
-  let nodes: RawUser[] = [];
+  let nodes: RawStaff[] = [];
 
   for (const shape of AUTHOR_SHAPES) {
     try {
-      const data = await wpQueryPublic<{ users?: { nodes?: RawUser[] } }>(shape.query, { first: 20 });
-      nodes = data?.users?.nodes ?? [];
-      if (shape !== AUTHOR_SHAPES[0]) {
-        console.info(`[author] اسکیمای وردپرس شکل «${shape.name}» را دارد (فیلدهای نقش و عکس افزونه‌ی ۳.۴۲ در اسکیما نیست) — نویسنده‌ی نام‌دار ندارد.`);
-      }
+      const data = await wpQueryPublic<{ craneStaff?: RawStaff[] | null }>(shape.query, {});
+      nodes = data?.craneStaff ?? [];
       break;
     } catch {
-      // شکل بعدی امتحان می‌شود.
+      console.info('[author] فیلد craneStaff در اسکیما نیست (افزونه‌ی ۳.۴۳ نصب نیست) — نویسنده‌ی نام‌داری ندارد.');
     }
   }
 
-  const authors = nodes
-    .filter((u) => clean(u.slug) && clean(u.name))
-    .flatMap((u) => {
-      const p = u.authorProfile ?? null;
-      const rawRole = Array.isArray(p?.staffRole) ? p?.staffRole[0] : p?.staffRole;
-      const staffRole = clean(rawRole);
-      const roleLabel = STAFF_ROLE_LABELS[staffRole] ?? '';
-      const photo = p?.photo?.node ?? null;
-      const photoUrl = clean(photo?.sourceUrl);
-      // بی نقش یا بی عکس = نویسنده‌ی عمومی نیست (توضیح بالای فایل). افزونه هم ذخیره‌ی چنین پروفایلی را نمی‌پذیرد.
-      if (!roleLabel || !/^https?:\/\//i.test(photoUrl)) return [];
+  const authors = nodes.flatMap((u): Author[] => {
+    const staffRole = clean(u.role);
+    const roleLabel = STAFF_ROLE_LABELS[staffRole] ?? '';
+    const photoUrl = clean(u.photoUrl);
+    // بی نقش یا بی عکس = نویسنده‌ی عمومی نیست (توضیح بالای فایل)؛ افزونه هم چنین کسی را نمی‌دهد، این دومین قفل است.
+    if (!clean(u.slug) || !clean(u.name) || !roleLabel || !/^https?:\/\//i.test(photoUrl)) return [];
 
-      const jobTitle = clean(p?.jobTitle) || roleLabel;
-      const bio = clean(u.description);
-
-      const years = Number(p?.yearsExperience ?? NaN);
-      const expertise = (p?.credentials ?? [])
-        .map((c) => clean(c?.title))
-        .filter((t) => t.length > 0);
-
-      return [{
+    const years = Number(u.yearsExperience ?? NaN);
+    const expertise = (u.expertise ?? []).map((t) => clean(t)).filter((t) => t.length > 0);
+    // ⚠️ فقط آدرس عمومی. اگر مدیر به‌اشتباه آدرس پنل را گذاشته باشد، منتشر نمی‌شود — آن آدرس نباید در JSON-LD عمومی بیاید.
+    const profile = clean(u.profileUrl);
+    return [
+      {
         slug: clean(u.slug),
         name: clean(u.name),
-        jobTitle,
+        jobTitle: clean(u.jobTitle) || roleLabel,
         staffRole,
-        bio,
+        bio: clean(u.bio),
         expertise: Number.isFinite(years) && years > 0 ? [...expertise, `${years} سال سابقه`] : expertise,
         image: photoUrl,
-        imageWidth: Number(photo?.mediaDetails?.width) || 0,
-        imageHeight: Number(photo?.mediaDetails?.height) || 0,
-        // ⚠️ فقط آدرس عمومی. اگر مدیر به‌اشتباه آدرس پنل را گذاشته باشد،
-        // منتشر نمی‌شود — آن آدرس نباید در JSON-LD عمومی بیاید.
-        sameAs: (() => {
-          const url = clean(p?.profileUrl);
-          return url && !/admin\.|\/wp-admin/i.test(url) ? [url] : [];
-        })(),
+        sameAs: profile && !/admin\.|\/wp-admin/i.test(profile) ? [profile] : [],
         verified: true,
-      }];
-    });
+      },
+    ];
+  });
 
   if (authors.length === 0) {
     console.warn(
       '[author] هیچ نویسنده‌ی نام‌داری (نقش + عکس) از وردپرس برنگشت — مقاله‌ها «تحریریه‌ی کرین یدک» می‌شوند.\n' +
-        '         علت‌های رایج: افزونه‌ی ۳.۴۲ نصب نیست؛ نقش یا عکس در پروفایل کاربر خالی است؛ WPGraphQL کاربرِ بدون\n' +
-        '         نوشته‌ی *منتشرشده* را عمداً پنهان می‌کند.',
+        '         علت‌های رایج: افزونه‌ی ۳.۴۳ نصب نیست؛ نقش یا عکس در پروفایل کاربر خالی است.',
     );
   }
 
@@ -171,16 +110,8 @@ export function getAuthors(): Promise<Author[]> {
   return authorsPromise;
 }
 
-/**
- * نویسنده بر اساس نامی که وردپرس روی نوشته گذاشته.
- *
- * ⚠️ تطبیق روی **نام** است نه اسلاگ، چون چیزی که `posts` برمی‌گرداند نام
- * نمایشی است. اگر پیدا نشد `null` می‌دهد و صفحه بدون جعبه‌ی نویسنده رندر
- * می‌شود — بهتر از نسبت‌دادن مقاله به آدم اشتباه.
- */
-export async function getAuthorByName(name: string | null): Promise<Author | null> {
-  if (!name) return null;
-  const needle = name.trim();
-  if (!needle) return null;
-  return (await getAuthors()).find((a) => a.name.trim() === needle) ?? null;
+/** نویسنده یا بازبین با نامک (از `staffWriter`/`staffReviewer` افزونه). نامک ناموجود = null. */
+export async function getAuthorBySlug(slug: string | null): Promise<Author | null> {
+  if (!slug) return null;
+  return (await getAuthors()).find((a) => a.slug === slug) ?? null;
 }

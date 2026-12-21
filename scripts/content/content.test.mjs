@@ -26,6 +26,10 @@ const GOOD = `---
 kind: article
 slug: sample-pairing
 title: جفت کردن ریموت ساگا با گیرنده
+blogCategory: آموزش فنی
+featured: images/pair.jpg
+reviewer: expert-reviewer
+author: writer-one
 primaryKeyword: جفت کردن ریموت ساگا
 intent: informational
 excerpt: راهنمای گام‌به‌گام جفت کردن ریموت ساگا با گیرنده طبق دفترچه‌ی سازنده؛ پیش‌نیازها، مراحل و هشدار کارگاه‌های چندریموتی.
@@ -105,11 +109,22 @@ eq('بی خطا', ok.filter((i) => i.level === 'error'), []);
 console.log('── lint روی ورودی خراب');
 const bad = (patch) => lintDoc(compileContent(GOOD.replace(...patch), { file: 'a.md' }), { registry: [] });
 has('بی نمودار (قاعده‌ی ۱۴)', bad(['images/pair-chart.jpg', 'images/pair-two.jpg']), 'visuals');
-has('بی عکس، فقط نمودار (قاعده‌ی ۱۴)', lintDoc(compileContent(GOOD.replace('images/pair.jpg', 'images/pair-map.jpg').replace('images/pair-ad.jpg', 'images/pair-ad-map.jpg'), { file: 'a.md' }), { registry: [] }), 'visuals');
+has('بی عکس، فقط نمودار (قاعده‌ی ۱۴)', lintDoc(compileContent(GOOD.replaceAll('images/pair.jpg', 'images/pair-map.jpg').replace('images/pair-ad.jpg', 'images/pair-ad-map.jpg'), { file: 'a.md' }), { registry: [] }), 'visuals');
 has('بی عکس پایانی (قاعده‌ی ۱۵)', bad(['[![ویژه‌ی صفحه: تماس برای جفت کردن ریموت ساگا](images/pair-ad.jpg)](/contact/)', 'بدون عکس.']), 'photos');
 has('عکس پایانی بی لینک تماس (قاعده‌ی ۱۵)', bad(['](/contact/)', '](/products/saga-saga1-l12/)']), 'photos');
 has('عکس پایانی نمودار است نه عکس (قاعده‌ی ۱۵)', bad(['images/pair-ad.jpg', 'images/pair-ad-chart.jpg']), 'photos');
 hasNot('عکس‌های کامل = سالم (قاعده‌ی ۱۵)', ok, 'photos');
+// دسته، تصویر شاخص و بازبین مقاله (۳۰ آذر ۱۴۰۵) — هر قاعده روی ورودی خراب
+has('مقاله بی دسته‌ی وردپرس = خطا', bad(['blogCategory: آموزش فنی\n', '']), 'blog-category');
+has('مقاله بی تصویر شاخص = خطا', bad(['featured: images/pair.jpg\n', '']), 'featured');
+has('تصویر شاخص خارج از تصویرهای مقاله = خطا', bad(['featured: images/pair.jpg', 'featured: images/elsewhere.jpg']), 'featured');
+has('مقاله‌ی تازه بی بازبین = خطا', bad(['reviewer: expert-reviewer\n', '']), 'reviewer');
+has('بازبین با نویسنده یکی = خطا', bad(['reviewer: expert-reviewer', 'reviewer: writer-one']), 'reviewer');
+has('بازبین نامک نامعتبر = خطا', bad(['reviewer: expert-reviewer', 'reviewer: Ali Reza']), 'reviewer');
+eq('مقاله‌ی غیر بدهی بی بازبین خطای reviewer دارد', bad(['reviewer: expert-reviewer\n', '']).filter((i) => i.rule === 'reviewer' && i.level === 'error').length > 0, true);
+eq('مقاله‌ی بدهی‌دار (chain-wear-replacement) بی بازبین = هشدار نه خطا',
+  lintDoc(compileContent(GOOD.replace('slug: sample-pairing', 'slug: chain-wear-replacement').replace('reviewer: expert-reviewer\n', ''), { file: 'a.md' }), { registry: [] }).filter((i) => i.rule === 'reviewer').map((i) => i.level), ['warn']);
+
 has('بی جدول (قاعده‌ی ۱۴)', bad(['| مورد | مقدار |\n|---|---|\n| کانال | یکسان |', 'کانال یکسان.']), 'visuals');
 has('لینک در سرستون جدول (قاعده‌ی ۱۷)', bad(['| مورد | مقدار |', '| مورد | [مقدار](/contact/) |']), 'link-in-th');
 hasNot('لینک در خانه‌ی عادی جدول', bad(['| کانال | یکسان |', '| کانال | [یکسان](/contact/) |']), 'link-in-th');

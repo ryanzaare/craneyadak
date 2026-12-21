@@ -14,6 +14,7 @@
 // ---------------------------------------------------------------------------
 import { brandNoun } from '../../src/lib/brand-heading.mjs';
 import { readFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { KINDS, plainText } from './compile.mjs';
 import { lintCatalog } from './catalog.mjs';
@@ -63,6 +64,13 @@ export const KEYWORD_DEBT = new Set([]); // ۱۸ آذر: عبارت‌های ه�
    می‌گوید «نگهبان پیش از انتشار L8B ساخته شود»). صفحه‌های قدیمی نام‌به‌نام اینجا هستند و فقط هشدار می‌گیرند؛ فهرست فقط
    کوتاه می‌شود (content.test.mjs). صفحه‌ی تازه بی این سه = خطا.
    «عکس پایانی» = تصویر غیرنمودار در *آخرین* بخش ## که لینک /contact/ هم دارد؛ زیرش یک خط متن واقعی می‌آید. */
+// مقاله‌های پیش از قاعده‌ی بازبین (۳۰ آذر ۱۴۰۵): بازبین‌شان را فقط کسی تعیین می‌کند که می‌داند چه کسی بازبینی کرده (دستیار
+// نسبت نمی‌دهد). با تعیین بازبین، نامک از این فهرست برداشته می‌شود؛ فهرست فقط کوتاه می‌شود (backlog O87).
+export const ARTICLE_REVIEW_DEBT = new Set([
+  'chain-wear-replacement', 'hoist-nameplate', 'saga-receiver-installation', 'saga-remote-battery-led',
+  'saga-remote-frequency-crystal', 'saga-remote-pairing', 'saga-remote-troubleshooting',
+]);
+
 export const PHOTO_DEBT = new Set([
   'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
   'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
@@ -260,6 +268,17 @@ export function lintDoc(doc, ctx = {}) {
   if (m.author != null) {
     if (m.kind !== 'article') err('author', 'author فقط برای مقاله است');
     else if (typeof m.author !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(m.author)) err('author', `author «${m.author}» نامک کاربر وردپرس نیست (حروف لاتین کوچک، رقم و خط تیره)`);
+  }
+  // ── دسته، تصویر شاخص و بازبین مقاله (۳۰ آذر ۱۴۰۵، کارفرما: «هر مقاله دسته و عکس دارد؛ مقاله‌ها بازبینی هم بگیرند») ──
+  // blogCategory = نام دسته‌ی نوشته‌ی وردپرس (افزونه وجودش را می‌سنجد)؛ featured = یکی از تصویرهای همین مقاله (در متن آمده،
+  // پس بارگذاری می‌شود)؛ reviewer = نامک کاربر وردپرس با نقش و عکس، غیر از نویسنده. مقاله‌های قدیمی در ARTICLE_REVIEW_DEBT.
+  if (m.kind === 'article') {
+    if (typeof m.blogCategory !== 'string' || !m.blogCategory.trim()) err('blog-category', 'blogCategory (دسته‌ی مقاله در وردپرس، مثلاً «آموزش فنی») ندارد');
+    if (typeof m.featured !== 'string' || !m.featured.trim()) err('featured', 'featured (تصویر شاخص مقاله، مثلاً images/hero-01.webp) ندارد');
+    else if (!doc.assets.some((a) => a.file === path.posix.normalize(m.featured))) err('featured', `featured «${m.featured}» جزو تصویرهای متن این مقاله نیست`);
+    if (m.reviewer == null) (ARTICLE_REVIEW_DEBT.has(m.slug) ? warn : err)('reviewer', 'reviewer (بازبین فنی: نامک کاربر وردپرس با نقش و عکس) ندارد');
+    else if (typeof m.reviewer !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(m.reviewer)) err('reviewer', `reviewer «${m.reviewer}» نامک کاربر وردپرس نیست`);
+    else if (m.reviewer === m.author) err('reviewer', 'بازبین با نویسنده یکی است؛ بازبینی باید از دیگری باشد');
   }
   if (m.kind === 'article') {
     if (internal.length < 3) err('internal-links', `مقاله ${internal.length} لینک داخلی دارد — دست‌کم ۳ (به محصول، دسته یا مقاله‌ی دیگر)`);

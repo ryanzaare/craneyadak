@@ -3,6 +3,8 @@ kind: article
 slug: saga-remote-troubleshooting
 intent: informational
 status: publish
+blogCategory: آموزش فنی
+featured: images/saga-remote-troubleshooting-flow-diagram.jpg
 title: عیب یابی ریموت ساگا؛ از نشانه تا راه حل
 primaryKeyword: عیب یابی ریموت ساگا
 secondaryKeywords: [ریموت جرثقیل کار نمی کند, خرابی ریموت ساگا, ریموت ساگا جواب نمی دهد, تعمیر ریموت جرثقیل ساگا, برد ریموت جرثقیل کم شده]

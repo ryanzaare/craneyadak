@@ -11,7 +11,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import { buildTitle } from '../../lib/seo-meta';
 import { SITE } from '../../data/site';
 import { getPosts, type BlogPost } from '../../lib/posts';
-import { getAuthorByName } from '../../lib/authors';
+import { getAuthorBySlug } from '../../lib/authors';
 import AuthorBox from '../../components/AuthorBox.astro';
 import EditorialBox from '../../components/EditorialBox.astro';
 import RemoteImage from '../../components/RemoteImage.astro';
@@ -41,7 +41,8 @@ const canonicalPostUrl = `${SITE.url}/blog/${post.slug}`;
 /* ⚠️ نویسنده‌ی واقعی از وردپرس. اگر پروفایلش پیدا نشود `null` می‌ماند و
    جعبه‌ی نویسنده رندر نمی‌شود — بهتر از نسبت‌دادن مقاله به آدم اشتباه یا
    چاپ یک نام هاردکد. */
-const author = await getAuthorByName(post.authorName);
+const author = await getAuthorBySlug(post.writerSlug);
+const reviewer = await getAuthorBySlug(post.reviewerSlug);
 // فهرست مطالب (فاز ۵) فقط با ۳ سرفصل یا بیشتر — برای دو سرفصل، فهرست از خودِ متن بلندتر است.
 // تصویرهای متن ویرایشگر وردپرس هم از astro:assets می‌گذرند (O19) — set:html را خودش نمی‌بیند.
 const toc = buildToc((await optimizeProseImages(post.bodyHtml, getImage)).html);
@@ -78,7 +79,7 @@ const jsonLd = {
       dateModified: post.isoModified,
       articleSection: post.category,
       inLanguage: SITE.lang,
-      image: `${SITE.url}/og-default.jpg`,
+      image: post.image ? post.image.url : `${SITE.url}/og-default.jpg`,
       /* ⚠️ نویسنده‌ی واقعی (نقش + عکس) اگر در پنل تعیین شده؛ وگرنه Organization — هرگز یک Person بی عکس یا بی نقش.
          در دسته‌ی YMYL (قطعه‌ای که بار چندتنی را نگه می‌دارد) نویسنده‌ی قابل‌شناسایی سیگنال E-E-A-T است. */
       author: author
@@ -101,6 +102,8 @@ const jsonLd = {
       description,
       isPartOf: { '@id': `${SITE.url}/#website` },
       inLanguage: SITE.lang,
+      /* ⚠️ reviewedBy فقط وقتی بازبین نام‌دار (نقش + عکس) در پنل تعیین شده؛ بازبین فرضی هرگز. */
+      ...(reviewer ? { reviewedBy: { '@type': 'Person', name: reviewer.name, ...(reviewer.jobTitle ? { jobTitle: reviewer.jobTitle } : {}), ...(reviewer.sameAs.length ? { sameAs: reviewer.sameAs } : {}) } } : {}),
     },
   ],
 };
@@ -122,6 +125,12 @@ const jsonLd = {
           </span>
         ) : (
           <span class="text-steel-900">تحریریه‌ی {SITE.name}</span>
+        )}
+        {reviewer && (
+          <span class="inline-flex items-center gap-2">
+            <span class="font-normal">بازبینی فنی:</span>
+            <span class="text-steel-900">{reviewer.name}</span>
+          </span>
         )}
         <time datetime={post.isoDate}>{post.date}</time>
         <span>{readingMinutes.toLocaleString('fa-IR')} دقیقه مطالعه</span>
@@ -149,6 +158,7 @@ const jsonLd = {
 
         {/* جعبه‌ی نویسنده — نویسنده‌ی نام‌دار (نقش + عکس) از وردپرس؛ در نبودش «تحریریه» (نه نام جعلی، نه بی‌نویسنده). */}
         {author ? <AuthorBox author={author} reviewedAt={post.isoModified} class="mt-10" /> : <EditorialBox reviewedAt={post.isoModified} class="mt-10" />}
+        {reviewer && <AuthorBox author={reviewer} lead="بازبینی فنی توسط" class="mt-4" />}
 
         {/* «محصولات مرتبط به این مقاله» به «ادامه‌ی مسیر» (ExploreMore، پایین صفحه) رفت — یک فهرست، یک جا. */}
 
