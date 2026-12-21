@@ -54,6 +54,8 @@ brandFields:
   official_url: "https://www.hbc-radiomatic.com/"
 sources:
   - { title: "HBC-radiomatic: Company profile (founded 1947, Crailsheim, about 500 employees, over 60% export)", url: "https://www.hbc-radiomatic.com/en/company/company-profile.html" }
+  - { title: "HBC-radiomatic: inCONTROL 1/2017, 70 years of HBC (1945 workshop, 1947 register entry, 1950 Portafon 6, 1963 Lake Constance, 1968 gantry crane; German, PDF)", url: "https://wlw-1-company-facts-media20191122174836234900000006.s3.eu-central-1.amazonaws.com/bfc2c534-f077-43a3-91a8-72432a11d115.pdf" }
+  - { title: "Cranes Today: Careful control (founders Alfred Huber and Martin Brendel, origin of the name HBC)", url: "https://www.cranestodaymagazine.com/features/careful-control-5902090/" }
   - { title: "HBC-radiomatic: Masthead (HBC-radiomatic GmbH, Haller Strasse 45-53, 74564 Crailsheim)", url: "https://www.hbc-radiomatic.com/en/masthead.html" }
   - { title: "HBC: micron 5 technical data", url: "https://www.hbc-radiomatic.com/en/products/transmitters/micron-5.html" }
   - { title: "HBC: micron 7 technical data", url: "https://www.hbc-radiomatic.com/en/products/transmitters/micron-7.html" }
@@ -95,7 +97,20 @@ sources:
 برای هر کدام، عکس برچسب پشت دسته یا روی باتری را بفرستید. کد روی برچسب از نام مدل دقیق‌تر است.
 
 ## اچ بی سی ساخت کدام کشور است؟ {nav="معرفی برند"}
-اچ بی سی ساخت آلمان است. سازنده شرکت HBC-radiomatic GmbH در شهر کرایلسهایم (Crailsheim) در جنوب آلمان است. طبق صفحه‌ی معرفی شرکت، کار در سال ۱۹۴۷ با نام Huber & Brendel آغاز شد، نخستین ریموت رادیویی جرثقیل HBC در سال ۱۹۶۸ عرضه شد و سری spectrum از ۱۹۸۶ ساخته می‌شود. شرکت حدود ۵۰۰ کارمند دارد و بیش از ۶۰ درصد تولیدش صادر می‌شود.
+اچ بی سی ساخت آلمان است. سازنده شرکت HBC-radiomatic GmbH در شهر کرایلسهایم (Crailsheim) در جنوب آلمان است. شرکت حدود ۵۰۰ کارمند دارد و بیش از ۶۰ درصد تولیدش صادر می‌شود.
+
+### HBC مخفف چیست؟
+به نوشته‌ی مجله‌ی Cranes Today، نام HBC از حرف اول نام دو بنیان‌گذار و شهرشان آمده است: آلفرد هوبر (Huber)، مارتین برندل (Brendel) و کرایلسهایم (Crailsheim). همین مجله می‌نویسد آن دو در اردوگاه اسیران جنگی با هم آشنا شدند و در آلمان پس از جنگ، کارهایی مانند تعمیر لامپ را با غذا معاوضه می‌کردند. مجله‌ی خود HBC هم آغاز کار را تعمیر رادیو و کارهای برقی در شهری ویران می‌داند.
+
+| سال میلادی | رویداد در تاریخچه‌ی سازنده |
+|---|---|
+| ۱۹۴۷ | ثبت رسمی شرکت Huber & Brendel |
+| ۱۹۵۰ | Portafon 6، نخستین بی‌سیم قابل حمل غیرنظامی آلمان |
+| ۱۹۶۳ | نخستین سامانه‌ی رادیویی هشدار توفان در دریاچه‌ی کنستانس |
+| ۱۹۶۸ | نخستین ریموت رادیویی جرثقیل HBC، روی یک جرثقیل دروازه‌ای در صنعت سنگین |
+| ۱۹۸۶ | آغاز سری جوی‌استیکی spectrum |
+| ۱۹۸۷ | نخستین دسته دکمه‌ای HBC برای جرثقیل صنعتی |
+| ۱۹۹۱ | آغاز سری micron |
 
 در پرونده‌های رادیویی FCC آمریکا هم دستگاه‌های این شرکت با کد سازنده‌ی NO9 و همان نشانی کرایلسهایم ثبت شده‌اند. دفترچه‌های micron 5 و micron 7 که داده‌های این صفحه از آن‌هاست، از همین پرونده‌ها آمده‌اند.
 
@@ -213,7 +228,10 @@ spectrum A تا دو جوی‌استیک یا تا شش اهرم خطی می‌�
 | Si 1 | سیستم رادیویی آماده‌ی کار است |
 | Si 2 | کانال ایمنی فرمان‌های حرکت |
 
-چراغ HF/RF برعکس انتظار کار می‌کند: روشن بودنش یعنی سیگنال دریافت نمی‌شود.
+چراغ HF/RF برعکس انتظار کار می‌کند: روشن بودنش یعنی سیگنال دریافت نمی‌شود. پس وقتی جرثقیل فرمان نمی‌گیرد، چراغ‌ها را به این ترتیب بخوانید:
+1. چراغ Ein / On را ببینید. اگر خاموش است، گیرنده برق ندارد و خاموش بودن HF/RF هم معنایی ندارد.
+2. اگر Ein / On روشن و HF/RF هم روشن است، سیگنال نمی‌رسد. سراغ دسته و باتری آن بروید.
+3. اگر Ein / On روشن و HF/RF خاموش است، سیگنال می‌رسد. اتصال‌ها، کابل‌ها و مدار جرثقیل را وارسی کنید.
 
 ## عیب یابی ریموت اچ بی سی {nav="عیب یابی"}
 دفترچه پیش از هر چیز می‌گوید کار جرثقیل را با کابین یا شستی سیمی امتحان کنید. اگر جرثقیل با آن کار کرد، اشکال از ریموت است:
