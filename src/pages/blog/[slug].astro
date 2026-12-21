@@ -14,7 +14,6 @@ import { getPosts, type BlogPost } from '../../lib/posts';
 import { getAuthorBySlug } from '../../lib/authors';
 import AuthorBox from '../../components/AuthorBox.astro';
 import EditorialBox from '../../components/EditorialBox.astro';
-import EditorialMark from '../../components/EditorialMark.astro';
 import RemoteImage from '../../components/RemoteImage.astro';
 import { buildToc } from '../../components/toc';
 import { relatedProductsForPost } from '../../components/related-products';
@@ -125,10 +124,7 @@ const jsonLd = {
             <span class="text-steel-600 font-normal">· {author.jobTitle}</span>
           </span>
         ) : (
-          <span class="inline-flex items-center gap-2">
-            <EditorialMark class="w-8 h-8 shrink-0" />
-            <span class="text-steel-900">تحریریه‌ی {SITE.name}</span>
-          </span>
+          <span class="text-steel-900">تحریریه‌ی {SITE.name}</span>
         )}
         {reviewer && (
           <span class="inline-flex items-center gap-2">

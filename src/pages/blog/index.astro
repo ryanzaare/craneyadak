@@ -6,7 +6,6 @@ import { SITE } from '../../data/site';
 import { getPosts } from '../../lib/posts';
 import { getAuthorBySlug } from '../../lib/authors';
 import RemoteImage from '../../components/RemoteImage.astro';
-import EditorialMark from '../../components/EditorialMark.astro';
 
 // ⚠️ پیش از اولین استفاده — JSON-LD بالاتر از این خط از `posts` می‌خواند.
 const posts = await getPosts();
@@ -78,10 +77,7 @@ const jsonLd = {
                     <span class="truncate">{bylines[i]!.name}</span>
                   </span>
                 ) : (
-                  <span class="inline-flex items-center gap-2 min-w-0 text-steel-700 font-bold">
-                    <EditorialMark class="w-7 h-7 shrink-0" />
-                    <span class="truncate">تحریریه‌ی {SITE.name}</span>
-                  </span>
+                  <span class="text-steel-600 font-bold truncate">تحریریه‌ی {SITE.name}</span>
                 )}
                 <span class="ms-auto inline-flex items-center text-accent-ink font-bold">مطالعه مقاله
                 <svg class="w-4 h-4 mr-2 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></span>
