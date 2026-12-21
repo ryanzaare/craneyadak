@@ -1,7 +1,8 @@
 // scripts/verify-deploy.test.mjs — node scripts/verify-deploy.test.mjs
 // هر بررسی هم با پاسخ درست (باید null) و هم با پاسخ خراب شناخته‌شده (باید خطا) آزموده می‌شود
 // (قاعده‌ی ۶): بررسیِ کور «سبز» می‌شود در حالی که سرور خراب است.
-import { buildChecks } from './verify-deploy.mjs';
+import { readFileSync } from 'node:fs';
+import { buildChecks, readBody, NOT_FOUND_TEXT } from './verify-deploy.mjs';
 import { LEGACY_REDIRECTS } from '../src/data/legacy-redirects.mjs';
 
 const O = 'https://craneyadak.com';
@@ -53,7 +54,15 @@ t('www سالم', www.check(res(301, `${O}/about/`)), false);
 t('www: ۲۰۰', www.check(res(200)), true);
 
 const nf = by('مسیر ناموجود')[0];
-t('۴۰۴ سالم', nf.check(res(404, '', '<html><body>404</body></html>')), false);
+t('۴۰۴ سالم', nf.check(res(404, '', `<html><h1>${NOT_FOUND_TEXT} (۴۰۴)</h1></html>`)), false);
+t('۴۰۴ با HTML بیگانه', nf.check(res(404, '', '<html><body>404</body></html>')), true);
+t('۴۰۴ با صفحه‌ی خطای CDN = هشدار، نه سبز بی‌صدا', nf.check(res(404, '', '<html><title>Upstream Error - Not Found</title>'))?.warn ? null : 'هشدار نداد', false);
+t('صفحه‌ی 404.astro همان متن را دارد', readFileSync('src/pages/404.astro', 'utf8').includes(NOT_FOUND_TEXT) ? null : 'متن نیست', false);
+{
+  const broken = { body: (async function* () { yield Buffer.from('<html>Upstream Error'); throw new Error('terminated'); })() };
+  const r = await readBody(broken);
+  t('بدنه‌ی قطع‌شده: بخش رسیده می‌ماند و ناقص‌بودن گزارش می‌شود', r.body.includes('Upstream Error') && r.cut === 'terminated' ? null : JSON.stringify(r), false);
+}
 t('soft-404 (۲۰۰)', nf.check(res(200, '', '<html>')), true);
 t('۴۰۴ با بدنه‌ی خام آپاچی', nf.check(res(404, '', 'Not Found')), true);
 

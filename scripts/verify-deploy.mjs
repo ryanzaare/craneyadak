@@ -11,6 +11,9 @@ import { pathToFileURL } from 'node:url';
 import { LEGACY_REDIRECTS, SITE_ORIGIN } from '../src/data/legacy-redirects.mjs';
 import { SECURITY_HEADERS, HTML_MAX_AGE, NO_LISTING_DIRS } from './generate-htaccess.mjs';
 
+/** سرتیتر src/pages/404.astro — اگر آن‌جا عوض شد، آزمون verify-deploy.test.mjs می‌افتد. */
+export const NOT_FOUND_TEXT = 'این صفحه پیدا نشد';
+
 /** @returns {{ name: string, url: string, redirect: 'manual'|'follow', check: (r: {status:number, location:string, body:string}) => string|null }[]} */
 export function buildChecks(origin = SITE_ORIGIN) {
   const checks = [];
@@ -90,7 +93,15 @@ export function buildChecks(origin = SITE_ORIGIN) {
     name: 'مسیر ناموجود ۴۰۴ (نه ۲۰۰ و نه ریدایرکت) با صفحه‌ی ۴۰۴ سایت',
     url: `${origin}/this-page-does-not-exist-verify/`,
     redirect: 'manual',
-    check: (r) => (r.status !== 404 ? `کد ${r.status} (انتظار ۴۰۴)` : /<html/i.test(r.body) ? null : 'بدنه‌ی ۴۰۴ صفحه‌ی HTML سایت نیست'),
+    // ⚠️ متن خود صفحه‌ی ما سنجیده می‌شود، نه «HTML بودن» (۳۰ آذر ۱۴۰۵، O89): CDN پارس‌پک صفحه‌ی ۴۰۴ ما را دور می‌اندازد و
+    // صفحه‌ی انگلیسی خودش («Upstream Error») را می‌فرستد که آن هم اغلب نصفه می‌رسد. آزمون قبلی همان را «صفحه‌ی سایت»
+    // می‌شمرد و سبز می‌داد. این یک حالت فقط هشدار است چون اصلاحش در پنل CDN است و deploy تقصیری ندارد؛ پس از اصلاح،
+    // warn را بردار تا دوباره خطا باشد.
+    check: (r) =>
+      r.status !== 404 ? `کد ${r.status} (انتظار ۴۰۴)`
+      : r.body.includes(NOT_FOUND_TEXT) ? null
+      : r.body.includes('Upstream Error') ? { warn: 'CDN صفحه‌ی خطای خودش را به‌جای صفحه‌ی ما می‌فرستد (O89، پنل پارس‌پک)' }
+      : 'بدنه‌ی ۴۰۴ صفحه‌ی سایت نیست',
   });
   // ⚠️ دارایی‌های هش‌دار و فونت باید کش یک‌ساله بگیرند (Lighthouse «cache lifetime»؛ بازدید دوم بدون شبکه).
   checks.push({
@@ -144,19 +155,36 @@ export function buildChecks(origin = SITE_ORIGIN) {
   return checks;
 }
 
+/**
+ * بدنه را تا جایی که رسید می‌خواند. ⚠️ res.text() با قطع اتصال همه را دور می‌ریخت و فقط «terminated» می‌گفت؛ یعنی
+ * نمی‌شد دید چه چیزی قطع شده است. ناقص‌بودن جدا گزارش می‌شود و برای هر آزمون بی هشدار هنوز خطاست.
+ */
+export async function readBody(res) {
+  const chunks = [];
+  try {
+    for await (const c of res.body ?? []) chunks.push(c);
+    return { body: Buffer.concat(chunks).toString('utf8'), cut: null };
+  } catch (e) {
+    return { body: Buffer.concat(chunks).toString('utf8'), cut: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 async function main() {
   const origin = (process.argv[2] || SITE_ORIGIN).replace(/\/$/, '');
   let failed = 0;
   for (const c of buildChecks(origin)) {
     let error;
+    let warn;
     try {
       const res = await fetch(c.url, { redirect: c.redirect, headers: { 'user-agent': 'craneyadak-verify-deploy' } });
-      const body = (res.status === 200 || res.status === 404) && !/font|image/.test(res.headers.get('content-type') ?? '') ? await res.text() : '';
-      error = c.check({ status: res.status, location: res.headers.get('location') ?? '', body, cacheControl: res.headers.get('cache-control') ?? '', headers: Object.fromEntries(res.headers) });
+      const { body, cut } = (res.status === 200 || res.status === 404) && !/font|image/.test(res.headers.get('content-type') ?? '') ? await readBody(res) : { body: '', cut: null };
+      const result = c.check({ status: res.status, location: res.headers.get('location') ?? '', body, cacheControl: res.headers.get('cache-control') ?? '', headers: Object.fromEntries(res.headers) });
+      if (result?.warn) warn = result.warn;
+      else error = result ?? (cut ? `بدنه ناقص رسید: ${cut}` : null);
     } catch (e) {
       error = `اتصال ناموفق: ${e instanceof Error ? e.message : e}`;
     }
-    console.log(`${error ? '❌' : '✅'} ${c.name}${error ? ` — ${error}` : ''}`);
+    console.log(`${error ? '❌' : warn ? '⚠️' : '✅'} ${c.name}${error || warn ? ` — ${error ?? warn}` : ''}`);
     if (error) failed++;
   }
   if (failed) {
