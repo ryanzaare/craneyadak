@@ -21,11 +21,15 @@ const CYH_TERM_MODIFIED     = '_cyh_content_modified';
 const CYH_TERM_FINGERPRINT  = '_cyh_content_fingerprint';
 const CYH_TERM_DATES_OPTION = 'cyh_term_dates_baseline';
 
+/** با هر تغییر در روش ساخت اثر انگشت یکی بالا برود؛ وگرنه همه‌ی دسته‌ها در ذخیره‌ی بعدی «ویرایش‌شده» دیده می‌شوند. */
+const CYH_TERM_DATES_VERSION = 2;
+
 /**
  * اثر انگشت محتوای دسته؛ '' اگر ترم از این تاکسونومی نیست.
  *
  * کلید با «_» (داخلی) و sort_order (فقط ترتیب منو) محتوا نیستند. مقدار خالی با «نبودن» یکی گرفته می‌شود، چون اولین ذخیره‌ی
- * فرم ACF برای هر فیلد خالی یک ردیف خالی می‌سازد و بی این، همان ذخیره‌ی بی‌تغییر «ویرایش» حساب می‌شد.
+ * فرم ACF برای هر فیلد خالی یک ردیف خالی می‌سازد و بی این، همان ذخیره‌ی بی‌تغییر «ویرایش» حساب می‌شد. پایان خط هم یکسان
+ * می‌شود: انتشار از فایل \n می‌نویسد و فرم مرورگر همان متن را با \r\n برمی‌گرداند.
  */
 function cyh_term_fingerprint( $term_id ) {
 	$term = get_term( (int) $term_id, 'crane_category' );
@@ -43,7 +47,8 @@ function cyh_term_fingerprint( $term_id ) {
 		}
 	}
 	ksort( $meta );
-	return md5( (string) wp_json_encode( [ (string) $term->name, (string) ( $term->description ?? '' ), $meta ] ) );
+	$text = (string) wp_json_encode( [ (string) $term->name, (string) ( $term->description ?? '' ), $meta ] );
+	return md5( str_replace( '\r\n', '\n', $text ) ); // در JSON، پایان خط همین دو نویسه‌ی گریخته است.
 }
 
 /** ترمی که در این درخواست لمس شد؛ بی آرگومان = فهرست. */
@@ -87,11 +92,11 @@ function cyh_term_dates_flush() {
 add_action( 'shutdown', 'cyh_term_dates_flush' );
 
 /**
- * یک بار پس از نصب: اثر انگشت دسته‌های موجود *بی تاریخ* ثبت می‌شود. تاریخ گذشته‌ی آن‌ها را نمی‌دانیم و ساختنش دروغ است؛
+ * یک بار پس از نصب (و پس از هر تغییر CYH_TERM_DATES_VERSION): اثر انگشت دسته‌های موجود *بی تاریخ تازه* ثبت می‌شود. تاریخ گذشته‌ی آن‌ها را نمی‌دانیم و ساختنش دروغ است؛
  * تا اولین ویرایش واقعی، سایت همان تاریخ محصول‌های پیوندشده را به کار می‌برد.
  */
 function cyh_term_dates_baseline() {
-	if ( get_option( CYH_TERM_DATES_OPTION ) ) {
+	if ( CYH_TERM_DATES_VERSION === (int) get_option( CYH_TERM_DATES_OPTION ) ) {
 		return;
 	}
 	$terms = get_terms( [ 'taxonomy' => 'crane_category', 'hide_empty' => false ] );
@@ -100,11 +105,11 @@ function cyh_term_dates_baseline() {
 	}
 	foreach ( $terms as $term ) {
 		$print = cyh_term_fingerprint( $term->term_id );
-		if ( '' !== $print && '' === (string) get_term_meta( $term->term_id, CYH_TERM_FINGERPRINT, true ) ) {
+		if ( '' !== $print ) {
 			update_term_meta( $term->term_id, CYH_TERM_FINGERPRINT, $print );
 		}
 	}
-	update_option( CYH_TERM_DATES_OPTION, 1 );
+	update_option( CYH_TERM_DATES_OPTION, CYH_TERM_DATES_VERSION );
 }
 add_action( 'init', 'cyh_term_dates_baseline', 99 );
 

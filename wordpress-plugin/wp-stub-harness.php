@@ -3883,6 +3883,40 @@ $cd_ck( '2026-01-02T03:04:05Z' === cyh_term_modified( 9201 ), 'تاریخ دست
 do_action( 'updated_term_meta', 1, 9101, 'x', 'y' );
 cyh_term_dates_flush();
 $cd_ck( '' === cyh_term_fingerprint( 9101 ) && null === cyh_term_modified( 9101 ) && '' === cyh_term_fingerprint( 999999 ), 'تاریخ دسته: ترم تاکسونومی دیگر و ترم ناموجود نادیده', 'ترم بیگانه تاریخ گرفت' );
+// همان متن با پایان خط ویندوزی (فرم مرورگر) ویرایش نیست.
+update_term_meta( 9201, 'aka', "الف\nب" );
+cyh_term_dates_touched( 9201 );
+cyh_term_dates_flush();
+update_term_meta( 9201, CYH_TERM_MODIFIED, '2026-01-02T03:04:05Z' );
+update_term_meta( 9201, 'aka', "الف\r\nب" );
+cyh_term_dates_touched( 9201 );
+cyh_term_dates_flush();
+$cd_ck( '2026-01-02T03:04:05Z' === cyh_term_modified( 9201 ), 'تاریخ دسته: \\n و \\r\\n یک متن‌اند', 'پایان خط ویندوزی «ویرایش» حساب شد' );
+// ارتقا از اثر انگشت نسخه‌ی ۱: فقط اثر انگشت تازه می‌شود، تاریخ نه.
+update_option( CYH_TERM_DATES_OPTION, 1 );
+update_term_meta( 9201, CYH_TERM_FINGERPRINT, 'old-algorithm' );
+cyh_term_dates_baseline();
+do_action( 'saved_crane_category', 9201, 9201, true, [] );
+cyh_term_dates_flush();
+$cd_ck( '2026-01-02T03:04:05Z' === cyh_term_modified( 9201 ), 'تاریخ دسته: ارتقای روش اثر انگشت تاریخ دروغین نمی‌سازد', 'ارتقای افزونه همه‌ی دسته‌ها را «امروز» کرد' );
+/* ⚠️ آرگومان‌ها عیناً مثل هسته‌ی وردپرس (wp-includes/taxonomy.php). همین‌جا باگ «ویرایش دسته سایت را نمی‌سازد» پنهان مانده
+   بود: هیچ آزمونی هوک را با امضای واقعی صدا نمی‌زد. */
+$cd_opts = [ get_option( 'cyh_deploy_hook_enabled' ), get_option( 'cyh_deploy_hook_url' ) ];
+update_option( 'cyh_deploy_hook_enabled', true );
+update_option( 'cyh_deploy_hook_url', 'https://example.test/hook' );
+foreach ( [
+	'ویرایش' => [ 'saved_crane_category', 9201, 9201, true, [] ],
+	'ساختن'  => [ 'saved_crane_category', 9201, 9201, false, [] ],
+	'حذف'    => [ 'delete_crane_category', 9201, 9201, $GLOBALS['cyh_test_terms'][9201], [] ],
+] as $cd_label => $cd_call ) {
+	unset( $GLOBALS['cyh_test_cron_events'][ CYH_DEPLOY_CRON_HOOK ] );
+	do_action( ...$cd_call );
+	$cd_ck( (bool) wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ), "دسته: {$cd_label} در پنل سایت را می‌سازد", "{$cd_label} دسته هیچ deploy نساخت" );
+}
+unset( $GLOBALS['cyh_test_cron_events'][ CYH_DEPLOY_CRON_HOOK ] );
+update_option( 'cyh_deploy_hook_enabled', $cd_opts[0] );
+update_option( 'cyh_deploy_hook_url', $cd_opts[1] );
+cyh_term_dates_touched( 0, true );
 update_term_meta( 9201, CYH_TERM_MODIFIED, 'دیروز' );
 $cd_ck( null === cyh_term_modified( 9201 ), 'تاریخ دسته: مقدار خراب به null می‌رسد', 'مقدار خراب بیرون رفت' );
 update_term_meta( 9201, CYH_TERM_MODIFIED, '2026-01-02T03:04:05Z' );

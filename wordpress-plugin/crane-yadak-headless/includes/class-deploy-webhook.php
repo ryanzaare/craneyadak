@@ -133,16 +133,16 @@ add_action( 'acf/save_post', 'cyh_on_options_save', 20 );
 /**
  * تغییر در ترم‌های تکسونومی (مثل ویرایش نام یک دسته‌بندی) هم باید
  * دیپلوی را فعال کند — این تغییرات از هوک save_post عبور نمی‌کنند.
+ *
+ * ⚠️ این تابع آرگومان نمی‌گیرد و تاکسونومی را نمی‌سنجد (۳۰ آذر ۱۴۰۵). نسخه‌ی قبل آرگومان سوم را «taxonomy» می‌خواند، ولی
+ * وردپرس در saved_{taxonomy} آن‌جا `$update` (true/false) و در delete_{taxonomy} خود ترم حذف‌شده را می‌دهد؛ پس شرط
+ * همیشه رد می‌شد و از روز اول *هیچ* ویرایش دسته‌ای در پنل سایت را نساخت. نام هوک خودش تاکسونومی را تعیین کرده است.
  */
-function cyh_on_term_save( $term_id, $tt_id, $taxonomy ) {
-	if ( 'crane_category' !== $taxonomy ) {
-		return;
-	}
-
+function cyh_on_term_save() {
 	cyh_maybe_schedule_deploy();
 }
-add_action( 'saved_crane_category', 'cyh_on_term_save', 10, 3 );
-add_action( 'delete_crane_category', 'cyh_on_term_save', 10, 3 );
+add_action( 'saved_crane_category', 'cyh_on_term_save', 10, 0 );
+add_action( 'delete_crane_category', 'cyh_on_term_save', 10, 0 );
 
 /**
  * تابعی که واقعاً وبهوک را فراخوانی می‌کند — روی رویداد WP-Cron اجرا
