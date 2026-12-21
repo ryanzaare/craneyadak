@@ -259,10 +259,10 @@ function cyh_content_import( $payload, $opt = [] ) {
 				$prev_hash = (string) cyh_content_meta_get( $kind, $raw_id, CYH_CONTENT_HASH );
 				$synced    = (string) cyh_content_meta_get( $kind, $raw_id, CYH_CONTENT_SYNCED );
 				$modified  = $post_type ? (string) get_post_field( 'post_modified_gmt', $raw_id ) : '';
-				if ( '' === $prev_hash && ! $force ) {
-					$fail( 'دستی ساخته شده و هرگز از فایل منتشر نشده — بازنویسی فقط با force (یک بار، برای واگذاری به فایل).' );
-					continue;
-				}
+				/* ⚠️ قفل «دستی ساخته شده و هرگز از فایل منتشر نشده» برداشته شد (کارفرما، ۳۰ آذر ۱۴۰۵: «remove the guard that rejects
+				   manually written contents»). پیش‌تر هر دسته یا برند ساخته‌ی پنل بار اول فقط با force دستی منتشر می‌شد و push خودکار
+				   قرمز می‌شد. حالا نخستین انتشار از فایل بی force مجاز است؛ متن قدیمی ویرایشگر همچنان پشتیبان می‌گیرد (_cyh_content_backup).
+				   قفل دوم (ویرایش در پنل پس از آخرین انتشار از فایل) سر جایش است: فایل ویرایش بعدیِ پنل را بی تصمیم انسان پاک نمی‌کند. */
 				if ( '' !== $prev_hash && $post_type && $synced && $modified && $modified > $synced && ! $force ) {
 					$fail( "پس از آخرین انتشار ({$synced}) در پنل ویرایش شده ({$modified}) — بازنویسی فقط با force." );
 					continue;

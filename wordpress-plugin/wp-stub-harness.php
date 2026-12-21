@@ -3587,7 +3587,8 @@ $ca_ck( $r['ok'] && '<p>متن قدیمی Ni-MH</p>' === get_post_meta( $ca_body
 $ca_hand = wp_insert_post( [ 'post_type' => 'product', 'post_name' => 'hand-made', 'post_title' => 'دستی', 'post_status' => 'publish' ] );
 update_field( 'sku', 'HAND', $ca_hand );
 $r = cyh_content_import( [ 'products' => [ 'hand-made' => $ca_entity ] ], [ 'apply' => true ] );
-$ca_ck( ! $r['ok'] && 'HAND' === get_field( 'sku', $ca_hand ), 'محتوا: محصول دستی که هرگز از فایل منتشر نشده بی force دست نمی‌خورد', 'محتوای دستی بی force بازنویسی شد' );
+$ca_ck( $r['ok'] && 'HAND' !== get_field( 'sku', $ca_hand ), 'محتوا: محصول دستی که هرگز از فایل منتشر نشده بی force هم نوشته می‌شود (برداشتن قفل، ۳۰ آذر ۱۴۰۵)', 'محتوای دستی بی force ننوشته شد' );
+update_field( 'sku', 'HAND', $ca_hand ); // آزمون‌های پایین‌تر از حالت دستیِ اولیه شروع می‌کنند
 
 $ca_bad = $ca_entity;
 $ca_bad['blocks'][] = [ 'type' => 'text', 'heading' => 'خالی', 'body' => '' ];

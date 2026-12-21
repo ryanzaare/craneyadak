@@ -110,13 +110,13 @@ export function blocksImageCount(blocks: readonly BlockLike[] | null | undefined
 export const POLICY = { brandByContent: true, categoryByContent: false } as const;
 
 /**
- * ⚠️ استثنای صریح و تک‌نشانی (کارفرما، ۲۸ آذر ۱۴۰۵: «Add exception»؛ دسته‌ی دوم ۲۹ آذر: «wire-rope-hoist approved»): دسته‌های زیر محتوای تخصصی نهایی (≥ ۳۰۰ واژه‌ی منبع‌دار،
+ * ⚠️ استثنای صریح و تک‌نشانی (کارفرما، ۲۸ آذر ۱۴۰۵: «Add exception»؛ دسته‌ی دوم ۲۹ آذر: «wire-rope-hoist approved»؛ دسته‌ی سوم ۳۰ آذر: «yes, do both»، control-switch): دسته‌های زیر محتوای تخصصی نهایی (≥ ۳۰۰ واژه‌ی منبع‌دار،
  * سه عکس و نمودار) دارد و بی محصول ایندکس می‌شود. فهرست *عمداً* کوتاه و دستی است — `categoryByContent: true` همه‌ی ~۳۳ دسته‌ی
  * قالبی (~۷۸۸ واژه‌ی متن قالب) را ایندکس می‌کرد و بودجه‌ی خزش کم (O51) را هدر می‌داد. هر افزودن به این فهرست تصمیم کارفرماست.
  * سیلو از این استثنا بهره نمی‌برد (siloReadiness فقط از محصول کامل می‌آید): سیلو متن عمومی دارد، نه محتوای تخصصی.
  * هماهنگ با CONTENT_CATEGORIES در scripts/build-audit.mjs (آنجا عمداً کپی است تا نگهبان از منطق این فایل مستقل بماند).
  */
-export const CONTENT_CATEGORIES: readonly string[] = ['electric-chain-hoist', 'wire-rope-hoist'];
+export const CONTENT_CATEGORIES: readonly string[] = ['electric-chain-hoist', 'wire-rope-hoist', 'control-switch'];
 
 export interface PageInput {
   readyProducts: number;
