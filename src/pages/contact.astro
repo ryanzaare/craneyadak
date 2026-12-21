@@ -17,7 +17,7 @@ const social = (await getSiteOptions()).social;
 const mobile = mobileLine(contact);
 
 const title = `استعلام قیمت و تماس با کرین یدک | تامین قطعات جرثقیل سقفی`;
-const description = 'ثبت درخواست پیش‌فاکتور رسمی، مشاوره فنی رایگان و استعلام قیمت قطعات جرثقیل سقفی. ارسال تصویر پلاک دستگاه و کدهای فنی جهت تایید سازگاری.';
+const description = 'تماس با کرین یدک برای استعلام قیمت قطعات جرثقیل سقفی، مشاوره فنی رایگان و پیش‌فاکتور رسمی. کد فنی یا عکس پلاک دستگاه را بفرستید.';
 
 // فرم استعلام و اندپوینتش: src/components/InquiryForm.astro (مشترک با /part-finder/).
 
@@ -73,7 +73,7 @@ const jsonLd = {
         استعلام قیمت و مشاوره فنی قطعات
       </h1>
       <p class="text-base md:text-xl text-steel-600 max-w-2xl leading-8 font-normal">
-        کد فنی یا عکس قطعه فرسوده را بفرستید؛ کارشناسان واحد فروش و نت در سریع‌ترین زمان پیش‌فاکتور رسمی صادر می‌کنند.
+        کد فنی یا عکس قطعه‌ی فرسوده را بفرستید تا سازگاری را بررسی و پیش‌فاکتور رسمی صادر کنیم.
       </p>
     </div>
   </section>
@@ -87,7 +87,7 @@ const jsonLd = {
         
         {/* Direct Call / WhatsApp Card */}
         <div class="bg-white rounded-2xl p-8 border border-steel-100 space-y-6">
-          <h2 class="text-2xl font-bold text-steel-900 border-b border-steel-100 pb-4">ارتباط مستقیم با واحد فروش</h2>
+          <h2 class="text-2xl font-bold text-steel-900 border-b border-steel-100 pb-4">تماس با واحد فروش</h2>
           
           <div class="space-y-4">
             {mobile && (
@@ -173,7 +173,7 @@ const jsonLd = {
         <div class="bg-steel-50 rounded-2xl p-6 border border-steel-200 flex items-center gap-4">
           <span class="w-12 h-12 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center shrink-0 font-bold text-xl" aria-hidden="true">✓</span>
           <p class="text-xs md:text-sm text-steel-700 leading-6">
-            تمام پیش‌فاکتورهای صادرشده توسط کرین یدک معتبر بوده و شامل <strong>ضمانت اصالت کالا و گارانتی تعمیر</strong> می‌باشند.
+            قطعات دارای برچسب «اصلی» <strong>ضمانت اصالت و گارانتی تعمیر</strong> دارند؛ مدت آن به دسته‌ی کالا بستگی دارد.
           </p>
         </div>
 

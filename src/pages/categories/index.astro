@@ -10,6 +10,7 @@
 // «ناوبری و مرور کامل کاتالوگ» است: عبارت هدفش «لیست/دسته‌بندی قطعات» است،
 // یعنی نیت مرور، نه نیت خرید یک قطعه‌ی مشخص.
 // ---------------------------------------------------------------------------
+import { getSitePage } from '../../lib/site-pages';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import { SITE } from '../../data/site';
@@ -20,8 +21,9 @@ import { productReadiness } from '../../lib/indexability';
 // ⚠️ فهرست بدون هیچ محصولِ کامل = صفحه‌ی خالی → noindex (تصمیم کارفرما ۱۹ مهر ۱۴۰۵)؛ با اولین محصول کامل خودکار ایندکس‌پذیر می‌شود.
 const noindexHub = !(await getAllProducts()).some((p) => productReadiness(p).ready);
 
-const title = `لیست کامل دسته‌بندی قطعات جرثقیل سقفی | ${SITE.name}`;
-const description = `مرور کامل ${fa(ALL_CATEGORIES.length)} دسته قطعه‌ی جرثقیل سقفی در ${fa(SILOS.length)} گروه تخصصی: از بالابر و برق‌رسانی تا ترمز، محرکه و ریل. یافتن سریع قطعه بر اساس گروه فنی.`;
+const sitePage = await getSitePage('categories');
+const title = `لیست و دسته‌بندی قطعات جرثقیل سقفی | ${SITE.name}`;
+const description = `قطعات جرثقیل سقفی در ${fa(ALL_CATEGORIES.length)} دسته و ${fa(SILOS.length)} گروه: بالابر، برق‌رسانی، ترمز، محرکه، ریل و کنترل. نام قطعه یا گروه فنی را انتخاب کنید.`;
 const canonical = `${SITE.url}/categories`;
 
 const breadcrumbItems = [{ label: 'صفحه اصلی', href: '/' }, { label: 'دسته‌بندی‌ها' }];
@@ -70,10 +72,10 @@ import { fa } from '../../components/catalog-presence';
     <div class="max-w-7xl mx-auto">
       <Breadcrumb surface items={breadcrumbItems} />
       <h1 class="text-2xl md:text-3xl font-black mb-2 tracking-tight leading-relaxed">
-        دسته‌بندی کامل قطعات جرثقیل سقفی
+        دسته‌بندی قطعات جرثقیل سقفی
       </h1>
       <p class="text-base md:text-xl text-steel-600 max-w-3xl leading-8">
-        {fa(ALL_CATEGORIES.length)} دسته قطعه در {fa(SILOS.length)} گروه فنی سازمان‌دهی شده‌اند. اگر نام دقیق قطعه را نمی‌دانید، از روی گروه پیش بروید؛ اگر کد فنی دارید، مستقیماً استعلام بگیرید.
+        {fa(ALL_CATEGORIES.length)} دسته قطعه در {fa(SILOS.length)} گروه فنی. نام دقیق قطعه را نمی‌دانید؟ از گروه شروع کنید. اگر کد فنی دارید، همان را استعلام کنید.
       </p>
       <div class="flex flex-wrap gap-3 mt-8">
         <a href="/contact" class="bg-action text-on-action px-6 py-3.5 rounded-lg font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40">استعلام با کد فنی</a>
@@ -130,18 +132,10 @@ import { fa } from '../../components/catalog-presence';
   </section>
 
   {/* ----------------------------- متن سئویی ----------------------------- */}
-  <section class="bg-white px-4 py-8 md:py-10 border-t border-steel-100">
-    <div class="max-w-4xl mx-auto text-steel-700 leading-8 text-right">
-      <h2 class="text-2xl font-bold text-steel-900 mb-6">چطور قطعه‌ی درست را پیدا کنیم؟</h2>
-      <p class="mb-4">
-        شناسایی درست قطعه، پیش از قیمت، مهم‌ترین مرحله‌ی خرید صنعتی است. مطمئن‌ترین راه، کد فنی (Part Number) روی خود قطعه یا پلاک دستگاه است؛ این کد مستقل از نام تجاری قطعه، دقیقاً مشخص می‌کند چه چیزی لازم دارید.
-      </p>
-      <p class="mb-4">
-        اگر کد در دسترس نیست، از روی گروه فنی پیش بروید: ابتدا گروه (مثلاً <a href={siloPath(SILOS[1])} class="text-accent-ink font-bold hover:underline">{SILOS[1].name}</a>) و سپس دسته‌ی دقیق قطعه. در هر صفحه‌ی دسته، نام‌های رایج دیگر همان قطعه هم آورده شده تا اگر در کارخانه‌ی شما با نام دیگری شناخته می‌شود، باز هم آن را پیدا کنید.
-      </p>
-      <p>
-        در نهایت، پیش از صدور پیش‌فاکتور، کارشناسان فنی سازگاری قطعه با مدل دستگاه شما را بررسی می‌کنند — این کار از هزینه‌ی توقف خط تولید به‌مراتب ارزان‌تر است.
-      </p>
-    </div>
-  </section>
+  {/* متن در وردپرس است: پنل ← برگه‌ها ← نامک categories */}
+  {sitePage && (
+    <section class="bg-white px-4 py-8 md:py-10 border-t border-steel-100">
+      <div class="max-w-4xl mx-auto text-steel-700 leading-8 text-right prose-crane" set:html={sitePage.bodyHtml} />
+    </section>
+  )}
 </Layout>

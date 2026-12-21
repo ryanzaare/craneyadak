@@ -3,9 +3,12 @@
 import Layout from '../layouts/Layout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { SITE } from '../data/site';
+import { getSitePage } from '../lib/site-pages';
 
-const title = `درباره ما | تاریخچه و رسالت مهندسی ${SITE.name}`;
-const description = 'آشنایی با کرین یدک، مرجع تخصصی تامین قطعات جرثقیل سقفی در ایران. رسالت ما کاهش زمان توقف (Down-time) صنایع با تامین بی‌واسطه قطعات اورجینال است.';
+// متن این صفحه در وردپرس است: پنل ← برگه‌ها ← نامک about. هیچ جمله‌ای این‌جا نوشته نشود (قاعده‌ی ۱۰).
+const page = await getSitePage('about');
+const title = `درباره ما | ${SITE.name}`;
+const description = page?.excerpt || SITE.description;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -32,87 +35,19 @@ const jsonLd = {
 ---
 
 <Layout title={title} description={description} jsonLd={jsonLd}>
-  {/* HERO Section - Clean & Solid */}
-  {/* Frontend v2 فاز ۵: نوار عنوان روشن زیر هدر گرافیت (هم‌خانواده‌ی دسته/محصول)، نه نوار تیره‌ی دوم با خط ۸px. */}
   <section class="cy-pagehead px-4 py-6 md:py-8 relative">
-    <div class="max-w-4xl mx-auto relative z-10 text-center">
-      <Breadcrumb surface center items={[{ label: 'صفحه اصلی', href: '/' }, { label: 'درباره ما' }]} />
-
-      <h1 class="text-2xl md:text-3xl font-black mb-3 tracking-tight leading-tight">
-        بازوی مهندسی شما در تامین <br/> <span class="text-accent-ink">قطعات جرثقیل سقفی</span>
-      </h1>
-      <p class="text-base md:text-xl text-steel-600 leading-9 font-normal">
-        کرین یدک یک فروشگاه ساده نیست؛ ما یک شبکه‌ی تخصصی تامین قطعات صنعتی هستیم تا خطوط تولید شما هرگز متوقف نشوند.
-      </p>
+    <div class="max-w-[38.2em] mx-auto relative z-10">
+      <Breadcrumb surface items={[{ label: 'صفحه اصلی', href: '/' }, { label: 'درباره ما' }]} />
+      <h1 class="text-2xl md:text-3xl font-black mb-2 tracking-tight leading-tight">{page?.title ?? 'درباره ما'}</h1>
     </div>
   </section>
 
-  {/* Value Proposition Grid (Fixes the overlapping UI bug permanently) */}
-  <section class="py-8 md:py-10 px-4 bg-steel-50 border-b border-steel-200" aria-label="مزیت‌های رقابتی کرین یدک">
-    {/* سه کارت تعهد (فاز ۵، کارفرما): ریل بالای ۴px + هاور لمسی — همان زبان ProductCard. */}
-    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-white p-6 md:p-8 rounded-2xl border border-steel-300 flex flex-col items-center text-center transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
-        <span class="w-16 h-16 bg-accent-soft text-accent-ink rounded-lg flex items-center justify-center mb-6">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-        </span>
-        <h2 class="text-xl md:text-2xl font-black text-steel-900 mb-3">تضمین حقوقی اصالت</h2>
-        <p class="text-sm text-steel-600 leading-7">ارائه‌ی ضمانت اصالت و برگه مشخصات فنی برای قطعات حساس نظیر موتور گیربکس و دیسک ترمز.</p>
-      </div>
-      
-      <div class="bg-white p-6 md:p-8 rounded-2xl border border-steel-300 flex flex-col items-center text-center transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
-        <span class="w-16 h-16 bg-blue-50 text-steel-900 rounded-lg flex items-center justify-center mb-6">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-        </span>
-        <h2 class="text-xl md:text-2xl font-black text-steel-900 mb-3">تخصص متمرکز صنعتی</h2>
-        <p class="text-sm text-steel-600 leading-7">ما "همه‌چیزفروش" نیستیم؛ ما منحصراً در تجهیزات بالابر و وینچ‌های سنگین تخصص داریم.</p>
-      </div>
-
-      <div class="bg-white p-6 md:p-8 rounded-2xl border border-steel-300 flex flex-col items-center text-center transition-all duration-150 hover:-translate-y-0.5 hover:border-action hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
-        <span class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center mb-6">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-        </span>
-        <h2 class="text-xl md:text-2xl font-black text-steel-900 mb-3">اقلام توقف تولید (Obsolete)</h2>
-        <p class="text-sm text-steel-600 leading-7">تامین قطعات نایاب و ماشین‌کاری تخصصی قطعات فرسوده با آلیاژ و استانداردهای اصلی.</p>
-      </div>
-    </div>
-  </section>
-
-  {/* Main Story (Semantic SEO Hub) */}
-  <section class="py-8 md:py-10 px-4">
-    <article class="max-w-[38.2em] mx-auto space-y-8 text-steel-700 leading-8 text-right text-base">
-      
-      <div>
-        <h2 class="text-3xl font-bold text-steel-900 mb-6">داستان شکل‌گیری کرین یدک</h2>
-        <p class="mb-6">
-          در سال‌هایی که صنایع بزرگ کشور (از جمله کارخانجات فولاد، پتروشیمی‌ها و معادن) برای تامین قطعات یدکی بالابرهای خود با واسطه‌ها و چرخه‌ی قطعات تقلبی دست‌وپنجه نرم می‌کردند، جای خالی یک <strong>مرجع تخصصی، شفاف و مهندسی</strong> به شدت احساس می‌شد. قطعات فیک نه تنها عمر کوتاهی داشتند، بلکه در زمان عملیات باربرداری باعث آسیب‌های ثانویه به سیستم‌های گران‌قیمت موتور گیربکس می‌شدند.
-        </p>
-        <p>
-          با درک این دردِ عمیق در تجهیزات حساس صنعتی، هسته‌ی اولیه <strong>{SITE.legalName}</strong> با حضور جمعی از مهندسین مکانیک و برق شکل گرفت. هدف ما از روز اول روشن بود: ایجاد یک شبکه‌ی تامین بی‌واسطه برای واردات و ارائه‌ی قطعاتِ اورجینالِ برندهای تراز اول جهان مانند <a href="/brands/demag" class="text-accent-ink font-bold hover:underline">دماگ (Demag)</a>، <a href="/brands/stahl" class="text-accent-ink font-bold hover:underline">اشتال (Stahl)</a> و <a href="/brands/konecranes" class="text-accent-ink font-bold hover:underline">کونه‌کرین (Konecranes)</a>.
-        </p>
-      </div>
-
-      <div>
-        <h2 class="text-3xl font-bold text-steel-900 mb-6">رسالت ما؛ عبور از بحرانِ Down-time</h2>
-        <p class="mb-6">
-          توقف خط تولید به دلیل خرابی یک جرثقیل سقفی، هزینه‌های نجومی برای کارخانجات به همراه دارد. ماموریت ما رساندن پارامتر <strong>Down-time (زمان توقف دستگاه)</strong> به نزدیک صفر است. ما این رسالت را از طریق ۳ استراتژی کلیدی پیش می‌بریم:
-        </p>
-        <ul class="list-disc list-inside space-y-4 pr-4">
-          <li><strong>مشاوره رایگان پیش از خرید:</strong> بررسی دقیق سازگاری قطعات با ارسال نقشه و تصویر پلاک دستگاه.</li>
-          <li><strong>تطبیق کدهای فنی (Part Numbers):</strong> جلوگیری از خطای خرید با استفاده از کاتالوگ‌ها و نقشه‌های انفجاری مرجع.</li>
-          <li><strong>ارسال سریع:</strong> قطعات پرمصرف مانند <a href="/categories/power-supply/busbar-power-line" class="text-accent-ink font-bold hover:underline">شین‌های برق‌رسان</a>، <a href="/categories/drive-units/crane-wheel" class="text-accent-ink font-bold hover:underline">چرخ‌های راهبر</a> و <a href="/categories/control-safety/remote-control" class="text-accent-ink font-bold hover:underline">ریموت کنترل‌های صنعتی</a> در سریع‌ترین زمان ممکن ارسال می‌شوند.</li>
-          {/* ⚠️ (۲۹ مهر ۱۴۰۵) «ارسال فوری» و «دپو در انبارهای مرکزی» تأییدنشده بود (قاعده‌ی ۲) — کارفرما گفت زمان ارسال متغیر است؛
-              متن ارسال = trust.ts → delivery. لینک‌های داخلی دسته‌ها عمداً ماندند. */}
-        </ul>
-      </div>
-
-      <div class="bg-steel-900 text-white rounded-lg p-10 mt-12 text-center">
-        <h3 class="text-2xl font-bold mb-4">آماده‌ی همکاری با واحد نت شما هستیم</h3>
-        <p class="text-steel-300 leading-8 mb-8">جهت استعلام قیمت، دریافت پیش‌فاکتور رسمی و مشاوره اورهال، همین حالا با ما تماس بگیرید.</p>
-        <a href="/contact" class="inline-block bg-action text-on-action px-10 py-4 rounded-lg font-bold text-xl hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/50">
-          ارتباط با کارشناسان فنی
-        </a>
-      </div>
-
+  <section class="py-8 md:py-10 px-4 bg-white">
+    <article class="max-w-[38.2em] mx-auto text-steel-700 leading-8 text-right text-base">
+      <div class="prose-crane" set:html={page?.bodyHtml ?? ''} />
+      <a href="/contact/" class="inline-flex items-center min-h-12 mt-8 bg-action text-on-action px-6 rounded-lg font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/50">
+        تماس با کرین یدک
+      </a>
     </article>
   </section>
 </Layout>

@@ -78,6 +78,10 @@ const SINKS: Record<string, string[]> = {
   'pages/products/[slug].astro': ['bodyHtml'],
   'pages/blog/[slug].astro': ['toc.html'],
   'pages/legal/[slug].astro': ['page.bodyHtml'],
+  // متن برگه‌های وردپرس؛ در src/lib/site-pages.ts از sanitizeHtml گذشته است.
+  'pages/about.astro': ["page?.bodyHtml ?? ''"],
+  'pages/categories/index.astro': ['sitePage.bodyHtml'],
+  'pages/brands/index.astro': ['sitePage.bodyHtml'],
 };
 const root = new URL('../', import.meta.url).pathname;
 const decoded = decodeURIComponent(root);

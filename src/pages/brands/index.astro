@@ -12,6 +12,7 @@
 // سازنده‌ی قطعه‌ی برقی سه نیت جستجوی متفاوت‌اند و یک فهرست تخت آن‌ها را
 // در هم می‌ریزد.
 // ---------------------------------------------------------------------------
+import { getSitePage } from '../../lib/site-pages';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/brand-wall.css';
 import Breadcrumb from '../../components/Breadcrumb.astro';
@@ -29,8 +30,9 @@ const noindexHub = !(await getAllProducts()).some((p) => productReadiness(p).rea
 const BRANDS = await getBrands();
 const brandsByClass = (c: BrandClass) => BRANDS.filter((b) => b.brandClass === c);
 
-const title = `برندهای تحت پوشش | تامین قطعات اصلی | ${SITE.name}`;
-const description = `تامین قطعات ${fa(BRANDS.length)} برند تجهیزات بالابر صنعتی — از سازندگان جرثقیل مانند دماگ و اشتال تا سیستم‌های کنترل تله‌کرین و HBC.`;
+const sitePage = await getSitePage('brands');
+const title = `قطعات جرثقیل سقفی بر اساس برند | ${SITE.name}`;
+const description = `قطعات ${fa(BRANDS.length)} برند جرثقیل و بالابر: سازندگان جرثقیل مانند دماگ و اشتال، ریموت کنترل تله‌کرین و HBC، و تجهیزات برقی.`;
 const canonical = `${SITE.url}/brands`;
 
 const classOrder: BrandClass[] = ['oem', 'control', 'electrical'];
@@ -79,9 +81,9 @@ import { fa } from '../../components/catalog-presence';
   <section class="cy-pagehead px-4 py-6 md:py-8 relative">
     <div class="max-w-7xl mx-auto">
       <Breadcrumb surface items={breadcrumbItems} />
-      <h1 class="text-2xl md:text-3xl font-black mb-2 tracking-tight">برندهای تحت پوشش</h1>
+      <h1 class="text-2xl md:text-3xl font-black mb-2 tracking-tight">قطعات جرثقیل سقفی بر اساس برند</h1>
       <p class="text-base md:text-xl text-steel-600 max-w-3xl leading-8">
-        قطعات {fa(BRANDS.length)} برند تجهیزات بالابر تامین می‌شود. برندها بر اساس نقششان دسته‌بندی شده‌اند: سازنده‌ی جرثقیل، سازنده‌ی سیستم کنترل، و سازنده‌ی تجهیزات برقی — چون معمولاً روی یک دستگاه، هر سه از شرکت‌های متفاوتی هستند.
+        {fa(BRANDS.length)} برند در سه گروه: سازنده‌ی جرثقیل، سازنده‌ی ریموت و سیستم کنترل، و سازنده‌ی تجهیزات برقی. روی یک جرثقیل معمولاً هر سه از شرکت‌های جدا هستند.
       </p>
     </div>
   </section>
@@ -117,16 +119,10 @@ import { fa } from '../../components/catalog-presence';
     </div>
   </section>
 
-  <section class="bg-white px-4 py-8 md:py-10 border-t border-steel-100">
-    <div class="max-w-4xl mx-auto text-steel-700 leading-8 text-right">
-      <h2 class="text-2xl font-bold text-steel-900 mb-6">برند مورد نظر شما در فهرست نیست؟</h2>
-      <p class="mb-4">
-        فهرست بالا برندهایی است که به‌طور منظم تامین می‌شوند. اگر قطعه‌ی شما از سازنده‌ی دیگری است، کد فنی (Part Number) یا عکس پلاک دستگاه را بفرستید؛ در بسیاری از موارد قطعه‌ی معادل با همان مشخصات فنی از سازنده‌ی دیگری قابل تامین است.
-      </p>
-      <p>
-        در نظر داشته باشید که روی یک جرثقیل، معمولاً بدنه از یک برند، ریموت کنترل از برند دوم و تجهیزات تابلو برق از برند سوم است — بنابراین برای هر قطعه، برند همان قطعه اهمیت دارد، نه برند کل دستگاه.
-        <a href="/contact" class="text-accent-ink font-bold hover:underline mr-1">ثبت استعلام</a>
-      </p>
-    </div>
-  </section>
+  {/* متن در وردپرس است: پنل ← برگه‌ها ← نامک brands */}
+  {sitePage && (
+    <section class="bg-white px-4 py-8 md:py-10 border-t border-steel-100">
+      <div class="max-w-4xl mx-auto text-steel-700 leading-8 text-right prose-crane" set:html={sitePage.bodyHtml} />
+    </section>
+  )}
 </Layout>

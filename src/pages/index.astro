@@ -439,7 +439,7 @@ const jsonLd = {
       کارت و نیم در دید (الگوی دیجی‌کالا) تا معلوم باشد ادامه دارد؛ از sm شبکه‌ی ۳ و از lg ۴ ستونه. */}
   {[
     ...(latest.length >= 3 ? [{ id: 'latest', title: 'تازه‌ترین قطعات', href: '/products/', more: 'همه‌ی قطعات', items: latest }] : []),
-    ...(deals.length > 0 ? [{ id: 'deals', title: dealsOnSale ? 'تخفیف‌دار و موجود' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/', more: 'همه‌ی قطعات', items: deals }] : []),
+    ...(deals.length > 0 ? [{ id: 'deals', title: dealsOnSale ? 'قطعات موجود با تخفیف' : 'موجود و آماده‌ی خرید آنلاین', href: '/products/', more: 'همه‌ی قطعات', items: deals }] : []),
     // ⚠️ پیوند قفسه‌ها بی پرس‌وجو (۲۱ آذر ۱۴۰۵): «?sort=popular» تله‌ی خزش است و check-crawl-traps deploy را رد کرد. خطا
     // پنهان بود تا روزی که سه محصول بازدید گرفتند و این قفسه نخستین بار ساخته شد؛ «?stock=in» قفسه‌ی پیشنهاد هم با
     // اولین قیمت همین می‌شد.
