@@ -95,12 +95,12 @@ export function buildChecks(origin = SITE_ORIGIN) {
     redirect: 'manual',
     // ⚠️ متن خود صفحه‌ی ما سنجیده می‌شود، نه «HTML بودن» (۳۰ آذر ۱۴۰۵، O89): CDN پارس‌پک صفحه‌ی ۴۰۴ ما را دور می‌اندازد و
     // صفحه‌ی انگلیسی خودش («Upstream Error») را می‌فرستد که آن هم اغلب نصفه می‌رسد. آزمون قبلی همان را «صفحه‌ی سایت»
-    // می‌شمرد و سبز می‌داد. این یک حالت فقط هشدار است چون اصلاحش در پنل CDN است و deploy تقصیری ندارد؛ پس از اصلاح،
-    // warn را بردار تا دوباره خطا باشد.
+    // می‌شمرد و سبز می‌داد. رفع: پنل پارس‌پک ← CDN ← «مدیریت صفحات خطا» ← «نمایش خطای سرور مقصد» روشن.
+    // اگر این خطا برگشت، اول همان کلید را ببین.
     check: (r) =>
       r.status !== 404 ? `کد ${r.status} (انتظار ۴۰۴)`
       : r.body.includes(NOT_FOUND_TEXT) ? null
-      : r.body.includes('Upstream Error') ? { warn: 'CDN صفحه‌ی خطای خودش را به‌جای صفحه‌ی ما می‌فرستد (O89، پنل پارس‌پک)' }
+      : r.body.includes('Upstream Error') ? 'CDN صفحه‌ی خطای خودش را به‌جای صفحه‌ی ما می‌فرستد — پنل پارس‌پک ← «مدیریت صفحات خطا» ← «نمایش خطای سرور مقصد» روشن باشد (O89)'
       : 'بدنه‌ی ۴۰۴ صفحه‌ی سایت نیست',
   });
   // ⚠️ دارایی‌های هش‌دار و فونت باید کش یک‌ساله بگیرند (Lighthouse «cache lifetime»؛ بازدید دوم بدون شبکه).
@@ -174,17 +174,15 @@ async function main() {
   let failed = 0;
   for (const c of buildChecks(origin)) {
     let error;
-    let warn;
     try {
       const res = await fetch(c.url, { redirect: c.redirect, headers: { 'user-agent': 'craneyadak-verify-deploy' } });
       const { body, cut } = (res.status === 200 || res.status === 404) && !/font|image/.test(res.headers.get('content-type') ?? '') ? await readBody(res) : { body: '', cut: null };
       const result = c.check({ status: res.status, location: res.headers.get('location') ?? '', body, cacheControl: res.headers.get('cache-control') ?? '', headers: Object.fromEntries(res.headers) });
-      if (result?.warn) warn = result.warn;
-      else error = result ?? (cut ? `بدنه ناقص رسید: ${cut}` : null);
+      error = result ?? (cut ? `بدنه ناقص رسید: ${cut}` : null);
     } catch (e) {
       error = `اتصال ناموفق: ${e instanceof Error ? e.message : e}`;
     }
-    console.log(`${error ? '❌' : warn ? '⚠️' : '✅'} ${c.name}${error || warn ? ` — ${error ?? warn}` : ''}`);
+    console.log(`${error ? '❌' : '✅'} ${c.name}${error ? ` — ${error}` : ''}`);
     if (error) failed++;
   }
   if (failed) {

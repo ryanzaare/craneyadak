@@ -56,7 +56,7 @@ t('www: ۲۰۰', www.check(res(200)), true);
 const nf = by('مسیر ناموجود')[0];
 t('۴۰۴ سالم', nf.check(res(404, '', `<html><h1>${NOT_FOUND_TEXT} (۴۰۴)</h1></html>`)), false);
 t('۴۰۴ با HTML بیگانه', nf.check(res(404, '', '<html><body>404</body></html>')), true);
-t('۴۰۴ با صفحه‌ی خطای CDN = هشدار، نه سبز بی‌صدا', nf.check(res(404, '', '<html><title>Upstream Error - Not Found</title>'))?.warn ? null : 'هشدار نداد', false);
+t('۴۰۴ با صفحه‌ی خطای CDN = خطا', nf.check(res(404, '', '<html><title>Upstream Error - Not Found</title>')), true);
 t('صفحه‌ی 404.astro همان متن را دارد', readFileSync('src/pages/404.astro', 'utf8').includes(NOT_FOUND_TEXT) ? null : 'متن نیست', false);
 {
   const broken = { body: (async function* () { yield Buffer.from('<html>Upstream Error'); throw new Error('terminated'); })() };
