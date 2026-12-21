@@ -5,7 +5,7 @@
  * Description:       بک‌اند Headless برای فرانت‌اند Astro سایت کرین یدک. CPTهای محصول و برند
  *                     را با پشتیبانی WPGraphQL ثبت می‌کند، فیلدهای ACF Pro را از طریق Local JSON همگام
  *                     نگه می‌دارد، و یک اندپوینت REST امن برای فرم استعلام قیمت فراهم می‌کند.
- * Version:           3.43.2
+ * Version:           3.44.0
  * Requires PHP:      8.0
  * Requires Plugins:  wp-graphql
  * Author:            Crane Yadak Engineering
@@ -60,7 +60,7 @@ if ( defined( 'CYH_VERSION' ) ) {
 	return;
 }
 
-define( 'CYH_VERSION', '3.43.2' );
+define( 'CYH_VERSION', '3.44.0' );
 define( 'CYH_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CYH_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -381,6 +381,7 @@ require_once CYH_PLUGIN_DIR . 'includes/class-community.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-questions.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-taxonomy-hierarchy.php';
 require_once CYH_PLUGIN_DIR . 'includes/class-category-meta.php';
+require_once CYH_PLUGIN_DIR . 'includes/class-category-dates.php';
 // ⚠️ پیش از ابزار ورود: ابزار برای تبدیل «کلید» به شناسه‌ی پیوست به
 // `cyh_media_by_key()` نیاز دارد.
 require_once CYH_PLUGIN_DIR . 'includes/class-media-keys.php';

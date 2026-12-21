@@ -14,7 +14,7 @@
 // ---------------------------------------------------------------------------
 import { readFileSync, writeFileSync, existsSync, globSync } from 'node:fs';
 import path from 'node:path';
-import { sitemapLastmod, addSitemapLastmod, hubLastmod } from './build-audit.mjs';
+import { sitemapLastmod, addSitemapLastmod, pageLastmod, isHubPage } from './build-audit.mjs';
 
 const dist = process.argv[2] || 'dist';
 const maps = globSync(`${dist}/sitemap-*.xml`).filter((f) => !f.endsWith('sitemap-index.xml'));
@@ -34,11 +34,13 @@ const isNoindex = (html) => /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']
 
 // گذر اول: تاریخ واقعی هر صفحه‌ی تاریخ‌دار (محصول/مقاله/حقوقی) که در sitemap می‌ماند. صفحه‌های فهرستی در
 // گذر دوم از روی همین جدول تاریخ می‌گیرند؛ ترتیب نشانی‌ها در sitemap مهم نیست.
+// ⚠️ صفحه‌ی فهرستی خودش در این جدول نمی‌آید: برند تاریخ دارد، و اگر شمرده می‌شد ویرایش متن یک برند همه‌ی صفحه‌هایی را که
+// فقط نامش را لینک کرده‌اند «تازه» نشان می‌داد.
 const datesByPath = new Map();
 for (const map of maps) {
   for (const [, loc] of readFileSync(map, 'utf8').matchAll(BLOCK)) {
-    const { html } = pageOf(loc);
-    const d = !isNoindex(html) && sitemapLastmod(html);
+    const { rel, html } = pageOf(loc);
+    const d = !isHubPage(rel) && !isNoindex(html) && sitemapLastmod(html);
     if (d) datesByPath.set(new URL(loc).pathname, d);
   }
 }
@@ -56,13 +58,10 @@ for (const map of maps) {
       return '';
     }
     kept++;
-    // lastmod فقط از تاریخ واقعی: خود صفحه (مقاله/حقوقی/محصول)، یا برای صفحه‌ی فهرستی تازه‌ترین محصول/مقاله‌ی
-    // پیوندشده در <main> آن. بقیه (درباره، تماس…) بی lastmod می‌مانند — دلیل در build-audit.mjs.
-    const own = sitemapLastmod(html);
-    const hub = own ? null : hubLastmod(rel, html, datesByPath);
-    const withDate = addSitemapLastmod(block, own ?? hub);
+    // lastmod فقط از تاریخ واقعی: خود صفحه، و برای صفحه‌ی فهرستی تازه‌ترینِ خودش و محصول/مقاله‌ی پیوندشده در <main> آن. بقیه (درباره، تماس…) بی lastmod می‌مانند — دلیل در build-audit.mjs.
+    const withDate = addSitemapLastmod(block, pageLastmod(rel, html, datesByPath));
     if (withDate !== block) dated++;
-    if (hub && withDate !== block) hubs++;
+    if (isHubPage(rel) && withDate !== block) hubs++;
     return withDate;
   });
   if (out !== xml) writeFileSync(map, out);

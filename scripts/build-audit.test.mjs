@@ -1,6 +1,6 @@
 // scripts/build-audit.test.mjs — node scripts/build-audit.test.mjs
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): اگر ممیزی چیزی را نگیرد، این‌جا قرمز می‌شود.
-import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, shrinkageProblems, emptyListingProblems, selfLinkProblems, sitemapLastmod, addSitemapLastmod, hubLastmod, SITE_ORIGIN } from './build-audit.mjs';
+import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, shrinkageProblems, emptyListingProblems, selfLinkProblems, sitemapLastmod, addSitemapLastmod, hubLastmod, pageLastmod, isHubPage, SITE_ORIGIN } from './build-audit.mjs';
 
 let failed = 0;
 const eq = (name, got, want) => {
@@ -156,6 +156,13 @@ eq('fault-finder فهرستی نیست', hubLastmod('fault-finder/', hub('<a hre
 eq('بی <main> = null', hubLastmod('categories/x/', '<a href="/products/b/">b</a>', DATES), null);
 eq('پیوند به صفحه‌ی بی‌تاریخ = null (ساختگی ممنوع)', hubLastmod('blog/', hub('<a href="/products/zzz/">z</a>'), DATES), null);
 eq('پیوند بیرونی و لنگر نادیده', hubLastmod('blog/', hub('<a href="https://x.com/products/b/">b</a><a href="#top">t</a><a href="/blog/c/">c</a>'), DATES), '2026-09-12');
+const own = (d, body) => page({ ld: [{ '@type': 'CollectionPage', dateModified: d }], body: `<main>${body}</main>` });
+eq('برند: متن خودش تازه‌تر از محصول‌ها → تاریخ خودش (همان باگ ۳۰ آذر)', pageLastmod('brands/stahl/', own('2026-12-20', '<a href="/products/a/">a</a>'), DATES, NOW + 90 * 86_400_000), '2026-12-20');
+eq('برند: محصول تازه‌تر از متن خودش → تاریخ محصول', pageLastmod('brands/stahl/', own('2026-10-01', '<a href="/products/b/">b</a>'), DATES, NOW + 90 * 86_400_000), '2026-12-15');
+eq('برند بی تاریخ خودی (افزونه‌ی قدیمی) → تاریخ محصول', pageLastmod('categories/x/', hub('<a href="/products/a/">a</a>'), DATES), '2026-12-10');
+eq('برند بی محصول و بی مقاله → تاریخ خودش', pageLastmod('brands/x/', own('2026-09-01', ''), DATES, NOW + 90 * 86_400_000), '2026-09-01');
+eq('محصول تاریخ همسایه را نمی‌گیرد', pageLastmod('products/z/', own('2026-09-01', '<a href="/products/b/">b</a>'), DATES, NOW + 90 * 86_400_000), '2026-09-01');
+eq('برند و دسته فهرستی‌اند، محصول و مقاله نه', ['', 'brands/x/', 'categories/a/b/', 'products/', 'products/x/', 'blog/x/', 'about/'].map(isHubPage).join(), 'true,true,true,true,false,false,false');
 eq('بدون تاریخ، بلوک دست‌نخورده', addSitemapLastmod('<url><loc>https://x/a/</loc></url>', null), '<url><loc>https://x/a/</loc></url>');
 
 if (failed) {

@@ -16,6 +16,7 @@ import { SITE } from '../../../data/site';
 import { SILOS, categoryPath, siloPath, type Silo } from '../../../data/taxonomy';
 import { getProductsBySilo, type CraneProduct } from '../../../lib/wp';
 import { getBlocks } from '../../../lib/content-blocks';
+import { entityModified } from '../../../lib/entity-dates';
 import { categoryReadiness, productReadiness, siloReadiness, blocksWordCount } from '../../../lib/indexability';
 
 export async function getStaticPaths() {
@@ -40,6 +41,7 @@ const { silo, products } = Astro.props as Props;
 const title = `${silo.keyword} | ${SITE.name}`;
 const description = `${silo.intro.slice(0, 150)}`;
 const canonical = `${SITE.url}${siloPath(silo)}`;
+const modified = await entityModified('category', silo.slug);
 
 // چند نمونه‌ی واقعی از محصولات این گروه — «حس فروشگاه» بدون داده‌ی ساختگی.
 const featured = products.slice(0, 8);
@@ -86,6 +88,8 @@ const jsonLd = {
       url: canonical,
       name: title,
       description,
+      // تاریخ تغییر خود این صفحه از وردپرس؛ prune-noindex-sitemap.mjs همین را lastmod می‌کند (src/lib/entity-dates.ts).
+      ...(modified ? { dateModified: modified } : {}),
       isPartOf: { '@id': `${SITE.url}/#website` },
       inLanguage: SITE.lang,
       // فرزندان سیلو به‌عنوان ItemList — این‌ها دسته‌بندی‌اند نه محصول، پس

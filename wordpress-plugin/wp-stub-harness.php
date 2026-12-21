@@ -621,6 +621,10 @@ function register_post_meta( $object_type, $meta_key, $args = [] ) {
    نگه‌داشتنشان عمدی است: اگر هر دو در یک آرایه بریزند، شناسه‌ی ۱۲ نوشته
    و شناسه‌ی ۱۲ ترم روی هم می‌افتند و آزمون بی‌صدا دروغ می‌گوید. */
 function get_term_meta( $id, $key = '', $single = false ) {
+	// بی کلید، مثل وردپرس: همه‌ی متاها، هر کدام آرایه‌ای از مقدارها.
+	if ( '' === $key ) {
+		return array_map( static fn( $v ) => [ $v ], $GLOBALS['cyh_test_term_meta'][ $id ] ?? [] );
+	}
 	return $GLOBALS['cyh_test_term_meta'][ $id ][ $key ] ?? ( $single ? '' : [] );
 }
 function update_term_meta( $id, $key, $val, $prev = '' ) {
@@ -3837,6 +3841,54 @@ $st_ck( 'publish' === $st_r->post_status, 'REST: ویرایش مقاله‌ی م
 define( 'REST_REQUEST', true );
 $st_d = cyh_staff_guard_post( [ 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 801 ], [ 'post_category' => [ 1 ], '_thumbnail_id' => 0 ] );
 $st_ck( 'publish' === $st_d['post_status'], 'REST: guard کلاسیک کنار می‌رود تا مقاله‌ی کامل ویرایشگر بلوکی را اشتباه پیش‌نویس نکند', 'guard کلاسیک در REST مداخله کرد' );
+
+/* ── تاریخ واقعی تغییر دسته (class-category-dates.php) ──────────────────
+   ⚠️ خطر اصلی تاریخ *دروغین* است: گوگل lastmod نادرست را برای کل سایت نادیده می‌گیرد. پس بیشتر آزمون‌ها «نباید
+   عوض شود» هستند، نه «باید عوض شود». */
+$cd_ck = static function ( $ok, $pass, $fail ) use ( &$errors ) {
+	if ( $ok ) { echo "✓ $pass\n"; } else { $errors[] = $fail; echo "✗ $fail\n"; }
+};
+$GLOBALS['cyh_test_terms'][9201] = (object) [ 'term_id' => 9201, 'slug' => 'cd-old', 'name' => 'دسته‌ی قدیمی', 'description' => 'متن', 'taxonomy' => 'crane_category' ];
+$GLOBALS['cyh_test_term_meta'][9201] = [ 'keyword' => 'کلید' ];
+delete_option( CYH_TERM_DATES_OPTION );
+cyh_term_dates_touched( 0, true );
+cyh_term_dates_baseline();
+$cd_ck( null === cyh_term_modified( 9201 ) && '' !== get_term_meta( 9201, CYH_TERM_FINGERPRINT, true ), 'تاریخ دسته: نصب، تاریخ گذشته نمی‌سازد (فقط اثر انگشت)', 'نصب افزونه به دسته‌ی قدیمی تاریخ ساختگی داد' );
+do_action( 'saved_crane_category', 9201, 9201, true );
+do_action( 'updated_term_meta', 1, 9201, 'keyword', 'کلید' );
+cyh_term_dates_flush();
+$cd_ck( null === cyh_term_modified( 9201 ), 'تاریخ دسته: ذخیره‌ی بی‌تغییر تاریخ نمی‌سازد', 'ذخیره‌ی بی‌تغییر تاریخ تازه ساخت' );
+update_term_meta( 9201, 'aka', '' );
+update_term_meta( 9201, 'spec_facets', '0' );
+update_term_meta( 9201, 'sort_order', '30' );
+update_term_meta( 9201, '_aka', 'field_x' );
+foreach ( [ 'aka', 'spec_facets', 'sort_order', '_aka' ] as $cd_k ) { do_action( 'added_term_meta', 1, 9201, $cd_k, '' ); }
+cyh_term_dates_flush();
+$cd_ck( null === cyh_term_modified( 9201 ), 'تاریخ دسته: ردیف خالی ACF، ترتیب منو و کلید داخلی محتوا نیستند', 'ردیف خالی یا ترتیب منو تاریخ را عوض کرد' );
+update_term_meta( 9201, 'content_blocks_0_body', '<p>متن تازه</p>' );
+do_action( 'added_term_meta', 1, 9201, 'content_blocks_0_body', '<p>متن تازه</p>' );
+$cd_ck( null === cyh_term_modified( 9201 ), 'تاریخ دسته: پیش از پایان درخواست چیزی نوشته نمی‌شود', 'تاریخ وسط درخواست نوشته شد' );
+do_action( 'shutdown' );
+$cd_ck( gmdate( 'Y-m-d' ) === substr( (string) cyh_term_modified( 9201 ), 0, 10 ), 'تاریخ دسته: تغییر متن بلوک (بی saved_term، مثل انتشار از فایل) تاریخ امروز می‌دهد', 'تغییر متن دسته تاریخ نگرفت' );
+update_term_meta( 9201, CYH_TERM_MODIFIED, '2026-01-02T03:04:05Z' );
+$GLOBALS['cyh_test_terms'][9201]->description = 'متن نو';
+do_action( 'saved_crane_category', 9201, 9201, true );
+cyh_term_dates_flush();
+$cd_ck( '2026-01-02T03:04:05Z' !== cyh_term_modified( 9201 ), 'تاریخ دسته: تغییر توضیح ترم تاریخ را تازه می‌کند', 'تغییر توضیح دیده نشد' );
+update_term_meta( 9201, CYH_TERM_MODIFIED, '2026-01-02T03:04:05Z' );
+cyh_term_dates_baseline();
+do_action( 'saved_crane_category', 9201, 9201, true );
+cyh_term_dates_flush();
+$cd_ck( '2026-01-02T03:04:05Z' === cyh_term_modified( 9201 ), 'تاریخ دسته: ذخیره‌ی دوباره تاریخ قبلی را نگه می‌دارد', 'ذخیره‌ی دوباره تاریخ را جلو برد' );
+do_action( 'updated_term_meta', 1, 9101, 'x', 'y' );
+cyh_term_dates_flush();
+$cd_ck( '' === cyh_term_fingerprint( 9101 ) && null === cyh_term_modified( 9101 ) && '' === cyh_term_fingerprint( 999999 ), 'تاریخ دسته: ترم تاکسونومی دیگر و ترم ناموجود نادیده', 'ترم بیگانه تاریخ گرفت' );
+update_term_meta( 9201, CYH_TERM_MODIFIED, 'دیروز' );
+$cd_ck( null === cyh_term_modified( 9201 ), 'تاریخ دسته: مقدار خراب به null می‌رسد', 'مقدار خراب بیرون رفت' );
+update_term_meta( 9201, CYH_TERM_MODIFIED, '2026-01-02T03:04:05Z' );
+cyh_term_dates_register_graphql();
+$cd_f = $GLOBALS['cyh_test_gql_fields']['CraneCategory.contentModified'] ?? null;
+$cd_ck( $cd_f && '2026-01-02T03:04:05Z' === $cd_f['resolve']( (object) [ 'databaseId' => 9201 ] ), 'تاریخ دسته: فیلد contentModified در گراف‌کیوال', 'فیلد contentModified ثبت یا خوانده نشد' );
 
 echo "\n----------------------------------------\n";
 if ( empty( $errors ) ) {

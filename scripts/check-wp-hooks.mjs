@@ -62,6 +62,10 @@ const HOOK_ARITY = {
   delete_term: 5,
   term_name: 2,
 
+  added_term_meta: 4,
+  updated_term_meta: 4,
+  deleted_term_meta: 4,
+
   // ── پست ──
   save_post: 3,
   wp_insert_post_data: 4,
@@ -82,6 +86,7 @@ const HOOK_ARITY = {
   parent_file: 1,
   submenu_file: 2,
   admin_notices: 0,
+  shutdown: 0,
   wp_dashboard_setup: 0,
   admin_enqueue_scripts: 1,
   rest_api_init: 1,

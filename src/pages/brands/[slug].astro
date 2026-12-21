@@ -27,6 +27,7 @@ import { brandNoun } from '../../lib/brand-heading.mjs';
 import CatalogCards from '../../components/CatalogCards.astro';
 import { catalogsForBrand } from '../../lib/catalogs';
 import { getBlocks } from '../../lib/content-blocks';
+import { entityModified } from '../../lib/entity-dates';
 import { brandReadiness, productReadiness, blocksWordCount, blocksImageCount } from '../../lib/indexability';
 
 export async function getStaticPaths() {
@@ -95,6 +96,7 @@ const breadcrumbItems = [
   { label: brand.nameFa },
 ];
 
+const modified = await entityModified('brand', brand.slug);
 const brandNodeId = `${canonical}#brand`;
 
 const itemList =
@@ -145,6 +147,8 @@ const jsonLd = {
       url: canonical,
       name: title,
       description,
+      // تاریخ تغییر خود این صفحه از وردپرس؛ prune-noindex-sitemap.mjs همین را lastmod می‌کند (src/lib/entity-dates.ts).
+      ...(modified ? { dateModified: modified } : {}),
       about: { '@id': brandNodeId },
       isPartOf: { '@id': `${SITE.url}/#website` },
       inLanguage: SITE.lang,

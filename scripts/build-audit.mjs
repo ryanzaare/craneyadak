@@ -252,7 +252,7 @@ export function shrinkageProblems(prev, curr, { minLost = 5, minRatio = 0.15 } =
  *
  * ⚠️ گوگل lastmod را فقط وقتی به کار می‌برد که «همواره و قابل‌راستی‌آزمایی درست» باشد؛ زمان build
  * برای همه‌ی صفحه‌ها (هر شب یک تاریخ تازه) دقیقاً همان چیزی است که باعث می‌شود کل ستون نادیده گرفته
- * شود. پس فقط دو منبع که از وردپرس می‌آیند: `dateModified` در JSON-LD (مقاله، صفحه‌ی حقوقی) و
+ * شود. پس فقط دو منبع که از وردپرس می‌آیند: `dateModified` در JSON-LD (مقاله، صفحه‌ی حقوقی، برند، دسته) و
  * `<time data-lastmod datetime>` (صفحه‌ی محصول). صفحه‌ای که هیچ‌کدام را ندارد lastmod نمی‌گیرد.
  *
  * @param {string} html
@@ -271,8 +271,10 @@ export function sitemapLastmod(html, now = Date.now()) {
   return m[1];
 }
 
+export const isHubPage = (rel) => /^(|products\/|blog\/|categories\/.+|brands\/.+)$/.test(rel);
+
 /**
- * صفحه‌های فهرستی (صفحه‌ی اصلی، /products/، /blog/، دسته، برند) تاریخ خودشان را ندارند؛ lastmodشان
+ * صفحه‌های فهرستی (صفحه‌ی اصلی، /products/، /blog/، دسته، برند): lastmodشان دست‌کم
  * = تازه‌ترین تاریخ صفحه‌های تاریخ‌دار (محصول/مقاله) که *داخل `<main>`* همین صفحه به آن‌ها پیوند هست.
  *
  * ⚠️ چرا (۲۵ آذر ۱۴۰۵): Search Console ۱۱ صفحه‌ی «Discovered – currently not indexed» نشان داد و خزش
@@ -288,7 +290,7 @@ export function sitemapLastmod(html, now = Date.now()) {
  * @returns {string|null}
  */
 export function hubLastmod(rel, html, datesByPath) {
-  if (!/^(|products\/|blog\/|categories\/.+|brands\/.+)$/.test(rel)) return null;
+  if (!isHubPage(rel)) return null;
   const main = /<main\b[\s\S]*?<\/main>/i.exec(html)?.[0];
   if (!main) return null;
   let best = null;
@@ -297,6 +299,18 @@ export function hubLastmod(rel, html, datesByPath) {
     if (d && (!best || d > best)) best = d;
   }
   return best;
+}
+
+/**
+ * تاریخ نهایی یک نشانی: تازه‌ترینِ «تاریخ خود صفحه» و (برای صفحه‌ی فهرستی) «تازه‌ترین محصول/مقاله‌ی پیوندشده».
+ *
+ * ⚠️ بیشینه، نه «اول خودش، وگرنه پیوندها» (۳۰ آذر ۱۴۰۵): برند و دسته از امروز تاریخ خودشان را هم دارند. اگر فقط همان
+ * به کار می‌رفت، برندی که متنش ماه پیش نوشته شده با افزودن محصول تازه دیگر تازه نمی‌شد و O51 برمی‌گشت.
+ */
+export function pageLastmod(rel, html, datesByPath, now = Date.now()) {
+  const own = sitemapLastmod(html, now);
+  const hub = hubLastmod(rel, html, datesByPath);
+  return own && hub ? (own > hub ? own : hub) : own ?? hub;
 }
 
 /** `<lastmod>` را پس از `<loc>` یک بلوک `<url>` می‌گذارد؛ اگر تاریخ نیست یا lastmod هست، دست نمی‌زند. */

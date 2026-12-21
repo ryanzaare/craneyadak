@@ -36,6 +36,7 @@ import { getQuestions, questionsJsonLd } from '../../../lib/questions';
 import { getProductsByCategory, computePrice, productJsonLd, productPath, type CraneProduct } from '../../../lib/wp';
 import { getBlocks, specsToJsonLd } from '../../../lib/content-blocks';
 import { categoryReadiness, productReadiness, blocksWordCount } from '../../../lib/indexability';
+import { entityModified } from '../../../lib/entity-dates';
 import { resolveCategoryTerm, type CategoryTerm } from '../../../lib/categories';
 
 export async function getStaticPaths() {
@@ -71,6 +72,7 @@ const displayName = term.name;
 const displayBlurb = term.blurb;
 const reviewMode = import.meta.env.CONTENT_REVIEW === '1';
 const blocks = await getBlocks('category', category.slug);
+const modified = await entityModified('category', category.slug);
 const specJsonLd = specsToJsonLd(blocks);
 
 /* پرسش‌های کاربران — فقط آن‌هایی که کارشناس پاسخ داده است.
@@ -173,6 +175,8 @@ const jsonLd = {
          نمایش داده می‌شوند؛ داده‌ی ساختاریافته باید بازتاب چیزی باشد که
          کاربر می‌بیند، نه چیزی بیشتر. */
       ...(category.aka && category.aka.length > 0 ? { alternateName: category.aka } : {}),
+      // تاریخ تغییر خود این صفحه از وردپرس؛ prune-noindex-sitemap.mjs همین را lastmod می‌کند (src/lib/entity-dates.ts).
+      ...(modified ? { dateModified: modified } : {}),
       description,
       isPartOf: { '@id': `${SITE.url}/#website` },
       inLanguage: SITE.lang,
