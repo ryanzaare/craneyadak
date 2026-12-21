@@ -102,6 +102,19 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
 }
 
 {
+  // dry-run با تصویر شاخص تازه‌ی مقاله (۳۰ آذر ۱۴۰۵): نباید «در کتابخانه نیست» خورد؛ تصویر شاخص موجود باید برود.
+  const adoc = { assets: [{ file: 'images/cover.jpg', abs: '/x/images/cover.jpg', alt: 'جلد', role: 'inline' }, { file: 'images/old.jpg', abs: '/x/images/old.jpg', alt: 'قدیم', role: 'inline' }] };
+  const mk = (f) => ({ _source: 'x', _assets: [], articles: { a: { _post: { title: 't', featured: f }, blocks: [] } } });
+  const apay = mk('images/cover.jpg');
+  const dry = await publishDoc(adoc, apay, { fetch: server({ 'cover.jpg': 'missing', 'old.jpg': 'exists' }).fetch, base, auth: 'x', read });
+  ok(!('featured' in dry.sent.payload.articles.a._post), 'dry-run: تصویر شاخص تازه به سرور نمی‌رود');
+  const dry2 = await publishDoc(adoc, mk('images/old.jpg'), { fetch: server({ 'cover.jpg': 'missing', 'old.jpg': 'exists' }).fetch, base, auth: 'x', read });
+  ok(dry2.sent.payload.articles.a._post.featured === 'images/old.jpg', 'dry-run: تصویر شاخص موجود به سرور می‌رود');
+  const wet = await publishDoc(adoc, mk('images/cover.jpg'), { fetch: server({ 'cover.jpg': 'missing', 'old.jpg': 'exists' }).fetch, base, auth: 'x', read, apply: true });
+  ok(wet.sent.payload.articles.a._post.featured === 'images/cover.jpg', 'apply: تصویر شاخص همیشه فرستاده می‌شود');
+}
+
+{
   // پیش‌نویس ← منتشر (۲۱ آذر ۱۴۰۵): فرستنده‌ی L6B پس از برداشتن status: draft پیش‌نویس ماند و همه‌چیز سبز بود.
   const nodoc = { assets: [] };
   const pay = (status) => ({ products: { tx: { _post: { title: 'ت', status }, blocks: [] } } });

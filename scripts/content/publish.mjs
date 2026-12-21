@@ -131,6 +131,19 @@ export async function publishDoc(doc, payload, opt) {
       if (kept.length !== g.length) log(`   🖼  گالری: ${g.length - kept.length} تصویر تازه در apply بارگذاری و پیوست می‌شود`);
       entity._product.gallery = kept;
     }
+    // ⚠️ همین دام برای تصویر شاخص مقاله (۳۰ آذر ۱۴۰۵): عکس جلد تازه‌ی ۷ مقاله در dry-run «در کتابخانه نیست» خورد و
+    // Content پیش از apply قرمز شد. تصویر شاخصِ هنوز بارگذاری‌نشده فقط در dry-run از بار برداشته می‌شود؛ apply بالاتر
+    // آن را بارگذاری کرده و کمبود آنجا خطای واقعی است.
+    for (const [rootKey, group] of Object.entries(resolved)) {
+      if (rootKey.startsWith('_') || !group || typeof group !== 'object') continue;
+      for (const entity of Object.values(group)) {
+        const f = entity?._post?.featured;
+        if (typeof f === 'string' && pending.has(path.posix.basename(f))) {
+          log(`   🖼  تصویر شاخص «${path.posix.basename(f)}» تازه است؛ در apply بارگذاری و پیوست می‌شود`);
+          delete entity._post.featured;
+        }
+      }
+    }
   }
 
   // ── ۳. ورود ──
