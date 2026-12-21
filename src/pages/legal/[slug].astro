@@ -29,7 +29,7 @@ const title = buildTitle([page.label, SITE.name], `/legal/${page.slug}/`);
 const description =
   (page.excerpt ?? '').trim().length >= 40
     ? page.excerpt
-    : `${page.label} سایت ${SITE.name} — شرایط و رویه‌ی مربوط به خرید و پرداخت آنلاین.`;
+    : `${page.label} در سایت ${SITE.name}، برای خرید و پرداخت آنلاین قطعات جرثقیل.`;
 const canonicalUrl = `${SITE.url}/legal/${page.slug}`;
 
 const jsonLd = {
