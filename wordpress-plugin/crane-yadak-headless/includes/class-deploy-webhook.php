@@ -89,7 +89,10 @@ function cyh_maybe_schedule_deploy() {
  * مستثنا شده چون آن داده اصلاً به فرانت‌اند Astro نمایش داده نمی‌شود).
  */
 function cyh_on_post_save( $post_id, $post ) {
-	$relevant_types = [ 'product', 'brand', 'post' ]; // 'post' = مقالات مجله
+	// ⚠️ هر نوع پستی که build متنش را می‌خواند باید اینجا باشد. ۳۰ آذر ۱۴۰۵: برگه‌ی «درباره‌ی ما» در پنل اصلاح شد و
+	// سایت عوض نشد، چون `page` در فهرست نبود؛ ذخیره موفق بود و هیچ خطایی دیده نمی‌شد. خرابی و کاتالوگ همین‌طور (O81).
+	// 'post' = مقالات مجله، 'page' = درباره‌ی ما، متن دسته‌ها و برندها، صفحه‌های حقوقی.
+	$relevant_types = [ 'product', 'brand', 'post', 'page', 'cyh_fault', 'cyh_catalog' ];
 
 	if ( ! in_array( $post->post_type, $relevant_types, true ) ) {
 		return;
@@ -110,6 +113,22 @@ function cyh_on_post_save( $post_id, $post ) {
 	cyh_maybe_schedule_deploy();
 }
 add_action( 'save_post', 'cyh_on_post_save', 10, 2 );
+
+/**
+ * ذخیره‌ی «تنظیمات کرین یدک» (متن صفحه‌ی اصلی، تماس، پرسش‌ها) پست نیست و از save_post رد نمی‌شود؛ ACF برای صفحه‌ی
+ * تنظیمات `acf/save_post` را با شناسه‌ی 'options' می‌زند. اولویت ۲۰ = پس از نوشته‌شدن فیلدها (ACF خودش روی ۱۰ است).
+ *
+ * ⚠️ برای پست‌ها هم همین هوک با شناسه‌ی عددی می‌آید؛ آن‌جا نباید کاری کرد، وگرنه ذخیره‌ی پیش‌نویس یا inquiry سایت را
+ * می‌سازد و شرط‌های cyh_on_post_save دور زده می‌شود.
+ */
+function cyh_on_options_save( $post_id = '' ) {
+	if ( 'options' !== $post_id ) {
+		return;
+	}
+
+	cyh_maybe_schedule_deploy();
+}
+add_action( 'acf/save_post', 'cyh_on_options_save', 20 );
 
 /**
  * تغییر در ترم‌های تکسونومی (مثل ویرایش نام یک دسته‌بندی) هم باید

@@ -1175,6 +1175,48 @@ if ( wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ) ) {
 	echo "✓ CPT «inquiry» به‌درستی از فعال‌سازی دیپلوی مستثنا است\n";
 }
 
+// بررسی ۱۵-الف: هر نوع محتوایی که build می‌خواند، انتشارش deploy می‌سازد و پیش‌نویسش نه. کنترل
+// منفی: نوع ناشناخته deploy نمی‌سازد.
+$dep_bad = [];
+foreach ( [ 'product', 'brand', 'post', 'page', 'cyh_fault', 'cyh_catalog' ] as $dep_type ) {
+	foreach ( [ 'publish' => true, 'draft' => false ] as $dep_status => $dep_want ) {
+		$GLOBALS['cyh_test_cron_events'] = [];
+		cyh_on_post_save( 104, new WP_Post( $dep_type, $dep_status ) );
+		if ( (bool) wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ) !== $dep_want ) {
+			$dep_bad[] = "$dep_type/$dep_status";
+		}
+	}
+}
+$GLOBALS['cyh_test_cron_events'] = [];
+cyh_on_post_save( 105, new WP_Post( 'wp_block', 'publish' ) );
+if ( wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ) ) {
+	$dep_bad[] = 'wp_block (نباید)';
+}
+if ( $dep_bad ) {
+	$errors[] = 'فهرست نوع‌های deploy غلط است: ' . implode( '، ', $dep_bad );
+} else {
+	echo "✓ انتشار برگه، خرابی و کاتالوگ هم deploy می‌سازد؛ پیش‌نویس و نوع بی‌ربط نه\n";
+}
+
+// بررسی ۱۵-ب: ذخیره‌ی صفحه‌ی تنظیمات ('options') deploy می‌سازد؛ همان هوک با شناسه‌ی پست، رشته‌ی دیگر یا بی شناسه نه.
+$opt_bad = [];
+if ( ! in_array( 'cyh_on_options_save', $GLOBALS['cyh_test_actions_pri']['acf/save_post'][20] ?? [], true ) ) {
+	$opt_bad[] = 'هوک acf/save_post با اولویت ۲۰ ثبت نشده';
+}
+foreach ( [ [ 'options', true ], [ 101, false ], [ '101', false ], [ 0, false ], [ 'user_3', false ], [ 'term_29', false ], [ '', false ] ] as list( $opt_id, $opt_want ) ) {
+	$GLOBALS['cyh_test_cron_events'] = [];
+	cyh_on_options_save( $opt_id );
+	if ( (bool) wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ) !== $opt_want ) {
+		$opt_bad[] = 'شناسه‌ی ' . var_export( $opt_id, true );
+	}
+}
+$GLOBALS['cyh_test_cron_events'] = [];
+if ( $opt_bad ) {
+	$errors[] = 'deploy صفحه‌ی تنظیمات غلط است: ' . implode( '، ', $opt_bad );
+} else {
+	echo "✓ ذخیره‌ی تنظیمات سایت deploy می‌سازد؛ ذخیره‌ی فیلد پست، کاربر و دسته از این راه نه\n";
+}
+
 // بررسی ۱۶: اجرای واقعی وبهوک باید wp_remote_post را با URL درست فراخوانی کند
 $GLOBALS['cyh_test_remote_post_calls'] = [];
 cyh_execute_deploy_webhook();
