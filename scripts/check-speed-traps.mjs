@@ -9,6 +9,8 @@
 // ۴) عکس preload‌شده (LCP صفحه‌ی محصول) در نسخه‌ای که Lighthouse موبایل می‌گیرد بالای ۲۴KiB (۲۴ آذر ۱۴۰۵). LCP موبایل با حجم
 //    همین فایل پله‌ای عوض می‌شود: ≤۲۵٫۴KB ⇒ ۲۱۰۵ms و ۰٫۹۹، ≥۲۷٫۳KB ⇒ ۲۲۵۴ms و ۰٫۹۸ (SAGA1-L12 و L10 با q72). گیت Lighthouse
 //    فقط ۸ صفحه را می‌سنجد، پس عکس سنگین محصول تازه را نمی‌دید. چاره: GALLERY_QUALITY یا عکس ساده‌تر، نه بالا بردن سقف.
+// ۵) صفحه‌ی 404.html بالای ۲۸KiB (۳۰ آذر ۱۴۰۵، backlog O89). CDN پارس‌پک بدنه‌ی پاسخ‌های خطا را پس از ۳۲ تا ۶۵KB قطع می‌کند؛
+//    نسخه‌ی ۱۸۲KB با قالب مشترک همیشه نصفه می‌رسید. چاره: محتوای کمتر، نه بالا بردن سقف.
 // ---------------------------------------------------------------------------
 import { readFileSync, globSync, statSync } from 'node:fs';
 
@@ -20,6 +22,10 @@ export const LCP_IMAGE_BUDGET = 24 * 1024;
 // بدهی، فقط کوتاه می‌شود. ۲۵ آذر ۱۴۰۵: L6B ست کارت استودیویی گرفت و از فهرست رفت؛ فهرست خالی است و نباید دوباره پر شود —
 // چاره‌ی عکس اول سنگین کارت استودیویی تازه است (backlog O54)، نه افزودن صفحه به این فهرست.
 const LCP_IMAGE_DEBT = [];
+
+export const ERROR_PAGE_BUDGET = 28 * 1024;
+/** حجم خام صفحه‌ی خطا؛ null = سالم. */
+export const errorPageTrap = (bytes) => (bytes > 0 && bytes <= ERROR_PAGE_BUDGET ? null : `404.html ${bytes ? `${(bytes / 1024).toFixed(1)}KiB > ${ERROR_PAGE_BUDGET / 1024}KiB` : 'نیست'} — CDN آن را نصفه می‌فرستد`);
 
 /** sizeOf(url) = حجم فایل روی دیسک (بایت)؛ پیش‌فرض: بی سنجش حجم. */
 export function speedTraps(html, sizeOf = () => 0) {
@@ -57,6 +63,7 @@ if (process.argv.includes('--self-test')) {
   const fakeSize = (u) => (u.includes('big') ? 30 : 20) * 1024;
   const bad = cases.filter(([h, n]) => speedTraps(h, fakeSize).length !== n);
   if (bad.length) { console.error('❌ خودآزمون دام سرعت:', bad); process.exit(1); }
+  if (!errorPageTrap(181973) || !errorPageTrap(0) || errorPageTrap(12000)) { console.error('❌ خودآزمون حجم 404.html'); process.exit(1); }
   console.log(`✅ خودآزمون دام سرعت گذشت (${cases.length} ورودی، ۷ خراب).`);
 } else {
   const files = globSync(`${process.argv[2] || 'dist'}/**/*.html`);
@@ -67,6 +74,8 @@ if (process.argv.includes('--self-test')) {
   const all = files.flatMap((f) => speedTraps(readFileSync(f, 'utf8'), sizeOf).map((p) => ({ f, p })));
   for (const { f, p } of all.filter(({ f, p }) => isDebt(f, p))) console.log(`⚠️ بدهی (O54): ${f}: ${p}`);
   const bad = all.filter(({ f, p }) => !isDebt(f, p)).map(({ f, p }) => `${f}: ${p}`);
+  const e404 = errorPageTrap(sizeOf('/404.html'));
+  if (e404) bad.push(e404);
   if (bad.length) { console.error(`❌ ${bad.length} دام سرعت:\n${bad.slice(0, 20).join('\n')}`); process.exit(1); }
   console.log(`✅ دام سرعت: ${files.length} صفحه، بی منبع بیرونی، بی عرض ch و عکس LCP موبایل ≤ ${LCP_IMAGE_BUDGET / 1024}KiB.`);
 }
