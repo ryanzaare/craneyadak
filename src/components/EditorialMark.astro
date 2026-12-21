@@ -1,0 +1,23 @@
+---
+// src/components/EditorialMark.astro
+// ---------------------------------------------------------------------------
+// نشان «تحریریه‌ی کرین یدک» (۳۰ آذر ۱۴۰۵، خواست طراح سایت): کنار نام تحریریه جای عکس نویسنده می‌نشیند.
+//
+// ⚠️ لوگوی اصلی کرین یدک را بازنقاشی نمی‌کند. فقط هم‌خانواده‌ی آن است: شش‌ضلعی سرمه‌ای با گوشه‌ی گرد و یک رنگ نارنجی
+// (همان دو رنگ logo.png)، و درونش نوک قلم روی یک خط. نشان تحریریه و نشان شرکت دو چیزند؛ این یکی هرگز جای
+// لوگوی شرکت (هدر، فوتر، عکس محصول) نمی‌نشیند. SVG درون‌خط است تا درخواست شبکه‌ی اضافه نباشد.
+// aria-hidden: نام تحریریه همیشه کنارش نوشته می‌شود؛ نشان تزئینی است.
+// ---------------------------------------------------------------------------
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <polygon points="48,7 83.5,27.5 83.5,68.5 48,89 12.5,68.5 12.5,27.5" fill="#ffffff" stroke="#0b1a33" stroke-width="6" stroke-linejoin="round" />
+  <path d="M48 24 L58 41 L53 61 L48 67 L43 61 L38 41 Z" fill="#f97316" />
+  <path d="M48 48 L48 67" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="48" cy="43" r="3" fill="#ffffff" />
+  <path d="M34 74 H62" stroke="#0b1a33" stroke-width="3.5" stroke-linecap="round" />
+</svg>

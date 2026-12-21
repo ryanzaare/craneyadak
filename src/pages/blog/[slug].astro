@@ -14,6 +14,7 @@ import { getPosts, type BlogPost } from '../../lib/posts';
 import { getAuthorBySlug } from '../../lib/authors';
 import AuthorBox from '../../components/AuthorBox.astro';
 import EditorialBox from '../../components/EditorialBox.astro';
+import EditorialMark from '../../components/EditorialMark.astro';
 import RemoteImage from '../../components/RemoteImage.astro';
 import { buildToc } from '../../components/toc';
 import { relatedProductsForPost } from '../../components/related-products';
@@ -109,7 +110,7 @@ const jsonLd = {
 };
 ---
 
-<Layout title={title} description={description} jsonLd={jsonLd} isArticle={true} explore={{ products: related, productsHeading: 'محصولات مرتبط به این مقاله', articleSlug: post.slug }}>
+<Layout title={title} description={description} jsonLd={jsonLd} isArticle={true} ogImage={post.image?.url} explore={{ products: related, productsHeading: 'محصولات مرتبط به این مقاله', articleSlug: post.slug }}>
   {/* Frontend v2 فاز ۵: نوار عنوان روشن زیر هدر گرافیت (هم‌خانواده‌ی دسته/محصول)، نه نوار تیره‌ی دوم با خط ۸px. */}
   <section class="cy-pagehead px-4 py-6 md:py-8 relative">
     <div class="max-w-6xl mx-auto relative z-10">
@@ -124,7 +125,10 @@ const jsonLd = {
             <span class="text-steel-600 font-normal">· {author.jobTitle}</span>
           </span>
         ) : (
-          <span class="text-steel-900">تحریریه‌ی {SITE.name}</span>
+          <span class="inline-flex items-center gap-2">
+            <EditorialMark class="w-8 h-8 shrink-0" />
+            <span class="text-steel-900">تحریریه‌ی {SITE.name}</span>
+          </span>
         )}
         {reviewer && (
           <span class="inline-flex items-center gap-2">

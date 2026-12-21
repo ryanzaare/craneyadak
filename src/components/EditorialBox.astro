@@ -8,6 +8,7 @@
 // اسکیما در صفحه‌ی میزبان Organization می‌ماند.
 // ---------------------------------------------------------------------------
 import { SITE } from '../data/site';
+import EditorialMark from './EditorialMark.astro';
 
 interface Props {
   reviewedAt?: string | null;
@@ -20,13 +21,18 @@ const reviewedLabel = reviewedAt
 ---
 
 <aside class={`rounded-2xl border border-steel-300 bg-steel-50 p-4 md:p-5 border-s-4 border-s-action ${className}`} aria-label="تحریریه">
-  <p class="text-xs font-bold text-steel-600 leading-5">منتشرشده توسط</p>
-  <p class="font-black text-steel-900 text-base md:text-xl leading-7">تحریریه‌ی {SITE.name}</p>
-  {
-    reviewedLabel && (
-      <p class="text-xs text-steel-600 mt-3">
-        آخرین به‌روزرسانی: <time datetime={reviewedAt!}>{reviewedLabel}</time>
-      </p>
-    )
-  }
+  <div class="flex items-center gap-4">
+    <EditorialMark class="w-14 h-14 md:w-16 md:h-16 shrink-0" />
+    <div class="min-w-0">
+      <p class="text-xs font-bold text-steel-600 leading-5">منتشرشده توسط</p>
+      <p class="font-black text-steel-900 text-base md:text-xl leading-7">تحریریه‌ی {SITE.name}</p>
+      {
+        reviewedLabel && (
+          <p class="text-xs text-steel-600 mt-2">
+            آخرین به‌روزرسانی: <time datetime={reviewedAt!}>{reviewedLabel}</time>
+          </p>
+        )
+      }
+    </div>
+  </div>
 </aside>
