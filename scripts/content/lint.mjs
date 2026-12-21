@@ -53,9 +53,7 @@ export function assetKey(a) {
    همان‌ها نام‌به‌نام اینجا هستند و برایشان فقط هشدار است. فهرست فقط کوتاه
    می‌شود: content.test.mjs اگر صفحه‌ای درست شده و هنوز اینجاست، می‌افتد. */
 export const VISUAL_DEBT = new Set([
-  // ۱۸ آذر: نمودار این مقاله‌ها ساخته شد؛ «عکس» (محصول واقعی مرتبط) مانده.
-  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
-  'article/saga-remote-troubleshooting',
+  // ۳۰ آذر ۱۴۰۵: عکس جلد این چهار مقاله ساخته شد؛ بدهی عکس‌وجدول‌ونمودار تمام شد.
 ]);
 export const KEYWORD_DEBT = new Set([]); // ۱۸ آذر: عبارت‌های هر ۱۱ صفحه‌ی قدیمی در متن مرئی آمد.
 /* ───────── قاعده‌ی ۱۵ CLAUDE.md (کارفرما، ۱۷ آذر ۱۴۰۵؛ نگهبان: ۱۸ آذر، backlog O46) ─────────

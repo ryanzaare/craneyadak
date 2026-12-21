@@ -4,7 +4,7 @@ slug: saga-remote-battery-led
 intent: informational
 status: publish
 blogCategory: آموزش فنی
-featured: images/saga-remote-led-states-chart.jpg
+featured: images/saga-remote-battery-led-cover-01.jpg
 title: باتری ریموت ساگا و معنی چراغ LED دسته
 primaryKeyword: باتری ریموت ساگا
 secondaryKeywords: [چراغ LED ریموت ساگا, چراغ قرمز ریموت جرثقیل, چشمک زدن ریموت ساگا, باتری فرستنده ساگا, باتری شارژی ریموت جرثقیل]
@@ -14,6 +14,8 @@ sources:
   - { title: "SAGAMATIC — SAGA1-L12 Series (عمر باتری)", url: "https://www.sagaradio.com.tw/products_detail/68" }
 ---
 **باتری ریموت ساگا** در سری L دو قلمی AA معمولی است، ولی بیشترین تماس‌های «ریموت کار نمی‌کند» از همین دو باتری و چراغ کوچک کنار شستی قارچی شروع می‌شود. وقتی باتری فرستنده ساگا ضعیف می‌شود، اولین نشانه چراغ قرمز ریموت جرثقیل است و چشمک زدن ریموت ساگا شروع می‌شود. پایین‌تر می‌بینید دسته [ریموت ساگا L12](/products/saga-saga1-l12/) چه باتری‌ای می‌خواهد، چرا دفترچه باتری شارژی ریموت جرثقیل را منع کرده، و هر حالت چراغ LED طبق دفترچه‌ی سازنده چه معنایی دارد.
+
+![دسته‌ی نارنجی ریموت ساگا با چراغ سبز روشن روی میز کار، در کنار دو باتری قلمی AA](images/saga-remote-battery-led-cover-01.jpg)
 
 ## باتری ریموت ساگا چه نوعی است و چقدر دوام دارد؟ {nav="نوع باتری"}
 
