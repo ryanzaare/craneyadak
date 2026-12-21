@@ -758,6 +758,18 @@ export function unboundedConnections(files) {
 if (unboundedConnections([['bad.ts', 'products { nodes { slug } }'], ['ok.ts', 'products(first: 200) { nodes { slug } } brand { nodes { slug } }']]).length !== 1) problems.push('بررسی ۱۲ کور است: products بی first را نگرفت');
 problems.push(...unboundedConnections(SRC.map((f) => [f, read(f)])));
 
+// ───────────────────────────────────────────────────────────────────────────
+// بررسی ۱۳ — first بیش از ۱۰۰
+// ───────────────────────────────────────────────────────────────────────────
+// شکست واقعی (۳۰ آذر ۱۴۰۵): WPGraphQL سقف ۱۰۰ دارد و `first: 200` را بی خطا به ۱۰۰ می‌بُرد. کاتالوگ‌ها ۱۲۷ سند شد و ۲۷ تا بی‌صدا
+// از سایت رفت. عددِ بزرگ‌تر اطمینان دروغین می‌دهد: ≤ ۱۰۰ بنویسید؛ فهرستی که از ۱۰۰ می‌گذرد باید pageInfo/after داشته باشد
+// (نمونه: src/lib/catalogs.ts). هشدار زمان build برای فهرست پر و بی pageInfo در wp.ts (warnIfTruncated) است.
+export function oversizedFirst(files) {
+  return files.flatMap(([f, src]) => [...stripCode(src).matchAll(/\bfirst:\s*(\d+)/g)].filter((m) => Number(m[1]) > 100).map((m) => `${f}: «first: ${m[1]}» — WPGraphQL بی خطا به ۱۰۰ می‌بُرد؛ ۱۰۰ بنویسید و اگر فهرست بزرگ‌تر می‌شود صفحه‌بندی کنید.`));
+}
+if (oversizedFirst([['bad.ts', '{ first: 200 }'], ['bad2.ts', 'products(first: 500) {'], ['ok.ts', '// first: 200\n{ first: 100 }']]).length !== 2) problems.push('بررسی ۱۳ کور است: first بیش از ۱۰۰ را نگرفت');
+problems.push(...oversizedFirst(SRC.map((f) => [f, read(f)])));
+
 if (problems.length) {
   console.error(`❌ ${problems.length} نقض معماری (docs/architecture.md):`);
   for (const p of problems) console.error(`   • ${p}`);

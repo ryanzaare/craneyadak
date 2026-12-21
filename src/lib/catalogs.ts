@@ -14,8 +14,9 @@ export { DOC_TYPE_LABEL, LANG_LABEL, formatSize, type Catalog } from './catalog-
 
 // ⚠️ first در products: WPGraphQL بی آن فقط ۱۰ مورد اول را می‌دهد، بی هیچ خطایی — نگهبان: check-architecture بررسی ۱۲.
 const QUERY = /* GraphQL */ `
-  query Catalogs($first: Int!) {
-    craneCatalogs(first: $first, where: { status: PUBLISH }) {
+  query Catalogs($first: Int!, $after: String) {
+    craneCatalogs(first: $first, after: $after, where: { status: PUBLISH }) {
+      pageInfo { hasNextPage endCursor }
       nodes {
         slug
         title
@@ -24,20 +25,34 @@ const QUERY = /* GraphQL */ `
           docType
           language
           brand { nodes { ... on CraneBrand { slug title } } }
-          products(first: 200) { nodes { ... on CraneProduct { slug } } }
+          products(first: 100) { nodes { ... on CraneProduct { slug } } }
         }
       }
     }
   }
 `;
 
+interface CatalogPage {
+  craneCatalogs?: { nodes?: RawCatalog[]; pageInfo?: { hasNextPage: boolean; endCursor: string | null } };
+}
+
 let memo: Promise<Catalog[]> | null = null;
 
 export function getCatalogs(): Promise<Catalog[]> {
   return (memo ??= (async () => {
     try {
-      const data = await wpQueryPublic<{ craneCatalogs?: { nodes?: RawCatalog[] } }>(QUERY, { first: 200 });
-      return (data?.craneCatalogs?.nodes ?? []).map(normalizeCatalog).filter((c): c is Catalog => c !== null);
+      /* ⚠️ صفحه‌بندی، نه `first: 200` (۳۰ آذر ۱۴۰۵): WPGraphQL هر عددی بالای ۱۰۰ را بی هیچ خطایی به ۱۰۰ می‌بُرد. با رسیدن
+         کاتالوگ‌ها به ۱۲۷ سند، ۲۷ تای قدیمی‌تر از سایت محو شدند — از جمله دفترچه‌ی ساگا سری L — و دکمه‌ی دانلود از صفحه‌ی
+         محصول‌ها رفت، دو پیوند PDF صفحه‌ی اشتال هم ۴۰۴ شد. نگهبان: check-architecture بررسی ۱۳ و check-internal-links. */
+      const raw: RawCatalog[] = [];
+      let after: string | null = null;
+      do {
+        const data: CatalogPage | null = await wpQueryPublic<CatalogPage>(QUERY, { first: 100, after });
+        const page = data?.craneCatalogs;
+        raw.push(...(page?.nodes ?? []));
+        after = page?.pageInfo?.hasNextPage ? (page.pageInfo.endCursor ?? null) : null;
+      } while (after);
+      return raw.map(normalizeCatalog).filter((c): c is Catalog => c !== null);
     } catch (e) {
       console.warn(`\n📚 کاتالوگ‌ها خوانده نشد (افزونه‌ی ۳.۳۲.۰ و Sync گروه «Catalog Fields»؟): ${(e as Error).message}\n`);
       return [];

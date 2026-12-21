@@ -11,6 +11,7 @@
 // ---------------------------------------------------------------------------
 import { readFileSync, writeFileSync, globSync, existsSync } from 'node:fs';
 import { normalizeInternalLinks } from '../src/lib/urls.mjs';
+import { LEGACY_REDIRECTS, SITE_ORIGIN } from '../src/data/legacy-redirects.mjs';
 
 const dist = process.argv[2] || 'dist';
 if (!existsSync(dist)) {
@@ -21,11 +22,11 @@ let files = 0;
 let links = 0;
 for (const f of globSync(`${dist}/**/*.html`)) {
   const before = readFileSync(f, 'utf8');
-  const { html, changed } = normalizeInternalLinks(before);
+  const { html, changed } = normalizeInternalLinks(before, { origin: SITE_ORIGIN, redirects: LEGACY_REDIRECTS });
   if (changed) {
     writeFileSync(f, html);
     files++;
     links += changed;
   }
 }
-console.log(`✅ ${links} لینک داخلی در ${files} صفحه با «/» پایانی یکدست شد.`);
+console.log(`✅ ${links} لینک داخلی در ${files} صفحه یکدست شد («/» پایانی، بی دامنه، بی نشانی قدیمی).`);

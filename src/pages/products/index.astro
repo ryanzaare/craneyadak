@@ -69,7 +69,8 @@ const categoryChips = activeSilos.flatMap(({ categories }) =>
   categories.map((c) => ({ slug: c.slug, name: c.name, count: categoryCounts.get(c.slug) ?? 0 })),
 );
 
-const title = `همه‌ی قطعات جرثقیل سقفی | ${products.length} قطعه | کرین یدک`;
+// بی شمار قطعه: «۱۵ قطعه» در نتیجه‌ی گوگل فقط کوچکی کاتالوگ را می‌گوید و با هر محصول عنوان را عوض می‌کند. «خرید و استعلام» هم نه: عبارت صفحه‌ی اصلی است.
+const title = 'همه‌ی قطعات جرثقیل سقفی | کرین یدک';
 const description = `فهرست کامل قطعات جرثقیل سقفی با فیلتر برند، دسته‌بندی و موجودی. جستجو با کد فنی، بررسی سازگاری و صدور فاکتور رسمی.`;
 
 const crumbs = [

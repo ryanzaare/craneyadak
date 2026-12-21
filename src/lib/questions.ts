@@ -96,7 +96,7 @@ async function fetchQuestions(): Promise<QuestionIndex> {
     try {
       const data = await wpQueryPublic<{ craneQuestions?: { nodes?: RawQuestion[] } | null }>(
         shape.query,
-        { first: 300 },
+        { first: 100 },
       );
 
       let dropped = 0;

@@ -36,13 +36,15 @@ export interface Props {
   preloadImage?: { srcset: string; sizes: string };
 }
 
+const OG_DEFAULT = `${SITE.url}/og-default.jpg`;
+
 const {
   title,
   description,
   isArticle = false,
   jsonLd,
   noindex = false,
-  ogImage = `${SITE.url}/og-default.jpg`,
+  ogImage = OG_DEFAULT,
   mobileBar = true,
   explore = {},
   preloadImage,
@@ -93,8 +95,8 @@ const jsonLdOut = jsonLd ? normalizeJsonLdUrls(jsonLd, SITE.url) : undefined;
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {/* ⚠️ اندازه فقط برای عکس پیش‌فرض: عکس محصول و مقاله ۱۲۰۰×۶۳۰ نیست و اندازه‌ی غلط، پیش‌نمایش تلگرام و واتساپ را می‌بُرد. */}
+    {ogImage === OG_DEFAULT && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
     
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />

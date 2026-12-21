@@ -205,6 +205,19 @@ export function wpQueryPublic<T>(query: string, variables: Record<string, unknow
   return wpQuery<T>(query, variables);
 }
 
+/**
+ * ⚠️ WPGraphQL هیچ فهرستی را بیش از ۱۰۰ مورد نمی‌دهد و خطا هم نمی‌دهد (۲۷ کاتالوگ همین‌طور محو شد، ۳۰ آذر ۱۴۰۵). فهرست پر و
+ * بی pageInfo یعنی شاید بریده شده. فقط هشدار، نه خطا: پرتاب خطا اینجا را نردبان‌های کوئری می‌گیرند و کل فهرست خالی می‌شود.
+ */
+function warnIfTruncated(node: unknown, path = ''): void {
+  if (!node || typeof node !== 'object') return;
+  const o = node as Record<string, unknown>;
+  if (Array.isArray(o.nodes) && o.nodes.length >= 100 && !('pageInfo' in o)) {
+    console.warn(`\n⚠️ [wp] فهرست «${path}» به سقف ۱۰۰ رسید و صفحه‌بندی ندارد — موردهای بعدی در سایت نیستند.\n`);
+  }
+  for (const [k, v] of Object.entries(o)) warnIfTruncated(v, Array.isArray(node) ? path : `${path}/${k}`);
+}
+
 async function wpQuery<T>(query: string, variables: Record<string, unknown>): Promise<T | null> {
   if (!isWpConfigured()) return null;
 
@@ -228,6 +241,7 @@ async function wpQuery<T>(query: string, variables: Record<string, unknown>): Pr
         // زمان بیلد را هدر می‌دهد. فقط خطاهای شبکه‌ای ارزش retry دارند.
         throw new WpGraphQLError(json.errors.map((e) => e.message));
       }
+      warnIfTruncated(json.data);
       return json.data ?? null;
     } catch (error) {
       if (error instanceof WpGraphQLError) throw error;

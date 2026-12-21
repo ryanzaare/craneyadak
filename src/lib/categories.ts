@@ -90,7 +90,7 @@ async function fetchTerms(): Promise<Map<string, CategoryTerm>> {
 
   try {
     const data = await wpQueryPublic<{ craneCategories?: { nodes?: RawTerm[] } }>(TERMS_QUERY, {
-      first: 200,
+      first: 100,
     });
     raw = data?.craneCategories?.nodes ?? [];
   } catch (error) {

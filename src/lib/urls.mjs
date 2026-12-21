@@ -27,13 +27,24 @@ export function withTrailingSlash(input) {
 /**
  * فقط `<a href="/…">` داخلی. نشانی خارجی، `//cdn`، `tel:`، `#hash`، فایل‌ها و
  * نشانی‌های پرس‌وجودار (برای خروجی‌های ساخته‌شده با JS) دست‌نخورده می‌مانند.
+ *
+ * ⚠️ دو سوراخ که ۳۰ آذر ۱۴۰۵ در خزش زنده دیده شد، هر دو یک ۳۰۱ برای هر کلیک گوگل (بودجه‌ی خزش ۰ تا ۵ صفحه در روز، O51):
+ *   • `origin`: پیوند مطلق به همین سایت (`https://craneyadak.com/products/x`) داخلی است. هر ۱۵ محصول در /products/ و
+ *     سه دسته‌ی ریموت چنین پیوندی داشت (ProductRow همان url پیام واتساپ را در href می‌گذارد) → نسبی و با «/» می‌شود.
+ *   • `redirects`: متن وردپرس گاهی نشانی قدیمی دسته را دارد؛ مقصد نهایی LEGACY_REDIRECTS مستقیم نوشته می‌شود.
+ * @param {string} html
+ * @param {{ origin?: string, redirects?: Record<string, string> }} [options]
  * @returns {{ html: string, changed: number }}
  */
-export function normalizeInternalLinks(html) {
+export function normalizeInternalLinks(html, { origin = '', redirects = {} } = {}) {
   let changed = 0;
-  const out = html.replace(/(<a\s[^>]*?\bhref=)(["'])(\/(?!\/)[^"'#?]*)\2/gi, (m, pre, q, path) => {
-    const fixed = withTrailingSlash(path);
-    if (fixed === path) return m;
+  const out = html.replace(/(<a\s[^>]*?\bhref=)(["'])((?:https?:\/\/[^"'#?/]+)?(?:\/(?!\/)[^"'#?]*)?)\2/gi, (m, pre, q, href) => {
+    const own = origin && (href === origin || href.startsWith(`${origin}/`));
+    const path = own ? href.slice(origin.length) || '/' : href;
+    if (!path.startsWith('/')) return m;
+    const moved = redirects[path.length > 1 ? path.replace(/\/$/, '') : path];
+    const fixed = moved ?? withTrailingSlash(path);
+    if (fixed === href) return m;
     changed++;
     return `${pre}${q}${fixed}${q}`;
   });

@@ -184,7 +184,7 @@ async function fetchBlocks(entity: BlockEntity): Promise<Map<string, ContentBloc
     try {
       const data = await wpQueryPublic<EntityPayload>(
         `query EntityBlocks($first: Int!) { ${root}(first: $first) { nodes { slug ${fields} } } }`,
-        { first: 200 },
+        { first: 100 },
       );
 
       const nodes = data?.[root]?.nodes ?? [];

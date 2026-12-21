@@ -21,6 +21,8 @@
 // از این پس وردپرس مرجع است.
 // ---------------------------------------------------------------------------
 
+import { normalizeInternalLinks } from './urls.mjs';
+import { LEGACY_REDIRECTS, SITE_ORIGIN } from '../data/legacy-redirects.mjs';
 import { whatsappDigits } from './phone';
 import { acfString, acfList } from './acf';
 import { wpQueryPublic } from './wp';
@@ -373,7 +375,9 @@ export async function getFaqs(): Promise<SiteFaq[]> {
     console.log(`[wp] ✓ ${options.faqs.length} پرسش متداول از وردپرس خوانده شد.`);
   }
 
-  return options.faqs;
+  // پاسخ‌ها HTML پنل‌اند و گاهی نشانی قدیمی دسته دارند. postbuild فقط <a> صفحه را درست می‌کند، نه متن همان پاسخ در اسکیمای
+  // FAQPage را؛ پس پیش از هر دو مصرف اینجا یکدست می‌شود (۳۰ آذر ۱۴۰۵).
+  return options.faqs.map((f) => ({ ...f, a: normalizeInternalLinks(f.a, { origin: SITE_ORIGIN, redirects: LEGACY_REDIRECTS }).html }));
 }
 
 /**

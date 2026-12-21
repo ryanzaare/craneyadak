@@ -27,7 +27,7 @@ let memo: Promise<FaultGroup[]> | null = null;
 
 export function getFaultGroups(): Promise<FaultGroup[]> {
   return (memo ??= (async () => {
-    const data = await wpQueryPublic<{ craneFaults?: { nodes?: RawFault[] } }>(QUERY, { first: 500 });
+    const data = await wpQueryPublic<{ craneFaults?: { nodes?: RawFault[] } }>(QUERY, { first: 100 });
     const { groups, rejected } = buildFaultGroups(data?.craneFaults?.nodes ?? [], new Set(ALL_CATEGORIES.map((c) => c.slug)));
     if (rejected.length) console.warn(`\n⚠️ یابنده‌ی خرابی: ${rejected.length} نشانه منتشر نشد (قاعده‌ی ۲):\n  ${rejected.join('\n  ')}\n`);
     if (!groups.length) throw new Error('یابنده‌ی خرابی: هیچ نشانه‌ی معتبری در وردپرس نیست (افزونه‌ی ۳.۳۳.۰ نصب و ورود یک‌باره انجام شده؟)');

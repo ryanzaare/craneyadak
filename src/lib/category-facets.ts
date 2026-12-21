@@ -112,7 +112,7 @@ async function fetchFacets(): Promise<Map<string, SpecFacet[]>> {
     try {
       const data = await wpQueryPublic<{ craneCategories?: { nodes?: RawNode[] } | null }>(
         shape.query,
-        { first: 200 },
+        { first: 100 },
       );
       for (const node of data?.craneCategories?.nodes ?? []) {
         const slug = acfString(node.slug);
