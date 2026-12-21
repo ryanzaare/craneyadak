@@ -16,10 +16,11 @@ gallery:
   - { file: images/saga1-l8-overview-02.jpg, alt: معرفی ست ریموت ساگا وان SAGA1-L8؛ ۶ کلید حرکت تک‌سرعته با استارت و استاپ، سه حرکت، برد ۱۰۰ متر، IP65 و ۴ خط COM مستقل }
 specs:
   - { label: نوع, value: ست کامل؛ فرستنده و گیرنده }
+  - { label: کلیدهای حرکت, value: ۶ کلید تک سرعته؛ UP، DOWN، EAST، WEST، SOUTH، NORTH }
   - { label: دکمه‌های دسته, value: ۸ دکمه‌ی گرد تک‌مرحله‌ای؛ ۶ کلید حرکت، START / R0 و STOP }
-  - { label: حرکت‌ها, value: سه حرکت؛ UP/DOWN، EAST/WEST و SOUTH/NORTH؛ همه تک‌سرعته }
-  - { label: برد, value: تا ۱۰۰ متر }
+  - { label: برد موثر, value: تا ۱۰۰ متر }
   - { label: درجه حفاظت, value: IP65 }
+  - { label: حرکت‌ها, value: سه حرکت؛ UP/DOWN، EAST/WEST و SOUTH/NORTH؛ همه تک‌سرعته }
   - { label: دمای کارکرد, value: منفی ۴۵ تا مثبت ۸۰ درجه سانتی‌گراد (دفترچه) }
   - { label: ابعاد فرستنده, value: ۱۲۰ × ۵۵ × ۲۵ میلی‌متر }
   - { label: وزن فرستنده, value: حدود ۱۲۰ گرم بدون باتری؛ ۱۵۵ گرم با باتری }

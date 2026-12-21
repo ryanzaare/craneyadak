@@ -17,7 +17,7 @@ gallery:
 specs:
   - { label: نوع, value: فرستنده (دسته) تنها، بدون گیرنده }
   - { label: سازگار با, value: گیرنده‌ی SAGA1-L8B با همان کانال (CH) }
-  - { label: کلیدهای حرکت, value: ۶ کلید تک‌پله؛ UP، DOWN، EAST، WEST، SOUTH، NORTH }
+  - { label: کلیدهای حرکت, value: ۶ کلید تک سرعته؛ UP، DOWN، EAST، WEST، SOUTH، NORTH }
   - { label: کلیدهای دیگر, value: کلید سبز START / Ro و شستی قارچی توقف اضطراری (EMS) }
   - { label: تغذیه, value: باتری قلمی AA آلکالاین؛ باتری شارژی ممنوع }
   - { label: عمر باتری, value: تا حدود ۳ ماه }

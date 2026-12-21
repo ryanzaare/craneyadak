@@ -16,7 +16,7 @@ gallery:
   - { file: images/saga1-l8b-saga-overview-02.jpg, alt: مشخصات کلیدی ریموت کنترل ساگا SAGA1-L8B؛ ۶ کلید تک‌سرعته، توقف اضطراری، ولتاژ AC220V و ساخت تایوان }
 specs:
   - { label: نوع, value: ست کامل؛ فرستنده و گیرنده }
-  - { label: کلیدهای حرکت, value: ۶ کلید تک‌پله؛ UP، DOWN، EAST، WEST، SOUTH، NORTH }
+  - { label: کلیدهای حرکت, value: ۶ کلید تک سرعته؛ UP، DOWN، EAST، WEST، SOUTH، NORTH }
   - { label: روشن و استارت, value: کلید استارت سبز START / Ro + شستی قارچی توقف اضطراری (EMS) }
   - { label: برد موثر, value: تا ۱۰۰ متر }
   - { label: درجه حفاظت, value: IP65 }

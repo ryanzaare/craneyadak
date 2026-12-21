@@ -17,7 +17,7 @@ gallery:
 specs:
   - { label: نوع, value: فرستنده (دسته) تنها، بدون گیرنده }
   - { label: سازگار با, value: گیرنده‌ی SAGA1-L10 با همان کانال (CH) }
-  - { label: کلیدهای حرکت, value: ۸ کلید دو پله؛ UP، DOWN، EAST، WEST، SOUTH، NORTH، 1 و 2 }
+  - { label: کلیدهای حرکت, value: ۸ کلید دو سرعته؛ UP، DOWN، EAST، WEST، SOUTH، NORTH، 1 و 2 }
   - { label: کلیدهای دیگر, value: کلید استارت سبز و شستی قارچی توقف اضطراری (EMS) }
   - { label: تغذیه, value: ۲ عدد باتری قلمی AA }
   - { label: عمر باتری, value: تا حدود ۳ ماه }

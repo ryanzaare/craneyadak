@@ -161,6 +161,18 @@ hasNot('aka با «ال ۱۰» = بی خطای variants', lintDoc(compileContent
 has('مدل L8B (پسوند حرف) بی «ال ۸» در aka = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [SAGA L8B, ریموت ساگا L8B]').replace(/title: .*/, 'title: ریموت ساگا L8B'), { file: 'p.md' }), {}), 'variants');
 has('برچسب اصالت ناشناخته = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\nauthenticity: genuine'), { file: 'p.md' }), {}), 'authenticity');
 
+console.log('── برچسب یکسان مشخصات ریموت (درس «—» در انتخاب‌گر صفحه‌ی اصلی)');
+{
+  const rm = (rows) => lintDoc(compileContent(GOOD.replace('kind: article', `kind: product\ncategories: [remote-control]\nspecs:\n${rows.map(([l, v]) => `  - { label: ${l}, value: ${v} }`).join('\n')}`), { file: 'p.md' }), {});
+  const SET = [['نوع', 'ست کامل؛ فرستنده و گیرنده'], ['کلیدهای حرکت', '۶ کلید تک سرعته؛ UP، DOWN'], ['برد موثر', 'تا ۱۰۰ متر'], ['درجه حفاظت', 'IP65']];
+  hasNot('ست کامل با برچسب‌های یگانه = سالم', rm(SET), 'spec-label');
+  has('L8 پیش از اصلاح: کلیدها زیر «دکمه‌های دسته» = خطا', rm([SET[0], ['دکمه‌های دسته', '۸ دکمه‌ی گرد'], SET[2], SET[3]]), 'spec-label');
+  has('«برد» به‌جای «برد موثر» = خطا', rm([SET[0], SET[1], ['برد', 'تا ۱۰۰ متر'], SET[3]]), 'spec-label');
+  has('L12 پیش از اصلاح: «تعداد نقاط فرمان» = خطا', rm([...SET, ['تعداد نقاط فرمان', '۱۱ دو سرعته']]), 'spec-label');
+  has('«دو پله» به‌جای «دو سرعته» = خطا', rm([SET[0], ['کلیدهای حرکت', '۴ کلید دو پله؛ UP'], SET[2], SET[3]]), 'spec-label');
+  hasNot('گیرنده‌ی تنها کلید لازم ندارد', rm([['نوع', 'گیرنده (رسیور) تنها، بدون فرستنده'], SET[2], SET[3]]), 'spec-label');
+}
+
 console.log('── متن محصول از قیمت خبر نمی‌دهد (کارفرما، ۲۲ آذر ۱۴۰۵)');
 {
   // جمله‌های خراب، عیناً از صفحه‌های منتشرشده‌ی L6B، L8B و L10.

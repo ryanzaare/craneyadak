@@ -16,9 +16,9 @@ gallery:
   - { file: images/saga1-l6-saga-overview-02.jpg, alt: معرفی ست ریموت ساگا وان SAGA1-L6؛ ۴ کلید حرکت تک‌سرعته، وزن ۱۲۰ گرم، برد ۱۰۰ متر و IP65 }
 specs:
   - { label: نوع, value: ست کامل؛ فرستنده و گیرنده }
-  - { label: کلیدهای حرکت, value: ۴ کلید تک‌سرعته؛ UP، DOWN، EAST، WEST }
-  - { label: استارت و توقف, value: دکمه‌ی START / R0 و دکمه‌ی تخت STOP }
-  - { label: برد, value: تا ۱۰۰ متر }
+  - { label: کلیدهای حرکت, value: ۴ کلید تک سرعته؛ UP، DOWN، EAST، WEST }
+  - { label: روشن و استارت, value: دکمه‌ی START / R0 و دکمه‌ی تخت STOP }
+  - { label: برد موثر, value: تا ۱۰۰ متر }
   - { label: درجه حفاظت, value: IP65 }
   - { label: دمای کارکرد, value: منفی ۴۵ تا مثبت ۸۰ درجه سانتی‌گراد (دفترچه) }
   - { label: ابعاد فرستنده, value: ۱۲۰ × ۵۵ × ۲۵ میلی‌متر }

@@ -73,8 +73,9 @@ const presence = await getCatalogPresence();
    ۱) «پربازدیدترین قطعات» — از شمار بازدید واقعی وردپرس. فقط با ≥۳ کالای دارای بازدید؛ کمتر از آن «پربازدید» نیست،
       تصادف است. کالایی که در ویترین بالا آمده تکرار نمی‌شود.
    ۲) «مقایسه‌ی سریع ست‌های ریموت» — جدول متنی واقعی از مشخصات وردپرس (قاعده‌ی ۲: هیچ عددی این‌جا نوشته نمی‌شود).
-      ⚠️ برچسب‌های مشخصات بین صفحه‌ها یکسان نیست («کلیدهای حرکت» در L6B/L8B، «تعداد نقاط فرمان» در L10/L12)؛ برای
-      همین هر ستون فهرستی از برچسب‌های هم‌معنا دارد و نبود مقدار «—» است، نه حدس. با ≥۲ ست نمایش داده می‌شود.
+      ⚠️ هر ستون یک برچسب یگانه دارد و lint محتوا (spec-label) آن را برای هر ست الزامی می‌کند. فهرست برچسب‌های هم‌معنا
+      این‌جا برنگردد (۳۰ آذر ۱۴۰۵): همان فهرست L4 و L8 را نمی‌شناخت و به‌جای تعداد کلید «—» چاپ کرد، و فیلتر دسته با
+      /compare/ هم همان ناهمخوانی را داشتند. نبود مقدار = ردیف نمی‌آید، نه حدس و نه خط تیره. با ≥۲ ست نمایش داده می‌شود.
    ⚠️ سرعت: هر دو پایین‌تر از تای اول‌اند؛ کارت‌ها lazy و جدول بی‌تصویر (صفحه‌ی اصلی روی مرز ۰٫۹۹ است، O23). */
 const allProducts = await getAllProducts();
 /* ════ قفسه‌ها (۲۰ آذر ۱۴۰۵) ════
@@ -105,9 +106,9 @@ const dock = presence.all.filter((g) => g.categories.length > 0).map((g) => {
   return { label: pick.category.name.replace(/\s+جرثقیل(\s+سقفی)?$/, ''), group: g.silo.name, icon: pick.category.icon, href: categoryPath({ ...pick.category, silo: g.silo }) };
 });
 const remoteCat = ALL_CATEGORIES.find((c) => c.slug === 'remote-control');
-const specOf = (p: CraneProduct, labels: string[]) => labels.map((l) => p.technicalSpecs.find((s) => s.label.trim() === l)?.value.trim()).find(Boolean) ?? '—';
+const specOf = (p: CraneProduct, label: string) => p.technicalSpecs.find((s) => s.label.trim() === label)?.value.trim() ?? '';
 const remoteSets = allProducts
-  .filter((p) => p.categorySlugs.includes('remote-control') && /^ست کامل/.test(specOf(p, ['نوع'])))
+  .filter((p) => p.categorySlugs.includes('remote-control') && /^ست کامل/.test(specOf(p, 'نوع')))
   .sort((a, b) => (a.sku ?? a.name).localeCompare(b.sku ?? b.name, 'en', { numeric: true }));
 // پیوندهای زیر جستجو (کارفرما، ۲۲ آذر ۱۴۰۵: «به‌جای دسته‌های پرکاربرد، پرفروش‌ترین یا پرجستجوترین کالاها»).
 // ⚠️ «پربازدیدترین» و نه «پرفروش» یا «پرجستجو»: تنها آمار واقعی کالا که داریم شمار بازدید وردپرس است
@@ -389,7 +390,7 @@ const jsonLd = {
       ⚠️ این بخش فقط برای ریموت است؛ با رسیدن دسته‌ی دوم، جایش باید بازبینی شود (backlog O53). */}
   {/* ۲۲ آذر ۱۴۰۵: کارفرما نه جدول سفید را پسندید («کپی طرح قبلی») نه تابلوی سرمه‌ای را. حالا انتخاب‌گر است: خریدار تعداد
       کلید را برمی‌گزیند و عکس، مشخصات و قیمت همان ست کنارش می‌آید. کلید و قیمت همه‌ی ست‌ها هم‌زمان در ستون گزینه‌ها
-      دیده می‌شود، پس مقایسه مانده است. بی جاوااسکریپت (home.css، .cy-sets). «—» یعنی در وردپرس ثبت نشده؛ آن ردیف نمی‌آید. */}
+      دیده می‌شود، پس مقایسه مانده است. بی جاوااسکریپت (home.css، .cy-sets). مشخصه‌ای که در وردپرس ثبت نشده ردیف ندارد. */}
   {text.sets && remoteCat && remoteSets.length >= 2 && (
     <section class="bg-steel-100 px-4 py-12 md:py-20" aria-labelledby="remotes-heading">
       <div class="max-w-7xl mx-auto">
@@ -403,12 +404,12 @@ const jsonLd = {
           {remoteSets.map((p, i) => {
             const pr = computePrice(p);
             const price = pr.payable && pr.effective !== null ? formatPrice(pr.effective) : 'استعلام';
-            const keys = specOf(p, ['کلیدهای حرکت', 'تعداد نقاط فرمان']);
-            const rows = [['کلیدها', keys], ['برد', specOf(p, ['برد موثر'])], ['حفاظت', specOf(p, ['درجه حفاظت'])]].filter(([, v]) => v !== '—');
+            const keys = specOf(p, 'کلیدهای حرکت');
+            const rows = [['کلیدها', keys], ['برد', specOf(p, 'برد موثر')], ['حفاظت', specOf(p, 'درجه حفاظت')]].filter(([, v]) => v);
             return (
               <Fragment>
                 <input type="radio" name="cy-set" id={`set-${i}`} checked={i === 0} />
-                <label for={`set-${i}`}><span><b>{keys.split('؛')[0].replace(/\s*\+\s*توقف اضطراری$/, '')}</b><small dir="ltr">{p.sku ?? p.name}</small></span><i>{price}</i></label>
+                <label for={`set-${i}`}><span>{keys && <b>{keys.split('؛')[0]}</b>}<small dir="ltr">{p.sku ?? p.name}</small></span><i>{price}</i></label>
                 {/* ⚠️ alt با نام (۲۵ آذر ۱۴۰۵): پیوند aria-hidden است، پس صفحه‌خوان آن را تکرار نمی‌کند؛ ولی این عکس در صفحه‌ی اصلی فقط
                     همین‌جاست و alt خالی یعنی گوگل تصاویر هیچ متنی برایش ندارد. */}
                 <div class="cy-set">

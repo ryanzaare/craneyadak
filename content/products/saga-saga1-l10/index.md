@@ -15,7 +15,8 @@ gallery:
   - { file: images/saga1-l10-set-card-studio-01.jpg, alt: ریموت کنترل جرثقیل ساگا SAGA1-L10 با فرستنده‌ی ۸ کلید و کلید استارت فشاری، کنار گیرنده‌ی نارنجی }
   - { file: images/saga1-l10-receiver-infographic-02.jpg, alt: گیرنده ریموت ساگا SAGA1-L10 RX با آنتن بیرونی و پلاک نقشه سیم‌بندی }
 specs:
-  - { label: تعداد نقاط فرمان, value: ۸ دو سرعته + استارت + توقف اضطراری }
+  - { label: کلیدهای حرکت, value: ۸ کلید دو سرعته؛ UP، DOWN، EAST، WEST، SOUTH، NORTH، 1 و 2 }
+  - { label: روشن و استارت, value: کلید استارت + توقف اضطراری }
   - { label: تعداد حرکت, value: تا ۴ حرکت دوطرفه }
   - { label: برد موثر, value: تا ۱۰۰ متر }
   - { label: دمای کارکرد, value: منفی ۴۰ تا مثبت ۸۵ درجه سانتی‌گراد }

@@ -17,7 +17,7 @@ gallery:
   - { file: images/saga1-l6b-saga-key-map-02.jpg, alt: نقشه‌ی کلیدهای فرستنده‌ی ساگا SAGA1-L6B؛ UP و DOWN، EAST و WEST، شستی توقف اضطراری و کلید استارت START / Ro }
 specs:
   - { label: نوع, value: ست کامل؛ فرستنده و گیرنده }
-  - { label: کلیدهای حرکت, value: ۴ کلید دو پله؛ UP، DOWN، EAST، WEST }
+  - { label: کلیدهای حرکت, value: ۴ کلید دو سرعته؛ UP، DOWN، EAST، WEST }
   - { label: روشن و استارت, value: کلید استارت سبز START / Ro + شستی قارچی توقف اضطراری (EMS) }
   - { label: برد موثر, value: تا ۱۰۰ متر }
   - { label: درجه حفاظت, value: IP65 }

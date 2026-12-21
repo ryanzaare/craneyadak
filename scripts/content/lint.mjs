@@ -93,6 +93,8 @@ export const TITLE_MAX = 60;
 export const DESC_MIN = 70;
 export const DESC_MAX = 158;
 const INTENTS = ['transactional', 'informational', 'commercial', 'navigational'];
+/** برچسب‌های هم‌معنای مشخصات ریموت ← برچسب یگانه (قاعده‌ی spec-label). */
+const REMOTE_SPEC_SYNONYMS = { 'تعداد نقاط فرمان': 'کلیدهای حرکت', 'برد': 'برد موثر', 'برد مؤثر': 'برد موثر', 'استارت و توقف': 'روشن و استارت', 'روشن و خاموش': 'روشن و استارت' };
 const FORBIDDEN = [/نمایند(?:گی|ه|ه‌ی)\s*(?:رسمی|مجاز|انحصاری)/, /official\s+(?:dealer|distributor|representative)/i];
 
 /** یکسان‌سازی برای مقایسه: ی/ک عربی، نیم‌فاصله، فاصله‌ی چندگانه، حروف لاتین کوچک، ارقام فارسی ← لاتین. */
@@ -330,6 +332,19 @@ export function lintDoc(doc, ctx = {}) {
     // ⚠️ مدل‌های پسوندحرف (L8B، L40A): با \b پایانی دیده نمی‌شدند و این قاعده برایشان بی‌صدا خاموش بود.
     const model = /\b([A-Za-z])-?(\d{1,4}[A-Za-z]?)(?![A-Za-z0-9])/.exec(String(m.title ?? '').replace(/SAGA1-/i, ''));
     if (model && model[1].toUpperCase() === 'L' && !aka.some((v) => /ال ?[0-9۰-۹]/.test(v))) err('variants', `مدل ${model[0]} در عنوان هست ولی هیچ aka‌ای شکل فارسی «ال …» را ندارد — قاعده‌ی ۱۱`);
+    // ── برچسب یکسان مشخصات ریموت (۳۰ آذر ۱۴۰۵) ──
+    // ⚠️ انتخاب‌گر ست صفحه‌ی اصلی، فیلتر دسته و /compare/ مشخصه را با *نام برچسب* پیدا می‌کنند. L4 و L8 کلیدها را زیر
+    // «دکمه‌های دسته» داشتند و L10/L12 زیر «تعداد نقاط فرمان»: صفحه‌ی اصلی به‌جای تعداد کلید «—» نشان داد، برد سه ست
+    // ناپدید شد و فیلتر «کلیدهای حرکت» چهار ست را گم کرد. مقدار هم یک شکل دارد (تک/دو سرعته با فاصله، مثل عنوان‌ها)،
+    // وگرنه «دو پله» و «دو سرعته» دو گزینه‌ی جدا در همان فیلتر می‌شوند. سقف ۶۰ نویسه: autoFacets در src/data/filters.ts.
+    if ((m.categories ?? []).some((c) => /^remote-/.test(c))) {
+      const specs = Array.isArray(m.specs) ? m.specs : [];
+      const row = (l) => String(specs.find((x) => x?.label === l)?.value ?? '');
+      for (const x of specs) if (REMOTE_SPEC_SYNONYMS[x?.label]) err('spec-label', `برچسب «${x.label}» با ریموت‌های دیگر نمی‌خواند — بنویسید «${REMOTE_SPEC_SYNONYMS[x.label]}»`);
+      if (/^ست کامل/.test(row('نوع'))) for (const l of ['کلیدهای حرکت', 'برد موثر', 'درجه حفاظت']) if (!row(l)) err('spec-label', `ست ریموت مشخصه‌ی «${l}» ندارد — انتخاب‌گر صفحه‌ی اصلی آن را نشان می‌دهد`);
+      const keys = row('کلیدهای حرکت');
+      if (keys && (!/^[۰-۹]+ کلید (?:تک|دو) سرعته(?:؛|$)/.test(keys) || keys.length > 60)) err('spec-label', `«کلیدهای حرکت» باید «N کلید تک سرعته» یا «N کلید دو سرعته» باشد، سپس «؛» و نام کلیدها، حداکثر ۶۰ نویسه (است: «${keys}»)`);
+    }
     if (!m.brand) err('product', 'brand (اسلاگ برند) ندارد');
     if (!Array.isArray(m.categories) || !m.categories.length) err('product', 'categories (اسلاگ دسته) ندارد');
     if (!gallery.length) err('gallery', 'gallery خالی است — محصول بی‌تصویر noindex می‌ماند');
