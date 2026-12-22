@@ -15,7 +15,8 @@
 //   sha256: …                             # با fileUrl اجباری: اثر انگشت همان فایلی که دیده و تأیید شده
 //   docType: catalog | manual | datasheet
 //   language: fa | en | other
-//   brand: saga
+//   brand: saga                           # یا، برای سازنده‌ای که برند سایت نیست:
+//   maker: SEW-EURODRIVE                  # فقط نام؛ برند تازه و صفحه‌ی برند ساخته نمی‌شود (افزونه ۳.۴۷.۰)
 //   products: [saga-saga1-l6b, …]         # اسلاگ محصول‌ها؛ اختیاری — بی آن سند در صفحه‌ی برند و /catalogs/ دیده می‌شود
 //
 // ⚠️ چرا fileUrl (۲۳ آذر ۱۴۰۵، کاتالوگ رکسون و ایکوزی): این مخزن عمومی است و کامیت PDF یعنی بازنشر سند سازنده در GitHub. اشتال
@@ -55,7 +56,8 @@ export function lintCatalog(doc, ctx = {}) {
   if (/نمایند(?:گی|ه|ه‌ی)\s*(?:رسمی|مجاز|انحصاری)/.test(String(m.title ?? ''))) err('dealer-claim', 'ادعای نمایندگی رسمی/مجاز (CLAUDE.md قاعده‌ی ۳)');
   if (!DOC_TYPES.includes(m.docType)) err('catalog', `docType باید یکی از ${DOC_TYPES.join('، ')} باشد`);
   if (!LANGS.includes(m.language)) err('catalog', `language باید یکی از ${LANGS.join('، ')} باشد`);
-  if (!m.brand) err('catalog', 'brand (اسلاگ برند) ندارد');
+  if (!m.brand && !String(m.maker ?? '').trim()) err('catalog', 'brand (اسلاگ برند) یا maker (نام سازنده‌ی بیرون از برندها) ندارد');
+  if (m.brand && m.maker) err('catalog', 'brand و maker با هم نمی‌آیند — برند سایت نام خودش را دارد');
   // بی محصول مجاز است (کارفرما، ۲۳ آذر ۱۴۰۵): صفحه‌ی برند هم کاتالوگ نشان می‌دهد. ولی محصولی که در مخزن هست باید وصل شود؛
   // فراموشی سمت محصول را قاعده‌ی `catalog` در lint.mjs می‌گیرد.
   if (!list(m.products).length) warn('catalog', 'products خالی است — فقط در صفحه‌ی برند و /catalogs/ دیده می‌شود');
@@ -93,8 +95,8 @@ export async function publishCatalog(doc, opt) {
   };
 
   // ── شناسه‌ها ──
-  const brand = (await get('brand', [m.brand], `برند ${m.brand}`)).find((x) => x.slug === m.brand);
-  if (!brand) throw new Error(`برند «${m.brand}» در وردپرس پیدا نشد`);
+  const brand = m.brand ? (await get('brand', [m.brand], `برند ${m.brand}`)).find((x) => x.slug === m.brand) : null;
+  if (m.brand && !brand) throw new Error(`برند «${m.brand}» در وردپرس پیدا نشد`);
   const want = list(m.products);
   // ⚠️ بی محصول، پرس‌وجو نمی‌شود: ?slug= خالی در REST فیلتر نیست و همه‌ی محصول‌ها را برمی‌گرداند.
   const found = want.length ? await get('product', want, 'محصول‌های کاتالوگ') : [];
@@ -146,7 +148,8 @@ export async function publishCatalog(doc, opt) {
     ...(fileId ?? now.file ? { file: fileId ?? now.file } : {}),
     doc_type: m.docType,
     language: m.language,
-    brand: union(now.brand, [brand.id]),
+    // فهرست خالی برند هم مانند محصول فرستاده نمی‌شود.
+    ...(brand ? { brand: union(now.brand, [brand.id]) } : { maker: String(m.maker).trim() }),
     // ⚠️ فهرست خالی فرستاده نمی‌شود: ACF فیلد اختیاری relationship را هم با [] رد می‌کند («باید حاوی حداقل 1 مورد باشد»، ۴۰۰؛
     // اولین کاتالوگ اشتال، ۲۳ آذر ۱۴۰۵). نبود کلید یعنی بی محصول.
     ...(products.length ? { products } : {}),
@@ -156,7 +159,7 @@ export async function publishCatalog(doc, opt) {
   const summary = existing ? `به‌روز: ${Object.keys(changed).join('، ')} (${products.length} محصول)` : `ساخته می‌شود (${want.length} محصول)`;
   if (!apply) return { ok: true, written: 0, rows: [row('—', summary)] };
 
-  // ⚠️ به‌روزرسانی هم همه‌ی فیلدها را می‌فرستد، نه فقط تغییرکرده‌ها: file، doc_type، language و brand در ACF اجباری‌اند و REST
+  // ⚠️ به‌روزرسانی هم همه‌ی فیلدها را می‌فرستد، نه فقط تغییرکرده‌ها: file، doc_type و language در ACF اجباری‌اند و REST
   // acf ناقص را با ۴۰۰ «پارامتر نامعتبر: acf» رد می‌کند (اولین انتشار «426»، ۲۲ آذر ۱۴۰۵). برند فیلد اجباری ندارد؛ برای همین
   // publish.mjs با فیلد تنها کار می‌کند.
   const done = await call(

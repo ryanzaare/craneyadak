@@ -10,6 +10,8 @@ t('فایل غیر PDF = حذف', normalizeCatalog({ ...good, catalogFields: { .
 t('نشانی http (نه https) = حذف', normalizeCatalog({ ...good, catalogFields: { ...good.catalogFields, file: { node: { mediaItemUrl: 'http://x/y.pdf' } } } }) === null);
 t('بی عنوان ← «نوع + برند» (اولین کاتالوگ زنده بی عنوان ذخیره شد)', normalizeCatalog({ ...good, title: null })?.title === 'دفترچه‌ی راهنما ساگا');
 t('نوع ناشناخته ← کاتالوگ', normalizeCatalog({ ...good, catalogFields: { ...good.catalogFields, docType: 'weird' } })?.docType === 'catalog');
+const maker = normalizeCatalog({ ...good, catalogFields: { ...good.catalogFields, brand: null, maker: ' SEW-EURODRIVE ' } });
+t('سازنده‌ی بیرون از برندها: نام دارد، صفحه‌ی برند نه', maker?.brandName === 'SEW-EURODRIVE' && maker.brandSlug === null);
 t('حجم', formatSize(2516582) === `${(2.4).toLocaleString('fa-IR')} مگابایت` && formatSize(null) === null);
 if (failed) { console.error(`\n❌ ${failed}`); process.exit(1); }
 console.log('\n✅ کاتالوگ سالم.');

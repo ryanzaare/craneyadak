@@ -28,6 +28,7 @@ export interface RawCatalog {
     docType?: string | string[] | null;
     language?: string | string[] | null;
     brand?: { nodes?: { slug?: string; title?: string }[] } | null;
+    maker?: string | null;
     products?: { nodes?: { slug?: string }[] } | null;
   } | null;
 }
@@ -44,10 +45,12 @@ export function normalizeCatalog(n: RawCatalog): Catalog | null {
   const dt = one(f?.docType);
   const lg = one(f?.language);
   const brand = f?.brand?.nodes?.[0];
+  // سازنده‌ی بیرون از برندهای سایت (SEW، NORD، ABM): فقط نام، بی صفحه‌ی برند (افزونه‌ی ۳.۴۷.۰).
+  const brandName = brand?.title ?? (f?.maker?.trim() || null);
   // ⚠️ عنوان خالی (۱ آذر ۱۴۰۵): اولین کاتالوگ زنده بی عنوان ذخیره شد و نسخه‌ی اول کل سند را کنار می‌گذاشت — فایل واقعی
   // روی سایت نیامد. وردپرس عنوان را اجباری نمی‌کند؛ پس عنوان از داده‌ی خود سند ساخته می‌شود («کاتالوگ ساگا»)، نه حدس.
   const docType = (['catalog', 'manual', 'datasheet'].includes(dt) ? dt : 'catalog') as CatalogDocType;
-  const title = n.title?.trim() || [DOC_TYPE_LABEL[docType], brand?.title].filter(Boolean).join(' ');
+  const title = n.title?.trim() || [DOC_TYPE_LABEL[docType], brandName].filter(Boolean).join(' ');
   return {
     slug: n.slug,
     title,
@@ -57,7 +60,7 @@ export function normalizeCatalog(n: RawCatalog): Catalog | null {
     docType,
     language: (['fa', 'en', 'other'].includes(lg) ? lg : 'other') as Catalog['language'],
     brandSlug: brand?.slug ?? null,
-    brandName: brand?.title ?? null,
+    brandName,
     productSlugs: (f?.products?.nodes ?? []).map((p) => p.slug).filter((s): s is string => Boolean(s)),
   };
 }

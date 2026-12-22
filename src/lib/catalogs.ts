@@ -13,7 +13,7 @@ import { normalizeCatalog, type Catalog, type RawCatalog } from './catalog-shape
 export { DOC_TYPE_LABEL, LANG_LABEL, formatSize, type Catalog } from './catalog-shape';
 
 // ⚠️ first در products: WPGraphQL بی آن فقط ۱۰ مورد اول را می‌دهد، بی هیچ خطایی — نگهبان: check-architecture بررسی ۱۲.
-const QUERY = /* GraphQL */ `
+const query = (extra: string) => /* GraphQL */ `
   query Catalogs($first: Int!, $after: String) {
     craneCatalogs(first: $first, after: $after, where: { status: PUBLISH }) {
       pageInfo { hasNextPage endCursor }
@@ -25,12 +25,18 @@ const QUERY = /* GraphQL */ `
           docType
           language
           brand { nodes { ... on CraneBrand { slug title } } }
+          ${extra}
           products(first: 100) { nodes { ... on CraneProduct { slug } } }
         }
       }
     }
   }
 `;
+
+// ⚠️ پله‌ی جدا برای `maker` (افزونه‌ی ۳.۴۷.۰): روی افزونه‌ی قدیمی‌تر پرسیدنش کل کوئری را می‌شکست و همه‌ی کاتالوگ‌ها از
+// سایت می‌رفتند.
+const QUERY = query('maker');
+const QUERY_WITHOUT_MAKER = query('');
 
 interface CatalogPage {
   craneCatalogs?: { nodes?: RawCatalog[]; pageInfo?: { hasNextPage: boolean; endCursor: string | null } };
@@ -44,14 +50,21 @@ export function getCatalogs(): Promise<Catalog[]> {
       /* ⚠️ صفحه‌بندی، نه `first: 200` (۳۰ آذر ۱۴۰۵): WPGraphQL هر عددی بالای ۱۰۰ را بی هیچ خطایی به ۱۰۰ می‌بُرد. با رسیدن
          کاتالوگ‌ها به ۱۲۷ سند، ۲۷ تای قدیمی‌تر از سایت محو شدند — از جمله دفترچه‌ی ساگا سری L — و دکمه‌ی دانلود از صفحه‌ی
          محصول‌ها رفت، دو پیوند PDF صفحه‌ی اشتال هم ۴۰۴ شد. نگهبان: check-architecture بررسی ۱۳ و check-internal-links. */
-      const raw: RawCatalog[] = [];
-      let after: string | null = null;
-      do {
-        const data: CatalogPage | null = await wpQueryPublic<CatalogPage>(QUERY, { first: 100, after });
-        const page = data?.craneCatalogs;
-        raw.push(...(page?.nodes ?? []));
-        after = page?.pageInfo?.hasNextPage ? (page.pageInfo.endCursor ?? null) : null;
-      } while (after);
+      const all = async (q: string) => {
+        const raw: RawCatalog[] = [];
+        let after: string | null = null;
+        do {
+          const data: CatalogPage | null = await wpQueryPublic<CatalogPage>(q, { first: 100, after });
+          const page = data?.craneCatalogs;
+          raw.push(...(page?.nodes ?? []));
+          after = page?.pageInfo?.hasNextPage ? (page.pageInfo.endCursor ?? null) : null;
+        } while (after);
+        return raw;
+      };
+      const raw = await all(QUERY).catch((e) => {
+        console.warn(`\n📚 نام سازنده خوانده نشد (افزونه‌ی ۳.۴۷.۰؟): ${(e as Error).message}\n`);
+        return all(QUERY_WITHOUT_MAKER);
+      });
       return raw.map(normalizeCatalog).filter((c): c is Catalog => c !== null);
     } catch (e) {
       console.warn(`\n📚 کاتالوگ‌ها خوانده نشد (افزونه‌ی ۳.۳۲.۰ و Sync گروه «Catalog Fields»؟): ${(e as Error).message}\n`);

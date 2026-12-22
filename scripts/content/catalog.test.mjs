@@ -51,7 +51,9 @@ ok(rules(make('good.pdf', 'fake.pdf')).includes('catalog'), 'HTML با پسون�
 ok(rules(make('good.pdf', 'none.pdf')).includes('asset-missing'), 'PDF ناموجود = خطا');
 ok(rules(make('docType: manual', 'docType: brochure')).includes('catalog'), 'docType ناشناخته = خطا');
 ok(rules(make('products: [a, b]\n', '')).length === 0, 'بی محصول ولی با برند = سالم (کاتالوگ برند، مثل اشتال)');
-ok(rules(make('brand: saga\n', '')).includes('catalog'), 'بی برند = خطا');
+ok(rules(make('brand: saga\n', '')).includes('catalog'), 'بی برند و بی سازنده = خطا');
+ok(rules(make('brand: saga\n', 'maker: SEW-EURODRIVE\n')).length === 0, 'سازنده‌ی بیرون از برندها با maker = سالم');
+ok(rules(make('brand: saga\n', 'brand: saga\nmaker: SEW-EURODRIVE\n')).includes('catalog'), 'برند و maker با هم = خطا');
 ok(rules(compileContent(`${SRC}متن\n`, { file })).includes('catalog'), 'متن در فایل کاتالوگ = خطا (هیچ‌جا دیده نمی‌شود)');
 
 ok(rules(make(...REMOTE)).length === 0, 'fileUrl با sha256 = سالم، بی PDF در مخزن');
@@ -88,7 +90,7 @@ function server({ products = { a: 11, b: 12 }, existing = null, media = 'missing
     if (/\/wp\/v2\/cyh_catalog(\/\d+)?$/.test(url)) {
       const b = JSON.parse(init.body);
       // همان رفتار ACF زنده: acf بی فیلد اجباری = ۴۰۰، حتی هنگام به‌روزرسانی.
-      if (['file', 'doc_type', 'language', 'brand'].some((k) => b.acf?.[k] === undefined)) return reply(400, { message: 'پارامتر(های) نامعتبر: acf' });
+      if (['file', 'doc_type', 'language'].some((k) => b.acf?.[k] === undefined)) return reply(400, { message: 'پارامتر(های) نامعتبر: acf' });
       if (Array.isArray(b.acf.products) && !b.acf.products.length) return reply(400, { message: 'acf[products] باید حاوی حداقل 1 مورد باشد.' });
       return reply(200, { id: 5, slug: slugBack ?? b.slug ?? existing?.slug, acf: Object.fromEntries(Object.entries({ ...existing?.acf, ...b.acf }).filter(([k]) => !dropAcf.includes(k))) });
     }
@@ -124,6 +126,10 @@ const run = async (srv, opt = {}, doc = make()) => {
   await rejects(run({ products: { a: 11 } }), /در وردپرس نیستند: b/, 'apply با محصول ناموجود = خطا، نه پیوند ناقص');
   t = await run({ products: { a: 11 } }, { apply: false });
   ok(t.r.ok, 'dry-run با محصولی که همین push می‌سازد = سالم');
+  const sew = make('brand: saga\n', 'maker: SEW-EURODRIVE\n');
+  t = await run({}, {}, sew);
+  ok(t.r.ok && t.entry.body.acf.maker === 'SEW-EURODRIVE' && !('brand' in t.entry.body.acf) && !t.s.calls.some((c) => c.url.includes('/wp/v2/brand?')), 'سازنده‌ی بیرون از برندها: نام نوشته می‌شود و هیچ برندی پرسیده یا فرستاده نمی‌شود');
+  await rejects(run({ dropAcf: ['maker'] }, {}, sew), /نوشته نشد: maker/, 'افزونه‌ی قدیمی maker را نادیده می‌گیرد = خطا، نه سبز');
   await rejects(run({ dropAcf: ['products'] }), /نوشته نشد: products/, 'وردپرس فیلد را بی‌صدا نادیده گرفت = خطا، نه سبز');
   await rejects(run({ slugBack: 'l-manual-2' }), /l-manual-2/, 'وردپرس نشانی را عوض کرد = خطا');
   await rejects(run({ media: 'conflict' }), /محتوای دیگر/, 'PDF هم‌نام با محتوای دیگر = توقف');

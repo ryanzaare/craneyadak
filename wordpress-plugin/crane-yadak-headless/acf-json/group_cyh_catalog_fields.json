@@ -62,8 +62,8 @@
             "label": "برند",
             "name": "brand",
             "type": "relationship",
-            "instructions": "برند سازنده‌ی این سند.",
-            "required": 1,
+            "instructions": "برند سازنده‌ی این سند. اگر سازنده جزو برندهای سایت نیست، خالی بگذارید و «نام سازنده» را بنویسید.",
+            "required": 0,
             "post_type": [
                 "brand"
             ],
@@ -77,6 +77,19 @@
             },
             "show_in_graphql": 1,
             "graphql_field_name": "brand"
+        },
+        {
+            "key": "field_cyh_catalog_maker",
+            "label": "نام سازنده (بیرون از برندهای سایت)",
+            "name": "maker",
+            "type": "text",
+            "instructions": "فقط وقتی برند خالی است؛ مثلاً SEW-EURODRIVE. برند تازه‌ای در سایت ساخته نمی‌شود.",
+            "required": 0,
+            "wrapper": {
+                "width": "50"
+            },
+            "show_in_graphql": 1,
+            "graphql_field_name": "maker"
         },
         {
             "key": "field_cyh_catalog_products",
@@ -120,5 +133,5 @@
     "graphql_types": [
         "CraneCatalog"
     ],
-    "modified": 1795255561
+    "modified": 1797940000
 }

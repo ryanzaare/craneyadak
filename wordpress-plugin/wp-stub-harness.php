@@ -994,6 +994,13 @@ if ( 1 !== (int) ( $cat_file['required'] ?? 0 ) || 'pdf' !== ( $cat_file['mime_t
 } else {
 	echo "✓ کاتالوگ: فایل PDF اجباری\n";
 }
+// سازنده‌ی بیرون از برندهای سایت (۳.۴۷.۰): برند اختیاری و فیلد متنی maker در GraphQL.
+$cat_fields = array_column( $cat_group['fields'] ?? [], null, 'name' );
+if ( 0 !== (int) ( $cat_fields['brand']['required'] ?? 1 ) || 'text' !== ( $cat_fields['maker']['type'] ?? '' ) || empty( $cat_fields['maker']['show_in_graphql'] ) ) {
+	$errors[] = 'کاتالوگ سازنده‌ی بیرون از برندها: برند باید اختیاری و فیلد maker در GraphQL باشد';
+} else {
+	echo "✓ کاتالوگ: برند اختیاری و نام سازنده (maker)\n";
+}
 
 // ترتیب منو (۳.۳۴.۰، O41): فیلد sort_order روی ترم، عددی و در GraphQL؛ نام فیلد مولد (sortOrder) را می‌سازد.
 $cm_group  = $GLOBALS['cyh_test_acf_groups']['group_cyh_category_meta'] ?? [];
