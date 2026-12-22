@@ -66,7 +66,7 @@
 - **Gemini (سه عکس):** `wire-rope-worn-vs-new-04.jpg`، `wire-rope-damage-types-07.jpg`، `wire-rope-ad-06.jpg`؛ دستور: `gemini/photos/articles/wire-rope-wear/references/wire-rope-wear-image-prompts.md`.
 - **ساخت من (بی Gemini):** `wire-rope-diameter-limit-diagram-02` (قطر روز اول و حد ۷٪ روی ø۸)، `wire-rope-limits-by-maker-chart-03` (کیتو ۷٪؛ اشتال ۱۰/۷٫۵/۵٪)، `wire-rope-decision-diagram-05` (کدام نشانه: تعویض همان لحظه / اندازه بگیر / بازرسی).
 - **جدول‌ها (متن):** (الف) نشانه‌ها و اقدام اشتال؛ (ب) حد کاهش قطر هر نوع سیم‌بکسل؛ (پ) کیتو RYL؛ (ت) «چه بفرستید».
-- **۱ دی ۱۴۰۵: سه نمودار ساخته شد** (۱۶۰۰×۱۰۰۰؛ `gemini/photos/articles/wire-rope-wear/`، کد سازنده در `chart-src/`). منتظر: سه عکس Gemini و بازبین فنی. هنگام نوشتن: کاور و شش تصویر به `content/articles/wire-rope-wear-signs/images/`.
+- **۱ دی ۱۴۰۵: سه نمودار ساخته شد** (۱۶۰۰×۱۰۰۰؛ `gemini/photos/articles/wire-rope-wear/`، کد سازنده در `chart-src/`). منتظر: سه عکس Gemini و بازبین فنی. هنگام نوشتن: کاور و شش تصویر به پوشه‌ی `images/` همان مقاله (نامک `wire-rope-wear-signs`) می‌روند.
 - ویدیو (O79): مانده؛ مانع انتشار نیست.
 
 ## ⚠️ قیدها
