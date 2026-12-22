@@ -64,9 +64,10 @@ export const KEYWORD_DEBT = new Set([]); // ۱۸ آذر: عبارت‌های ه�
    «عکس پایانی» = تصویر غیرنمودار در *آخرین* بخش ## که لینک /contact/ هم دارد؛ زیرش یک خط متن واقعی می‌آید. */
 // مقاله‌های پیش از قاعده‌ی بازبین (۳۰ آذر ۱۴۰۵): بازبین‌شان را فقط کسی تعیین می‌کند که می‌داند چه کسی بازبینی کرده (دستیار
 // نسبت نمی‌دهد). با تعیین بازبین، نامک از این فهرست برداشته می‌شود؛ فهرست فقط کوتاه می‌شود (backlog O87).
+// wire-rope-wear-signs (۱ دی ۱۴۰۵): مقاله‌ی فقط-وردپرس ۳۱۱ از پیش از قاعده زنده بود و فایلش بازنویسی شد؛ کارفرما حساب کارکنان نمی‌سازد (O87).
 export const ARTICLE_REVIEW_DEBT = new Set([
   'chain-wear-replacement', 'hoist-nameplate', 'saga-receiver-installation', 'saga-remote-battery-led',
-  'saga-remote-frequency-crystal', 'saga-remote-pairing', 'saga-remote-troubleshooting',
+  'saga-remote-frequency-crystal', 'saga-remote-pairing', 'saga-remote-troubleshooting', 'wire-rope-wear-signs',
 ]);
 
 export const PHOTO_DEBT = new Set([
