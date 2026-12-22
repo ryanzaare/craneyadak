@@ -8,4 +8,6 @@ sha256: 979c8ab2f2c8a5457999b6d81e15eaf2423d6fe7b7065db7de06ce55e557a584
 docType: manual
 language: en
 brand: kito
+products:
+  - kito-er2
 ---
