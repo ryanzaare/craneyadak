@@ -44,6 +44,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 const CYH_CT_ANSWER   = 'cyh_answer';
 const CYH_CT_FITMENT  = 'cyh_fitment';
 const CYH_CT_REVIEW   = 'cyh_review';
+/* دیدگاه خواننده زیر مقاله‌ی مجله (کارفرما، ۱ دی ۱۴۰۵: منظور از «بازبینی مقاله» نظر خود بازدیدکنندگان بود، نه نقش «بازبین فنی»).
+   امتیاز ستاره‌ای ندارد: گوگل برای مقاله ستاره نشان نمی‌دهد. */
+const CYH_CT_POST_COMMENT = 'cyh_post_comment';
 
 /* =========================================================================
    ۱) نقش‌های سازمانی
@@ -122,7 +125,7 @@ add_action( 'init', 'cyh_enable_product_comments', 20 );
  * از نوع درست. این تابع نوع دیدگاه را در همان لحظه‌ی درج تثبیت می‌کند.
  */
 function cyh_default_comment_pending( $approved, $commentdata ) {
-	$ours = [ CYH_CT_FITMENT, CYH_CT_REVIEW ];
+	$ours = [ CYH_CT_FITMENT, CYH_CT_REVIEW, CYH_CT_POST_COMMENT ];
 	if ( isset( $commentdata['comment_type'] ) && in_array( $commentdata['comment_type'], $ours, true ) ) {
 		return 0; // همیشه در انتظار تایید
 	}
@@ -143,6 +146,7 @@ function cyh_register_community_routes() {
 	   هم پرسش دسته و هم پرسش محصول را می‌گیرد. */
 	register_rest_route( 'crane-yadak/v1', '/fitment', array_merge( $common, [ 'callback' => 'cyh_rest_submit_fitment' ] ) );
 	register_rest_route( 'crane-yadak/v1', '/review', array_merge( $common, [ 'callback' => 'cyh_rest_submit_review' ] ) );
+	register_rest_route( 'crane-yadak/v1', '/comment', array_merge( $common, [ 'callback' => 'cyh_rest_submit_post_comment' ] ) );
 }
 add_action( 'rest_api_init', 'cyh_register_community_routes' );
 
@@ -285,6 +289,94 @@ function cyh_rest_submit_review( $request ) {
 	] );
 }
 
+function cyh_rest_submit_post_comment( $request ) {
+	$data = cyh_validate_submission( $request );
+	if ( is_wp_error( $data ) ) {
+		return $data;
+	}
+
+	// فقط مقاله‌ی منتشرشده؛ اعتبارسنجی مشترک هر شناسه‌ی نوشته‌ای را می‌پذیرد (درخواست استعلام هم نوشته است).
+	$post = get_post( $data['post_id'] );
+	if ( 'post' !== $post->post_type || 'publish' !== $post->post_status ) {
+		return new WP_Error( 'cyh_bad_post', 'مقاله‌ی مورد نظر پیدا نشد.', [ 'status' => 404 ] );
+	}
+
+	$result = cyh_insert_community_comment( $data, CYH_CT_POST_COMMENT );
+	if ( is_wp_error( $result ) ) {
+		return $result;
+	}
+
+	// wp_insert_comment خودش ایمیل «در انتظار تأیید» نمی‌فرستد؛ بی این، کسی خبر دیدگاه تازه را نمی‌گیرد.
+	wp_notify_moderator( $result );
+
+	return rest_ensure_response( [
+		'ok'      => true,
+		'message' => 'دیدگاه شما ثبت شد و پس از تأیید زیر همین مقاله دیده می‌شود.',
+	] );
+}
+
+/**
+ * تأیید، رد یا حذف دیدگاه = سایت از نو ساخته شود.
+ *
+ * ⚠️ سایت استاتیک است و تأیید دیدگاه `save_post` نمی‌زند؛ پیش از این، نظر تأییدشده‌ی محصول هم تا ویرایش بعدیِ یک
+ * نوشته هرگز روی سایت نمی‌آمد و هیچ خطایی دیده نمی‌شد.
+ */
+function cyh_is_public_comment( $comment = null ) {
+	if ( ! $comment ) {
+		return false;
+	}
+	$ours = [ CYH_CT_FITMENT, CYH_CT_REVIEW, CYH_CT_POST_COMMENT ];
+	if ( in_array( $comment->comment_type, $ours, true ) ) {
+		return true;
+	}
+	// پاسخ کارکنان زیر یکی از همین‌ها.
+	$parent = ! empty( $comment->comment_parent ) ? get_comment( $comment->comment_parent ) : null;
+	return $parent && in_array( $parent->comment_type, $ours, true );
+}
+
+function cyh_deploy_on_comment_status( $new = '', $old = '', $comment = null ) {
+	if ( $new !== $old && ( 'approved' === $new || 'approved' === $old ) && cyh_is_public_comment( $comment ) ) {
+		cyh_maybe_schedule_deploy();
+	}
+}
+add_action( 'transition_comment_status', 'cyh_deploy_on_comment_status', 10, 3 );
+
+// پاسخ کارکنان از پنل همان لحظه «تأییدشده» درج می‌شود و تغییر وضعیت ندارد.
+function cyh_deploy_on_comment_insert( $id = 0, $comment = null ) {
+	if ( $comment && '1' === (string) $comment->comment_approved && cyh_is_public_comment( $comment ) ) {
+		cyh_maybe_schedule_deploy();
+	}
+}
+add_action( 'wp_insert_comment', 'cyh_deploy_on_comment_insert', 10, 2 );
+
+function cyh_deploy_on_comment_edit( $id = 0 ) {
+	$comment = get_comment( $id );
+	if ( $comment && '1' === (string) $comment->comment_approved && cyh_is_public_comment( $comment ) ) {
+		cyh_maybe_schedule_deploy();
+	}
+}
+add_action( 'edit_comment', 'cyh_deploy_on_comment_edit' );
+
+/** دیدگاه‌های تأییدشده‌ی یک مقاله با نخستین پاسخ تأییدشده‌ی هرکدام. */
+function cyh_post_reader_comments( $post_id = 0 ) {
+	$out = [];
+	foreach ( get_comments( [ 'post_id' => $post_id, 'status' => 'approve', 'type' => CYH_CT_POST_COMMENT, 'parent' => 0, 'order' => 'ASC' ] ) as $c ) {
+		$replies = get_comments( [ 'parent' => $c->comment_ID, 'status' => 'approve', 'number' => 1 ] );
+		$reply   = ! empty( $replies ) ? $replies[0] : null;
+		$out[]   = [
+			'id'           => (int) $c->comment_ID,
+			'type'         => $c->comment_type,
+			'author'       => $c->comment_author,
+			'content'      => $c->comment_content,
+			'date'         => $c->comment_date_gmt ?? '',
+			'answer'       => $reply ? $reply->comment_content : null,
+			'answerAuthor' => $reply ? $reply->comment_author : null,
+			'answerDate'   => $reply ? ( $reply->comment_date_gmt ?? '' ) : null,
+		];
+	}
+	return $out;
+}
+
 /* =========================================================================
    ۴) نمایش در WPGraphQL
    ========================================================================= */
@@ -308,6 +400,15 @@ function cyh_register_community_graphql() {
 			'answerAuthor'  => [ 'type' => 'String' ],
 			'answerDate'    => [ 'type' => 'String' ],
 		],
+	] );
+
+	// نامش `comments` نیست: WPGraphQL از پیش اتصال `Post.comments` دارد.
+	register_graphql_field( 'Post', 'readerComments', [
+		'type'        => [ 'list_of' => 'CraneCommunityEntry' ],
+		'description' => 'دیدگاه‌های تأییدشده‌ی خوانندگان این مقاله.',
+		'resolve'     => function ( $post ) {
+			return cyh_post_reader_comments( $post->ID );
+		},
 	] );
 
 	register_graphql_field( 'CraneProduct', 'community', [
@@ -371,6 +472,7 @@ function cyh_comment_type_column_content( $column, $comment_id ) {
 	$labels  = [
 		CYH_CT_FITMENT  => [ 'گزارش نصب', '#00a32a' ],
 		CYH_CT_REVIEW   => [ 'نظر خریدار', '#dba617' ],
+		CYH_CT_POST_COMMENT => [ 'دیدگاه مقاله', '#2271b1' ],
 	];
 
 	if ( isset( $labels[ $comment->comment_type ] ) ) {

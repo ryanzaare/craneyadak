@@ -1,0 +1,108 @@
+---
+// src/components/ArticleComments.astro
+// دیدگاه خواننده زیر مقاله. همه‌ی ارسال‌ها «در انتظار تأیید»اند (class-community.php)؛ پس از تأیید در پنل، سایت خودش
+// از نو ساخته می‌شود. امتیاز ستاره‌ای و اسکیمای Review ندارد: مقاله کالا نیست.
+import type { ReaderComment } from '../lib/post-comments';
+
+interface Props {
+  comments: ReaderComment[];
+  postId: number;
+  wpBase: string | null;
+}
+
+const { comments, postId, wpBase } = Astro.props;
+
+const faDate = (iso: string | null) => {
+  const d = iso ? new Date(iso.replace(' ', 'T')) : null;
+  return d && !Number.isNaN(d.getTime())
+    ? new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(d)
+    : '';
+};
+
+const field = 'w-full text-sm border border-steel-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-4 focus:ring-accent-ink/40';
+---
+
+<section class="bg-steel-100 px-4 py-10 md:py-12" aria-labelledby="comments-heading">
+  <div class="max-w-2xl mx-auto">
+    <h2 id="comments-heading" class="text-2xl font-black text-steel-900 mb-2">دیدگاه خوانندگان</h2>
+    <p class="text-steel-600 leading-7 mb-6">نظر، پرسش یا تجربه‌ی خودتان درباره‌ی این مقاله را بنویسید. دیدگاه پس از تأیید نمایش داده می‌شود.</p>
+
+    {comments.length > 0 && (
+      <ul role="list" class="space-y-3 mb-6">
+        {comments.map((c) => (
+          <li class="bg-white rounded-2xl p-5">
+            <div class="flex items-baseline justify-between gap-3 mb-1.5">
+              <span class="font-bold text-steel-900 text-sm">{c.author}</span>
+              <span class="text-xs text-steel-600 shrink-0">{faDate(c.date)}</span>
+            </div>
+            <p class="text-steel-700 leading-7 text-sm whitespace-pre-line">{c.content}</p>
+            {c.answer && (
+              <div class="mt-3 border-s-4 border-action ps-3">
+                <p class="font-bold text-steel-900 text-sm mb-1">{c.answerAuthor ?? 'کرین یدک'}</p>
+                <p class="text-steel-700 leading-7 text-sm whitespace-pre-line">{c.answer}</p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {wpBase && (
+      <form class="cy-comment-form bg-white rounded-2xl p-5" data-endpoint={`${wpBase}/wp-json/crane-yadak/v1/comment`} data-post-id={postId}>
+        <label class="cyh-honeypot" aria-hidden="true">
+          وب‌سایت <input type="text" name="website" readonly data-1p-ignore data-lpignore="true" data-bwignore tabindex="-1" autocomplete="off" />
+        </label>
+        <label class="block text-xs font-bold text-steel-700 mb-1" for="cy-comment-name">نام</label>
+        <input id="cy-comment-name" type="text" name="name" required minlength="2" autocomplete="name" class={`${field} mb-3`} />
+        <label class="block text-xs font-bold text-steel-700 mb-1" for="cy-comment-body">دیدگاه</label>
+        <textarea id="cy-comment-body" name="body" required minlength="10" rows="4" class={`${field} resize-y`}></textarea>
+        <button type="submit" class="w-full mt-3 bg-action text-on-action py-3 rounded-lg font-bold hover:bg-action-hover transition-colors focus:outline-none focus:ring-4 focus:ring-accent-ink/40 min-h-[48px]">
+          ثبت دیدگاه
+        </button>
+        <p class="cy-form-msg text-xs leading-6 mt-2" role="status" aria-live="polite"></p>
+      </form>
+    )}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.cy-comment-form').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const msg = form.querySelector<HTMLElement>('.cy-form-msg');
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint || !msg || !button) return;
+
+      const payload: Record<string, string> = { post_id: form.dataset.postId ?? '' };
+      for (const [key, value] of new FormData(form).entries()) {
+        const text = String(value);
+        if (text.trim() !== '') payload[key] = text;
+      }
+
+      const say = (textContent: string, ok: boolean) => {
+        msg.className = `cy-form-msg text-xs leading-6 mt-2 font-bold ${ok ? 'text-green-700' : 'text-red-700'}`;
+        msg.textContent = textContent;
+      };
+      button.disabled = true;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          say(data.message ?? 'ثبت شد.', true);
+          form.reset();
+        } else {
+          say(data.message ?? 'ثبت نشد. لطفاً دوباره تلاش کنید.', false);
+        }
+      } catch {
+        say('ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید.', false);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+</script>

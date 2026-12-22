@@ -853,7 +853,20 @@ function get_the_date( $fmt = '', $p = null ) { return '2026-01-01'; }
 
 // ── دیدگاه ─────────────────────────────────────────────────────────────────
 function get_comment( $c = null, $out = OBJECT ) { return $GLOBALS['cyh_test_comments'][ is_object( $c ) ? $c->comment_ID : (int) $c ] ?? null; }
-function get_comments( $args = [] ) { return array_values( $GLOBALS['cyh_test_comments'] ?? [] ); }
+function get_comments( $args = [] ) {
+	// فیلتر واقعی (نوشته، وضعیت، نوع، والد): نسخه‌ی قبلی همه را برمی‌گرداند و آزمون «فقط تأییدشده» بیهوده سبز می‌شد.
+	$out = [];
+	foreach ( $GLOBALS['cyh_test_comments'] ?? [] as $c ) {
+		if ( isset( $args['post_id'] ) && (int) ( $c->comment_post_ID ?? 0 ) !== (int) $args['post_id'] ) { continue; }
+		if ( 'approve' === ( $args['status'] ?? '' ) && '1' !== (string) ( $c->comment_approved ?? '1' ) ) { continue; }
+		if ( isset( $args['type'] ) && ( $c->comment_type ?? '' ) !== $args['type'] ) { continue; }
+		if ( isset( $args['type__in'] ) && ! in_array( $c->comment_type ?? '', $args['type__in'], true ) ) { continue; }
+		if ( isset( $args['parent'] ) && (int) ( $c->comment_parent ?? 0 ) !== (int) $args['parent'] ) { continue; }
+		$out[] = $c;
+	}
+	return $out;
+}
+function wp_notify_moderator( $id ) { $GLOBALS['cyh_test_moderator_mail'][] = $id; return true; }
 function wp_insert_comment( $data ) { $id = count( $GLOBALS['cyh_test_comments'] ?? [] ) + 1; $GLOBALS['cyh_test_comments'][ $id ] = (object) array_merge( [ 'comment_ID' => $id ], $data ); return $id; }
 function get_comment_meta( $id, $key = '', $single = false ) { return $GLOBALS['cyh_test_cmeta'][ $id ][ $key ] ?? ( $single ? '' : [] ); }
 function add_comment_meta( $id, $key, $val, $unique = false ) { $GLOBALS['cyh_test_cmeta'][ $id ][ $key ] = $val; return true; }
@@ -3924,6 +3937,45 @@ update_term_meta( 9201, CYH_TERM_MODIFIED, '2026-01-02T03:04:05Z' );
 cyh_term_dates_register_graphql();
 $cd_f = $GLOBALS['cyh_test_gql_fields']['CraneCategory.contentModified'] ?? null;
 $cd_ck( $cd_f && '2026-01-02T03:04:05Z' === $cd_f['resolve']( (object) [ 'databaseId' => 9201 ] ), 'تاریخ دسته: فیلد contentModified در گراف‌کیوال', 'فیلد contentModified ثبت یا خوانده نشد' );
+
+// ── دیدگاه خواننده زیر مقاله ─────────────────────────────────────────────────
+$GLOBALS['cyh_test_comments'] = [];
+$rc_post  = wp_insert_post( [ 'post_type' => 'post', 'post_name' => 'rc-article', 'post_title' => 'مقاله', 'post_status' => 'publish' ] );
+$rc_draft = wp_insert_post( [ 'post_type' => 'post', 'post_name' => 'rc-draft', 'post_title' => 'پیش‌نویس', 'post_status' => 'draft' ] );
+$rc_prod  = wp_insert_post( [ 'post_type' => 'product', 'post_name' => 'rc-product', 'post_title' => 'محصول', 'post_status' => 'publish' ] );
+$rc_send  = function ( $args ) { return cyh_rest_submit_post_comment( new WP_REST_Request( array_merge( [ 'post_id' => 0, 'name' => 'خواننده', 'body' => 'متن آزمایشی دیدگاه' ], $args ) ) ); };
+foreach ( [
+	'هانی‌پات پر'       => [ 'post_id' => $rc_post, 'website' => 'spam' ],
+	'متن کوتاه'        => [ 'post_id' => $rc_post, 'body' => 'کوتاه' ],
+	'بی نام'           => [ 'post_id' => $rc_post, 'name' => '' ],
+	'شناسه‌ی محصول'    => [ 'post_id' => $rc_prod ],
+	'مقاله‌ی پیش‌نویس' => [ 'post_id' => $rc_draft ],
+] as $rc_label => $rc_args ) {
+	$cd_ck( is_wp_error( $rc_send( $rc_args ) ) && [] === $GLOBALS['cyh_test_comments'], "دیدگاه مقاله: {$rc_label} رد می‌شود", "{$rc_label} پذیرفته شد" );
+}
+$rc_ok = $rc_send( [ 'post_id' => $rc_post ] );
+$rc_c  = $GLOBALS['cyh_test_comments'][1] ?? null;
+$cd_ck( ! is_wp_error( $rc_ok ) && $rc_c && CYH_CT_POST_COMMENT === $rc_c->comment_type && 0 === (int) $rc_c->comment_approved && in_array( 1, $GLOBALS['cyh_test_moderator_mail'] ?? [], true ),
+	'دیدگاه مقاله: در انتظار تأیید ثبت و به مدیر خبر داده می‌شود', 'دیدگاه مقاله درست ثبت نشد' );
+$cd_ck( [] === cyh_post_reader_comments( $rc_post ), 'دیدگاه مقاله: تأییدنشده به سایت نمی‌رود', 'دیدگاه تأییدنشده بیرون رفت' );
+update_option( 'cyh_deploy_hook_enabled', true );
+update_option( 'cyh_deploy_hook_url', 'https://example.test/hook' );
+unset( $GLOBALS['cyh_test_cron_events'][ CYH_DEPLOY_CRON_HOOK ] );
+$rc_c->comment_approved = '1';
+do_action( 'transition_comment_status', 'approved', 'unapproved', $rc_c );
+$cd_ck( (bool) wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ), 'دیدگاه: تأیید در پنل سایت را می‌سازد', 'تأیید دیدگاه deploy نساخت' );
+unset( $GLOBALS['cyh_test_cron_events'][ CYH_DEPLOY_CRON_HOOK ] );
+do_action( 'transition_comment_status', 'spam', 'unapproved', $rc_c );
+do_action( 'transition_comment_status', 'approved', 'unapproved', (object) [ 'comment_type' => 'comment', 'comment_parent' => 0 ] );
+$cd_ck( ! wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ), 'دیدگاه: اسپم و دیدگاه بیگانه سایت را نمی‌سازد', 'دیدگاه نامربوط deploy ساخت' );
+$rc_reply_id = wp_insert_comment( [ 'comment_post_ID' => $rc_post, 'comment_parent' => 1, 'comment_type' => 'comment', 'comment_approved' => '1', 'comment_author' => 'کرین یدک', 'comment_content' => 'پاسخ' ] );
+do_action( 'wp_insert_comment', $rc_reply_id, $GLOBALS['cyh_test_comments'][ $rc_reply_id ] );
+$cd_ck( (bool) wp_next_scheduled( CYH_DEPLOY_CRON_HOOK ), 'دیدگاه: پاسخ از پنل سایت را می‌سازد', 'پاسخ deploy نساخت' );
+$rc_out = cyh_post_reader_comments( $rc_post );
+$cd_ck( 1 === count( $rc_out ) && 'پاسخ' === $rc_out[0]['answer'], 'دیدگاه مقاله: تأییدشده با پاسخ برمی‌گردد', 'دیدگاه یا پاسخ برنگشت' );
+unset( $GLOBALS['cyh_test_cron_events'][ CYH_DEPLOY_CRON_HOOK ] );
+update_option( 'cyh_deploy_hook_enabled', $cd_opts[0] );
+update_option( 'cyh_deploy_hook_url', $cd_opts[1] );
 
 echo "\n----------------------------------------\n";
 if ( empty( $errors ) ) {

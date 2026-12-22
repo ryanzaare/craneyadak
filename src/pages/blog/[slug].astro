@@ -21,6 +21,8 @@ import { relatedProductsForPost } from '../../components/related-products';
 import { getAllProducts } from '../../lib/wp';
 import { ALL_CATEGORIES } from '../../data/taxonomy';
 import ContentBlocks from '../../components/ContentBlocks.astro';
+import ArticleComments from '../../components/ArticleComments.astro';
+import { getPostComments } from '../../lib/post-comments';
 import ContentRail from '../../components/ContentRail.astro';
 import { getBlocks } from '../../lib/content-blocks';
 
@@ -44,6 +46,9 @@ const canonicalPostUrl = `${SITE.url}/blog/${post.slug}`;
    چاپ یک نام هاردکد. */
 const author = await getAuthorBySlug(post.writerSlug);
 const reviewer = await getAuthorBySlug(post.reviewerSlug);
+// دیدگاه خوانندگان (null = افزونه‌ی قدیمی؛ بخشی ساخته نمی‌شود).
+const reader = await getPostComments(post.slug);
+const wpBase = (import.meta.env.WP_GRAPHQL_URL as string | undefined)?.replace(/\/+$/, '') ?? null;
 // فهرست مطالب (فاز ۵) فقط با ۳ سرفصل یا بیشتر — برای دو سرفصل، فهرست از خودِ متن بلندتر است.
 // تصویرهای متن ویرایشگر وردپرس هم از astro:assets می‌گذرند (O19) — set:html را خودش نمی‌بیند.
 const toc = buildToc((await optimizeProseImages(post.bodyHtml, getImage)).html);
@@ -94,6 +99,18 @@ const jsonLd = {
           }
         : { '@type': 'Organization', '@id': `${SITE.url}/#organization`, name: SITE.name },
       publisher: { '@id': `${SITE.url}/#organization` },
+      // فقط دیدگاه واقعیِ تأییدشده؛ بی دیدگاه هیچ‌کدام از این دو نمی‌آید.
+      ...(reader?.comments.length
+        ? {
+            commentCount: reader.comments.length,
+            comment: reader.comments.map((c) => ({
+              '@type': 'Comment',
+              author: { '@type': 'Person', name: c.author },
+              text: c.content,
+              ...(c.date ? { dateCreated: c.date.slice(0, 10) } : {}),
+            })),
+          }
+        : {}),
     },
     {
       '@type': 'WebPage',
@@ -199,4 +216,6 @@ const jsonLd = {
   <ContentBlocks blocks={blocks} title={post.title} eyebrow="در این مقاله">
     <ContentRail slot="rail" />
   </ContentBlocks>
+
+  {reader && <ArticleComments comments={reader.comments} postId={reader.postId} wpBase={wpBase} />}
 </Layout>

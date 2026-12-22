@@ -118,12 +118,9 @@ hasNot('عکس‌های کامل = سالم (قاعده‌ی ۱۵)', ok, 'photos
 has('مقاله بی دسته‌ی وردپرس = خطا', bad(['blogCategory: آموزش فنی\n', '']), 'blog-category');
 has('مقاله بی تصویر شاخص = خطا', bad(['featured: images/pair.jpg\n', '']), 'featured');
 has('تصویر شاخص خارج از تصویرهای مقاله = خطا', bad(['featured: images/pair.jpg', 'featured: images/elsewhere.jpg']), 'featured');
-has('مقاله‌ی تازه بی بازبین = خطا', bad(['reviewer: expert-reviewer\n', '']), 'reviewer');
+hasNot('مقاله بی بازبین فنی = سالم (اختیاری از ۱ دی ۱۴۰۵)', bad(['reviewer: expert-reviewer\n', '']), 'reviewer');
 has('بازبین با نویسنده یکی = خطا', bad(['reviewer: expert-reviewer', 'reviewer: writer-one']), 'reviewer');
 has('بازبین نامک نامعتبر = خطا', bad(['reviewer: expert-reviewer', 'reviewer: Ali Reza']), 'reviewer');
-eq('مقاله‌ی غیر بدهی بی بازبین خطای reviewer دارد', bad(['reviewer: expert-reviewer\n', '']).filter((i) => i.rule === 'reviewer' && i.level === 'error').length > 0, true);
-eq('مقاله‌ی بدهی‌دار (chain-wear-replacement) بی بازبین = هشدار نه خطا',
-  lintDoc(compileContent(GOOD.replace('slug: sample-pairing', 'slug: chain-wear-replacement').replace('reviewer: expert-reviewer\n', ''), { file: 'a.md' }), { registry: [] }).filter((i) => i.rule === 'reviewer').map((i) => i.level), ['warn']);
 
 has('بی جدول (قاعده‌ی ۱۴)', bad(['| مورد | مقدار |\n|---|---|\n| کانال | یکسان |', 'کانال یکسان.']), 'visuals');
 has('لینک در سرستون جدول (قاعده‌ی ۱۷)', bad(['| مورد | مقدار |', '| مورد | [مقدار](/contact/) |']), 'link-in-th');
