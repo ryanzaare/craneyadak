@@ -108,14 +108,14 @@ has('متن قالب (بی نشان بلوک محتوا) شمرده نمی‌ش�
 has('دسته با همان متن همچنان محصول می‌خواهد', emptyListingProblems([readyProduct, P('/categories/a/b/', { body: profile(900) })]), '/categories/a/b/');
 has('هاب /brands/ با متن کافی نیست', emptyListingProblems([P('/brands/', { body: profile(900) })]), '/brands/:');
 
-// ۲۸ آذر ۱۴۰۵: فقط دسته‌های فهرست‌شده (electric-chain-hoist، wire-rope-hoist، control-switch) با ≥۳۰۰ واژه و ≥۳ عکس بی محصول ایندکس‌پذیر است.
+// ۲۸ آذر ۱۴۰۵: فقط دسته‌های فهرست‌شده (electric-chain-hoist، wire-rope-hoist، control-switch، gearbox-motor) با ≥۳۰۰ واژه و ≥۳ عکس بی محصول ایندکس‌پذیر است.
 eq('دسته‌ی محتوا-محور فهرست‌شده با ۳۰۰ واژه و ۳ عکس سالم است', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(300) })]), []);
 has('همان دسته با ۲۹۹ واژه رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(299) })]), '/categories/hoists/electric-chain-hoist/');
 has('همان دسته با دو عکس رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(900, undefined, 2) })]), '/categories/hoists/electric-chain-hoist/');
 has('متن قالب (بی نشان بلوک محتوا) در دسته‌ی فهرست‌شده شمرده نمی‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(900, '') })]), '/categories/hoists/electric-chain-hoist/');
 eq('دسته‌ی دوم فهرست‌شده (wire-rope-hoist) با ۳۰۰ واژه و ۳ عکس سالم است', emptyListingProblems([readyProduct, P('/categories/hoists/wire-rope-hoist/', { body: profile(300) })]), []);
 has('دسته‌ی دوم با دو عکس رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/wire-rope-hoist/', { body: profile(900, undefined, 2) })]), '/categories/hoists/wire-rope-hoist/');
-has('دسته‌ی فهرست‌نشده با همان متن رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/gearbox-motor/', { body: profile(900) })]), '/categories/hoists/gearbox-motor/');
+has('دسته‌ی فهرست‌نشده با همان متن رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/rope-guide/', { body: profile(900) })]), '/categories/hoists/rope-guide/');
 has('سیلو از استثنا بهره نمی‌برد', emptyListingProblems([readyProduct, P('/categories/hoists/', { body: profile(900) })]), '/categories/hoists/:');
 
 console.log('── لینک صفحه به خودش');

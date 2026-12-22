@@ -114,7 +114,7 @@ const BRAND_LEAF = /^\/brands\/[^/]+\/$/;
  * فقط اگر *روی خود صفحه* ≥ ۳۰۰ واژه و ≥ ۳ تصویر در بلوک‌های محتوا دیده شود. کپی عمدیِ CONTENT_CATEGORIES در
  * src/lib/indexability.ts است تا نگهبان از منطق همان فایل مستقل بماند. دسته‌ی دیگر و سیلو همچنان محصول می‌خواهند.
  */
-export const CONTENT_CATEGORIES = ['electric-chain-hoist', 'wire-rope-hoist', 'control-switch'];
+export const CONTENT_CATEGORIES = ['electric-chain-hoist', 'wire-rope-hoist', 'control-switch', 'gearbox-motor'];
 export const CONTENT_CATEGORY_WORDS = 300;
 export const CONTENT_CATEGORY_IMAGES = 3;
 const CATEGORY_LEAF = /^\/categories\/[^/]+\/([^/]+)\/$/;

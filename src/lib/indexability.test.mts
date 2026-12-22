@@ -41,11 +41,12 @@ t('استثنا: دسته‌ی فهرست‌شده با ۳۰۰ کلمه بی م�
 t('استثنا: همان دسته با ۲۹۹ کلمه → noindex', !categoryReadiness({ slug: 'electric-chain-hoist', readyProducts: 0, contentWords: THRESHOLDS.categoryWords - 1 }).ready);
 t('استثنا: دسته‌ی دوم (wire-rope-hoist) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'wire-rope-hoist', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
 t('استثنا: دسته‌ی دوم با ۲۹۹ کلمه → noindex', !categoryReadiness({ slug: 'wire-rope-hoist', readyProducts: 0, contentWords: THRESHOLDS.categoryWords - 1 }).ready);
-t('استثنا: دسته‌ی فهرست‌نشده با ۵۰۰۰ کلمه → noindex', !categoryReadiness({ slug: 'gearbox-motor', readyProducts: 0, contentWords: 5000 }).ready);
+t('استثنا: دسته‌ی فهرست‌نشده با ۵۰۰۰ کلمه → noindex', !categoryReadiness({ slug: 'rope-guide', readyProducts: 0, contentWords: 5000 }).ready);
 t('استثنا: بی نامک → noindex (فراخوانی قدیمی بی‌صدا باز نمی‌کند)', !categoryReadiness({ readyProducts: 0, contentWords: 5000 }).ready);
 t('استثنا: نامک ناقص یا بزرگ‌حرف باز نمی‌کند', !categoryReadiness({ slug: 'electric-chain', readyProducts: 0, contentWords: 5000 }).ready && !categoryReadiness({ slug: 'Electric-Chain-Hoist', readyProducts: 0, contentWords: 5000 }).ready);
 t('استثنا: دسته‌ی سوم (control-switch) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'control-switch', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
-t('فهرست استثنا فقط سه نامک است (افزودن تصمیم کارفرماست)', CONTENT_CATEGORIES.length === 3 && CONTENT_CATEGORIES.join() === 'electric-chain-hoist,wire-rope-hoist,control-switch');
+t('استثنا: دسته‌ی چهارم (gearbox-motor) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'gearbox-motor', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
+t('فهرست استثنا فقط چهار نامک است (افزودن تصمیم کارفرماست)', CONTENT_CATEGORIES.length === 4 && CONTENT_CATEGORIES.join() === 'electric-chain-hoist,wire-rope-hoist,control-switch,gearbox-motor');
 t('برند: ۱۵۰ کلمه بدون محصول → ایندکس (سیاست فعلی)', brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords }).ready);
 t('برند: ۱۴۹ کلمه بدون محصول → noindex (سیاست فعلی)', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords - 1 }).ready);
 t('برند (کلید خاموش): ۵۰۰۰ کلمه → noindex', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: 5000, contentAlone: false }).ready);
