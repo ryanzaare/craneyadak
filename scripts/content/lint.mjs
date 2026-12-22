@@ -72,7 +72,7 @@ export const ARTICLE_REVIEW_DEBT = new Set([
 
 export const PHOTO_DEBT = new Set([
   'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
-  'article/saga-remote-pairing', 'article/saga-remote-troubleshooting',
+  'article/saga-remote-pairing',
 ]);
 /* ───────── قاعده‌ی ۱۹ CLAUDE.md (کارفرما، ۲۵ آذر ۱۴۰۵؛ backlog O79) ─────────
    «هر صفحه ویدیو (موشن یا فیلم؛ فرقی ندارند) و هر برند همه‌ی کاتالوگ‌های مفید». ⚠️ ویدیو فقط *هشدار* است، نه خطا: کارفرما
