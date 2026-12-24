@@ -7,12 +7,12 @@
             "label": "فایل PDF",
             "name": "file",
             "type": "file",
-            "instructions": "فقط PDF واقعی سازنده (کاتالوگ، دفترچه، دیتاشیت). حداکثر ۲۰ مگابایت.",
+            "instructions": "فقط PDF واقعی سازنده (کاتالوگ، دفترچه، دیتاشیت). حداکثر ۶۰ مگابایت (کاتالوگ TeSys شنایدر ۵۴ مگابایت است).",
             "required": 1,
             "return_format": "array",
             "library": "all",
             "mime_types": "pdf",
-            "max_size": 20,
+            "max_size": 60,
             "wrapper": {
                 "width": "50"
             },
@@ -133,5 +133,5 @@
     "graphql_types": [
         "CraneCatalog"
     ],
-    "modified": 1797940000
+    "modified": 1798132175
 }
