@@ -103,6 +103,8 @@ interface RawPost {
  *
  * ⚠️ `timeZone: 'UTC'` عمدی است. بدون آن، تاریخِ ساخته‌شده در ساعت‌های
  * ابتدایی روز یک روز عقب می‌افتد و تاریخ نمایشی با `datetime` نمی‌خواند.
+ * ⚠️ فقط بخش روز خوانده می‌شود: تاریخ وردپرس آفست ندارد و `new Date` آن را ساعت محلی
+ * ماشین build می‌گیرد. build محلی روی مک «۴ دی» نشان داد و CI «۳ دی» (۳ دی ۱۴۰۵).
  */
 const JALALI = new Intl.DateTimeFormat('fa-IR', {
   year: 'numeric',
@@ -112,7 +114,7 @@ const JALALI = new Intl.DateTimeFormat('fa-IR', {
 });
 
 function toJalali(iso: string): string {
-  const d = new Date(iso);
+  const d = new Date(iso.slice(0, 10));
   return Number.isNaN(d.getTime()) ? '' : JALALI.format(d);
 }
 

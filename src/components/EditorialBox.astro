@@ -16,7 +16,7 @@ interface Props {
 }
 const { reviewedAt = null, class: className = '' } = Astro.props;
 const reviewedLabel = reviewedAt
-  ? new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(reviewedAt))
+  ? new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(reviewedAt))
   : null;
 ---
 
