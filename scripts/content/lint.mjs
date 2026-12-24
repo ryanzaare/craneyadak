@@ -64,7 +64,7 @@ export const KEYWORD_DEBT = new Set([]); // ۱۸ آذر: عبارت‌های ه�
    «عکس پایانی» = تصویر غیرنمودار در *آخرین* بخش ## که لینک /contact/ هم دارد؛ زیرش یک خط متن واقعی می‌آید. */
 
 export const PHOTO_DEBT = new Set([
-  'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
+  'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
 ]);
 /* ───────── قاعده‌ی ۱۹ CLAUDE.md (کارفرما، ۲۵ آذر ۱۴۰۵؛ backlog O79) ─────────
    «هر صفحه ویدیو (موشن یا فیلم؛ فرقی ندارند) و هر برند همه‌ی کاتالوگ‌های مفید». ⚠️ ویدیو فقط *هشدار* است، نه خطا: کارفرما
@@ -78,7 +78,7 @@ export const BRAND_CATALOG_DEBT = new Set([]); // ۲۵ آذر ۱۴۰۵: کونه
    فقط به حافظه‌ی نشست‌ها وابسته بود. حالا هر صفحه حرف تازه‌اش را در newInsights نام می‌برد. ⚠️ lint فقط می‌بیند که نوشته شده؛
    راستی و تازگی‌اش (مقایسه با رقبا، منبع) کار نویسنده است. صفحه‌های پیش از این قاعده اینجا هستند؛ فهرست فقط کوتاه می‌شود. */
 export const INSIGHT_DEBT = new Set([
-  'article/chain-wear-replacement', 'article/hoist-nameplate', 'article/saga-receiver-installation',
+  'article/chain-wear-replacement', 'article/hoist-nameplate',
   'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
   'article/saga-remote-troubleshooting', 'article/wire-rope-wear-signs', 'brand/balkancar',
   'brand/brima', 'brand/demag', 'brand/hbc',
