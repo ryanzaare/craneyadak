@@ -123,6 +123,22 @@ console.log('── دماگ (۲۵ آذر ۱۴۰۵: املاهای بازار)')
   eq('ورودی خراب: بی aka، «Mannesmann» به دماگ نمی‌رسد', firstBrand([telecrane, brandOf('demag', 'دماگ', 'Demag'), ...brands], 'Mannesmann') === '/brands/demag', false);
 }
 
+console.log('── گیرنده‌ی مدلی که صفحه‌ی گیرنده‌ی جدا ندارد (۳ دی ۱۴۰۵، O86)');
+{
+  // ⚠️ باگ واقعی روی سایت زنده: «گیرنده ساگا L8» گیرنده‌ی L8B را اول می‌آورد (قطعه‌ی اشتباه) و صفحه‌ی L8 در چهار نتیجه‌ی اول نبود،
+  // چون «l8b» با «l8» شروع می‌شود و نام گیرنده‌ها واژه‌ی «گیرنده» دارد. aka از خود فایل محتوا خوانده می‌شود تا حذفش آزمون را بیندازد.
+  const contentAka = (slug: string): string[] =>
+    (/^aka: \[([^\]]*)\]/m.exec(readFileSync(new URL(`../../content/products/${slug}/index.md`, import.meta.url), 'utf8'))?.[1] ?? '').split(',').map((x) => x.trim());
+  const set = (m: string, aka: string[]) =>
+    productEntry({ slug: `saga-saga1-${m.toLowerCase()}`, name: `ریموت کنترل ساگا ${m}`, sku: `SAGA1-${m}`, brandNameFa: 'ساگا', brandNameEn: 'Saga', oemPartNumbers: [], aka });
+  const rx = ['L6B', 'L8B'].map((m) =>
+    productEntry({ slug: `saga-saga1-${m.toLowerCase()}-receiver`, name: `گیرنده ریموت ساگا ${m} (رسیور SAGA1-${m} RX)`, sku: `SAGA1-${m} RX`, brandNameFa: 'ساگا', brandNameEn: 'Saga', oemPartNumbers: [] }));
+  const live = [...rx, ...['L4', 'L6', 'L8'].map((m) => set(m, contentAka(`saga-saga1-${m.toLowerCase()}`)))];
+  for (const m of ['L4', 'L6', 'L8']) eq(`«گیرنده ساگا ${m}» → صفحه‌ی ${m}، نه گیرنده‌ی مدل دیگر`, suggest(live, `گیرنده ساگا ${m}`, 3)[0]?.href, `/products/saga-saga1-${m.toLowerCase()}/`);
+  eq('«گیرنده ساگا L8B» هنوز گیرنده‌ی L8B است', suggest(live, 'گیرنده ساگا L8B', 3)[0]?.href, '/products/saga-saga1-l8b-receiver/');
+  eq('ورودی خراب: بی aka، «گیرنده ساگا L8» به L8B می‌رود', suggest([...rx, set('L8', [])], 'گیرنده ساگا L8', 3)[0]?.href, '/products/saga-saga1-l8b-receiver/');
+}
+
 if (failed) {
   console.error(`\n❌ ${failed} آزمون جستجو شکست خورد.`);
   process.exit(1);
