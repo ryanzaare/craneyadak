@@ -2,7 +2,7 @@
 kind: article
 slug: crane-brake-wear-adjustment
 intent: informational
-status: draft
+status: publish
 blogCategory: ایمنی و نت
 featured: images/crane-brake-wear-adjustment-cover-01.jpg
 title: "تعویض لنت و تنظیم ترمز جرثقیل"
