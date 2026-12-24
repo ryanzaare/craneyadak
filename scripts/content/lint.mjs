@@ -74,6 +74,27 @@ export const PHOTO_DEBT = new Set([
 /** برندهایی که پیش از قاعده‌ی ۱۹ (و قاعده‌ی ۱۸) بی هیچ کاتالوگی در content/catalogs/ منتشر شدند. */
 export const BRAND_CATALOG_DEBT = new Set([]); // ۲۵ آذر ۱۴۰۵: کونه‌کرین و بریما کاتالوگ گرفتند. فهرست فقط کوتاه می‌شود.
 
+/* ───────── قاعده‌ی ۲۲ CLAUDE.md (کارفرما، ۳ دی ۱۴۰۵؛ backlog O103) ─────────
+   «هر محتوا باید چیزی تازه بگوید که پیش از آن هیچ‌کس نگفته است». قاعده‌ی ۱۲ همین را از ۱۸ آذر می‌خواست و چون نگهبان نداشت
+   فقط به حافظه‌ی نشست‌ها وابسته بود. حالا هر صفحه حرف تازه‌اش را در newInsights نام می‌برد. ⚠️ lint فقط می‌بیند که نوشته شده؛
+   راستی و تازگی‌اش (مقایسه با رقبا، منبع) کار نویسنده است. صفحه‌های پیش از این قاعده اینجا هستند؛ فهرست فقط کوتاه می‌شود. */
+export const INSIGHT_DEBT = new Set([
+  'article/chain-wear-replacement', 'article/hoist-nameplate', 'article/saga-receiver-installation',
+  'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal', 'article/saga-remote-pairing',
+  'article/saga-remote-troubleshooting', 'article/wire-rope-wear-signs', 'brand/balkancar',
+  'brand/brima', 'brand/demag', 'brand/hbc',
+  'brand/ikusi', 'brand/kito', 'brand/konecranes',
+  'brand/podem', 'brand/rexon', 'brand/stahl',
+  'brand/telecrane', 'category/control-switch', 'category/electric-chain-hoist',
+  'category/gearbox-motor', 'category/remote-receiver', 'category/remote-transmitter',
+  'category/wire-rope-hoist', 'product/kito-er2', 'product/saga-saga1-l10-receiver',
+  'product/saga-saga1-l10-transmitter', 'product/saga-saga1-l10', 'product/saga-saga1-l12-receiver',
+  'product/saga-saga1-l12-transmitter', 'product/saga-saga1-l12', 'product/saga-saga1-l4',
+  'product/saga-saga1-l6', 'product/saga-saga1-l6b-receiver', 'product/saga-saga1-l6b-transmitter',
+  'product/saga-saga1-l6b', 'product/saga-saga1-l8', 'product/saga-saga1-l8b-receiver',
+  'product/saga-saga1-l8b-transmitter', 'product/saga-saga1-l8b',
+]);
+
 /** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;
 
@@ -237,6 +258,11 @@ export function lintDoc(doc, ctx = {}) {
   const panelCats = Array.isArray(m.panelCatalogs) ? m.panelCatalogs.filter((x) => typeof x === 'string' && /^[a-z0-9-]+$/.test(x)) : [];
   if (m.kind === 'brand' && ctx.registry && !panelCats.length && !ctx.registry.some((o) => o.kind === 'catalog' && o.brand === m.slug) && String(m.noCatalog ?? '').trim().length < 10)
     (BRAND_CATALOG_DEBT.has(page) ? warn : err)('brand-catalog', 'برند هیچ کاتالوگی در content/catalogs/ ندارد — کاتالوگ‌های رسمی سازنده را بیابید و با اجازه‌ی کارفرما منتشر کنید، یا با noCatalog بنویسید چرا ندارد — قاعده‌ی ۱۹');
+
+  // ── حرف تازه‌ی هر صفحه (قاعده‌ی ۲۲) ──
+  const insights = (Array.isArray(m.newInsights) ? m.newInsights : []).filter((x) => typeof x === 'string' && x.trim().length >= 25);
+  if (['product', 'article', 'brand', 'category'].includes(m.kind) && !insights.length)
+    (INSIGHT_DEBT.has(page) ? warn : err)('insight', 'newInsights ندارد — دست‌کم یک حرف تازه‌ی منبع‌دار که هیچ رقیبی نگفته و در متن همین صفحه هست (هر مورد ≥ ۲۵ نویسه) — قاعده‌ی ۲۲');
 
   // ── هر عبارت هدف در متن مرئی (قاعده‌ی ۱۳) ──
   const visible = norm([m.title, desc, ...(Array.isArray(m.aka) ? m.aka : []), plainText(doc)].join(' \n '));

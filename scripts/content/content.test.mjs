@@ -2,7 +2,7 @@
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
 import { brandNoun } from '../../src/lib/brand-heading.mjs';
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
-import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT } from './lint.mjs';
+import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT, INSIGHT_DEBT } from './lint.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 
 let failed = 0;
@@ -35,6 +35,8 @@ intent: informational
 excerpt: راهنمای گام‌به‌گام جفت کردن ریموت ساگا با گیرنده طبق دفترچه‌ی سازنده؛ پیش‌نیازها، مراحل و هشدار کارگاه‌های چندریموتی.
 sources:
   - { title: دفترچه SAGA1-L12, url: https://example.com }
+newInsights:
+  - کد شناسه روی گیرنده نوشته می‌شود، نه روی فرستنده (دفترچه)
 ---
 برای **جفت کردن ریموت ساگا** با گیرنده‌ی تازه، فرستنده کد شناسه را روی گیرنده می‌نویسد. [ریموت ساگا L12](/products/saga-saga1-l12/) و [دسته‌ی ریموت](/categories/control-safety/remote-control/) و [راهنمای عیب‌یابی](/blog/saga-troubleshooting/).
 
@@ -125,6 +127,9 @@ has('بازبین نامک نامعتبر = خطا', bad(['reviewer: expert-revi
 has('بی جدول (قاعده‌ی ۱۴)', bad(['| مورد | مقدار |\n|---|---|\n| کانال | یکسان |', 'کانال یکسان.']), 'visuals');
 has('لینک در سرستون جدول (قاعده‌ی ۱۷)', bad(['| مورد | مقدار |', '| مورد | [مقدار](/contact/) |']), 'link-in-th');
 hasNot('لینک در خانه‌ی عادی جدول', bad(['| کانال | یکسان |', '| کانال | [یکسان](/contact/) |']), 'link-in-th');
+has('بی حرف تازه (قاعده‌ی ۲۲)', bad(['newInsights:\n  - کد شناسه روی گیرنده نوشته می‌شود، نه روی فرستنده (دفترچه)\n', '']), 'insight');
+has('حرف تازه‌ی پرکننده و کوتاه (قاعده‌ی ۲۲)', bad(['کد شناسه روی گیرنده نوشته می‌شود، نه روی فرستنده (دفترچه)', 'دارد']), 'insight');
+hasNot('صفحه با حرف تازه = سالم', bad(['intent: informational', 'intent: informational']), 'insight');
 has('عبارت هدف غایب از متن (قاعده‌ی ۱۳)', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [رسیور ساگا]']), 'keyword-visible');
 hasNot('عبارت هدف حاضر در متن', bad(['intent: informational', 'intent: informational\nsecondaryKeywords: [ریموت ساگا L12]']), 'keyword-visible');
 has('کلیدواژه نه در عنوان', bad(['title: جفت کردن ریموت ساگا با گیرنده', 'title: راهنمای گیرنده']), 'keyword-title');
@@ -238,7 +243,7 @@ console.log('── ویدیو + کاتالوگ برند (قاعده‌ی ۱۹،
 }
 
 console.log('── فهرست بدهی فقط کوتاه می‌شود');
-for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT], ['photos', PHOTO_DEBT]]) {
+for (const [rule, debt] of [['visuals', VISUAL_DEBT], ['keyword-visible', KEYWORD_DEBT], ['photos', PHOTO_DEBT], ['insight', INSIGHT_DEBT]]) {
   for (const page of debt) {
     const [kind, slug] = page.split('/');
     const file = `content/${kind === 'category' ? 'categories' : `${kind}s`}/${slug}/index.md`; // ⚠️ «categorys» نه: بدهی دسته بی‌صدا «درست‌شده» دیده می‌شد

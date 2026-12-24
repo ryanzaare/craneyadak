@@ -32,6 +32,8 @@ intent: transactional | informational | commercial | navigational
 title: …                       # H1 و عنوان صفحه؛ با « | کرین یدک» ≤ ۶۰ نویسه
 primaryKeyword: …              # یکتا در کل مخزن — نگهبان هم‌نوع‌خواری
 secondaryKeywords: [ … ]
+newInsights:                   # الزامی (قاعده‌ی ۲۲): حرف تازه‌ی منبع‌دار که هیچ رقیبی نگفته؛ در متن صفحه هم هست
+  - …
 excerpt: …                     # توضیح متا، ۷۰ تا ۱۵۸ نویسه
 sources: [ { title, url } ]    # الزامی برای محصول، مقاله و برند (قاعده‌ی ۲)
 # فقط محصول: sku، brand، categories، gallery [{file, alt}]، specs [{label, value}]
@@ -79,6 +81,7 @@ sources: [ { title, url } ]    # الزامی برای محصول، مقاله �
 | محصول: brand، categories، gallery | `src/lib/indexability.ts` |
 | `visuals`: عکس **و** نمودار **و** جدول در هر صفحه | CLAUDE.md قاعده‌ی ۱۴ |
 | `keyword-visible`: هر `secondaryKeywords` در متن مرئی | CLAUDE.md قاعده‌ی ۱۳ |
+| `insight`: هر صفحه دست‌کم یک `newInsights` (حرف تازه‌ی منبع‌دار)؛ راستی‌اش را lint نمی‌سنجد | CLAUDE.md قاعده‌ی ۲۲ |
 | `variants`: محصول بی `aka` (دست‌کم ۲ گونه‌ی نوشتاری) یا aka‌ی غایب از متن | CLAUDE.md قاعده‌ی ۱۱ |
 | `photos`: ≥۲ عکس گالری، ≥۲ عکس میان متن، یک عکس تبلیغاتی پایانی | CLAUDE.md قاعده‌ی ۱۵ |
 | `catalog`: محصولی که در `products` هیچ فایل `content/catalogs/` نیست (یا دلیلش در `noCatalog` نوشته نشده) | کارفرما، ۲۲ آذر ۱۴۰۵ |
