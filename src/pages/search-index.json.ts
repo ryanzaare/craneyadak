@@ -45,7 +45,7 @@ export async function GET() {
   const extras = new Map(
     await Promise.all(products.map(async (p) => [p.slug, {
       image: p.images[0] ? (await getImage({ src: p.images[0].url, width: 160, height: 160, format: 'avif', inferSize: false })).src : undefined,
-      stock: p.stockStatus,
+      stock: p.variants.length ? 'unknown' : p.stockStatus, // صفحه‌ی مشترک: موجودی مال هر مدل است
       original: p.authenticity === 'original' || undefined,
     }] as const)),
   );

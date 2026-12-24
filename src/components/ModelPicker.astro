@@ -31,8 +31,8 @@ const models = product.variants.map((v) => {
   const path = modelPath(product.slug, v.variantLabel!);
   return { v, key: modelKey(v.variantLabel!), label: v.variantLabel!, price: computePrice(v), path };
 });
-// عکس خود مدل در گالری همین صفحه، اگر هست: «-۱» = عکس گالری عوض نمی‌شود.
-const slideOf = (v: CraneProduct) => product.images.findIndex((i) => v.images.some((x) => x.url === i.url));
+// عکس خود مدل در گالری همین صفحه؛ مدلی که عکس ندارد به عکس مشترک اول برمی‌گردد، نه عکس مدلِ پیشین (L4 با عکس پلاک L6B).
+const slideOf = (v: CraneProduct) => Math.max(0, product.images.findIndex((i) => v.images.some((x) => x.url === i.url)));
 const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: null, url, chooseModel: true });
 ---
 
@@ -62,14 +62,13 @@ const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: nu
   <div class="flex flex-col gap-3" data-model-panel="">
     <button type="button" disabled data-primary-action class="w-full inline-flex items-center justify-center rounded-lg px-4 min-h-14 font-bold text-base bg-steel-200 text-steel-700 cursor-not-allowed">اول مدل را انتخاب کنید</button>
     <p class="text-sm text-steel-700 leading-7">
-      مدل را نمی‌دانید؟
-      {helpHref ? <a href={helpHref} target="_blank" rel="noopener noreferrer" class="font-bold text-accent-ink underline underline-offset-4">عکس پلاک را در واتساپ بفرستید</a> : 'عکس پلاک را بفرستید'}{mobile && <> یا با <a href={mobile.href} class="font-bold text-accent-ink underline underline-offset-4 tabular-nums"><bdi dir="ltr">{mobile.display}</bdi></a> تماس بگیرید</>}.
+      مدل را نمی‌دانید؟{' '}{helpHref ? <a href={helpHref} target="_blank" rel="noopener noreferrer" class="font-bold text-accent-ink underline underline-offset-4">عکس پلاک را در واتساپ بفرستید</a> : 'عکس پلاک را بفرستید'}{mobile && <> یا با <a href={mobile.href} class="font-bold text-accent-ink underline underline-offset-4 tabular-nums"><bdi dir="ltr">{mobile.display}</bdi></a> تماس بگیرید</>}.
     </p>
   </div>
 
   {models.map(({ v, key, price, path }) => (
     <div data-model-panel={key} hidden>
-      <p class="text-sm text-steel-700 leading-7 mb-2">انتخاب شما: <strong class="text-steel-900">{v.name}</strong>{v.sku && <> — کد فنی <code class="font-mono font-bold text-steel-900" dir="ltr">{v.sku}</code></>}</p>
+      <p class="text-sm text-steel-700 leading-7 mb-2">انتخاب شما: <strong class="text-steel-900">{v.name}</strong>{v.sku && <>، کد فنی <code class="font-mono font-bold text-steel-900 whitespace-nowrap" dir="ltr">{v.sku}</code></>}</p>
       <BuyBox slug={v.slug} name={v.name} sku={v.sku} url={`${SITE.url}${path}`} price={price} whatsappHref={whatsappHref} mobile={mobile} invoiceNote={invoiceNote} basketHref={path} />
     </div>
   ))}
