@@ -65,7 +65,6 @@ export const KEYWORD_DEBT = new Set([]); // ۱۸ آذر: عبارت‌های ه�
 
 export const PHOTO_DEBT = new Set([
   'article/saga-receiver-installation', 'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
-  'article/saga-remote-pairing',
 ]);
 /* ───────── قاعده‌ی ۱۹ CLAUDE.md (کارفرما، ۲۵ آذر ۱۴۰۵؛ backlog O79) ─────────
    «هر صفحه ویدیو (موشن یا فیلم؛ فرقی ندارند) و هر برند همه‌ی کاتالوگ‌های مفید». ⚠️ ویدیو فقط *هشدار* است، نه خطا: کارفرما
@@ -80,7 +79,7 @@ export const BRAND_CATALOG_DEBT = new Set([]); // ۲۵ آذر ۱۴۰۵: کونه
    راستی و تازگی‌اش (مقایسه با رقبا، منبع) کار نویسنده است. صفحه‌های پیش از این قاعده اینجا هستند؛ فهرست فقط کوتاه می‌شود. */
 export const INSIGHT_DEBT = new Set([
   'article/chain-wear-replacement', 'article/hoist-nameplate', 'article/saga-receiver-installation',
-  'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal', 'article/saga-remote-pairing',
+  'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
   'article/saga-remote-troubleshooting', 'article/wire-rope-wear-signs', 'brand/balkancar',
   'brand/brima', 'brand/demag', 'brand/hbc',
   'brand/ikusi', 'brand/kito', 'brand/konecranes',
