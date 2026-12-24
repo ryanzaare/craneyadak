@@ -13,7 +13,7 @@ import RemoteImage from './RemoteImage.astro';
 import AuthenticityBadge from './AuthenticityBadge.astro';
 import StockPill from './StockPill.astro';
 import { whatsappInquiryHref } from './inquiry-message';
-import { computePrice, productPath, type CraneProduct } from '../lib/wp';
+import { listPrice, hasVariants, productPath, type CraneProduct } from '../lib/wp';
 import { getContact } from '../lib/site-options';
 import { SITE } from '../data/site';
 import { valueDir } from '../lib/text-dir';
@@ -31,7 +31,9 @@ export interface Props {
 
 const { product, eager = false, showBrand = true, sizes = '(max-width: 767px) calc(50vw - 2.5rem), (max-width: 1279px) calc(33vw - 2rem), 20vw' } = Astro.props;
 
-const price = computePrice(product);
+const price = listPrice(product);
+// ⚠️ صفحه‌ی مشترک چند مدل (src/lib/variants.ts): کارت هرگز دکمه‌ی سبد ندارد؛ «گیرنده» بی مدل یعنی قطعه‌ی اشتباه.
+const group = hasVariants(product);
 const image = product.images[0] ?? null;
 const href = productPath(product);
 const keySpec = product.technicalSpecs[0] ?? null;
@@ -111,10 +113,12 @@ const btn = 'relative z-10 inline-flex items-center justify-center min-h-11 px-1
         خودش را می‌گرفت. حالا ردیف ۱ همیشه وضعیت و قیمت، ردیف ۲ همیشه دکمه‌ها در شبکه‌ی هم‌عرض. */}
     <div class="cy-card-buy mt-auto pt-2 @[16rem]:pt-3 border-t border-steel-200 space-y-2 @[16rem]:space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 min-h-8">
-        <StockPill status={product.stockStatus} />
-        <PriceTag price={price} />
+        {group ? <span class="text-xs font-bold text-steel-600">{product.variants.length.toLocaleString('fa-IR')} مدل</span> : <StockPill status={product.stockStatus} />}
+        <PriceTag price={price} from={group} />
       </div>
-      {price.payable ? (
+      {group ? (
+        <a href={href} class={`${btn} w-full bg-steel-900 text-white hover:bg-steel-800`} aria-label={`انتخاب مدل ${product.name}`}>انتخاب مدل</a>
+      ) : price.payable ? (
         <button type="button" class={`${btn} w-full bg-action text-on-action hover:bg-action-hover`}
           data-cart-add={product.slug} {...basket} data-guard-until={price.validUntil} data-payable-only aria-label={`افزودن ${product.name} به سبد خرید`}>
           <span data-basket-label>+ سبد</span>

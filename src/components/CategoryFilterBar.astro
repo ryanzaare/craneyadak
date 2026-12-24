@@ -22,7 +22,7 @@
 // ---------------------------------------------------------------------------
 import type { ResolvedFacet } from '../data/filters';
 import { BRANDS } from '../data/taxonomy';
-import { computePrice, type CraneProduct } from '../lib/wp';
+import { listPrice, filterStock, type CraneProduct } from '../lib/wp';
 import { ipCode } from '../lib/filter-attrs';
 import { valueDir } from '../lib/text-dir';
 import { priceScale, fitKey } from './category-filter';
@@ -50,10 +50,10 @@ const brandCounts = new Map<string, number>();
 for (const p of products) if (p.brandSlug) brandCounts.set(p.brandSlug, (brandCounts.get(p.brandSlug) ?? 0) + 1);
 const brands = BRANDS.filter((b) => brandCounts.has(b.slug));
 
-const inStock = products.filter((p) => p.stockStatus === 'in_stock').length;
-const rfq = products.filter((p) => !computePrice(p).payable).length;
+const inStock = products.filter((p) => filterStock(p) === 'in_stock').length;
+const rfq = products.filter((p) => !listPrice(p).payable).length;
 const originals = products.filter((p) => p.authenticity === 'original').length;
-const prices = products.map((p) => computePrice(p)).filter((x) => x.payable && x.effective !== null).map((x) => x.effective as number);
+const prices = products.map((p) => listPrice(p)).filter((x) => x.payable && x.effective !== null).map((x) => x.effective as number);
 // درجه حفاظت: کد IP یکسان‌شده → شمار کالا، به ترتیب کد.
 const ipCounts = new Map<string, number>();
 for (const p of products) { const c = ipCode(p); if (c) ipCounts.set(c, (ipCounts.get(c) ?? 0) + 1); }
@@ -75,7 +75,7 @@ for (const p of products) for (const m of p.compatibleModels) {
 }
 const fits = [...fitBrands.values()].sort((a, b) => a.name.localeCompare(b.name, 'fa'))
   .map((b) => ({ ...b, models: [...b.models.values()].sort((x, y) => x.name.localeCompare(y.name, 'fa')) }));
-const discounted = products.filter((p) => { const st = computePrice(p); return st.payable && st.onSale; }).length;
+const discounted = products.filter((p) => { const st = listPrice(p); return st.payable && st.onSale; }).length;
 const usefulSpecs = facets.filter((f) => (f.kind === 'range' ? f.min !== f.max : f.values.length >= 2));
 
 const fa = (n: number) => n.toLocaleString('fa-IR');

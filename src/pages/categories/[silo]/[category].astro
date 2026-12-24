@@ -33,7 +33,7 @@ import ContentRail from '../../../components/ContentRail.astro';
 import ContentBlocks from '../../../components/ContentBlocks.astro';
 import Questions from '../../../components/Questions.astro';
 import { getQuestions, questionsJsonLd } from '../../../lib/questions';
-import { getProductsByCategory, computePrice, productJsonLd, productPath, type CraneProduct } from '../../../lib/wp';
+import { getProductsByCategory, listPrice, computePrice, productJsonLd, productPath, type CraneProduct } from '../../../lib/wp';
 import { getBlocks, specsToJsonLd } from '../../../lib/content-blocks';
 import { categoryReadiness, productReadiness, blocksWordCount } from '../../../lib/indexability';
 import { entityModified } from '../../../lib/entity-dates';
@@ -264,7 +264,7 @@ const contact = await getContact();
               {products.map((product) => (
                 <ProductRow slug={product.slug} name={product.name} sku={product.sku} url={`${SITE.url}${productPath(product)}`}
                   brand={product.brandNameFa} keySpec={product.technicalSpecs[0]?.value ?? null} stock={product.stockStatus}
-                  price={computePrice(product)} whatsappHref={contact.whatsappHref} image={product.images[0] ?? null} attrs={catAttrs(product)} />
+                  price={listPrice(product)} models={product.variants.length} whatsappHref={contact.whatsappHref} image={product.images[0] ?? null} attrs={catAttrs(product)} />
               ))}
             </ul>
           </div>

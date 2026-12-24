@@ -1,6 +1,6 @@
 // scripts/content/publish.test.mjs — بخشی از npm run test:content
 // fetch ساختگی؛ هر قاعده روی پاسخ خراب هم آزموده می‌شود (قاعده‌ی ۶).
-import { publishDoc, authHeader, restBase } from './publish.mjs';
+import { publishDoc, authHeader, restBase, variantEntities } from './publish.mjs';
 
 let failed = 0;
 const ok = (cond, msg) => {
@@ -25,7 +25,7 @@ const payload = { _source: 'x', _assets: [], products: { p: { blocks: [{ type: '
 const read = () => Buffer.from('img');
 
 /** سرور ساختگی: وضعیت هر نام از statuses؛ همه‌ی درخواست‌ها ثبت می‌شوند. */
-function server(statuses, { importStatus = 200, importOk = true, drafts = {}, promoteTo = 'publish', brands = {}, dropAcf = [] } = {}) {
+function server(statuses, { importStatus = 200, importOk = true, drafts = {}, promoteTo = 'publish', brands = {}, dropAcf = [], supports } = {}) {
   const calls = [];
   let id = 100;
   const fetch = async (url, init) => {
@@ -37,7 +37,7 @@ function server(statuses, { importStatus = 200, importOk = true, drafts = {}, pr
     }
     if (url.endsWith('/wp/v2/media')) return reply(201, { id: ++id, source_url: `https://wp/up-${id}.jpg` });
     if (url.endsWith('/content/media-meta')) return reply(200, { url: `https://wp/meta-${JSON.parse(init.body).id}.jpg` });
-    if (url.endsWith('/content/import')) return reply(importStatus, importStatus < 400 ? { ok: importOk, sent: JSON.parse(init.body) } : { message: 'دسترسی ندارید' });
+    if (url.endsWith('/content/import')) return reply(importStatus, importStatus < 400 ? { ok: importOk, sent: JSON.parse(init.body), supports } : { message: 'دسترسی ندارید' });
     const list = url.match(/\/wp\/v2\/(product|brand|posts)\?slug=([^&]+)&status=draft/);
     if (list) return reply(200, drafts[list[2]] ? [{ id: drafts[list[2]], slug: list[2], status: 'draft' }] : []);
     const b = url.match(/\/wp\/v2\/brand\?slug=([^&]+)&context=edit$/);
@@ -163,6 +163,28 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
   // ⚠️ ۲۲ آذر ۱۴۰۵، اشتال: name_en در ACF اجباری است. چون از پیش درست بود فرستاده نشد و وردپرس کل درخواست را با ۴۰۰ رد کرد.
   t = await run({ brands: { kc: { name_en: 'Konecranes', seo_desc: 'کهنه', country: 'فنلاند', brand_color: '#ffcc00' } } });
   ok(t.writes[0].init.body === JSON.stringify({ acf: { name_en: 'Konecranes', seo_desc: 'نو' } }), 'هویت برند: name_en (اجباری ACF) همیشه همراه می‌رود، حتی بی تغییر');
+}
+
+{
+  // مدل‌های صفحه‌ی مشترک (O86): افزونه‌ی قدیمی variant_of را بی‌صدا نادیده می‌گیرد؛ پیش از هر نوشتن و هر بارگذاری باید بایستد.
+  const m = { slug: 'shared', brand: 'saga', categories: ['remote-receiver'], authenticity: 'original', variants: [{ slug: 'rx-l4', label: 'L4', title: 'گیرنده L4', aka: ['ال ۴', 'L4 RX'] }, { slug: 'rx-l6b', label: 'L6B', title: 'گیرنده L6B', sku: 'L6B RX', aka: ['a', 'b'] }] };
+  const kids = variantEntities(m);
+  ok(kids['rx-l4']._product.variant_of === 'shared' && kids['rx-l4']._product.variant_label === 'L4', 'مدل: variant_of و variant_label');
+  ok(!('sku' in kids['rx-l4']._product) && kids['rx-l6b']._product.sku === 'L6B RX', 'مدل بی کد: کلید sku فرستاده نمی‌شود (کد پنل پاک نشود)');
+  ok(!['blocks', 'gallery', 'specs'].some((k) => k in kids['rx-l6b'] || k in kids['rx-l6b']._product) && !('content' in kids['rx-l6b']._post), 'مدل: متن، گالری و مشخصات پنل دست نمی‌خورد');
+  ok(Object.keys(variantEntities({ slug: 'x' })).length === 0, 'محصول معمولی مدل ندارد');
+  const withKids = { ...payload, products: { ...payload.products, ...kids } };
+  for (const [name, supports, apply] of [['dry-run', undefined, false], ['apply', [], true]]) {
+    const s = server({ 'a.jpg': 'exists', 'b.jpg': 'missing' }, { supports });
+    await rejects(publishDoc(doc, withKids, { fetch: s.fetch, base, auth: 'Basic x', read, apply }), /۳\.۴۸\.۰/, `افزونه‌ی قدیمی رد می‌شود (${name})`);
+    ok(s.calls.length === 1 && JSON.parse(s.calls[0].init.body).apply === false, `هیچ نوشتن یا بارگذاری پیش از رد (${name})`);
+  }
+  const s = server({ 'a.jpg': 'exists', 'b.jpg': 'exists' }, { supports: ['variant_of'] });
+  const r = await publishDoc(doc, withKids, { fetch: s.fetch, base, auth: 'Basic x', read, apply: true });
+  ok(r.ok && Object.keys(r.sent.payload.products).join() === 'p,rx-l4,rx-l6b', 'افزونه‌ی تازه: خود صفحه نخست، سپس مدل‌ها');
+  const plain = server({ 'a.jpg': 'exists', 'b.jpg': 'exists' });
+  await publishDoc(doc, payload, { fetch: plain.fetch, base, auth: 'Basic x', read });
+  ok(plain.calls.filter((c) => c.url.endsWith('/content/import')).length === 1, 'محصول معمولی سنجش اضافه ندارد');
 }
 
 if (failed) {

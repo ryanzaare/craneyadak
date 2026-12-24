@@ -5,7 +5,7 @@
 // نداشت. ⚠️ هر محصول دو بار در DOM است (نمای جدول و کارت)؛ شمار نتیجه با data-slug یکتا می‌شود.
 // ---------------------------------------------------------------------------
 import { specValue, IP_LABEL, type ResolvedFacet } from '../data/filters';
-import { computePrice, type CraneProduct } from './wp';
+import { listPrice, filterStock, type CraneProduct } from './wp';
 import { parseIp, fitTokens } from '../components/category-filter';
 
 /**
@@ -19,21 +19,21 @@ export function ipCode(p: Pick<CraneProduct, 'technicalSpecs'>): string | null {
 
 /** docs = اسلاگ کالاهایی که کاتالوگ PDF پیوندشده دارند (getCatalogs) — فیلتر «دارای کاتالوگ». */
 export function filterAttrs(p: CraneProduct, facets: ResolvedFacet[], docs: ReadonlySet<string> = new Set()): Record<string, string> {
-  const price = computePrice(p);
+  const price = listPrice(p); // صفحه‌ی مشترک: کم‌ترین قیمت جاری مدل‌ها
   const attrs: Record<string, string> = {
     'data-cat-item': '',
     'data-slug': p.slug,
     'data-brand': p.brandSlug ?? '',
     'data-categories': p.categorySlugs.join(' '),
-    'data-stock': p.stockStatus,
-    // «دارای قیمت» از قیمت *موثر* (با تخفیف فعال)، نه از buyMode — computePrice تنها مرجع قیمت است.
+    'data-stock': filterStock(p),
+    // «دارای قیمت» از قیمت *موثر* (با تخفیف فعال)، نه از buyMode — listPrice/computePrice تنها مرجع قیمت است.
     'data-priced': price.payable ? '1' : '0',
     'data-price': price.payable && price.effective !== null ? String(price.effective) : '',
     'data-modified': p.modified ?? '',
     // فقط «اصلی» ثبت‌شده؛ ثبت‌نشده هرگز اصل حساب نمی‌شود (ادعای اصالت باید صریح باشد).
     'data-original': p.authenticity === 'original' ? '1' : '0',
     // «جستجو در نتایج»: نام و کد فنی، همان چیزی که خریدار تایپ می‌کند.
-    'data-text': `${p.name} ${p.sku ?? ''}`.trim(),
+    'data-text': [p.name, p.sku, ...p.variants.map((v) => v.sku ?? v.variantLabel)].filter(Boolean).join(' '),
     'data-discount': price.payable && price.onSale ? '1' : '0',
     'data-catalog': docs.has(p.slug) ? '1' : '0',
     'data-ip': ipCode(p) ?? '',

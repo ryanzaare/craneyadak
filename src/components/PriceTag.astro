@@ -29,9 +29,11 @@ export interface Props {
    * قیمت…» در ۲۰px همان تکرار است که اصل ۵ منع می‌کند (بازبینی کارفرما، ۳۰ مهر ۱۴۰۵). کارت‌ها برچسب پیش‌فرض را دارند.
    */
   statusLabel?: string;
+  /** صفحه‌ی مشترک چند مدل: قیمت کم‌ترین قیمت مدل‌هاست، پس «از» پیش از عدد لازم است؛ بی آن عدد قیمت همه‌ی مدل‌ها خوانده می‌شود. */
+  from?: boolean;
 }
 
-const { price, size = 'card', class: className = '', statusLabel } = Astro.props;
+const { price, size = 'card', class: className = '', statusLabel, from = false } = Astro.props;
 
 const isPage = size === 'page';
 const faDate = (iso: string | null) =>
@@ -81,7 +83,7 @@ const priceDateLabel = faDate(price.priceDate);
       ]}
     >
       {/* کارت: واحد در span خودش تا کارت باریک گوشی آن را کوچک کند و قیمت کنار دکمه‌ی «+» جا شود (global.css، .cy-card). */}
-      {isPage ? formatPrice(price.effective) : <>{price.effective.toLocaleString('fa-IR')} <span class="cy-unit">ریال</span></>}
+      {from && <span class="text-sm font-bold text-steel-600">از </span>}{isPage ? formatPrice(price.effective) : <>{price.effective.toLocaleString('fa-IR')} <span class="cy-unit">ریال</span></>}
     </span>
     {price.channel === 'invoice' && !isPage && (
       /* basis-full: برچسب خط خودش را دارد، کنار قیمت باریک کارت نمی‌شکند. */

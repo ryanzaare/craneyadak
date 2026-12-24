@@ -14,7 +14,7 @@ import path from 'node:path';
 import { compileFile } from './compile.mjs';
 import { lintDoc, shingles, assetKey } from './lint.mjs';
 import { plainText } from './compile.mjs';
-import { publishDoc, authHeader, restBase } from './publish.mjs';
+import { publishDoc, authHeader, restBase, variantEntities } from './publish.mjs';
 import { publishCatalog } from './catalog.mjs';
 
 const ROOT = 'content';
@@ -116,6 +116,8 @@ for (const file of targets) {
             : {}),
           blocks: doc.blocks,
         },
+        // مدل‌های صفحه‌ی مشترک، پس از خود صفحه (O86): هر کدام یک محصول وردپرس بی متن؛ قیمت و موجودی‌شان مال پنل است.
+        ...(m.kind === 'product' ? variantEntities(m) : {}),
       },
       ...(m.kind === 'brand' && m.brandFields ? { _brandFields: { [m.slug]: m.brandFields } } : {}),
       _assets: doc.assets.map((a) => ({ file: a.file, alt: a.alt, role: a.role })),

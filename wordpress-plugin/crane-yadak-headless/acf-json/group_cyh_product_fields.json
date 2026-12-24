@@ -73,6 +73,30 @@
             "rows": 3
         },
         {
+            "key": "field_cyh_product_variant_of",
+            "label": "گونه‌ی کدام صفحه‌ی مشترک",
+            "name": "variant_of",
+            "type": "text",
+            "required": 0,
+            "instructions": "فقط وقتی چند مدل روی یک صفحه فروخته می‌شوند. نامک (slug) محصولِ صفحه‌ی مشترک را بنویسید. این مدل دیگر صفحه و کارت جدا ندارد: با قیمت و موجودی خودش در همان صفحه می‌آید و نشانی قبلی‌اش خودکار به آن می‌رود. خالی = محصول معمولی با صفحه‌ی خودش.",
+            "wrapper": {
+                "width": "50"
+            },
+            "show_in_graphql": 0
+        },
+        {
+            "key": "field_cyh_product_variant_label",
+            "label": "نام کوتاه مدل در صفحه‌ی مشترک",
+            "name": "variant_label",
+            "type": "text",
+            "required": 0,
+            "instructions": "همان مدل روی پلاک، مثلاً L6B. خریدار مدل را با همین نام انتخاب می‌کند. اگر فیلد کنار پر است، این هم لازم است.",
+            "wrapper": {
+                "width": "50"
+            },
+            "show_in_graphql": 0
+        },
+        {
             "key": "field_cyh_product_buy_mode",
             "label": "روش خرید",
             "name": "buy_mode",
@@ -365,5 +389,5 @@
     "graphql_types": [
         "CraneProduct"
     ],
-    "modified": 1797314111
+    "modified": 1798129723
 }

@@ -6,7 +6,7 @@
 // ⚠️ خروجی استاتیک Astro برای ریدایرکت فقط meta-refresh (کد 200) می‌سازد و
 // public/_redirects قالب Netlify است که Apache نمی‌خواند. این فایل تنها راه
 // 301 واقعی روی هاست فعلی است. از src/data/legacy-redirects.mjs ساخته می‌شود
-// (تنها منبع)، نه از فهرست دستی دوم که واگرا شود.
+// (تنها منبع دستی)، نه از فهرست دستی دوم که واگرا شود. مدل‌های صفحه‌ی مشترک از وردپرس: variant-redirects.mjs.
 //
 // ⚠️ هر ریدایرکت مستقیم به نشانی نهایی کامل (https + بدون www + با «/») می‌رود:
 // یک مرحله، نه زنجیره‌ی «http→https→www→بدون /→با /».
@@ -17,6 +17,7 @@
 import { writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { LEGACY_REDIRECTS, LEGACY_WILDCARDS, SITE_ORIGIN } from '../src/data/legacy-redirects.mjs';
+import { allRedirects } from './variant-redirects.mjs';
 
 const escapeRe = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -137,9 +138,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     console.error(`❌ پوشه‌ی ${dist} نیست — پس از build اجرا شود.`);
     process.exit(1);
   }
-  writeFileSync(`${dist}/.htaccess`, buildHtaccess());
+  const redirects = allRedirects(dist);
+  writeFileSync(`${dist}/.htaccess`, buildHtaccess(redirects));
   for (const [dir, value] of Object.entries(CACHE_DIRS)) {
     if (existsSync(`${dist}/${dir}`)) writeFileSync(`${dist}/${dir}/.htaccess`, buildCacheHtaccess(value));
   }
-  console.log(`✅ ${dist}/.htaccess ساخته شد — ${Object.keys(LEGACY_REDIRECTS).length} ریدایرکت ۳۰۱ + HTTPS + www + 404 + ${Object.keys(SECURITY_HEADERS).length} هدر امنیتی + کش HTML ${HTML_MAX_AGE} ثانیه.`);
+  console.log(`✅ ${dist}/.htaccess ساخته شد — ${Object.keys(redirects).length} ریدایرکت ۳۰۱ (${Object.keys(redirects).length - Object.keys(LEGACY_REDIRECTS).length} مدلِ صفحه‌ی مشترک) + HTTPS + www + 404 + ${Object.keys(SECURITY_HEADERS).length} هدر امنیتی + کش HTML ${HTML_MAX_AGE} ثانیه.`);
 }

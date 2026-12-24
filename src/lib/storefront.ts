@@ -7,7 +7,7 @@
 // واقعاً کالایی هست؛ حسِ «انبار خالی». اما راه‌حل، پرکردن صفحه با کارت‌های
 // ساختگی نیست: اگر محصول واقعی وجود نداشته باشد، بخش اصلاً رندر نمی‌شود.
 // ---------------------------------------------------------------------------
-import { getAllProducts, computePrice, type CraneProduct } from './wp';
+import { getAllProducts, listPrice, type CraneProduct } from './wp';
 import { newestFirst } from './shelves';
 
 export interface StorefrontSections {
@@ -41,10 +41,10 @@ function byModifiedDesc(a: CraneProduct, b: CraneProduct): number {
 export async function getStorefront(): Promise<StorefrontSections> {
   const all = await getAllProducts();
 
-  const onSale = all.filter((p) => computePrice(p).onSale).sort(byModifiedDesc).slice(0, LIMIT);
+  const onSale = all.filter((p) => listPrice(p).onSale).sort(byModifiedDesc).slice(0, LIMIT);
 
   const inStock = all
-    .filter((p) => computePrice(p).payable)
+    .filter((p) => listPrice(p).payable)
     .filter((p) => !onSale.some((s) => s.slug === p.slug))
     .sort(byModifiedDesc)
     .slice(0, LIMIT);

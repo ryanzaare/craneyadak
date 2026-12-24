@@ -53,7 +53,7 @@ import { categoryPath, siloPath, ALL_CATEGORIES, SILOS } from '../data/taxonomy'
 import HighWearParts from '../components/HighWearParts.astro';
 import { getBrands } from '../lib/brands';
 import { getStorefront } from '../lib/storefront';
-import { computePrice, productPath, getAllProducts, formatPrice, type CraneProduct } from '../lib/wp';
+import { listPrice, productPath, getAllProducts, formatPrice, type CraneProduct } from '../lib/wp';
 import { without } from '../lib/shelves';
 import { getCatalogPresence, fa } from '../components/catalog-presence';
 import TrustStrip from '../components/TrustStrip.astro';
@@ -88,7 +88,7 @@ const allProducts = await getAllProducts();
 // قفسه‌ی «پیشنهاد» کالاهایی را نشان می‌دهد که بالاتر نیامده‌اند. عنوانش دسته‌ای نیست و به /products/ می‌رود.
 const latest = storefront.latest.slice(0, 4);
 const deals = without([...storefront.onSale, ...storefront.inStock], latest, 4);
-const dealsOnSale = deals.some((p) => computePrice(p).onSale);
+const dealsOnSale = deals.some((p) => listPrice(p).onSale);
 const popular = storefront.popular.slice(0, 4);
 // سه کارت بادبزنی هیرو: تازه‌ترین کالاهای عکس‌دار. کمتر از سه تا، بادبزن ساخته نمی‌شود (نه کارت خالی).
 // ⚠️ کارفرما (۲۲ آذر ۱۴۰۵): «طرح طوری است که انگار فقط ریموت می‌فروشیم». بادبزن اول از هر گروه فنی یک کالا برمی‌دارد و
@@ -402,7 +402,7 @@ const jsonLd = {
         <fieldset class="cy-sets" style={`--n:${remoteSets.length}`}>
           <legend class="sr-only">انتخاب ست بر اساس تعداد کلید</legend>
           {remoteSets.map((p, i) => {
-            const pr = computePrice(p);
+            const pr = listPrice(p);
             const price = pr.payable && pr.effective !== null ? formatPrice(pr.effective) : 'استعلام';
             const keys = specOf(p, 'کلیدهای حرکت');
             const rows = [['کلیدها', keys], ['برد', specOf(p, 'برد موثر')], ['حفاظت', specOf(p, 'درجه حفاظت')]].filter(([, v]) => v);

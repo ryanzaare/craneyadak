@@ -38,9 +38,11 @@ export interface Props {
   image?: CraneImage | null;
   /** صفت‌های data-* روی li — فیلتر صفحه‌ی دسته آن‌ها را می‌خواند (CategoryFilterBar). */
   attrs?: Record<string, string>;
+  /** شمار مدل‌های صفحه‌ی مشترک (src/lib/variants.ts). ⚠️ بیش از صفر = بی دکمه‌ی سبد، فقط «انتخاب مدل». */
+  models?: number;
 }
 
-const { slug, name, sku, url, brand, keySpec, stock, price, whatsappHref, inert = false, image = null, attrs = {} } = Astro.props;
+const { slug, name, sku, url, brand, keySpec, stock, price, whatsappHref, inert = false, image = null, attrs = {}, models = 0 } = Astro.props;
 const hook = (attrs: Record<string, string | null | undefined | boolean>) => (inert ? {} : attrs);
 const basket = { 'data-basket-name': name, 'data-basket-sku': sku ?? '' };
 // قلم «خرید با پیش‌فاکتور» (بالای سقف درگاه یا دستی): پیش‌فاکتور قیمت‌دار، نه استعلام — همان ProductCard.
@@ -74,10 +76,12 @@ const btn = 'inline-flex items-center justify-center min-h-11 px-3 rounded-lg te
       <span class="hidden @4xl:block mt-0.5 text-xs text-steel-600 truncate">{[brand, keySpec].filter(Boolean).join(' · ')}</span>
     )}
   </span>
-  <span class="order-2 @4xl:order-none justify-self-end @4xl:justify-self-start"><StockPill status={stock} /></span>
-  <span class="order-4 @4xl:order-none col-start-2 @4xl:col-start-auto"><PriceTag price={price} /></span>
+  <span class="order-2 @4xl:order-none justify-self-end @4xl:justify-self-start">{models > 0 ? <span class="text-xs font-bold text-steel-600">{models.toLocaleString('fa-IR')} مدل</span> : <StockPill status={stock} />}</span>
+  <span class="order-4 @4xl:order-none col-start-2 @4xl:col-start-auto"><PriceTag price={price} from={models > 0} /></span>
   <span class="order-5 @4xl:order-none justify-self-end flex items-center gap-2">
-    {price.payable ? (
+    {models > 0 ? (
+      <a href={inert ? '#style-guide' : url} class={`${btn} bg-steel-900 text-white hover:bg-steel-800`} aria-label={`انتخاب مدل ${name}`}>انتخاب مدل</a>
+    ) : price.payable ? (
       <button type="button" class={`${btn} bg-action text-on-action hover:bg-action-hover`}
         {...hook({ 'data-cart-add': slug, ...basket, 'data-guard-until': price.validUntil, 'data-payable-only': true })}
         aria-label={`افزودن ${name} به سبد خرید`}>

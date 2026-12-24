@@ -17,13 +17,14 @@ import { formatPrice, type PriceState } from '../lib/wp';
 import { whatsappInquiryHref } from './inquiry-message';
 
 export interface Props {
-  product?: { name: string; sku: string | null; url: string; price: PriceState; image: { url: string; altText?: string | null } | null } | null;
+  product?: { name: string; sku: string | null; url: string; price: PriceState; image: { url: string; altText?: string | null } | null; models?: number } | null;
 }
 const { product = null } = Astro.props;
 const contact = await getContact();
 // ⚠️ قیمت‌دار: قیمت و «خرید»، نه «پیش‌فاکتور / استعلام» (کارفرما، ۲۲ آذر ۱۴۰۵). پیام واتساپ همان یک سازنده‌ی جعبه‌ی خرید است.
 const priced = Boolean(product?.price.payable && product.price.effective !== null);
-const wa = product ? whatsappInquiryHref(contact.whatsappHref, { name: product.name, sku: product.sku, url: product.url, priced }) : contact.whatsappHref;
+const models = product?.models ?? 0; // صفحه‌ی مشترک: قیمت با «از» و دکمه‌ی «انتخاب مدل»
+const wa = product ? whatsappInquiryHref(contact.whatsappHref, { name: product.name, sku: product.sku, url: product.url, priced, chooseModel: models > 0 }) : contact.whatsappHref;
 const card = 'rounded-2xl bg-steel-100 p-4';
 ---
 
@@ -42,9 +43,9 @@ const card = 'rounded-2xl bg-steel-100 p-4';
     </div>
     {/* data-guard-until: همان محافظ انقضای جعبه‌ی خرید (Baskets.astro) — قیمت کهنه در ستون کناری نمی‌ماند. */}
     {priced && (
-      <p class="mb-3 text-base font-black text-steel-900 tabular-nums" data-guard-until={product.price.validUntil} data-payable-only>{formatPrice(product.price.effective!)}</p>
+      <p class="mb-3 text-base font-black text-steel-900 tabular-nums" data-guard-until={product.price.validUntil} data-payable-only>{models > 0 && 'از '}{formatPrice(product.price.effective!)}</p>
     )}
-    <a href="#buy-box" class="flex items-center justify-center min-h-11 rounded-lg bg-action text-on-action text-sm font-bold hover:bg-action-hover">{priced ? 'خرید این قطعه' : 'دریافت پیش‌فاکتور'}</a>
+    <a href="#buy-box" class="flex items-center justify-center min-h-11 rounded-lg bg-action text-on-action text-sm font-bold hover:bg-action-hover">{models > 0 ? 'انتخاب مدل' : priced ? 'خرید این قطعه' : 'دریافت پیش‌فاکتور'}</a>
     {wa && (
       <a href={wa} target="_blank" rel="noopener noreferrer" class="mt-2 flex items-center justify-center min-h-11 rounded-lg bg-whatsapp/15 text-sm font-bold text-steel-900 hover:bg-whatsapp/30">{priced ? 'پرسش در واتساپ' : 'استعلام در واتساپ'}</a>
     )}

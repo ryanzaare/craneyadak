@@ -1,6 +1,6 @@
 // scripts/build-audit.test.mjs — node scripts/build-audit.test.mjs
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): اگر ممیزی چیزی را نگیرد، این‌جا قرمز می‌شود.
-import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, shrinkageProblems, emptyListingProblems, selfLinkProblems, sitemapLastmod, addSitemapLastmod, hubLastmod, pageLastmod, isHubPage, SITE_ORIGIN } from './build-audit.mjs';
+import { parsePage, routeOf, routeMatrixProblems, metadataProblems, productSchemaProblems, sharedPageOrderProblems, shrinkageProblems, emptyListingProblems, selfLinkProblems, sitemapLastmod, addSitemapLastmod, hubLastmod, pageLastmod, isHubPage, SITE_ORIGIN } from './build-audit.mjs';
 
 let failed = 0;
 const eq = (name, got, want) => {
@@ -164,6 +164,24 @@ eq('برند بی محصول و بی مقاله → تاریخ خودش', pageLa
 eq('محصول تاریخ همسایه را نمی‌گیرد', pageLastmod('products/z/', own('2026-09-01', '<a href="/products/b/">b</a>'), DATES, NOW + 90 * 86_400_000), '2026-09-01');
 eq('برند و دسته فهرستی‌اند، محصول و مقاله نه', ['', 'brands/x/', 'categories/a/b/', 'products/', 'products/x/', 'blog/x/', 'about/'].map(isHubPage).join(), 'true,true,true,true,false,false,false');
 eq('بدون تاریخ، بلوک دست‌نخورده', addSitemapLastmod('<url><loc>https://x/a/</loc></url>', null), '<url><loc>https://x/a/</loc></url>');
+
+console.log('── صفحه‌ی مشترک چند مدل (۳ دی ۱۴۰۵)');
+const variant = (m, over = {}) => ({ '@type': 'Product', name: `گیرنده ${m}`, sku: `${m} RX`, url: `${SITE_ORIGIN}/products/p1/?model=${m.toLowerCase()}`, image: ['https://craneyadak.com/x.jpg'], offers: { '@type': 'Offer', price: 1 }, ...over });
+const grp = (over = {}, body = '<p>ساگا</p><p>گیرنده L6B — L6B RX</p><p>گیرنده L8B — L8B RX</p>') =>
+  prod({ '@type': 'ProductGroup', productGroupID: 'p1', sku: undefined, hasVariant: [variant('L6B'), variant('L8B')], ...over }, body);
+eq('ProductGroup سالم', productSchemaProblems([grp()]), []);
+has('ProductGroup کنار Product دوم', productSchemaProblems([parsePage('/products/p1/', page({ h1: 'x', ld: [{ '@type': 'ProductGroup' }, { '@type': 'Product' }] }))]), 'دقیقاً یک');
+has('بی مدل', productSchemaProblems([grp({ hasVariant: [] })]), 'بی hasVariant');
+has('Offer روی خود گروه', productSchemaProblems([grp({ offers: { '@type': 'AggregateOffer' } })]), 'خودش Offer دارد');
+has('sku تکراری', productSchemaProblems([grp({ hasVariant: [variant('L6B'), variant('L8B', { sku: 'L6B RX' })] })]), 'sku مدل‌ها خالی یا تکراری');
+has('نشانی یکسان', productSchemaProblems([grp({ hasVariant: [variant('L6B'), variant('L8B', { url: `${SITE_ORIGIN}/products/p1/?model=l6b` })] })]), 'url مدل‌ها خالی یا تکراری');
+has('نشانی صفحه‌ی دیگر', productSchemaProblems([grp({ hasVariant: [variant('L6B', { url: `${SITE_ORIGIN}/products/old/` })] })]), 'روی همین صفحه نیست');
+has('مدل بی Offer', productSchemaProblems([grp({ hasVariant: [variant('L6B', { offers: undefined })] })]), 'Offer ندارد');
+has('کد نادیدنی', productSchemaProblems([grp({}, '<p>ساگا</p><p>گیرنده L6B گیرنده L8B L8B RX</p>')]), 'sku مدل «L6B RX»');
+const order = (html) => sharedPageOrderProblems([{ route: '/categories/x/', html }], ['shared-rx']);
+eq('کارت با «انتخاب مدل»', order('<a href="/products/shared-rx/">انتخاب مدل</a><button data-cart-add="shared-rx-l6b">x</button>'), []);
+has('دکمه‌ی سبد خرید برای خود صفحه‌ی مشترک', order('<button data-cart-add="shared-rx">+ سبد</button>'), 'انتخاب مدل');
+has('دکمه‌ی استعلام برای خود صفحه‌ی مشترک', order("<button data-quote-add='shared-rx'>+</button>"), 'انتخاب مدل');
 
 if (failed) {
   console.error(`\n❌ ${failed} مورد ناموفق`);

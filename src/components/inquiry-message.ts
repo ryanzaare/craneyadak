@@ -28,11 +28,13 @@ export interface InquiryItem {
    * را دیده و می‌خواهد سفارش دهد؛ پیام «استعلام قیمت» یا «پرسش» نیست. بر priced مقدم است.
    */
   invoice?: boolean;
+  /** صفحه‌ی مشترک چند مدل، پیش از انتخاب: خریدار مدلش را نمی‌داند و عکس پلاک می‌فرستد. بر دو تای دیگر مقدم است. */
+  chooseModel?: boolean;
 }
 
-export function inquiryText({ name, sku, url, priced = false, invoice = false }: InquiryItem): string {
+export function inquiryText({ name, sku, url, priced = false, invoice = false, chooseModel = false }: InquiryItem): string {
   const code = (sku ?? '').trim();
-  const lead = invoice ? 'درخواست پیش‌فاکتور:' : priced ? 'پرسش درباره‌ی' : 'استعلام قیمت:';
+  const lead = chooseModel ? 'کمک برای انتخاب مدل:' : invoice ? 'درخواست پیش‌فاکتور:' : priced ? 'پرسش درباره‌ی' : 'استعلام قیمت:';
   return `${lead} ${name.trim()} — ${code ? `کد فنی ${code}` : url}`;
 }
 

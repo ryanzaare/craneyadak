@@ -340,7 +340,26 @@ export function lintDoc(doc, ctx = {}) {
     const navs = doc.blocks.map((b) => b.nav_label ?? '').join(' ');
     if (/استعلام/.test(`${text} ${desc} ${navs}`)) err('price-state', 'واژه‌ی «استعلام» در متن محصول — قیمت و حالت خرید از وردپرس می‌آید و عوض می‌شود؛ بنویسید «قیمت در جعبه‌ی خرید بالای صفحه» یا «پیش از سفارش بپرسید»');
     if (/قیمت[^.؛؟\n]{0,40}(?:روی صفحه نیست|نمی ?گذاریم|ندارد)/.test(norm(text))) err('price-state', 'متن می‌گوید صفحه قیمت ندارد — با اولین قیمت وردپرس دروغ می‌شود');
-    if (!m.sku) warn('product', 'sku ندارد');
+    // ── مدل‌های صفحه‌ی مشترک (O86) ── نام و کد هر مدل باید در متن دیده شود؛ گوگل همان را در ProductGroup می‌خواند.
+    if (m.variants !== undefined) {
+      const list = Array.isArray(m.variants) ? m.variants : [];
+      if (list.length < 2) err('variant-list', 'variants دست‌کم دو مدل می‌خواهد؛ یک مدل یعنی محصول معمولی');
+      if (m.sku) err('variant-list', 'صفحه‌ی مشترک sku ندارد — کد فنی مال هر مدل است');
+      const body = norm(text);
+      for (const v of list) {
+        const id = v?.label ?? v?.slug ?? '؟';
+        for (const k of ['slug', 'label', 'title']) if (typeof v?.[k] !== 'string' || !v[k].trim()) err('variant-list', `مدل «${id}»: ${k} ندارد`);
+        if (v?.slug && !/^[a-z0-9-]+$/.test(v.slug)) err('variant-list', `مدل «${id}»: نامک «${v.slug}» فقط حرف کوچک لاتین، رقم و خط تیره`);
+        if (v?.label && !/^[A-Za-z0-9-]+$/.test(v.label)) err('variant-list', `مدل «${id}»: label همان نام لاتین روی پلاک است`);
+        for (const k of ['price', 'stock', 'stock_status']) if (v?.[k] !== undefined) err('variant-list', `مدل «${id}»: ${k} در فایل نوشته نمی‌شود — قیمت و موجودی مال پنل وردپرس است (قاعده‌ی ۱۰)`);
+        if (!Array.isArray(v?.aka) || v.aka.length < 2) err('variant-list', `مدل «${id}»: aka دست‌کم دو گونه‌ی نوشتاری (قاعده‌ی ۱۱)`);
+        if (v?.label && !body.includes(norm(v.label))) err('variant-list', `مدل «${id}» در متن صفحه نام برده نشده است`);
+      }
+      for (const k of ['slug', 'label']) if (new Set(list.map((v) => String(v?.[k]).toLowerCase())).size !== list.length) err('variant-list', `${k} دو مدل یکی است`);
+      if (list.some((v) => v?.slug === m.slug)) err('variant-list', 'نامک یک مدل با خود صفحه یکی است');
+      // ⚠️ فایل جدا برای همان نامک = دو منبع: هر انتشار یکی دیگری را بازنویسی می‌کند و متن صفحه‌ی قدیمی برمی‌گردد.
+      for (const v of list) if (ctx.registry?.some((o) => o.kind === 'product' && o.slug === v?.slug)) err('variant-list', `«${v.slug}» هنوز فایل محتوای جدا دارد — پوشه‌اش را حذف کنید`);
+    } else if (!m.sku) warn('product', 'sku ندارد');
     // برچسب اصالت (۲۹ آبان ۱۴۰۵): ادعای تجاری کارفرما؛ فقط دو مقدار افزونه (cyh_authenticity_choices). نبودش = هشدار، چون
     // کارت و صفحه‌ی محصول بی برچسب «اصلی» منتشر می‌شود (فرستنده و گیرنده‌ی L12).
     if (m.authenticity === undefined) warn('authenticity', 'authenticity (original یا non_original) ندارد — برچسب «اصلی» نمایش داده نمی‌شود');

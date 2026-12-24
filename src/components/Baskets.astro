@@ -201,7 +201,7 @@ const head = (kind: 'cart' | 'quote', title: string) => `<div class="${headClass
       const shown = label.replace(/([A-Za-z0-9])-([A-Za-z0-9])/g, '$1\u2011$2');
       const li = el('li', 'py-4 first:pt-0');
       const name = el('a', 'block text-base font-bold text-steel-900 leading-7 hover:text-accent-ink', shown);
-      name.href = `/products/${encodeURIComponent(item.slug)}/`;
+      name.href = item.href ?? `/products/${encodeURIComponent(item.slug)}/`;
       li.appendChild(name);
       const meta = el('div', 'flex flex-wrap items-center gap-2 mt-1');
       if (item.sku) {
@@ -330,6 +330,7 @@ const head = (kind: 'cart' | 'quote', title: string) => `<div class="${headClass
         sku: btn.dataset.basketSku || '',
         mode: 'cart',
         validUntil: btn.dataset.guardUntil || null,
+        href: btn.dataset.basketHref,
       });
       if (went === 'quote') {
         // قیمت همین حالا منقضی شد (صفحه مدتی باز مانده بود): دکمه‌ها هم عوض شوند.
@@ -350,6 +351,7 @@ const head = (kind: 'cart' | 'quote', title: string) => `<div class="${headClass
         sku: btn.dataset.basketSku || '',
         mode: btn.dataset.quoteMode === 'cart' ? 'cart' : 'rfq',
         validUntil: btn.dataset.guardUntil || null,
+        href: btn.dataset.basketHref,
       });
       openDrawer('quote');
     });

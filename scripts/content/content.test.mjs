@@ -161,6 +161,22 @@ has('محصول بی aka (قاعده‌ی ۱۱) = خطا', lintDoc(prod, {}), 'v
 has('مدل L10 در عنوان بی «ال ۱۰» در aka = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [SAGA L10, ریموت ساگا L10]').replace(/title: .*/, 'title: ریموت ساگا L10'), { file: 'p.md' }), {}), 'variants');
 hasNot('aka با «ال ۱۰» = بی خطای variants', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [ریموت ساگا ال ۱۰, SAGA L10]').replace(/title: .*/, 'title: ریموت ساگا L10'), { file: 'p.md' }), {}), 'variants');
 has('مدل L8B (پسوند حرف) بی «ال ۸» در aka = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\naka: [SAGA L8B, ریموت ساگا L8B]').replace(/title: .*/, 'title: ریموت ساگا L8B'), { file: 'p.md' }), {}), 'variants');
+{
+  const V = (list, extra = '') => lintDoc(compileContent(GOOD.replace('kind: article', `kind: product${extra}\nvariants:\n${list.map((v) => `  - ${JSON.stringify(v)}`).join('\n')}`).replace('هم‌مدل و هم‌کانال.', 'مدل‌های L6B و L8.'), { file: 'p.md' }), { registry: [{ file: 'o.md', kind: 'product', slug: 'taken', primaryKeyword: 'ی' }] });
+  const v = (label, over = {}) => ({ slug: `rx-${label.toLowerCase()}`, label, title: `گیرنده ${label}`, aka: ['یک', 'دو'], ...over });
+  const word = ['L6B', 'L8'];
+  hasNot('مدل‌های سالم', V([v(word[0]), v(word[1])]), 'variant-list');
+  for (const [name, list, extra] of [
+    ['یک مدل', [v(word[0])]],
+    ['قیمت در فایل', [v(word[0], { price: 1 }), v(word[1])]],
+    ['موجودی در فایل', [v(word[0], { stock: 'in_stock' }), v(word[1])]],
+    ['نامک تکراری', [v(word[0], { slug: 'same' }), v(word[1], { slug: 'same' })]],
+    ['مدل بی aka', [v(word[0], { aka: [] }), v(word[1])]],
+    ['مدلی که متن نامش را نبرده', [v('ZZ99'), v(word[1])]],
+    ['مدلی که هنوز فایل جدا دارد', [v(word[0], { slug: 'taken' }), v(word[1])]],
+    ['sku روی صفحه‌ی مشترک', [v(word[0]), v(word[1])], '\nsku: ABC'],
+  ]) has(`مدل‌ها: ${name} = خطا`, V(list, extra ?? ''), 'variant-list');
+}
 has('برچسب اصالت ناشناخته = خطا', lintDoc(compileContent(GOOD.replace('kind: article', 'kind: product\nauthenticity: genuine'), { file: 'p.md' }), {}), 'authenticity');
 
 console.log('── برچسب یکسان مشخصات ریموت (درس «—» در انتخاب‌گر صفحه‌ی اصلی)');

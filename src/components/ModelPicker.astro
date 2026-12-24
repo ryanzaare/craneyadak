@@ -1,0 +1,108 @@
+---
+// src/components/ModelPicker.astro
+// ---------------------------------------------------------------------------
+// جعبه‌ی خرید صفحه‌ی مشترک چند مدل (کارفرما، ۳ دی ۱۴۰۵؛ O86): جدول قیمت مدل‌ها که همان انتخابگر است، و برای هر مدل یک BuyBox.
+//
+// ⚠️ هیچ مدلی از پیش انتخاب نیست و تا انتخاب، دکمه قفل است. خریدار قطعه را از روی پلاک می‌شناسد؛ پیش‌انتخاب یعنی کسی که عجله
+// دارد گیرنده‌ی مدل دیگری را می‌خرد (قاعده‌ی ۲: قطعه‌ی اشتباه روی جرثقیل مسئله‌ی ایمنی است).
+// ⚠️ برای هر مدل یک BuyBox کامل ساخته می‌شود و فقط *پوشش* آن (data-model-panel) پنهان و پیدا می‌شود. guard() در Baskets.astro روی هر
+// [data-guard-until] مقدار hidden را بازنویسی می‌کند؛ اگر خود دکمه‌ها پنهان می‌شدند، دکمه‌ی مدل انتخاب‌نشده دوباره پیدا می‌شد.
+// ⚠️ دکمه‌ی رادیویی، نه پیوند ?model=: پیوند پرس‌وجودار برای گوگل پنج نشانی تکراری می‌سازد (check-crawl-traps).
+// قیمت هر مدل در HTML استاتیک است (بی جاوااسکریپت هم خوانده می‌شود) و با پایان اعتبار، همان guard() آن را به استعلام تبدیل می‌کند.
+// ---------------------------------------------------------------------------
+import BuyBox from './BuyBox.astro';
+import PriceTag from './PriceTag.astro';
+import StockPill from './StockPill.astro';
+import type { MobileLine } from './contact-mobile';
+import { whatsappInquiryHref } from './inquiry-message';
+import { computePrice, modelKey, modelPath, type CraneProduct } from '../lib/wp';
+import { SITE } from '../data/site';
+
+export interface Props {
+  product: CraneProduct;
+  url: string;
+  whatsappHref: string | null;
+  mobile?: MobileLine | null;
+  invoiceNote?: string | null;
+}
+
+const { product, url, whatsappHref, mobile = null, invoiceNote = null } = Astro.props;
+const models = product.variants.map((v) => {
+  const path = modelPath(product.slug, v.variantLabel!);
+  return { v, key: modelKey(v.variantLabel!), label: v.variantLabel!, price: computePrice(v), path };
+});
+// عکس خود مدل در گالری همین صفحه، اگر هست: «-۱» = عکس گالری عوض نمی‌شود.
+const slideOf = (v: CraneProduct) => product.images.findIndex((i) => v.images.some((x) => x.url === i.url));
+const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: null, url, chooseModel: true });
+---
+
+<div class="flex flex-col gap-4" data-models>
+  <fieldset class="min-w-0">
+    <legend class="text-xl font-black text-steel-900 leading-8">مدل روی پلاک را انتخاب کنید</legend>
+    <p class="text-sm text-steel-700 leading-7 mb-3">قیمت هر مدل جداست؛ همان مدلی را بردارید که روی پلاک نوشته شده است.</p>
+    <div class="rounded-2xl border border-steel-300 divide-y divide-steel-200 overflow-hidden">
+      {models.map(({ v, key, label, price }) => (
+        <label class="flex items-center gap-3 min-h-12 px-3 py-2 cursor-pointer hover:bg-steel-50 has-checked:bg-steel-100 has-focus-visible:ring-4 has-focus-visible:ring-inset has-focus-visible:ring-accent-ink/40">
+          <input type="radio" name="cy-model" value={key} autocomplete="off" class="w-5 h-5 shrink-0 accent-action" data-slide={slideOf(v)} />
+          <bdi class="font-black text-base text-steel-900 min-w-12" dir="ltr">{label}</bdi>
+          <span class="max-sm:hidden"><StockPill status={v.stockStatus} /></span>
+          <span class="ms-auto text-left" data-model-price>
+            {price.offer ? (
+              <>
+                <span data-guard-until={price.validUntil} data-payable-only><PriceTag price={price} /></span>
+                <span data-guard-until={price.validUntil} data-expired-only hidden class="text-sm font-bold text-accent-ink">استعلام قیمت</span>
+              </>
+            ) : <PriceTag price={price} />}
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="flex flex-col gap-3" data-model-panel="">
+    <button type="button" disabled data-primary-action class="w-full inline-flex items-center justify-center rounded-lg px-4 min-h-14 font-bold text-base bg-steel-200 text-steel-700 cursor-not-allowed">اول مدل را انتخاب کنید</button>
+    <p class="text-sm text-steel-700 leading-7">
+      مدل را نمی‌دانید؟
+      {helpHref ? <a href={helpHref} target="_blank" rel="noopener noreferrer" class="font-bold text-accent-ink underline underline-offset-4">عکس پلاک را در واتساپ بفرستید</a> : 'عکس پلاک را بفرستید'}{mobile && <> یا با <a href={mobile.href} class="font-bold text-accent-ink underline underline-offset-4 tabular-nums"><bdi dir="ltr">{mobile.display}</bdi></a> تماس بگیرید</>}.
+    </p>
+  </div>
+
+  {models.map(({ v, key, price, path }) => (
+    <div data-model-panel={key} hidden>
+      <p class="text-sm text-steel-700 leading-7 mb-2">انتخاب شما: <strong class="text-steel-900">{v.name}</strong>{v.sku && <> — کد فنی <code class="font-mono font-bold text-steel-900" dir="ltr">{v.sku}</code></>}</p>
+      <BuyBox slug={v.slug} name={v.name} sku={v.sku} url={`${SITE.url}${path}`} price={price} whatsappHref={whatsappHref} mobile={mobile} invoiceNote={invoiceNote} basketHref={path} />
+    </div>
+  ))}
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-models]');
+  if (root) {
+    const radios = [...root.querySelectorAll<HTMLInputElement>('input[name="cy-model"]')];
+    const barPrice = document.querySelector<HTMLElement>('[data-bar-price]');
+    const barPick = document.querySelector<HTMLElement>('[data-bar-pick]');
+
+    const show = (radio: HTMLInputElement) => {
+      const key = radio.value;
+      root.querySelectorAll<HTMLElement>('[data-model-panel]').forEach((p) => { p.hidden = p.dataset.modelPanel !== key; });
+      // عکس خود همان مدل، اگر در گالری هست (دکمه‌ی نقطه‌ی گالری در دسکتاپ پنهان است ولی click آن کار می‌کند).
+      document.querySelector<HTMLElement>(`.gallery-dot[data-index="${radio.dataset.slide}"]`)?.click();
+      const row = radio.closest('label');
+      const price = [...(row?.querySelector('[data-model-price]')?.children ?? [])].find((c) => !(c as HTMLElement).hidden)?.textContent?.replace(/\s+/g, ' ').trim();
+      if (barPrice && price) barPrice.textContent = `${row!.querySelector('bdi')!.textContent}: ${price}`;
+      if (barPick) barPick.textContent = 'ادامه‌ی سفارش';
+    };
+
+    root.addEventListener('change', (e) => {
+      const radio = e.target as HTMLInputElement;
+      if (radio.name !== 'cy-model') return;
+      show(radio);
+      // نشانی قابل اشتراک برای همکار؛ canonical همان صفحه‌ی بی پرس‌وجو می‌ماند.
+      history.replaceState(history.state, '', `${location.pathname}?model=${radio.value}${location.hash}`);
+    });
+
+    const wanted = new URLSearchParams(location.search).get('model')?.toLowerCase();
+    const initial = radios.find((r) => r.value === wanted) ?? radios.find((r) => r.checked);
+    if (initial) { initial.checked = true; show(initial); }
+  }
+</script>

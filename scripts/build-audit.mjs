@@ -168,17 +168,58 @@ export function metadataProblems(pages) {
   return out;
 }
 
+/**
+ * مدل‌های یک ProductGroup. قواعد گوگل برای گونه‌ها: sku و نشانی یکتا، Offer برای هر کدام، AggregateOffer ممنوع؛ و قاعده‌ی خودمان:
+ * هر چه در JSON-LD هست روی صفحه دیده شود.
+ */
+function variantProblems(p, group) {
+  const out = [];
+  const list = Array.isArray(group.hasVariant) ? group.hasVariant : [];
+  if (!group.productGroupID) out.push(`${p.route}: ProductGroup بی productGroupID`);
+  if (!list.length) out.push(`${p.route}: ProductGroup بی hasVariant — بی مدل قیمت‌دار باید Product ساده باشد`);
+  if (group.offers) out.push(`${p.route}: ProductGroup خودش Offer دارد؛ قیمت مال هر مدل است`);
+  const page = `${SITE_ORIGIN}${p.route}`;
+  for (const key of ['sku', 'url']) {
+    const values = list.map((v) => v?.[key]);
+    if (new Set(values).size !== values.length || values.some((v) => !v)) out.push(`${p.route}: ${key} مدل‌ها خالی یا تکراری است (${values.join('، ')})`);
+  }
+  for (const v of list) {
+    if (!String(v?.url ?? '').startsWith(`${page}?model=`)) out.push(`${p.route}: نشانی مدل «${v?.url}» روی همین صفحه نیست`);
+    if (v?.offers?.['@type'] !== 'Offer') out.push(`${p.route}: مدل «${v?.name}» Offer ندارد`);
+    if (!(Array.isArray(v?.image) ? v.image.length : v?.image)) out.push(`${p.route}: مدل «${v?.name}» تصویر ندارد`);
+    for (const key of ['name', 'sku']) if (v?.[key] && !p.text.includes(squash(String(v[key])))) out.push(`${p.route}: ${key} مدل «${v[key]}» در متن صفحه دیده نمی‌شود`);
+  }
+  return out;
+}
+
+/**
+ * صفحه‌ی مشترک چند مدل هرگز خودش قابل سفارش نیست، در هیچ صفحه‌ای: کارت، ردیف، ستون کناری یا نوار پایین.
+ * ⚠️ چرا روی خروجی و نه قرارداد کد: پنج کامپوننت دکمه‌ی سبد می‌سازند و ششمی روزی ساخته می‌شود؛ خریدار با یک کلیک روی کارت
+ * «گیرنده‌ی ساگا»ی بی مدل سفارش می‌داد.
+ * @param {{route: string, html: string}[]} files
+ * @param {string[]} shared نامک صفحه‌های مشترک (مقصدهای variant-redirects.json)
+ */
+export function sharedPageOrderProblems(files, shared) {
+  const out = [];
+  for (const { route, html } of files) for (const slug of shared) {
+    if (new RegExp(`data-(?:cart|quote)-add=["']${slug}["']`).test(html)) out.push(`${route}: دکمه‌ی سبد برای صفحه‌ی مشترک «${slug}» — باید «انتخاب مدل» باشد`);
+  }
+  return out;
+}
+
 export function productSchemaProblems(pages) {
   const out = [];
   for (const p of pages) {
     if (!/^\/products\/[^/]+\/$/.test(p.route) || !isIndexable(p) || isUtility(p.route)) continue;
-    const products = p.jsonld.filter((n) => n['@type'] === 'Product');
+    // ProductGroup = صفحه‌ی مشترک چند مدل (wp.ts productGroupJsonLd): یکی، به‌جای Product؛ مدل‌ها درون hasVariant.
+    const products = p.jsonld.filter((n) => n['@type'] === 'Product' || n['@type'] === 'ProductGroup');
     if (products.length !== 1) {
-      out.push(`${p.route}: باید دقیقاً یک Product در JSON-LD باشد، ${products.length} یافت شد`);
+      out.push(`${p.route}: باید دقیقاً یک Product یا ProductGroup در JSON-LD باشد، ${products.length} یافت شد`);
       continue;
     }
     const n = products[0];
     if (p.jsonld.some((x) => x['@type'] === '__invalid__')) out.push(`${p.route}: JSON-LD نامعتبر (parse نشد)`);
+    if (n['@type'] === 'ProductGroup') out.push(...variantProblems(p, n));
     if (n.name && squash(String(n.name)) !== p.h1) out.push(`${p.route}: name در JSON-LD («${n.name}») با H1 دیده‌شده یکی نیست`);
     if (n.sku && !p.text.includes(String(n.sku))) out.push(`${p.route}: sku «${n.sku}» در متن صفحه دیده نمی‌شود`);
     const brandName = n.brand?.name;

@@ -15,6 +15,8 @@
 export interface RelProduct {
   slug: string;
   sku: string | null;
+  /** مدل‌های صفحه‌ی مشترک: مقاله‌ای که «SAGA1-L6B RX» را نام می‌برد به صفحه‌ی مشترک می‌رسد. */
+  variants?: { sku: string | null }[];
   brandNameFa: string | null;
   brandNameEn: string | null;
   categorySlugs: readonly string[];
@@ -51,8 +53,8 @@ export function relatedProductsForPost<T extends RelProduct>(
       // اسلاگ فقط [a-z0-9-] است (lint محتوا)، پس جست‌وجوی رشته‌ای کافی است؛ «/» یا «"» پایانی جلوی تطبیق
       // «saga-saga1-l12» در «saga-saga1-l12-transmitter» را می‌گیرد.
       if (html.includes(`/products/${p.slug}/`) || html.includes(`/products/${p.slug}"`)) score += 20;
-      const sku = (p.sku ?? '').trim();
-      if (sku.length >= 3 && textNorm.includes(norm(sku))) score += 10;
+      const skus = [p.sku, ...(p.variants ?? []).map((v) => v.sku)].map((s) => (s ?? '').trim());
+      if (skus.some((sku) => sku.length >= 3 && textNorm.includes(norm(sku)))) score += 10;
       if (p.categorySlugs.some((c) => linkedCats.has(c))) score += 5;
       const brandHit = [p.brandNameFa, p.brandNameEn].some((b) => b && b.trim().length >= 2 && text.toLowerCase().includes(b.trim().toLowerCase()));
       const catHit = p.categorySlugs.some((c) => {

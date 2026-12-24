@@ -42,13 +42,15 @@ export interface Props {
   /** متن زیر قیمت قلم «خرید با پیش‌فاکتور» — getPaymentRules().invoiceNote (وردپرس). null = بی متن. */
   invoiceNote?: string | null;
   inert?: boolean;
+  /** نشانی قلم در سبد وقتی صفحه‌اش /products/<slug>/ نیست (مدل صفحه‌ی مشترک). */
+  basketHref?: string;
 }
 
-const { slug, name, sku, url, price, whatsappHref, mobile = null, invoiceNote = null, inert = false } = Astro.props;
+const { slug, name, sku, url, price, whatsappHref, mobile = null, invoiceNote = null, inert = false, basketHref } = Astro.props;
 const invoice = price.channel === 'invoice';
 
 const hook = (attrs: Record<string, string | null | undefined | boolean>) => (inert ? {} : attrs);
-const basket = { 'data-basket-name': name, 'data-basket-sku': sku ?? '' };
+const basket = { 'data-basket-name': name, 'data-basket-sku': sku ?? '', ...(basketHref ? { 'data-basket-href': basketHref } : {}) };
 const inquiryHref = whatsappInquiryHref(whatsappHref, { name, sku, url, priced: price.payable, invoice });
 // ⚠️ قلم قیمت‌دار «استعلام» ندارد (کارفرما، ۲۲ آذر ۱۴۰۵): قیمت بالای همین دکمه است؛ واتساپ برای پرسش فنی می‌ماند.
 const waLabel = price.payable ? 'پرسش در واتساپ' : invoice ? 'سفارش در واتساپ' : 'استعلام فوری در واتساپ';

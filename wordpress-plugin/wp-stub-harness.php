@@ -3641,6 +3641,52 @@ $ca_art = count( $GLOBALS['cyh_test_posts'] );
 $ca_ck( $r['ok'] && 'post' === ( $GLOBALS['cyh_test_posts'][ $ca_art ]['post_type'] ?? '' ) && 'draft' === $GLOBALS['cyh_test_posts'][ $ca_art ]['post_status'] && 2 === count( get_field( 'content_blocks', $ca_art ) ),
 	'محتوا: مقاله‌ی تازه = نوشته‌ی post با بلوک؛ بی status صریح پیش‌نویس می‌ماند', 'مقاله درست ساخته نشد' );
 
+// ─── گونه‌های صفحه‌ی مشترک (۳ دی ۱۴۰۵، O86) ───
+$va_child = static fn( $of, $label, $sku ) => [ '_post' => [ 'title' => "مدل {$label}", 'excerpt' => 'x', 'status' => 'publish' ], '_product' => [ 'sku' => $sku, 'variant_of' => $of, 'variant_label' => $label, 'stock_status' => 'unknown' ] ];
+$va_pay = [ 'products' => [
+	'va-shared' => [ '_post' => [ 'title' => 'صفحه‌ی مشترک', 'excerpt' => 'x', 'status' => 'publish' ], '_product' => [ 'sku' => '' ], 'blocks' => $ca_entity['blocks'] ],
+	'va-l4'     => $va_child( 'va-shared', 'L4', 'L4 RX' ),
+] ];
+$va_n = count( $GLOBALS['cyh_test_posts'] );
+$r = cyh_content_import( $va_pay, [ 'create' => true ] );
+$ca_ck( $r['ok'] && [ 'variant_of' ] === $r['supports'] && false !== strpos( $r['rows'][1][3], 'گونه‌ی va-shared (L4)' ) && count( $GLOBALS['cyh_test_posts'] ) === $va_n,
+	'گونه: dry-run رابطه با صفحه‌ی مشترکی که در همین بار ساخته می‌شود را می‌پذیرد و supports می‌دهد', 'dry-run گونه: ' . wp_json_encode( $r ) );
+$r = cyh_content_import( $va_pay, [ 'create' => true, 'apply' => true ] );
+$va_id = static fn( $slug ) => get_posts( [ 'post_type' => 'product', 'name' => $slug, 'posts_per_page' => 1 ] )[0]->ID ?? 0;
+$va_l4 = $va_id( 'va-l4' );
+$ca_ck( $r['ok'] && 'va-shared' === cyh_variant_parent( $va_l4 ) && 'L4' === get_post_meta( $va_l4, 'variant_label', true ) && 'unknown' === get_field( 'stock_status', $va_l4 ) && '' === cyh_variant_parent( $va_id( 'va-shared' ) ),
+	'گونه: رابطه، نام کوتاه و موجودی آغازین نوشته می‌شود؛ صفحه‌ی مشترک گونه نیست', 'نوشتن گونه: ' . wp_json_encode( $r ) );
+update_field( 'stock_status', 'in_stock', $va_l4 );
+update_field( 'price', 5000, $va_l4 );
+$va_pay['products']['va-l4']['_product']['sku'] = 'L4 RX2';
+$r = cyh_content_import( $va_pay, [ 'apply' => true, 'force' => true ] );
+$ca_ck( $r['ok'] && 'L4 RX2' === get_field( 'sku', $va_l4 ) && 'in_stock' === get_field( 'stock_status', $va_l4 ) && 5000 === (int) get_field( 'price', $va_l4 ),
+	'گونه: انتشار دوباره موجودی و قیمت پنل را دست نمی‌زند', 'موجودی یا قیمت پنل با انتشار فایل عوض شد' );
+$va_bad = [
+	'صفحه‌ی ناموجود'  => [ 'va-x', $va_child( 'no-such-page', 'X', 'X' ) ],
+	'گونه‌ی خودش'      => [ 'va-x', $va_child( 'va-x', 'X', 'X' ) ],
+	'زنجیره'           => [ 'va-x', $va_child( 'va-l4', 'X', 'X' ) ],
+	'بی نام کوتاه'     => [ 'va-x', $va_child( 'va-shared', '', 'X' ) ],
+	'والدِ دارای گونه' => [ 'va-shared', $va_child( 'new-remote', 'X', 'X' ) ],
+];
+foreach ( $va_bad as $va_name => $va_case ) {
+	$va_n = count( $GLOBALS['cyh_test_posts'] );
+	$r    = cyh_content_import( [ 'products' => [ $va_case[0] => $va_case[1] ] ], [ 'create' => true, 'apply' => true, 'force' => true ] );
+	$ca_ck( ! $r['ok'] && count( $GLOBALS['cyh_test_posts'] ) === $va_n && '' === cyh_variant_parent( $va_id( 'va-shared' ) ), "گونه: {$va_name} = خطا، هیچ چیز نوشته نمی‌شود", "گونه‌ی خراب پذیرفته شد: {$va_name}" );
+}
+$ca_ck( true === cyh_variant_validate_field( true, '' ) && is_string( cyh_variant_validate_field( true, 'no-such-page' ) ) && 'قبلی' === cyh_variant_validate_field( 'قبلی', 'va-shared' ),
+	'گونه: اعتبارسنجی پنل — خالی مجاز، نامک غلط پیام خطا، خطای قبلی حفظ می‌شود', 'اعتبارسنجی پنل گونه کار نمی‌کند' );
+$_POST['acf']['field_cyh_product_variant_label'] = 'L9';
+$ca_ck( true === cyh_variant_validate_field( true, 'va-shared' ), 'گونه: نامک و نام درست در پنل پذیرفته می‌شود', 'اعتبارسنجی پنل ورودی سالم را رد کرد' );
+unset( $_POST['acf'] );
+cyh_register_variant_graphql();
+$va_gql = $GLOBALS['cyh_test_gql_fields'];
+$ca_ck( 'va-shared' === $va_gql['CraneProduct.variantOf']['resolve']( (object) [ 'ID' => $va_l4 ] ) && 'L4' === $va_gql['CraneProduct.variantLabel']['resolve']( (object) [ 'databaseId' => $va_l4 ] ) && null === $va_gql['CraneProduct.variantOf']['resolve']( (object) [ 'ID' => $va_id( 'va-shared' ) ] ),
+	'گونه: variantOf و variantLabel در GraphQL؛ محصول معمولی null', 'فیلد GraphQL گونه نادرست است' );
+$va_line = cyh_checkout_build( [ [ 'slug' => 'va-shared', 'qty' => 1 ] ] );
+$ca_ck( ! $va_line['lines'] && 1 === count( $va_line['moved'] ), 'گونه: خود صفحه‌ی مشترک هرگز پرداخت‌پذیر نیست', 'صفحه‌ی مشترک در پرداخت پذیرفته شد' );
+
+
 update_post_meta( $ca_att, CYH_MEDIA_SHA, str_repeat( 'a', 64 ) );
 $ca_m = cyh_content_media_lookup( [ [ 'name' => 'saga1-l12-saga-studio-01.jpg', 'sha256' => str_repeat( 'a', 64 ) ], [ 'name' => 'saga1-l12-saga-studio-01.jpg', 'sha256' => str_repeat( 'b', 64 ) ], [ 'name' => 'new-photo.jpg' ] ] );
 $ca_ck( 'exists' === $ca_m[0]['status'] && 'conflict' === $ca_m[1]['status'] && 'missing' === $ca_m[2]['status'] && $ca_att === $ca_m[0]['id'],

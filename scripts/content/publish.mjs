@@ -32,6 +32,29 @@ export function restBase(siteUrl) {
   return `${String(siteUrl).replace(/\/+$/, '').replace(/\/(graphql|wp-json)$/, '')}/wp-json`;
 }
 
+/**
+ * `variants:` فایل صفحه‌ی مشترک ← موجودیت‌های وردپرس مدل‌ها (O86).
+ * ⚠️ بی blocks و بی gallery و بی specs: مدلی که پیش‌تر صفحه‌ی خودش را داشت (L6B، L8B) متن و عکسش در پنل می‌ماند؛ با برداشتن
+ * variant_of همان صفحه برمی‌گردد. stock_status فقط هنگام ساختن نوشته می‌شود و «نامعلوم» است: موجودی را مدیرعامل می‌داند (قاعده‌ی ۲).
+ */
+export function variantEntities(m) {
+  return Object.fromEntries((m.variants ?? []).map((v) => [v.slug, {
+    _post: { title: v.title, excerpt: v.excerpt ?? '', status: 'publish' },
+    _product: { variant_of: m.slug, variant_label: v.label, stock_status: 'unknown', ...(v.sku ? { sku: v.sku } : {}), ...(m.authenticity ? { authenticity: m.authenticity } : {}), ...(v.aka?.length ? { aka: v.aka } : {}), brand: m.brand, categories: m.categories },
+  }]));
+}
+
+const needsVariants = (payload) => Object.values(payload.products ?? {}).some((e) => e?._product?.variant_of);
+
+/**
+ * ⚠️ افزونه‌ی پیش از ۳.۴۸.۰ کلید variant_of را بی‌صدا نادیده می‌گیرد: مدل‌ها با صفحه‌ی خالی جدا منتشر می‌شدند و چون اثر انگشت
+ * همان فایل ذخیره می‌شد، پس از به‌روزرسانی افزونه هم «بی‌تغییر» می‌ماندند. پس پیش از هر نوشتن و هر بارگذاری پرسیده می‌شود.
+ */
+async function assertVariantSupport(f, base, json) {
+  const probe = await call(f, `${base}/crane-yadak/v1/content/import`, { method: 'POST', headers: json, body: JSON.stringify({ payload: { products: { 'cyh-support-probe': {} } }, apply: false, create: false, force: false }) }, 'سنجش نسخه‌ی افزونه');
+  if (!(probe?.supports ?? []).includes('variant_of')) throw new Error('افزونه‌ی وردپرس مدل‌های صفحه‌ی مشترک را نمی‌شناسد — نخست نسخه‌ی ۳.۴۸.۰ یا تازه‌تر را نصب کنید؛ هیچ چیزی نوشته نشد');
+}
+
 export async function call(fetchImpl, url, init, label) {
   const res = await fetchImpl(url, init);
   let body = null;
@@ -56,6 +79,8 @@ export async function publishDoc(doc, payload, opt) {
   const { fetch: f, base, auth, apply = false, create = false, force = false, log = () => {} } = opt;
   const read = opt.read ?? ((p) => readFileSync(p));
   const json = { 'content-type': 'application/json', authorization: auth };
+
+  if (needsVariants(payload)) await assertVariantSupport(f, base, json);
 
   // ── ۱. تصاویر ── (یکتا بر اساس نام فایل؛ گالری و داخل متن ممکن است یک فایل را دوبار ارجاع دهند)
   const byName = new Map();

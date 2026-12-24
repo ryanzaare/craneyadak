@@ -59,6 +59,16 @@ ok(addToCart(s, item('b', 'cart', past), now) === 'quote', 'قیمت منقضی 
 ok(slugs(s, 'cart') === '', 'منقضی وارد سبد خرید نشد');
 ok(readBasket(s, 'quote')[0]?.mode === 'rfq', 'در سبد استعلام با mode=rfq');
 
+// نشانی مدل صفحه‌ی مشترک: فقط مسیر محصول همین سایت از localStorage پذیرفته می‌شود.
+{
+  const h = mem();
+  const hrefs = ['/products/shared/?model=l6b', '/products/x/', 'javascript:alert(1)', 'https://evil.test/', '//evil.test/', '/products/x/?model="><img', '/account/', 7];
+  h.setItem('cy-quote-v1', JSON.stringify(hrefs.map((href, i) => ({ slug: `s${i}`, href }))));
+  ok(JSON.stringify(readBasket(h, 'quote').map((x) => x.href ?? null)) === JSON.stringify([hrefs[0], hrefs[1], null, null, null, null, null, null]), 'href سبد: فقط مسیر محصول؛ javascript، دامنه‌ی بیگانه و HTML رد می‌شوند');
+  addToQuote(h, { slug: 'v', name: 'v', sku: '', mode: 'rfq', validUntil: null, href: '/products/shared/?model=l4' });
+  ok(readBasket(h, 'quote').at(-1)?.href === '/products/shared/?model=l4', 'href مدل با افزودن در سبد می‌ماند');
+}
+
 s = mem();
 ok(addToCart(s, item('c', 'cart'), now) === 'cart' && slugs(s, 'cart') === 'c', 'قلم پرداخت‌پذیر → سبد خرید');
 addToCart(s, item('c', 'cart'), now);

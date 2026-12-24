@@ -33,6 +33,8 @@ import { productReadiness } from './indexability';
 // ⚠️ نوع‌ها و محاسبه‌ی قیمت در pricing.ts (بدون وابستگی، قابل آزمون با node).
 import { computePrice, schemaPriceValidUntil, type BuyMode, type StockStatus, type PriceState } from './pricing';
 export { computePrice, schemaPriceValidUntil };
+import { attachVariants, hasVariants, listPrice, filterStock, modelKey, modelPath, type VariantLink } from './variants';
+export { hasVariants, listPrice, filterStock, modelKey, modelPath };
 export type { BuyMode, StockStatus, PriceState };
 
 import { SILOS, ALL_CATEGORIES } from '../data/taxonomy';
@@ -167,6 +169,14 @@ export interface CraneProduct {
 
   /** پرسش‌ها، گزارش‌های نصب و نظرهای تاییدشده. */
   community: CommunityEntry[];
+
+  /** نام کوتاه مدل (L6B) وقتی این محصول گونه‌ی یک صفحه‌ی مشترک است؛ وگرنه null. src/lib/variants.ts */
+  variantLabel: string | null;
+  /**
+   * مدل‌های این صفحه‌ی مشترک، هر کدام با قیمت و موجودی خودش؛ خالی = محصول معمولی. ⚠️ پر باشد، خود این محصول هرگز به سبد
+   * نمی‌رود (hasVariants) و قیمت کارتش listPrice است، نه computePrice.
+   */
+  variants: CraneProduct[];
 
   /**
    * داده‌ی نمایشی برای کار طراحی — محصول واقعی نیست.
@@ -605,6 +615,9 @@ function normalizeProduct(node: RawProductNode): CraneProduct | null {
     // نمونه‌ها» در پنل است. فقط دیگر فرانت‌اند به آن وابسته نیست.
     // -----------------------------------------------------------------------
     isDemo: DEMO_SKU_PREFIX.test(cleanText(f?.sku) ?? ''),
+    // از کوئری اختیاری fetchVariantLinks پر می‌شوند.
+    variantLabel: null,
+    variants: [],
   };
 }
 
@@ -1168,18 +1181,72 @@ async function fetchViewCounts(): Promise<Map<string, number>> {
   return map;
 }
 
+/*
+ * مدل‌های صفحه‌ی مشترک (۳ دی ۱۴۰۵، افزونه‌ی ۳.۴۸.۰) — کوئری اختیاریِ **جدا**.
+ *
+ * ⚠️ برخلاف کوئری‌های اختیاری بالا، فقط «فیلد ناشناخته» (افزونه‌ی قدیمی) خالی برمی‌گردد؛ خطای شبکه build را می‌شکند. اگر این‌جا
+ * بلعیده می‌شد، پنج مدل با صفحه‌ی نازک جدا، نشانی sitemap جدا و بی ریدایرکت منتشر می‌شدند و گوگل همان را می‌دید. نسخه‌ی قبلی
+ * سایت بهتر از آن است.
+ */
+const VARIANTS_QUERY = `
+  query CraneVariants($first: Int!, $after: String) {
+    craneProducts(first: $first, after: $after, where: { status: PUBLISH }) {
+      pageInfo { hasNextPage endCursor }
+      nodes { slug variantOf variantLabel }
+    }
+  }
+`;
+
+async function fetchVariantLinks(): Promise<Map<string, VariantLink>> {
+  const map = new Map<string, VariantLink>();
+  if (!isWpConfigured()) return map;
+  let after: string | null = null;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    let data: any;
+    try {
+      data = await wpQuery(VARIANTS_QUERY, { first: PAGE_SIZE, after });
+    } catch (error) {
+      if (!(error instanceof WpGraphQLError) || !/Cannot query field/i.test(error.message)) throw error;
+      console.warn('\n🧩 صفحه‌ی مشترک چند مدل در وردپرس نیست (افزونه‌ی ۳.۴۸.۰ لازم است) — هر محصول صفحه‌ی خودش را دارد.\n');
+      return map;
+    }
+    const conn = data?.craneProducts;
+    if (!conn) break;
+    for (const node of conn.nodes ?? []) {
+      const slug = cleanText(node?.slug);
+      const parent = cleanText(node?.variantOf);
+      if (slug && parent) map.set(slug, { parent, label: cleanText(node?.variantLabel) ?? '' });
+    }
+    if (!conn.pageInfo?.hasNextPage) break;
+    after = conn.pageInfo.endCursor ?? null;
+  }
+  return map;
+}
+
+let catalogWithExtras: Promise<CraneProduct[]> | null = null;
+let variantsPromise: ReturnType<typeof fetchVariantLinks> | null = null;
 let viewsPromise: ReturnType<typeof fetchViewCounts> | null = null;
 let akaPromise: ReturnType<typeof fetchAka> | null = null;
 
-export async function getAllProducts(): Promise<CraneProduct[]> {
+/**
+ * محصولات سایت: هر کدام یک صفحه و یک کارت. مدل‌های صفحه‌ی مشترک این‌جا نیستند؛ در `variants` محصول صفحه‌ی مشترک‌اند.
+ * یک بار ساخته می‌شود، وگرنه هشدار رابطه‌ی خراب برای هر صفحه تکرار می‌شد.
+ */
+export function getAllProducts(): Promise<CraneProduct[]> {
+  catalogWithExtras ??= buildCatalog();
+  return catalogWithExtras;
+}
+
+async function buildCatalog(): Promise<CraneProduct[]> {
   catalogPromise ??= fetchAllProducts();
   extrasPromise ??= fetchOptionalExtras();
   validityPromise ??= fetchPriceValidity();
   authenticityPromise ??= fetchAuthenticity();
   akaPromise ??= fetchAka();
   viewsPromise ??= fetchViewCounts();
+  variantsPromise ??= fetchVariantLinks();
 
-  const [products, extras, validity, authenticity, aka, views, rules] = await Promise.all([
+  const [products, extras, validity, authenticity, aka, views, rules, links] = await Promise.all([
     catalogPromise,
     extrasPromise,
     validityPromise,
@@ -1187,11 +1254,12 @@ export async function getAllProducts(): Promise<CraneProduct[]> {
     akaPromise,
     viewsPromise,
     getPaymentRules(),
+    variantsPromise,
   ]);
-  if (extras.size === 0 && validity.size === 0 && authenticity.size === 0 && aka.size === 0 && views.size === 0 && rules.maxOnlineAmount === null) return products;
+  if (extras.size === 0 && validity.size === 0 && authenticity.size === 0 && aka.size === 0 && views.size === 0 && links.size === 0 && rules.maxOnlineAmount === null) return products;
 
   // ادغام — بدون تغییر آرایه‌ی اصلی.
-  return products.map((product) => {
+  const merged = products.map((product) => {
     const extra = extras.get(product.slug);
     const v = validity.get(product.slug);
     return {
@@ -1204,6 +1272,7 @@ export async function getAllProducts(): Promise<CraneProduct[]> {
       maxOnlineAmount: rules.maxOnlineAmount,
     };
   });
+  return attachVariants(merged, links, (m) => console.warn(`[wp] ⚠ ${m}`));
 }
 
 export async function getProductsByCategory(categorySlug: string): Promise<CraneProduct[]> {
@@ -1325,7 +1394,8 @@ export function productJsonLd(
    */
   // ⚠️ offer، نه payable (۲۴ آذر ۱۴۰۵): قلم «فقط پیش‌فاکتور» (بالای سقف درگاه یا دستی) هم با همین قیمت و همین
   // اعتبار فروخته می‌شود؛ فقط راه پرداخت فرق دارد. Offer در schema.org شرط پرداخت آنلاین ندارد.
-  if (price.offer && price.effective !== null) {
+  // ⚠️ صفحه‌ی مشترک چند مدل خودش قیمت ندارد (حتی اگر در پنل عددی رویش مانده باشد)؛ Offer هر مدل در productGroupJsonLd است.
+  if (price.offer && price.effective !== null && !hasVariants(product)) {
     const offer: Record<string, unknown> = {
       '@type': 'Offer',
       price: price.effective,
@@ -1339,4 +1409,36 @@ export function productJsonLd(
   }
 
   return node;
+}
+
+/**
+ * Schema.org صفحه‌ی مشترک چند مدل: `ProductGroup` با یک `Product` برای هر مدلِ دارای پیشنهاد جاری.
+ *
+ * قواعد گوگل (راهنمای Product variants، خوانده‌شده ۳ دی ۱۴۰۵): هر گونه `sku` یکتا و نشانی یکتا (`?model=`) دارد، canonical همه خود
+ * صفحه است، و AggregateOffer برای گونه مجاز نیست. ⚠️ `variesBy` عمداً نیامده: گوگل فقط رنگ، اندازه، سن، جنسیت، جنس و طرح را
+ * می‌پذیرد و «مدل» در آن فهرست نیست.
+ * هیچ مدلی پیشنهاد جاری ندارد (قیمت‌ها منقضی یا استعلامی) = همان Product ساده‌ی بی Offer؛ گونه‌ی بی قیمت در گوگل خطاست.
+ */
+export function productGroupJsonLd(product: CraneProduct, siteUrl: string, now: Date = new Date()): Record<string, unknown> {
+  const base = productJsonLd(product, siteUrl, computePrice(product, now));
+  const offered = product.variants
+    .map((v) => ({ v, price: computePrice(v, now) }))
+    .filter(({ price }) => price.offer && price.effective !== null);
+  if (offered.length === 0) return base;
+  return {
+    ...base,
+    '@type': 'ProductGroup',
+    productGroupID: product.slug,
+    hasVariant: offered.map(({ v, price }) => {
+      const node = productJsonLd(v, siteUrl, price);
+      const url = `${siteUrl}${modelPath(product.slug, v.variantLabel!)}`;
+      return {
+        ...node,
+        '@id': `${siteUrl}${productPath(product)}#${modelKey(v.variantLabel!)}`,
+        url,
+        image: node.image ?? base.image,
+        offers: { ...(node.offers as object), url },
+      };
+    }),
+  };
 }

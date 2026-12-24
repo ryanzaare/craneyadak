@@ -31,7 +31,15 @@ export interface BasketItem {
   mode: 'cart' | 'rfq';
   /** پایان اعتبار قیمت (ISO). فقط برای قلم قیمت‌دار؛ محافظ مرورگر از آن می‌خواند. */
   validUntil: string | null;
+  /**
+   * نشانی صفحه‌ی قلم وقتی /products/<slug>/ نیست: مدل یک صفحه‌ی مشترک (`/products/<shared>/?model=l6b`). نبودش = همان نشانی
+   * عادی؛ سبدهای قدیمی بی این فیلد سالم‌اند (ریدایرکت ۳۰۱ هر مدل هم هست).
+   */
+  href?: string;
 }
+
+/** ⚠️ localStorage را کاربر یا افزونه‌ی مرورگر می‌تواند عوض کند و این مقدار در <a href> می‌نشیند: فقط مسیر محصول همین سایت. */
+const SAFE_HREF = /^\/products\/[a-z0-9-]+\/(?:\?model=[a-z0-9-]+)?$/;
 
 /* ⚠️ کلید سبد استعلام همان کلید قدیمی است — سبد کاربران فعلی نمی‌پرد. */
 export const BASKET_KEYS: Record<BasketKind, string> = {
@@ -79,6 +87,7 @@ function normalize(raw: unknown): BasketItem | null {
     qty: clampQty(r.qty ?? 1),
     mode: r.mode === 'cart' ? 'cart' : 'rfq',
     validUntil: typeof r.validUntil === 'string' ? r.validUntil : null,
+    ...(typeof r.href === 'string' && SAFE_HREF.test(r.href) ? { href: r.href } : {}),
   };
 }
 

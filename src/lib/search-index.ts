@@ -97,7 +97,8 @@ export function buildProductIndex(products: CraneProduct[] = []): SuggestEntry[]
         brandNameFa: p.brandNameFa,
         brandNameEn: p.brandNameEn,
         oemPartNumbers: p.oemCrossReference.map((r) => r.oemPartNumber),
-        aka: p.aka,
+        // مدل‌های صفحه‌ی مشترک صفحه و مدخل جدا ندارند: نام و کد و گونه‌ی نوشتاری هر مدل به همین یکی می‌رسد (قاعده‌ی ۱۱).
+        aka: [...p.aka, ...p.variants.flatMap((v) => [v.name, v.sku ?? '', ...v.aka])].filter(Boolean),
       }),
     );
 }

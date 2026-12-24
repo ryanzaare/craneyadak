@@ -32,6 +32,7 @@ import CatalogCards from '../../components/CatalogCards.astro';
 import WarrantyNotice from '../../components/WarrantyNotice.astro';
 import StockPill from '../../components/StockPill.astro';
 import BuyBox from '../../components/BuyBox.astro';
+import ModelPicker from '../../components/ModelPicker.astro';
 import ActionBar from '../../components/ActionBar.astro';
 import SpecTable from '../../components/SpecTable.astro';
 import { mobileLine } from '../../components/contact-mobile';
@@ -55,8 +56,10 @@ import { findCategory, categoryPath, siloPath, findBrand } from '../../data/taxo
 import {
   getAllProducts,
   getRelatedProducts,
-  computePrice,
+  listPrice,
+  hasVariants,
   productJsonLd,
+  productGroupJsonLd,
   productPath,
   inquiryHref,
   formatPrice,
@@ -80,7 +83,9 @@ interface Props {
 }
 
 const { product, related } = Astro.props as Props;
-const price = computePrice(product);
+// صفحه‌ی مشترک چند مدل (src/lib/variants.ts): قیمت = کم‌ترین قیمت جاری مدل‌ها، فقط برای نمایش «از …». ⚠️ خود این محصول به سبد نمی‌رود.
+const group = hasVariants(product);
+const price = listPrice(product);
 // متن زیر قیمت قلم «خرید با پیش‌فاکتور» — از وردپرس (تنظیمات ← پرداخت آنلاین؛ قاعده‌ی ۱۰).
 const { invoiceNote } = await getPaymentRules();
 
@@ -176,7 +181,7 @@ const jsonLd = {
     // اسکیمای محصول با امتیاز و نظر *واقعی* غنی می‌شود. اگر نظری نباشد،
     // هیچ کلیدی اضافه نمی‌شود — نه یک شیء خالی، نه صفر.
     {
-      ...productJsonLd(product, SITE.url, price),
+      ...(group ? productGroupJsonLd(product, SITE.url) : productJsonLd(product, SITE.url, price)),
       ...(ratingSchema ? { aggregateRating: ratingSchema } : {}),
       ...(reviewSchema ? { review: reviewSchema } : {}),
     },
@@ -219,7 +224,7 @@ const recentThumb = product.images[0]
 const mobile = mobileLine(contact);
 // نوار پایین: برچسب کوتاه قیمت + همان عمل اصلی ردیف ۱ جعبه‌ی خرید (معماری «۱ + ۲»، فاز ۳ — جای تصمیم ۴ را گرفت).
 // قلم «خرید با پیش‌فاکتور» هم قیمت دارد: نوار همان عدد را نشان می‌دهد، نه «فروش استعلامی».
-const barPriceLabel = price.offer && price.effective !== null ? formatPrice(price.effective) : 'فروش استعلامی';
+const barPriceLabel = price.offer && price.effective !== null ? `${group ? 'از ' : ''}${formatPrice(price.effective)}` : 'فروش استعلامی';
 /* نوار بخش‌ها و زمینه‌ی یک‌درمیان. ⚠️ ترتیب این فهرست = ترتیب صفحه: SectionNav بخش فعال را از روی ترتیب پیدا می‌کند. */
 const hasDescription = Boolean(product.summary || product.bodyHtml);
 const blockNav = (list: typeof blocks) => list.map((b) => ({ id: b.anchor, label: b.navLabel })).filter((b) => b.label !== '');
@@ -286,7 +291,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
               </a>
             )}
             {product.authenticity && <AuthenticityBadge authenticity={product.authenticity} full />}
-            <StockPill status={product.stockStatus} />
+            {!group && <StockPill status={product.stockStatus} />}
           </div>
           <h1 class="cy-prod-title line-clamp-3 lg:line-clamp-none">{product.name}</h1>
           {product.sku && <div class="mt-2"><PartNumber sku={product.sku} id="main" compact /></div>}
@@ -332,7 +337,9 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
             ⚠️ id="buy-box" قرارداد §7 است (لنگر و اسکریپت‌ها). سه نسخه‌ی تکراری اعتماد که این‌جا بود (قرص‌های بالای
             قیمت، TrustBadges، فهرست سه‌تایی) حذف شد — اعتماد یک‌بار، پایین‌تر (§4b). */}
         <section id="buy-box" class="md:col-start-1 md:col-span-6 md:row-start-2 cy-lift rounded-2xl md:rounded-3xl p-4 md:p-6 print:hidden" aria-label="قیمت و خرید">
-          <BuyBox slug={product.slug} name={product.name} sku={product.sku} url={canonical} price={price} whatsappHref={contact.whatsappHref} mobile={mobile} invoiceNote={invoiceNote} />
+          {group
+            ? <ModelPicker product={product} url={canonical} whatsappHref={contact.whatsappHref} mobile={mobile} invoiceNote={invoiceNote} />
+            : <BuyBox slug={product.slug} name={product.name} sku={product.sku} url={canonical} price={price} whatsappHref={contact.whatsappHref} mobile={mobile} invoiceNote={invoiceNote} />}
         </section>
 
         {/* ── ۵) چیپ‌های مشخصه‌ی کلیدی (حداکثر ۴) → جدول کامل ──
@@ -497,7 +504,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
 
   {/* بلوک‌های محتوای اختیاری محصول — پس از توضیحات ویرایشگر و پیش از پرسش‌ها (محتوای تخصصی پیش از محتوای کاربر). */}
   <ContentBlocks blocks={otherBlocks} title={product.name} sectionNav={false} coverImage={videoCover}>
-    <ContentRail slot="rail" product={{ name: product.name, sku: product.sku, url: canonical, price, image: product.images[0] ?? null }} />
+    <ContentRail slot="rail" product={{ name: product.name, sku: product.sku, url: canonical, price, image: product.images[0] ?? null, models: product.variants.length }} />
   </ContentBlocks>
 
   <ViewBeacon slug={product.slug} wpBase={wpBase} />
@@ -529,7 +536,9 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
     telHref={mobile?.href ?? contact.telHref}
   >
     <Fragment slot="primary">
-      {price.payable ? (
+      {group ? (
+        <a href="#buy-box" class={BAR_PRIMARY} data-bar-pick>انتخاب مدل</a>
+      ) : price.payable ? (
         <>
           <button type="button" class={BAR_PRIMARY} data-cart-add={product.slug} data-basket-name={product.name} data-basket-sku={product.sku ?? ''}
             data-guard-until={price.validUntil} data-payable-only>

@@ -155,7 +155,26 @@ function cyh_content_import( $payload, $opt = [] ) {
 				}
 			}
 
+			// ── گونه‌ی صفحه‌ی مشترک (۳ دی ۱۴۰۵، O86) ── پیش از هر نوشتنی سنجیده می‌شود: رابطه‌ی خراب مدل را از سایت پنهان می‌کند.
+			// صفحه‌ی مشترک می‌تواند در همین واردات ساخته شود (dry-run هنوز آن را در پایگاه داده ندارد)، پس نامک‌های همین بار هم پذیرفته‌اند.
+			$variant_of    = isset( $product['variant_of'] ) ? sanitize_title( (string) $product['variant_of'] ) : null;
+			$variant_label = sanitize_text_field( (string) ( $product['variant_label'] ?? '' ) );
+			if ( null !== $variant_of && '' !== $variant_of ) {
+				$pending = [];
+				foreach ( (array) ( $payload[ $root ] ?? [] ) as $ps => $pe ) {
+					if ( empty( $pe['_product']['variant_of'] ) ) {
+						$pending[] = sanitize_title( (string) $ps );
+					}
+				}
+				$variant_problem = cyh_variant_problem( $slug, $variant_of, $variant_label, $pending );
+				if ( '' !== $variant_problem ) {
+					$fail( 'گونه: ' . $variant_problem );
+					continue;
+				}
+			}
+
 			// ── ۳. پیدا کردن یا ساختن ──
+			$created = false;
 			list( $target, $post_type, $raw_id ) = cyh_content_locate( $kind, $slug );
 			$post = (array) ( $entity['_post'] ?? [] );
 			$hash = md5( wp_json_encode( $entity ) );
@@ -233,7 +252,7 @@ function cyh_content_import( $payload, $opt = [] ) {
 					continue;
 				}
 				if ( ! $apply ) {
-					$rows[] = [ $kind, $slug, 'post', 'ساخته می‌شود — ' . count( $acf_rows ) . ' بلوک' ];
+					$rows[] = [ $kind, $slug, 'post', 'ساخته می‌شود — ' . ( $variant_of ? "گونه‌ی {$variant_of} ({$variant_label})" : count( $acf_rows ) . ' بلوک' ) ];
 					$done++;
 					continue;
 				}
@@ -252,7 +271,8 @@ function cyh_content_import( $payload, $opt = [] ) {
 					$fail( 'ساختن نوشته ناموفق بود.' );
 					continue;
 				}
-				$target = (int) $raw_id;
+				$target  = (int) $raw_id;
+				$created = true;
 				$rows[] = [ $kind, $slug, 'post', 'ساخته شد (#' . (int) $raw_id . ')' ];
 			} else {
 				// ── ۴. مالکیت ──
@@ -333,6 +353,17 @@ function cyh_content_import( $payload, $opt = [] ) {
 					$what[] = 'اصالت';
 					$apply && update_field( 'authenticity', $authenticity, $target );
 				}
+				if ( null !== $variant_of ) {
+					$what[] = '' === $variant_of ? 'صفحه‌ی جدا (گونه نیست)' : "گونه‌ی {$variant_of} ({$variant_label})";
+					$apply && update_field( 'variant_of', $variant_of, $target );
+					$apply && update_field( 'variant_label', '' === $variant_of ? '' : $variant_label, $target );
+				}
+				// ⚠️ موجودی فقط هنگام *ساختن*: پیش‌فرض ACF «موجود در انبار» است و محصول تازه‌ی بی اطلاع، موجود اعلام می‌شد (قاعده‌ی ۲).
+				// پس از آن موجودی مال پنل است و فایل هرگز بازنویسی‌اش نمی‌کند.
+				if ( $created && in_array( (string) ( $product['stock_status'] ?? '' ), [ 'in_stock', 'on_order', 'unknown' ], true ) ) {
+					$what[] = 'موجودی آغازین';
+					$apply && update_field( 'stock_status', (string) $product['stock_status'], $target );
+				}
 				if ( $brand_id ) {
 					$what[] = 'برند';
 					$apply && update_field( 'brand', [ $brand_id ], $target );
@@ -381,7 +412,9 @@ function cyh_content_import( $payload, $opt = [] ) {
 		}
 	}
 
-	return [ 'ok' => 0 === $errors, 'rows' => $rows, 'written' => $done, 'errors' => $errors ];
+	// ⚠️ supports: اسکریپت انتشار پیش از نوشتن می‌سنجد. افزونه‌ی قدیمی variant_of را بی‌صدا نادیده می‌گرفت و مدل‌ها را با صفحه‌ی
+	// نازک جدا منتشر می‌کرد؛ بدتر، اثر انگشت همان فایل ذخیره می‌شد و پس از به‌روزرسانی «بی‌تغییر» می‌ماند.
+	return [ 'ok' => 0 === $errors, 'rows' => $rows, 'written' => $done, 'errors' => $errors, 'supports' => [ 'variant_of' ] ];
 }
 
 /**
