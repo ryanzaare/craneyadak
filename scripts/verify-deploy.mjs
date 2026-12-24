@@ -136,6 +136,18 @@ export function buildChecks(origin = SITE_ORIGIN) {
       return Number(m[1]) <= 3600 ? null : `max-age=${m[1]} برای HTML زیاد است (انتشار تازه دیده نمی‌شود)`;
     },
   });
+  // ⚠️ پرس‌وجوی یکتا: نسخه‌ی کش‌شده‌ی CDN هدر build پیش را نشان می‌دهد، نه هدر سرور پس از این انتشار (۳ دی ۱۴۰۵).
+  for (const file of ['/sitemap-0.xml', '/search-index.json']) {
+    checks.push({
+      name: `کش کوتاه ${file}`,
+      url: `${origin}${file}?verify=${Date.now()}`,
+      redirect: 'follow',
+      check: (r) => {
+        const m = /max-age=(\d+)/.exec(r.cacheControl ?? '');
+        return m && Number(m[1]) <= 3600 ? null : `Cache-Control = «${r.cacheControl ?? ''}» — CDN نسخه‌ی کهنه را نگه می‌دارد`;
+      },
+    });
+  }
   for (const dir of NO_LISTING_DIRS) {
     checks.push({
       name: `فهرست پوشه‌ی /${dir}/ بسته`,

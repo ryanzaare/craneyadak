@@ -61,6 +61,13 @@ export const SECURITY_HEADERS = {
  */
 export const HTML_MAX_AGE = 600;
 
+/**
+ * فایل‌های متنی با نام ثابت که هر انتشار عوضشان می‌کند: sitemap، نمایه‌ی جستجو، robots و manifest.
+ * ⚠️ ۳ دی ۱۴۰۵: این‌ها هیچ Cache-Control نداشتند و CDN نسخه‌ی کهنه را نگه می‌داشت؛ پس از ادغام گیرنده‌های ساگا، گوگل در
+ * sitemap-0.xml دو نشانی ۳۰۱‌شده را می‌دید و صفحه‌ی تازه را نه، در حالی که فایل روی سرور درست بود.
+ */
+export const SHORT_CACHE_TYPES = ['text/html', 'application/xml', 'text/xml', 'application/json', 'text/plain'];
+
 /** پارامترهای پرس‌وجوی سایت پیشین (ووکامرس/وردپرس) که ۴۱۰ می‌گیرند. فقط در شروع یا پس از & (نه زیررشته). */
 export const LEGACY_QUERY_GONE = '(^|&)(add-to-cart|wc-ajax|page_id)=';
 
@@ -121,10 +128,10 @@ export function buildHtaccess(redirects = LEGACY_REDIRECTS, wildcards = LEGACY_W
   lines.push('</IfModule>', '');
   lines.push('<IfModule mod_headers.c>', ...Object.entries(SECURITY_HEADERS).map(([k, v]) => `Header set ${k} "${v}"`), '</IfModule>', '');
   lines.push(
-    '# HTML: کش کوتاه و صریح (بدون این، مرورگر تا ده‌ها ساعت نسخه‌ی قدیمی را نشان می‌دهد)',
+    '# HTML، XML، JSON و txt: کش کوتاه و صریح (بدون این، مرورگر تا ده‌ها ساعت نسخه‌ی قدیمی را نشان می‌دهد)',
     '<IfModule mod_expires.c>',
     'ExpiresActive On',
-    `ExpiresByType text/html "access plus ${HTML_MAX_AGE} seconds"`,
+    ...SHORT_CACHE_TYPES.map((t) => `ExpiresByType ${t} "access plus ${HTML_MAX_AGE} seconds"`),
     '</IfModule>',
     '',
   );

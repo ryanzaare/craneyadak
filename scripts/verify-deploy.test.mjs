@@ -78,6 +78,12 @@ const htmlCache = by('کش HTML')[0];
 t('کش HTML سالم', htmlCache.check({ status: 200, location: '', body: '', cacheControl: 'max-age=600' }), false);
 t('کش HTML: بدون هدر (کش اکتشافی مرورگر)', htmlCache.check({ status: 200, location: '', body: '', cacheControl: '' }), true);
 t('کش HTML: یک‌ساله', htmlCache.check({ status: 200, location: '', body: '', cacheControl: 'public, max-age=31536000, immutable' }), true);
+for (const file of ['/sitemap-0.xml', '/search-index.json']) {
+  const c = by(`کش کوتاه ${file}`)[0];
+  t(`${file} کش ۱۰ دقیقه`, c.check({ status: 200, location: '', body: '', cacheControl: 'max-age=600' }), false);
+  t(`${file} بی هدر (CDN کهنه نگه می‌دارد)`, c.check({ status: 200, location: '', body: '', cacheControl: '' }), true);
+  t(`${file} یک‌ساله`, c.check({ status: 200, location: '', body: '', cacheControl: 'max-age=31536000' }), true);
+}
 for (const dir of ['/fonts/', '/_astro/', '/pagefind/']) {
   const c = by(`فهرست پوشه‌ی ${dir}`)[0];
   t(`${dir} بسته (۴۱۰)`, c.check(res(410)), false);
