@@ -90,6 +90,11 @@ export function modelPath(parentSlug: string, label: string): string {
   return `/products/${parentSlug}/?model=${modelKey(label)}`;
 }
 
+/** واژه‌های جستجوی داخلی: نام، کد و گونه‌ی نوشتاری هر مدل به همین یک صفحه می‌رسد؛ مدل‌ها مدخل جدا ندارند (قاعده‌ی ۱۱). */
+export function searchAka(p: { aka: string[]; variants: { name: string; sku: string | null; aka: string[] }[] }): string[] {
+  return [...p.aka, ...p.variants.flatMap((v) => [v.name, v.sku ?? '', ...v.aka])].filter(Boolean);
+}
+
 /** نشانی قدیمی هر مدل → صفحه‌ی مشترک. از داده‌ی وردپرس، نه فهرست دستی: با بیرون‌آوردن مدل از گروه، ریدایرکتش هم می‌رود. */
 export function variantRedirects(products: { slug: string; variants: { slug: string }[] }[]): Record<string, string> {
   return Object.fromEntries(products.flatMap((p) => p.variants.map((v) => [`/products/${v.slug}`, `/products/${p.slug}/`])));

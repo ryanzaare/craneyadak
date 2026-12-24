@@ -5,6 +5,8 @@
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): این آزمون پیش از جابه‌جایی منطق به search-score.ts نوشته و
 // روی stub قرمز دیده شد.
 // ---------------------------------------------------------------------------
+import YAML from 'yaml';
+import { searchAka } from './variants.ts';
 import { readFileSync } from 'node:fs';
 import { normalizeFa, partCodeKey, productEntry, brandEntry, suggest, suggestAlways, swapLayout, type SuggestEntry } from './search-score.ts';
 
@@ -123,21 +125,24 @@ console.log('── دماگ (۲۵ آذر ۱۴۰۵: املاهای بازار)')
   eq('ورودی خراب: بی aka، «Mannesmann» به دماگ نمی‌رسد', firstBrand([telecrane, brandOf('demag', 'دماگ', 'Demag'), ...brands], 'Mannesmann') === '/brands/demag', false);
 }
 
-console.log('── گیرنده‌ی مدلی که صفحه‌ی گیرنده‌ی جدا ندارد (۳ دی ۱۴۰۵، O86)');
+console.log('── صفحه‌ی مشترک گیرنده‌ی ساگا: نام هر پنج مدل به آن می‌رسد (۳ دی ۱۴۰۵، O86)');
 {
-  // ⚠️ باگ واقعی روی سایت زنده: «گیرنده ساگا L8» گیرنده‌ی L8B را اول می‌آورد (قطعه‌ی اشتباه) و صفحه‌ی L8 در چهار نتیجه‌ی اول نبود،
-  // ⚠️ نسخه‌ی اول همین آزمون aka گیرنده‌ها را نداشت و سبز بود، ولی زنده «گیرنده ساگا L6» هنوز به L6B می‌رفت («گیرنده ساگا ال ۶ بی» ⇒ «گیرنده ساگا l6 بی»).
-  // چون «l8b» با «l8» شروع می‌شود و نام گیرنده‌ها واژه‌ی «گیرنده» دارد. aka از خود فایل محتوا خوانده می‌شود تا حذفش آزمون را بیندازد.
-  const contentAka = (slug: string): string[] =>
-    (/^aka: \[([^\]]*)\]/m.exec(readFileSync(new URL(`../../content/products/${slug}/index.md`, import.meta.url), 'utf8'))?.[1] ?? '').split(',').map((x) => x.trim());
-  const set = (m: string, aka: string[]) =>
-    productEntry({ slug: `saga-saga1-${m.toLowerCase()}`, name: `ریموت کنترل ساگا ${m}`, sku: `SAGA1-${m}`, brandNameFa: 'ساگا', brandNameEn: 'Saga', oemPartNumbers: [], aka });
-  const rx = ['L6B', 'L8B'].map((m) =>
-    productEntry({ slug: `saga-saga1-${m.toLowerCase()}-receiver`, name: `گیرنده ریموت ساگا ${m} (رسیور SAGA1-${m} RX)`, sku: `SAGA1-${m} RX`, brandNameFa: 'ساگا', brandNameEn: 'Saga', oemPartNumbers: [], aka: contentAka(`saga-saga1-${m.toLowerCase()}-receiver`) }));
-  const live = [...rx, ...['L4', 'L6', 'L8'].map((m) => set(m, contentAka(`saga-saga1-${m.toLowerCase()}`)))];
-  for (const m of ['L4', 'L6', 'L8']) eq(`«گیرنده ساگا ${m}» → صفحه‌ی ${m}، نه گیرنده‌ی مدل دیگر`, suggest(live, `گیرنده ساگا ${m}`, 3)[0]?.href, `/products/saga-saga1-${m.toLowerCase()}/`);
-  eq('«گیرنده ساگا L8B» هنوز گیرنده‌ی L8B است', suggest(live, 'گیرنده ساگا L8B', 3)[0]?.href, '/products/saga-saga1-l8b-receiver/');
-  eq('ورودی خراب: بی aka، «گیرنده ساگا L8» به L8B می‌رود', suggest([...rx, set('L8', [])], 'گیرنده ساگا L8', 3)[0]?.href, '/products/saga-saga1-l8b-receiver/');
+  // ⚠️ باگ واقعی روی سایت زنده: «گیرنده ساگا L8» گیرنده‌ی L8B را اول می‌آورد (قطعه‌ی اشتباه)، چون «l8b» با «l8» شروع می‌شود. حالا هر
+  // پنج مدل یک صفحه دارند و مدل همان‌جا انتخاب می‌شود. واژه‌ها از خود فایل محتوا خوانده می‌شوند تا حذفشان آزمون را بیندازد.
+  const front = (slug: string) => YAML.parse(readFileSync(new URL(`../../content/products/${slug}/index.md`, import.meta.url), 'utf8').split('---')[1]!);
+  const entry = (slug: string, variants?: unknown[]) => {
+    const m = front(slug);
+    const list = ((variants ?? m.variants ?? []) as { title: string; sku?: string; aka: string[] }[]).map((v) => ({ name: v.title, sku: v.sku ?? null, aka: v.aka }));
+    return productEntry({ slug, name: m.title, sku: m.sku ?? null, brandNameFa: 'ساگا', brandNameEn: 'Saga', oemPartNumbers: [], aka: searchAka({ aka: m.aka, variants: list }) });
+  };
+  const SHARED = 'saga-saga1-l4-l6-l6b-l8-l8b-receiver';
+  const rest = ['l4', 'l6', 'l6b', 'l8', 'l8b', 'l10-receiver', 'l12-receiver', 'l6b-transmitter', 'l8b-transmitter'].map((x) => entry(`saga-saga1-${x}`));
+  const first = (list: SuggestEntry[], q: string) => suggest(list, q, 3)[0]?.href;
+  const live = [...rest, entry(SHARED)];
+  for (const q of ['گیرنده ساگا', 'رسیور ساگا', 'گیرنده ساگا L4', 'گیرنده ساگا L6', 'گیرنده ساگا L6B', 'گیرنده ساگا L8', 'گیرنده ساگا L8B', 'رسیور ساگا ال ۶ بی', 'گیرنده ساگا ال ۸', 'SAGA1-L6B RX', 'رسیور L8']) eq(`«${q}» → صفحه‌ی مشترک`, first(live, q), `/products/${SHARED}/`);
+  eq('«گیرنده ساگا L10» هنوز گیرنده‌ی L10 است', first(live, 'گیرنده ساگا L10'), '/products/saga-saga1-l10-receiver/');
+  eq('«ریموت ساگا L6» هنوز ست L6 است', first(live, 'ریموت ساگا L6'), '/products/saga-saga1-l6/');
+  eq('ورودی خراب: بی نام مدل‌ها، «SAGA1-L6B RX» به صفحه‌ی مشترک نمی‌رسد', first([...rest, entry(SHARED, [])], 'SAGA1-L6B RX') === `/products/${SHARED}/`, false);
 }
 
 if (failed) {

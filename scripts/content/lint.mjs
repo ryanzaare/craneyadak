@@ -90,8 +90,8 @@ export const INSIGHT_DEBT = new Set([
   'category/wire-rope-hoist', 'product/kito-er2', 'product/saga-saga1-l10-receiver',
   'product/saga-saga1-l10-transmitter', 'product/saga-saga1-l10', 'product/saga-saga1-l12-receiver',
   'product/saga-saga1-l12-transmitter', 'product/saga-saga1-l12', 'product/saga-saga1-l4',
-  'product/saga-saga1-l6', 'product/saga-saga1-l6b-receiver', 'product/saga-saga1-l6b-transmitter',
-  'product/saga-saga1-l6b', 'product/saga-saga1-l8', 'product/saga-saga1-l8b-receiver',
+  'product/saga-saga1-l6', 'product/saga-saga1-l6b-transmitter',
+  'product/saga-saga1-l6b', 'product/saga-saga1-l8',
   'product/saga-saga1-l8b-transmitter', 'product/saga-saga1-l8b',
 ]);
 

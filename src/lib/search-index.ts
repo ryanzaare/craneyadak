@@ -24,6 +24,7 @@
 //   • هیچ‌کدام نبود → «پیدا نشد» + نزدیک‌ترین گزینه‌ها، نه پیام خطا
 // ---------------------------------------------------------------------------
 
+import { searchAka } from './variants';
 import { SILOS, BRANDS, ALL_CATEGORIES, categoryPath, siloPath } from '../data/taxonomy';
 import type { CraneProduct } from './wp';
 import { variants, productEntry, brandEntry, type SuggestEntry } from './search-score';
@@ -97,8 +98,7 @@ export function buildProductIndex(products: CraneProduct[] = []): SuggestEntry[]
         brandNameFa: p.brandNameFa,
         brandNameEn: p.brandNameEn,
         oemPartNumbers: p.oemCrossReference.map((r) => r.oemPartNumber),
-        // مدل‌های صفحه‌ی مشترک صفحه و مدخل جدا ندارند: نام و کد و گونه‌ی نوشتاری هر مدل به همین یکی می‌رسد (قاعده‌ی ۱۱).
-        aka: [...p.aka, ...p.variants.flatMap((v) => [v.name, v.sku ?? '', ...v.aka])].filter(Boolean),
+        aka: searchAka(p),
       }),
     );
 }

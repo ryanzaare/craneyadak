@@ -11,9 +11,8 @@ products:
   - saga-saga1-l6
   - saga-saga1-l6b
   - saga-saga1-l6b-transmitter
-  - saga-saga1-l6b-receiver
+  - saga-saga1-l4-l6-l6b-l8-l8b-receiver
   - saga-saga1-l8
   - saga-saga1-l8b
   - saga-saga1-l8b-transmitter
-  - saga-saga1-l8b-receiver
 ---
