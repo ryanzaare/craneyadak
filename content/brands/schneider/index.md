@@ -43,6 +43,8 @@ sources:
   - { title: "Schneider Electric: TeSys catalog 2027, motor starters (MKTED210011EN)", url: "https://download.se.com/files?p_Doc_Ref=MKTED210011EN&p_enDocType=Catalog" }
   - { title: "Schneider Electric: Altivar Application Note for Hoisting (NHA80973, 05/2019)", url: "https://download.se.com/files?p_Doc_Ref=NHA80973&p_enDocType=User%20guide" }
   - { title: "Schneider Electric: Harmony Control Relays catalog (DIA5ED2160501EN, v7.0, 06/2025)", url: "https://download.se.com/files?p_Doc_Ref=DIA5ED2160501EN&p_enDocType=Catalog" }
+  - { title: "Schneider Electric: EasyPact EZC Catalog 2025 (LVED212091ENWEB)", url: "https://download.se.com/files?p_Doc_Ref=LVED212091ENWEB&p_enDocType=Catalog" }
+  - { title: "Schneider Electric: Acti 9 catalog (CA909006E_MY)", url: "https://download.se.com/files?p_Doc_Ref=CA909006E_MY&p_enDocType=Catalog" }
   - { title: "Schneider Electric: Harmony XAC pendant control stations (DIA5ED2130507EN)", url: "https://download.se.com/files?p_Doc_Ref=DIA5ED2130507EN&p_enDocType=Catalog" }
   - { title: "Schneider Electric: LC1D25M7, product page", url: "https://www.se.com/us/en/product/LC1D25M7/" }
   - { title: "Schneider Electric: LRD21, product page", url: "https://www.se.com/us/en/product/LRD21/" }
@@ -68,7 +70,8 @@ sources:
 | رله‌ی کنترل فاز | Harmony RM22 | RM22TR33 | ترتیب فاز، قطع فاز، ولتاژ کم و زیاد را می‌بیند |
 | رله‌ی فرمان | TeSys CAD | CAD32M7 (سه باز و دو بسته) | فرمان را تکرار می‌کند و کنتاکت کمکی می‌دهد |
 | کلید فرمان | Harmony XAC | XACA | فرمان اپراتور از دست او به تابلو می‌رسد |
-| کلید مینیاتوری و کلید اتوماتیک | طبق کد | کد را بفرستید | مدارهای تابلو را حفاظت می‌کنند |
+| کلید مینیاتوری | Acti9 iC60 | iC60N | مدارهای کوچک تابلو را حفاظت می‌کند |
+| کلید اتوماتیک | EasyPact EZC | EZC250N | مسیر پرجریان را حفاظت و قطع می‌کند |
 
 کلید فرمان جرثقیل اشنایدر صفحه‌ی خودش را دارد: [کلید فرمان جرثقیل](/categories/control-safety/control-switch/). کنتاکتور و بی‌متال هم در [دسته‌ی کنتاکتور](/categories/electrical-panel/contactor/) و [تجهیزات تابلو](/categories/electrical-panel/panel-equipment/) می‌آیند.
 
@@ -137,6 +140,13 @@ sources:
 
 ![رله‌ی کنترل فاز RM22TR33 و رله‌ی فرمان CAD32M7 اشنایدر؛ دو رله‌ی تابلوی جرثقیل در کرین یدک](images/schneider-phase-control-and-control-relay-studio-02.jpg "عکس رسمی دو قطعه از سایت اشنایدر")
 
+## کلید مینیاتوری و کلید اتوماتیک اشنایدر {nav="کلیدها"}
+کلید مینیاتوری اشنایدر (MCB) مدارهای کوچک تابلو را حفاظت می‌کند. کاتالوگ Acti 9 مدل iC60N را برای جریان ۱ تا ۶۳ آمپر و ظرفیت قطع ۶۰۰۰ آمپر طبق IEC/EN 60898-1 (۴۰۰ ولت بین فازها) می‌آورد. iC60H و iC60L هم در همان کاتالوگ هستند.
+
+کلید اتوماتیک اشنایدر EasyPact EZC از نوع قالب‌فشرده است: جریان ۱۵ تا ۶۳۰ آمپر، تا چهار قطب، تا ۵۰ کیلوآمپر در ۴۱۵ ولت، در سه اندازه‌ی بدنه (EZC100/125، EZC250 و EZC400/630).
+
+کاتالوگ Acti 9 در سایت اشنایدر نسخه‌ی ۲۰۱۷ است. برای مدل تازه‌تر، کد را بفرستید تا با صفحه‌ی همان کالا تطبیق دهیم.
+
 ## اشنایدر اصل و «طرح اشنایدر» {nav="اصالت"}
 در بازار کالایی با عنوان «طرح اشنایدر» هم عرضه می‌شود. «طرح» یعنی ساخت اشنایدر نیست و فقط شبیه آن است. قطعه‌ی داخل تابلوی جرثقیل را با کد کامل و مشخصات کاتالوگ بخرید.
 
@@ -149,7 +159,7 @@ sources:
 کرین یدک فروشنده‌ی قطعه است. نمایندگی اشنایدر در ایران نیست و ادعایش را هم نمی‌کند.
 
 ## کاتالوگ‌های اشنایدر {nav="کاتالوگ‌ها"}
-چهار سند رسمی اشنایدر را در بخش کاتالوگ کرین یدک می‌توانید بخوانید:
+شش سند رسمی اشنایدر را در بخش کاتالوگ کرین یدک می‌توانید بخوانید:
 
 | پرسش شما | فایل | چه چیزی در آن می‌یابید |
 |---|---|---|
@@ -157,8 +167,8 @@ sources:
 | کلید و کنتاکتور درایو بالابر چیست؟ | [یادداشت Altivar برای بالابری](/catalogs/files/schneider-altivar-hoisting-application-note.pdf) | تعیین اندازه‌ی درایو، مقاومت ترمز، جدول هم‌آهنگی نوع ۲ برای ATV320، ATV340 و ATV930 |
 | رله‌ی کنترل فاز و ولتاژ کدام است؟ | [کاتالوگ رله‌های Harmony](/catalogs/files/schneider-harmony-control-relays.pdf) | RM22، RM17، RM35، عملکرد هر رله، ولتاژ و کنتاکت |
 | کلید فرمان جرثقیل اشنایدر | [کاتالوگ Harmony XAC](/catalogs/files/schneider-xac-pendant-control-stations.pdf) | کلید فرمان آویز XACA، تعداد دکمه، مغزی‌ها |
-
-کاتالوگ کلید مینیاتوری و کلید اتوماتیک را از [سایت رسمی اشنایدر](https://www.se.com/) ببینید. کد را هم بفرستید تا با هم تطبیق دهیم.
+| کلید مینیاتوری | [کاتالوگ Acti 9 (۲۰۱۷)](/catalogs/files/schneider-acti9-mcb-catalog.pdf) | iC60N، iC60H، iC60L، جریان باقی‌مانده، محافظ ضربه‌ی برق |
+| کلید اتوماتیک | [کاتالوگ EasyPact EZC (۲۰۲۵)](/catalogs/files/schneider-easypact-ezc-catalog.pdf) | EZC100 تا EZC630، جریان ۱۵ تا ۶۳۰ آمپر، ظرفیت قطع، لوازم جانبی |
 
 ## قیمت و خرید قطعات اشنایدر {nav="قیمت و خرید"}
 قیمت قطعات اشنایدر به کد کامل بستگی دارد. در همان کنتاکتور LC1D25، ولتاژ بوبین کد را عوض می‌کند. برای خرید قطعات اشنایدر این‌ها را بفرستید:
