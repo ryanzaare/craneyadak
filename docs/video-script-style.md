@@ -47,6 +47,7 @@
 | `light-that-stays-off` | یه چراغ خاموشه | `hbc-voiceover-script` |
 | `1993-dossier` | تقریباً فروخته شده بود | `konecranes-brand-voiceover-script` |
 | `two-locks` | دو قفل هست | `saga1-l10-transmitter-voiceover-script` |
+| `bad-house` | خونه‌ش رو بد انتخاب؛ خونه‌ی خوب منظره؛ همسایه‌ی پرسروصدا؛ اسباب‌کشی؛ گوشی شماست توی آسانسور | `remote-installation-voiceover-script` |
 | `broken-handset` | ولی دسته سالمه؛ ولی گیرنده سالمه؛ گیرنده سالمه ولی؛ دسته سالمه ولی | `banned` |
 <!-- used-ideas -->
 
