@@ -1,0 +1,43 @@
+1. دسته‌ی جرثقیلتون داره بهتون چشمک می‌زنه! نه، عاشقتون نشده؛ می‌خواد یه چیزی بگه.
+2. این فرستنده ریموت ساگا ال هشت بیه و حرفش رو با همین چراغ کوچیک می‌زنه. زبونش رو یاد بگیرید، شاید پول یه دسته‌ی نو تو جیبتون بمونه!
+3. چشمک سبز یعنی: «سیرم، بریم سر کار!» باتری خوبه.
+4. قرمز یعنی: «گشنمه!» باتری نو بذارید، فقط قلمی آلکالاین؛ شارژی تو رژیمش نیست! اصلاً چراغش روشن نمی‌شه؟ شاید از گشنگی غش کرده؛ باز هم اول باتری.
+5. فقط وقتی کلید رو می‌زنید، تند تند قرمز می‌زنه؟ می‌گه: «یا یه کلیدم گیر کرده، یا درست روشنم نکردید!» کلیدها رو نگاه کنید، دکمه‌ی قرمز بزرگ رو بچرخونید تا آزاد بشه، بعد سبز رو بزنید.
+6. باتری نو گذاشتید و هنوز آروم قرمز چشمک می‌زنه؟ یعنی: «منو ببرید دکتر!» پیچ‌گوشتی رو بذارید زمین؛ این کار تعمیرکاره.
+7. نمی‌دونید تعمیر می‌خواد یا دسته‌ی نو؟ از خودش و برچسب پشتش عکس بگیرید و برامون بفرستید؛ ما زبونش رو بلدیم!
+8. این ویدیو رو ذخیره کنید. دفعه‌ی بعد که بهتون چشمک زد، می‌دونید چی می‌گه. کرین یدک.
+
+---
+Notes (not read aloud). Page = craneyadak.com/products/saga-saga1-l8b-transmitter/ , section on battery and light.
+Audience: anyone, no technical knowledge. No jargon in voice or on screen: no receiver, ID code, channel, relay, memory.
+Lines 3 and 4: user's guide p. 10: LED flashes green when the battery is sufficient, red when it is low; "Don't use rechargeable batteries."
+Line 4, light off: new batteries first is our own common-sense step, not a quote from the manual. On screen: «جهت + و − را ببینید» (check + and -).
+Line 5: user's guide p. 11: red every 0.2 s when any button is pressed = a button is jammed, or the system was not powered on properly. Power-on steps p. 5: release the red button, then start. On screen: «قلاب خالی، کسی زیرش نباشد» (empty hook, nobody under it).
+Line 6: user's guide p. 11: slow flashing, every 0.5 s = fault inside the handset; contact the distributor for repair. New battery first, because a low battery also flashes red.
+Line 7: our page: send photos and the symptom, we say which is worth it. On screen the plate numbers are covered.
+Humour: the words in «» are the handset talking. They are jokes on top of the manual's meaning, never quotes from Saga. Line 4 «شارژی تو رژیمش نیست»: the manual only forbids rechargeable batteries and gives no reason; do not add one.
+On screen beside every joke, the plain meaning: battery good / change battery / free the buttons / repair.
+NEVER SAY OR SHOW: number of batteries (not confirmed), 230 g, a real CH or S/N, «دستک», price, stock, delivery time, official dealer.
+
+STYLE CARD
+type: product
+idea: wink
+subject: فرستنده ریموت ساگا ال هشت
+question: چراغ دسته‌ی ریموتم قرمز می‌زنه یا کار نمی‌کنه؛ باید دسته‌ی نو بخرم؟
+how often: monthly
+action: read the light, change the battery, free the buttons, or send it for repair instead of buying
+flavour 1: داره بهتون چشمک می‌زنه! نه، عاشقتون نشده
+flavour 2: شاید پول یه دسته‌ی نو تو جیبتون بمونه
+flavour 3: سیرم، بریم سر کار
+screen 3: باتری خوب است
+flavour 4: شارژی تو رژیمش نیست
+flavour 4: شاید از گشنگی غش کرده
+screen 4: باتری را عوض کنید
+flavour 6: منو ببرید دکتر
+screen 6: تعمیر لازم دارد
+flavour 7: ما زبونش رو بلدیم
+screen 7: عکس بفرستید
+screen 2: رنگ چراغ می‌گوید مشکل چیست
+flavour 8: دفعه‌ی بعد که بهتون چشمک زد، می‌دونید چی می‌گه
+callback: چشمک
+fresh reader: PASS, 2026-12-25
