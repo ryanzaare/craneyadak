@@ -312,6 +312,9 @@ export function sitemapLastmod(html, now = Date.now()) {
   return m[1];
 }
 
+/** بخش مشترک «ادامه‌ی مسیر»؛ یک `<section>` بی section تودرتو (نگهبان: build-audit.test.mjs). */
+const EXPLORE_SECTION = /<section\b[^>]*\bdata-explore\b[^>]*>[\s\S]*?<\/section>/gi;
+
 export const isHubPage = (rel) => /^(|products\/|blog\/|categories\/.+|brands\/.+)$/.test(rel);
 
 /**
@@ -324,6 +327,10 @@ export const isHubPage = (rel) => /^(|products\/|blog\/|categories\/.+|brands\/.
  * نمی‌دانست کارت تازه‌ای رویشان آمده. این تاریخ ساختگی نیست: کارت محصول (نام، عکس، قیمت) بخشی از
  * همین صفحه است و با تغییر محصول عوض می‌شود. زمان build هرگز (دلیل در sitemapLastmod).
  * فقط `<main>`: پیوندهای سرصفحه و پاورقی در همه‌ی صفحه‌ها یکی‌اند و تاریخ همه را یکسان و بی‌معنا می‌کردند.
+ * ⚠️ بی بخش «ادامه‌ی مسیر» (`data-explore`، ExploreMore.astro): داخل `<main>` است ولی روی همه‌ی صفحه‌ها همان تازه‌ترین‌ها را
+ * دارد. ۴ دی ۱۴۰۵ دیده شد: با هر مقاله‌ی تازه، همه‌ی برندها و دسته‌ها در sitemap زنده «همین امروز» می‌شدند (بالکان‌کار
+ * واقعاً ۲۱ دسامبر عوض شده بود، sitemap می‌گفت ۲۶ دسامبر). گوگل lastmod نادرست را کنار می‌گذارد، پس تاریخ درست صفحه‌های
+ * دیگر هم بی‌اثر می‌شد.
  *
  * @param {string} rel مسیر نسبی صفحه، مثل '' یا 'categories/x/' (بی «/» آغازین)
  * @param {string} html
@@ -332,7 +339,7 @@ export const isHubPage = (rel) => /^(|products\/|blog\/|categories\/.+|brands\/.
  */
 export function hubLastmod(rel, html, datesByPath) {
   if (!isHubPage(rel)) return null;
-  const main = /<main\b[\s\S]*?<\/main>/i.exec(html)?.[0];
+  const main = /<main\b[\s\S]*?<\/main>/i.exec(html)?.[0]?.replace(EXPLORE_SECTION, '');
   if (!main) return null;
   let best = null;
   for (const [, href] of main.matchAll(/<a\b[^>]*\bhref=["'](\/[^"'#?]*)["']/gi)) {
