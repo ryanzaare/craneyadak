@@ -1,6 +1,6 @@
 // src/lib/video-embed.test.mts — npm run test:video
 // ورودی خراب شناخته‌شده عمداً هست (قاعده‌ی ۶): نشانی ناشناخته نباید iframe بگیرد.
-import { parseVideoUrl, videoBlocksFirst } from './video-embed.ts';
+import { parseVideoUrl, firstVideoToTop } from './video-embed.ts';
 import { aparatVideoObject } from './video-schema.ts';
 
 let failed = 0;
@@ -32,9 +32,10 @@ eq('null', parseVideoUrl(null), null);
 
 console.log('── ترتیب بلوک‌ها');
 const b = (h: string, video = false) => ({ heading: h, media: video ? [{ kind: 'video', videoUrl: 'https://aparat.com/v/x' }] : [] });
-eq('ویدیو اول، بقیه با همان ترتیب', videoBlocksFirst([b('a'), b('b'), b('v', true), b('c')]).map((x) => x.heading), ['v', 'a', 'b', 'c']);
-eq('بلوک تصویری ویدیو حساب نمی‌شود', videoBlocksFirst([b('a'), { heading: 'img', media: [{ kind: 'image', videoUrl: null }] }]).map((x) => x.heading), ['a', 'img']);
-eq('ویدیو بی‌نشانی ویدیو حساب نمی‌شود', videoBlocksFirst([b('a'), { heading: 'e', media: [{ kind: 'video', videoUrl: null }] }]).map((x) => x.heading), ['a', 'e']);
+eq('ویدیو اول، بقیه با همان ترتیب', firstVideoToTop([b('a'), b('b'), b('v', true), b('c')]).map((x) => x.heading), ['v', 'a', 'b', 'c']);
+eq('ویدیوی دوم کنار متن خودش می‌ماند', firstVideoToTop([b('a'), b('v1', true), b('b'), b('v2', true), b('c')]).map((x) => x.heading), ['v1', 'a', 'b', 'v2', 'c']);
+eq('بلوک تصویری ویدیو حساب نمی‌شود', firstVideoToTop([b('a'), { heading: 'img', media: [{ kind: 'image', videoUrl: null }] }]).map((x) => x.heading), ['a', 'img']);
+eq('ویدیو بی‌نشانی ویدیو حساب نمی‌شود', firstVideoToTop([b('a'), { heading: 'e', media: [{ kind: 'video', videoUrl: null }] }]).map((x) => x.heading), ['a', 'e']);
 
 console.log('── VideoObject آپارات (src/lib/video-schema.ts)');
 // پاسخ واقعی API آپارات برای euslkyt (۲۴ آذر ۱۴۰۵)، کوتاه‌شده

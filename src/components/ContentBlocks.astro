@@ -18,7 +18,7 @@ import { wrapProseTables, normalizeProseImages, optimizeProseImages, mergeAudit,
 import { findCategory, categoryPath } from '../data/taxonomy';
 import type { ContentBlock } from '../lib/content-blocks';
 import { faqAnswerHtml, faqAnswerText } from '../lib/faq-answer';
-import { parseVideoUrl, videoBlocksFirst } from '../lib/video-embed';
+import { parseVideoUrl, firstVideoToTop } from '../lib/video-embed';
 import { aparatVideoObject, fetchAparatVideo } from '../lib/video-schema';
 import { withTrailingSlash } from '../lib/urls.mjs';
 import { SITE } from '../data/site';
@@ -35,12 +35,14 @@ export interface Props {
   coverImage?: { url: string; alt: string } | null;
   /** false = صفحه نوار بخش‌های خودش را دارد (صفحه‌ی محصول: یک نوار برای کل صفحه، نه یکی برای هر گروه بلوک). */
   sectionNav?: boolean;
+  /** false = ترتیب بلوک‌ها دست نخورد. صفحه‌ی محصول ویدیوی اول را خودش جدا بالا می‌گذارد؛ بی این، ویدیوی دوم بالای گروه بعدی می‌رفت. */
+  liftVideo?: boolean;
 }
 
-const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null, sectionNav = true } = Astro.props;
-// ⚠️ بلوک‌های ویدیودار همیشه اول (کارفرما، ۲۵ آبان ۱۴۰۵: «بلوک ویدیو بالای هر محتوا»). مرتب‌سازی پایدار؛ شماره‌گذاری و
+const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null, sectionNav = true, liftVideo = true } = Astro.props;
+// ⚠️ نخستین بلوک ویدیودار بالای محتوا، ویدیوهای بعدی کنار متن خودشان (چرا: firstVideoToTop). مرتب‌سازی پایدار؛ شماره‌گذاری و
 // نوار ناوبری از همین ترتیب ساخته می‌شوند، پس با چیدمان روی صفحه یکی می‌مانند.
-const blocks = videoBlocksFirst(rawBlocks);
+const blocks = liftVideo ? firstVideoToTop(rawBlocks) : [...rawBlocks];
 // VideoObject برای هر ویدیوی آپارات (چرا و ⚠️ شکست بی‌صدا: src/lib/video-schema.ts). در reviewMode ساخته نمی‌شود:
 // پیش‌نمایش noindex است و درخواست شبکه‌ای فقط build را کند می‌کند.
 const pageUrl = withTrailingSlash(new URL(Astro.url.pathname, SITE.url).href);

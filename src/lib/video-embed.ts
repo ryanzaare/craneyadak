@@ -48,8 +48,14 @@ export function parseVideoUrl(raw: string | null | undefined): VideoEmbed | null
   return null;
 }
 
-/** بلوک‌هایی که ویدیو دارند اول، بقیه با همان ترتیب (کارفرما: «بلوک ویدیو بالای هر محتوا»). مرتب‌سازی پایدار. */
-export function videoBlocksFirst<T extends { media?: readonly { kind: string; videoUrl: string | null }[] }>(blocks: readonly T[]): T[] {
-  const hasVideo = (b: T) => (b.media ?? []).some((m) => m.kind === 'video' && Boolean(m.videoUrl));
-  return [...blocks.filter(hasVideo), ...blocks.filter((b) => !hasVideo(b))];
+/**
+ * فقط *نخستین* بلوک ویدیودار به بالای محتوا می‌آید (کارفرما، ۲۵ آبان ۱۴۰۵: «بلوک ویدیو بالای هر محتوا»)؛ بقیه‌ی بلوک‌ها، از
+ * جمله ویدیوهای بعدی، سر جای خودشان می‌مانند (کارفرما، ۶ دی ۱۴۰۵).
+ *
+ * ⚠️ تا ۶ دی همه‌ی ویدیوها بالا می‌رفتند. مقاله‌ی عیب‌یابی ریموت ساگا که ویدیوی دوم گرفت، روی گوشی دو قاب ویدیو پیش از
+ * نخستین جمله و جعبه‌ی «اول ایمنی» داشت و ویدیوی دوم ۶۴۰۰ پیکسل از بخش خودش دور بود.
+ */
+export function firstVideoToTop<T extends { media?: readonly { kind: string; videoUrl: string | null }[] }>(blocks: readonly T[]): T[] {
+  const i = blocks.findIndex((b) => (b.media ?? []).some((m) => m.kind === 'video' && Boolean(m.videoUrl)));
+  return i < 0 ? [...blocks] : [blocks[i]!, ...blocks.slice(0, i), ...blocks.slice(i + 1)];
 }
