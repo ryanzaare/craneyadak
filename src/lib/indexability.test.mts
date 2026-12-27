@@ -47,7 +47,8 @@ t('استثنا: نامک ناقص یا بزرگ‌حرف باز نمی‌کند
 t('استثنا: دسته‌ی سوم (control-switch) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'control-switch', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
 t('استثنا: دسته‌ی چهارم (gearbox-motor) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'gearbox-motor', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
 t('استثنا: دسته‌ی پنجم (crane-hook) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'crane-hook', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
-t('فهرست استثنا فقط پنج نامک است (افزودن تصمیم کارفرماست)', CONTENT_CATEGORIES.length === 5 && CONTENT_CATEGORIES.join() === 'electric-chain-hoist,wire-rope-hoist,control-switch,gearbox-motor,crane-hook');
+t('استثنا: دسته‌ی ششم (brake-magnet) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'brake-magnet', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
+t('فهرست استثنا فقط شش نامک است (افزودن تصمیم کارفرماست)', CONTENT_CATEGORIES.length === 6 && CONTENT_CATEGORIES.join() === 'electric-chain-hoist,wire-rope-hoist,control-switch,gearbox-motor,crane-hook,brake-magnet');
 t('برند: ۱۵۰ کلمه بدون محصول → ایندکس (سیاست فعلی)', brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords }).ready);
 t('برند: ۱۴۹ کلمه بدون محصول → noindex (سیاست فعلی)', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords - 1 }).ready);
 t('برند (کلید خاموش): ۵۰۰۰ کلمه → noindex', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: 5000, contentAlone: false }).ready);
