@@ -83,6 +83,12 @@ eq('دسته‌ی ایندکس‌پذیر با محصول ایندکس‌پذی�
 has('دسته‌ی ایندکس‌پذیر بدون هیچ لینک محصول', emptyListingProblems([readyProduct, P('/categories/a/b/')]), 'صفحه‌ی خالی باید noindex باشد');
 has('فقط لینک به محصول noindex کافی نیست', emptyListingProblems([noindexProduct, P('/brands/saga/', { body: link('p2') })]), '/brands/saga/');
 has('سیلو', emptyListingProblems([P('/categories/silo/')]), '/categories/silo/');
+// ⚠️ ۷ دی ۱۴۰۵ (O108): سیلوی محتوا-محور فقط با متن و تصویر روی خود صفحه و فقط برای نامک فهرست‌شده.
+const hubBody = (words, imgs) => `<section data-content-block><p>${'واژه '.repeat(words)}</p>${'<img src="/x.webp" alt="x">'.repeat(imgs)}</section>`;
+eq('سیلوی فهرست‌شده با ۳۰۰ واژه و ۳ تصویر سالم است', emptyListingProblems([P('/categories/lifting-rigging/', { body: hubBody(300, 3) })]), []);
+has('همان سیلو با ۲۰۰ واژه رد می‌شود', emptyListingProblems([P('/categories/lifting-rigging/', { body: hubBody(200, 3) })]), '/categories/lifting-rigging/');
+has('همان سیلو با دو تصویر رد می‌شود', emptyListingProblems([P('/categories/lifting-rigging/', { body: hubBody(300, 2) })]), '/categories/lifting-rigging/');
+has('سیلوی دیگر با متن کامل هم محصول می‌خواهد', emptyListingProblems([P('/categories/rail-structure/', { body: hubBody(900, 5) })]), '/categories/rail-structure/');
 has('فهرست برندها و محصولات', emptyListingProblems([P('/brands/'), P('/products/')]), '/products/');
 eq('فهرست noindex معاف است', emptyListingProblems([P('/categories/a/b/', { robots: 'noindex' })]), []);
 eq('INDEX_EMPTY_CATEGORIES=1 بازنویسی عمدی', emptyListingProblems([P('/categories/a/b/')], { allowEmpty: true }), []);

@@ -149,8 +149,15 @@ export const brandReadiness = (i: PageInput & { contentImages: number }): Readin
 /**
  * سیلو (والد دسته‌ها). متن مقدمه‌ی عمومی سیلو «محتوا» حساب نمی‌شود — کارفرما: «محتوا ندارد، noindex».
  * سیلو فقط وقتی ایندکس‌پذیر است که دست‌کم یک فرزندش آماده باشد. `children` = آمادگی هر دسته‌ی فرزند.
+ *
+ * ⚠️ استثنای جدا و تک‌نشانی (کارفرما، ۷ دی ۱۴۰۵: «approve»، O108): سیلوی فهرست‌شده در CONTENT_SILOS با متن تخصصی *خودش* در بلوک‌ها
+ * (≥ ۳۰۰ واژه و ≥ ۳ تصویر) بی محصول ایندکس می‌شود. مقدمه‌ی عمومی همچنان شمرده نمی‌شود. lifting-rigging بیشترین نمایش سایت را داشت
+ * و با noindex از نتایج می‌افتاد. افزودن نامک تازه تصمیم کارفرماست؛ کپی عمدی فهرست در scripts/build-audit.mjs.
  */
-export function siloReadiness(children: readonly boolean[], override = false): Readiness {
+export const CONTENT_SILOS: readonly string[] = ['lifting-rigging'];
+
+export function siloReadiness(children: readonly boolean[], override = false, own?: { slug: string; contentWords: number; contentImages: number }): Readiness {
   if (override || children.some(Boolean)) return { ready: true, missing: [] };
+  if (own && CONTENT_SILOS.includes(own.slug) && own.contentWords >= THRESHOLDS.categoryWords && own.contentImages >= THRESHOLDS.brandImages) return { ready: true, missing: [] };
   return { ready: false, missing: ['دسته‌ی فرزند دارای محصول کامل'] };
 }

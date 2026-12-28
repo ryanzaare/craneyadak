@@ -117,6 +117,9 @@ const BRAND_LEAF = /^\/brands\/[^/]+\/$/;
 export const CONTENT_CATEGORIES = ['electric-chain-hoist', 'wire-rope-hoist', 'control-switch', 'gearbox-motor', 'crane-hook', 'brake-magnet', 'loading-equipment', 'wire-rope'];
 export const CONTENT_CATEGORY_WORDS = 300;
 export const CONTENT_CATEGORY_IMAGES = 3;
+/** ⚠️ سیلوی محتوا-محور (کارفرما، ۷ دی ۱۴۰۵، O108): کپی عمدی CONTENT_SILOS در src/lib/indexability.ts، با همان حد واژه و تصویر. */
+export const CONTENT_SILOS = ['lifting-rigging'];
+const SILO_PAGE = /^\/categories\/([^/]+)\/$/;
 const CATEGORY_LEAF = /^\/categories\/[^/]+\/([^/]+)\/$/;
 
 export function emptyListingProblems(pages, { allowEmpty = false } = {}) {
@@ -132,6 +135,8 @@ export function emptyListingProblems(pages, { allowEmpty = false } = {}) {
     if (BRAND_LEAF.test(p.route) && (p.contentWords ?? 0) >= BRAND_PROFILE_WORDS && (p.contentImages ?? 0) >= BRAND_PROFILE_IMAGES) continue;
     const catSlug = p.route.match(CATEGORY_LEAF)?.[1];
     if (catSlug && CONTENT_CATEGORIES.includes(catSlug) && (p.contentWords ?? 0) >= CONTENT_CATEGORY_WORDS && (p.contentImages ?? 0) >= CONTENT_CATEGORY_IMAGES) continue;
+    const siloSlug = p.route.match(SILO_PAGE)?.[1];
+    if (siloSlug && CONTENT_SILOS.includes(siloSlug) && (p.contentWords ?? 0) >= CONTENT_CATEGORY_WORDS && (p.contentImages ?? 0) >= CONTENT_CATEGORY_IMAGES) continue;
     if (HUB.some((re) => re.test(p.route)) && (p.listingLinks ?? []).some((l) => l !== p.route && stocked.has(l))) continue;
     out.push(`${p.route}: ایندکس‌پذیر است ولی به هیچ صفحه‌ی محصولِ ایندکس‌پذیر لینک نمی‌دهد — صفحه‌ی خالی باید noindex باشد`);
   }

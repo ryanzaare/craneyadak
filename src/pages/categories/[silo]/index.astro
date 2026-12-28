@@ -12,12 +12,14 @@
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import ProductCard from '../../../components/ProductCard.astro';
+import ContentBlocks from '../../../components/ContentBlocks.astro';
+import ContentRail from '../../../components/ContentRail.astro';
 import { SITE } from '../../../data/site';
 import { SILOS, categoryPath, siloPath, type Silo } from '../../../data/taxonomy';
 import { getProductsBySilo, type CraneProduct } from '../../../lib/wp';
 import { getBlocks } from '../../../lib/content-blocks';
 import { entityModified } from '../../../lib/entity-dates';
-import { categoryReadiness, productReadiness, siloReadiness, blocksWordCount } from '../../../lib/indexability';
+import { categoryReadiness, productReadiness, siloReadiness, blocksWordCount, blocksImageCount } from '../../../lib/indexability';
 
 export async function getStaticPaths() {
   return Promise.all(
@@ -59,7 +61,10 @@ const childReady = await Promise.all(
     }).ready,
   ),
 );
-const noindexSilo = !siloReadiness(childReady).ready;
+// متن تخصصی خود سیلو (بلوک‌های وردپرس روی همین ترم). فقط سیلوهای CONTENT_SILOS با آن ایندکس می‌شوند؛ برای بقیه فقط نمایش داده می‌شود.
+const reviewMode = import.meta.env.CONTENT_REVIEW === '1';
+const blocks = await getBlocks('category', silo.slug);
+const noindexSilo = !siloReadiness(childReady, false, { slug: silo.slug, contentWords: blocksWordCount(blocks), contentImages: blocksImageCount(blocks) }).ready;
 
 const otherSilos = SILOS.filter((s) => s.slug !== silo.slug);
 
@@ -153,6 +158,11 @@ const jsonLd = {
       </ul>
     </div>
   </section>
+
+  {/* ------------------ راهنمای فنی (محتوای وردپرس؛ بی بلوک، هیچ چیز نمی‌کشد) ------------------ */}
+  <ContentBlocks blocks={blocks} title={silo.name} reviewMode={reviewMode} eyebrow="راهنمای فنی">
+    <ContentRail slot="rail" />
+  </ContentBlocks>
 
   {/* ------------------- نمونه‌ی محصولات واقعی این گروه ------------------- */}
   {featured.length > 0 && (

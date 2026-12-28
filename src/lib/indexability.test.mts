@@ -1,5 +1,5 @@
 // src/lib/indexability.test.mts — node --experimental-strip-types --no-warnings src/lib/indexability.test.mts
-import { productReadiness, categoryReadiness, brandReadiness, siloReadiness, blocksWordCount, blocksImageCount, THRESHOLDS, POLICY, CONTENT_CATEGORIES } from './indexability.ts';
+import { productReadiness, categoryReadiness, brandReadiness, siloReadiness, CONTENT_SILOS, blocksWordCount, blocksImageCount, THRESHOLDS, POLICY, CONTENT_CATEGORIES } from './indexability.ts';
 
 let failed = 0;
 const t = (name: string, ok: boolean, extra = '') => {
@@ -78,5 +78,10 @@ t('هیچ فرزند آماده‌ای → noindex', !siloReadiness([false, fals
 t('بدون فرزند → noindex', !siloReadiness([]).ready);
 t('یک فرزند آماده → ایندکس', siloReadiness([false, true, false]).ready);
 t('بازنویسی عمدی', siloReadiness([false], true).ready);
+const hub = { slug: 'lifting-rigging', contentWords: THRESHOLDS.categoryWords, contentImages: THRESHOLDS.brandImages };
+t('استثنا: سیلوی فهرست‌شده با متن و تصویر خودش → ایندکس', siloReadiness([false], false, hub).ready);
+t('استثنا: ۲۹۹ کلمه یا دو تصویر → noindex', !siloReadiness([false], false, { ...hub, contentWords: THRESHOLDS.categoryWords - 1 }).ready && !siloReadiness([false], false, { ...hub, contentImages: THRESHOLDS.brandImages - 1 }).ready);
+t('استثنا: سیلوی دیگر با ۵۰۰۰ کلمه → noindex', !siloReadiness([false], false, { slug: 'rail-structure', contentWords: 5000, contentImages: 9 }).ready);
+t('فهرست سیلوها فقط یک نامک است (افزودن تصمیم کارفرماست)', CONTENT_SILOS.join() === 'lifting-rigging');
 
 console.log('\nهمه‌ی آزمون‌های آمادگی ایندکس گذشت.');

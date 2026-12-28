@@ -251,6 +251,14 @@ hse-me.ir، caspianwirebolt.com.
 - **پرامپت ۲** (lifting-equipment-hook-to-load-02.jpg، 1600×900، موقت؛ ساخته نشود): `Wide clean workshop photo that shows the whole lifting chain in one frame, top to bottom: hoist drum with wire rope, hook block, crane hook with closed latch, bow shackle, two-leg webbing sling, a level steel machine part just above the floor. Everything vertical and centred, nobody near the load. ` + COMMON. **رد:** یکی از شش قطعه دیده نمی‌شود.
 - **پرامپت ۳** (lifting-equipment-ad-03.jpg، 1600×900، موقت؛ ساخته نشود): `Wide advertising photo of an empty overhead crane bay at dawn, hook block parked high, shackles and coiled slings hanging tidy on a wall rack in front, calm dark area on the right third. ` + COMMON. **رد:** بار آویزان، لوازم روی زمین.
 
+**۷ دی، پس از ۱۸ نتیجه‌ی گوگل (کارفرما) و «approve» (متن در قالب سیلو و ایندکس همین یک سیلو) — این طرح جای طرح بالا را می‌گیرد:**
+- **نیت:** هر ۱۸ نتیجه درباره‌ی جرثقیل است، نه لیفتراک و جک پالت؛ بیشترشان راهنما (ظرفیت، اصول باربرداری، تجهیزات)، دو دسته‌ی فروشگاه. کارفرما یک فهرست داد و نگفت کدام نشانی مال کدام عبارت است.
+- **«وزن ابزار از ظرفیت کم می‌شود» حرف تازه نیست:** denasouleh و paliz-crane می‌گویند. حرف تازه: (۱) **وزن خود هوک بلاک جزو بار نیست، وزن آنچه به آن آویزان است هست** (OSHA 1910.179(a)(45): بار = وزن روی load block یا قلاب؛ (a)(46): load block خود مجموعه‌ی قلاب و قرقره است)؛
+  denasouleh هوک بلاک را وزن ابزار می‌شمارد. به رقیب در متن جواب داده نمی‌شود. (۲) **یک مثال کامل با سه عدد:** جرثقیل ۵ تن منهای ۳۰۰ کیلو = ۴٫۷؛ شگل ۴٫۷۵؛ دو تسمه‌ی ۲ تنی در ۶۰ درجه از افق = ۴ ÷ ۱٫۱۵۴ = ۳٫۴۶، روبه‌پایین ۳٫۴ تن. حد مجموعه ۳٫۴. عددها فرضی‌اند و همین نوشته شود.
+- **نمودارها ✅:** `hook-to-load-parts-map-01.jpg` و `lifting-set-weakest-part-chart-02.jpg`. **عکس‌ها ⏳ کارفرما:** `lifting-equipment-hook-to-load-03.jpg` و `lifting-equipment-ad-04.jpg` (`GEMINI-TASK-hub.md` در پوشه‌ی مشترک؛ پرامپت‌های ۲ و ۳ بالا منسوخ است).
+- **ترتیب:** پاسخ کوتاه و «چه بفرستید» ← نقشه‌ی قطعه‌ها ← «کدام قطعه را می‌خواهید؟» (جدول با لینک سه صفحه) ← «جرثقیل ۵ تنی چند تن بلند می‌کند؟» با نمودار ۲ و جدول ← عکس ۳ و وارسی پیش از بلند کردن ← قیمت و خرید (عامل‌ها، بی عدد) ← FAQ ← عکس ۴.
+- **کد ✅:** بلوک‌ها در قالب سیلو، `CONTENT_SILOS` در `indexability.ts` و کپی نگهبانش در `build-audit.mjs`، با آزمون ورودی خراب.
+
 ### ۸.۵ اسکیما و مشترک‌ها
 - دسته: `CollectionPage`، `BreadcrumbList` و `FAQPage` از بلوک پرسش (قالب خودش می‌سازد). محصول و قیمت ساختگی در JSON-LD نمی‌آید. برای سیلو `FAQPage` با رندر `ContentBlocks` می‌آید.
 - عنوان با عبارت اصلی آغاز می‌شود؛ هر صفحه «نام‌های دیگر» مرئی دارد و `aka` وردپرس کامل می‌شود (قاعده‌ی ۱۱)، همراه آزمون جستجوی داخلی برای «شگل/شکل»، «هوک»، «بلت»، «سیمبکسل».
