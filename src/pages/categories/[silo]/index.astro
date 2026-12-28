@@ -64,7 +64,7 @@ const childReady = await Promise.all(
 // متن تخصصی خود سیلو (بلوک‌های وردپرس روی همین ترم). فقط سیلوهای CONTENT_SILOS با آن ایندکس می‌شوند؛ برای بقیه فقط نمایش داده می‌شود.
 const reviewMode = import.meta.env.CONTENT_REVIEW === '1';
 const blocks = await getBlocks('category', silo.slug);
-// سیلوی دارای متن: توضیح متا سر جمله بریده می‌شود، نه وسط واژه. بقیه‌ی سیلوها همان برش قبلی را دارند تا این تغییر فقط به صفحه‌ی متن‌دار برسد.
+// سیلوی دارای متن: توضیح متا تا ۱۵۸ نویسه کامل می‌آید و بلندتر از آن سر واژه بریده می‌شود، نه وسط واژه. بقیه‌ی سیلوها همان برش قبلی را دارند تا این تغییر فقط به صفحه‌ی متن‌دار برسد.
 const description = blocks.length ? buildDescription(silo.intro, [], siloPath(silo)) : `${silo.intro.slice(0, 150)}`;
 const noindexSilo = !siloReadiness(childReady, false, { slug: silo.slug, contentWords: blocksWordCount(blocks), contentImages: blocksImageCount(blocks) }).ready;
 
