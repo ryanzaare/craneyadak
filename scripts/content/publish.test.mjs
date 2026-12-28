@@ -172,6 +172,8 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
   ok(kids['rx-l4']._product.variant_of === 'shared' && kids['rx-l4']._product.variant_label === 'L4', 'مدل: variant_of و variant_label');
   ok(!('sku' in kids['rx-l4']._product) && kids['rx-l6b']._product.sku === 'L6B RX', 'مدل بی کد: کلید sku فرستاده نمی‌شود (کد پنل پاک نشود)');
   ok(!['blocks', 'gallery', 'specs'].some((k) => k in kids['rx-l6b'] || k in kids['rx-l6b']._product) && !('content' in kids['rx-l6b']._post), 'مدل: متن، گالری و مشخصات پنل دست نمی‌خورد');
+  const pic = variantEntities({ ...m, variants: [{ ...m.variants[0], image: 'images/rx-l4.jpg' }] })['rx-l4']._product.gallery;
+  ok(JSON.stringify(pic) === '[{"file":"rx-l4.jpg"}]', 'مدل با image: فقط همان عکس در گالری مدل');
   ok(Object.keys(variantEntities({ slug: 'x' })).length === 0, 'محصول معمولی مدل ندارد');
   const withKids = { ...payload, products: { ...payload.products, ...kids } };
   for (const [name, supports, apply] of [['dry-run', undefined, false], ['apply', [], true]]) {

@@ -174,6 +174,8 @@ has('مدل L8B (پسوند حرف) بی «ال ۸» در aka = خطا', lintDoc
     ['مدل بی aka', [v(word[0], { aka: [] }), v(word[1])]],
     ['مدلی که متن نامش را نبرده', [v('ZZ99'), v(word[1])]],
     ['مدلی که هنوز فایل جدا دارد', [v(word[0], { slug: 'taken' }), v(word[1])]],
+    ['عکسی که در گالری نیست', [v(word[0], { image: 'images/zz.jpg' }), v(word[1], { image: 'images/zz.jpg' })]],
+    ['فقط یک مدل عکس دارد', [v(word[0], { image: 'images/zz.jpg' }), v(word[1])]],
     ['sku روی صفحه‌ی مشترک', [v(word[0]), v(word[1])], '\nsku: ABC'],
   ]) has(`مدل‌ها: ${name} = خطا`, V(list, extra ?? ''), 'variant-list');
 }

@@ -12,15 +12,15 @@ authenticity: original
 brand: schneider
 categories: [control-switch]
 variants:
-  - { slug: schneider-xaca271, label: XACA271, title: کلید فرمان جرثقیل اشنایدر XACA271 دو دکمه, sku: XACA271, excerpt: "۲ دکمه، تک سرعته، بی قارچی", aka: [XACA 271, XAC-A271, XAC-271, 271 XACA, کلید اشنایدر ۲۷۱, ایکس ای سی ای ۲۷۱] }
-  - { slug: schneider-xaca2713, label: XACA2713, title: کلید فرمان جرثقیل اشنایدر XACA2713 دو دکمه با قارچی, sku: XACA2713, excerpt: "۲ دکمه، تک سرعته، با قارچی ۳۰ میلی‌متری", aka: [XACA 2713, XAC-A2713, XAC-2713, 2713 XACA, کلید اشنایدر ۲۷۱۳, ایکس ای سی ای ۲۷۱۳] }
-  - { slug: schneider-xaca291, label: XACA291, title: کلید فرمان جرثقیل اشنایدر XACA291 دو دکمه دو سرعته, sku: XACA291, excerpt: "۲ دکمه، دو سرعته، بی قارچی", aka: [XACA 291, XAC-A291, XAC-291, 291 XACA, کلید اشنایدر ۲۹۱, ایکس ای سی ای ۲۹۱] }
-  - { slug: schneider-xaca471, label: XACA471, title: کلید فرمان جرثقیل اشنایدر XACA471 چهار دکمه, sku: XACA471, excerpt: "۴ دکمه، تک سرعته، بی قارچی", aka: [XACA 471, XAC-A471, XAC-471, 471 XACA, کلید اشنایدر ۴۷۱, ایکس ای سی ای ۴۷۱] }
-  - { slug: schneider-xaca4713, label: XACA4713, title: کلید فرمان جرثقیل اشنایدر XACA4713 چهار دکمه با قارچی, sku: XACA4713, excerpt: "۴ دکمه، تک سرعته، با قارچی ۴۰ میلی‌متری", aka: [XACA 4713, XAC-A4713, XAC-4713, 4713 XACA, کلید اشنایدر ۴۷۱۳, ایکس ای سی ای ۴۷۱۳] }
-  - { slug: schneider-xaca491, label: XACA491, title: کلید فرمان جرثقیل اشنایدر XACA491 چهار دکمه دو سرعته, sku: XACA491, excerpt: "۴ دکمه، دو سرعته، بی قارچی", aka: [XACA 491, XAC-A491, XAC-491, 491 XACA, کلید اشنایدر ۴۹۱, ایکس ای سی ای ۴۹۱] }
-  - { slug: schneider-xaca671, label: XACA671, title: کلید فرمان جرثقیل اشنایدر XACA671 شش دکمه, sku: XACA671, excerpt: "۶ دکمه، تک سرعته، بی قارچی", aka: [XACA 671, XAC-A671, XAC-671, 671 XACA, کلید اشنایدر ۶۷۱, ایکس ای سی ای ۶۷۱] }
-  - { slug: schneider-xaca6713, label: XACA6713, title: کلید فرمان جرثقیل اشنایدر XACA6713 شش دکمه با قارچی, sku: XACA6713, excerpt: "۶ دکمه، تک سرعته، با قارچی ۴۰ میلی‌متری", aka: [XACA 6713, XAC-A6713, XAC-6713, 6713 XACA, کلید اشنایدر ۶۷۱۳, ایکس ای سی ای ۶۷۱۳] }
-  - { slug: schneider-xaca871, label: XACA871, title: کلید فرمان جرثقیل اشنایدر XACA871 هشت دکمه, sku: XACA871, excerpt: "۸ دکمه، تک سرعته، با I و O، بی قارچی", aka: [XACA 871, XAC-A871, XAC-871, 871 XACA, کلید اشنایدر ۸۷۱, ایکس ای سی ای ۸۷۱] }
+  - { slug: schneider-xaca271, label: XACA271, title: کلید فرمان جرثقیل اشنایدر XACA271 دو دکمه, sku: XACA271, image: images/schneider-xaca271-studio-02.jpg, excerpt: "۲ دکمه، تک سرعته، بی قارچی", aka: [XACA 271, XAC-A271, XAC-271, 271 XACA, کلید اشنایدر ۲۷۱, ایکس ای سی ای ۲۷۱] }
+  - { slug: schneider-xaca2713, label: XACA2713, title: کلید فرمان جرثقیل اشنایدر XACA2713 دو دکمه با قارچی, sku: XACA2713, image: images/schneider-xaca2713-studio-06.jpg, excerpt: "۲ دکمه، تک سرعته، با قارچی", aka: [XACA 2713, XAC-A2713, XAC-2713, 2713 XACA, کلید اشنایدر ۲۷۱۳, ایکس ای سی ای ۲۷۱۳] }
+  - { slug: schneider-xaca291, label: XACA291, title: کلید فرمان جرثقیل اشنایدر XACA291 دو دکمه دو سرعته, sku: XACA291, image: images/schneider-xaca291-studio-08.jpg, excerpt: "۲ دکمه، دو سرعته، بی قارچی", aka: [XACA 291, XAC-A291, XAC-291, 291 XACA, کلید اشنایدر ۲۹۱, ایکس ای سی ای ۲۹۱] }
+  - { slug: schneider-xaca471, label: XACA471, title: کلید فرمان جرثقیل اشنایدر XACA471 چهار دکمه, sku: XACA471, image: images/schneider-xaca471-studio-03.jpg, excerpt: "۴ دکمه، تک سرعته، بی قارچی", aka: [XACA 471, XAC-A471, XAC-471, 471 XACA, کلید اشنایدر ۴۷۱, ایکس ای سی ای ۴۷۱] }
+  - { slug: schneider-xaca4713, label: XACA4713, title: کلید فرمان جرثقیل اشنایدر XACA4713 چهار دکمه با قارچی, sku: XACA4713, image: images/schneider-xaca-family-studio-01.jpg, excerpt: "۴ دکمه، تک سرعته، با قارچی", aka: [XACA 4713, XAC-A4713, XAC-4713, 4713 XACA, کلید اشنایدر ۴۷۱۳, ایکس ای سی ای ۴۷۱۳] }
+  - { slug: schneider-xaca491, label: XACA491, title: کلید فرمان جرثقیل اشنایدر XACA491 چهار دکمه دو سرعته, sku: XACA491, image: images/schneider-xaca491-studio-09.jpg, excerpt: "۴ دکمه، دو سرعته، بی قارچی", aka: [XACA 491, XAC-A491, XAC-491, 491 XACA, کلید اشنایدر ۴۹۱, ایکس ای سی ای ۴۹۱] }
+  - { slug: schneider-xaca671, label: XACA671, title: کلید فرمان جرثقیل اشنایدر XACA671 شش دکمه, sku: XACA671, image: images/schneider-xaca671-studio-04.jpg, excerpt: "۶ دکمه، تک سرعته، بی قارچی", aka: [XACA 671, XAC-A671, XAC-671, 671 XACA, کلید اشنایدر ۶۷۱, ایکس ای سی ای ۶۷۱] }
+  - { slug: schneider-xaca6713, label: XACA6713, title: کلید فرمان جرثقیل اشنایدر XACA6713 شش دکمه با قارچی, sku: XACA6713, image: images/schneider-xaca6713-studio-07.jpg, excerpt: "۶ دکمه، تک سرعته، با قارچی", aka: [XACA 6713, XAC-A6713, XAC-6713, 6713 XACA, کلید اشنایدر ۶۷۱۳, ایکس ای سی ای ۶۷۱۳] }
+  - { slug: schneider-xaca871, label: XACA871, title: کلید فرمان جرثقیل اشنایدر XACA871 هشت دکمه, sku: XACA871, image: images/schneider-xaca871-studio-05.jpg, excerpt: "۸ دکمه، تک سرعته، بی قارچی", aka: [XACA 871, XAC-A871, XAC-871, 871 XACA, کلید اشنایدر ۸۷۱, ایکس ای سی ای ۸۷۱] }
 gallery:
   - { file: images/schneider-xaca-family-studio-01.jpg, alt: کلید فرمان جرثقیل اشنایدر XACA؛ قطعه‌ی عکس مدل XACA4713 با چهار دکمه و قارچی قرمز است }
   - { file: images/schneider-xaca271-studio-02.jpg, alt: کلید فرمان اشنایدر XACA271 با دو دکمه‌ی بالا و پایین و گلند پله‌ای سیاه }
@@ -88,19 +88,19 @@ sources:
 
 نمی‌دانید بالابرتان چند سرعت دارد؟ [پلاک بالابر](/blog/hoist-nameplate/) را بخوانید.
 
-## کلید XACA271 دو دکمه {nav="XACA271"}
+## کلید جرثقیل اشنایدر تک سرعته {nav="تک سرعته"}
+در این هفت مدل هر دکمه‌ی جهت یک پله دارد: فشار می‌دهید و حرکت با همان یک سرعت شروع می‌شود. رقم ۷ پس از تعداد دکمه نشانه‌ی همین گروه است.
+
+### کلید XACA271 دو دکمه
 برای بالابری است که فقط بالا و پایین می‌رود و یک سرعت دارد. طولش با گلند (غلاف لاستیکی ورودی کابل) ۳۱۴ میلی‌متر است. توقف اضطراری روی این کلید نیست؛ اگر آن را می‌خواهید، XACA2713 را ببینید. در بازار XAC-A271 هم می‌نویسند. [برگه‌ی رسمی XACA271](https://www.se.com/uk/en/product/download-pdf/XACA271?filename=Schneider+Electric_HarmonyXAC_XACA271.pdf)
 
-## کلید XACA2713 دو دکمه با قارچی {nav="XACA2713"}
+### کلید XACA2713 دو دکمه با قارچی
 همان دو دکمه‌ی بالا و پایین را دارد، با یک قارچی ۳۰ میلی‌متری بالای آن‌ها. قارچی در XACA4713 و XACA6713 بزرگ‌تر است: ۴۰ میلی‌متر. موقع خرید قارچی یدک همین عدد مهم است. فروشگاه‌ها XAC-A2713 یا «دو دکمه با استپ اضطراری» هم می‌نویسند. [برگه‌ی رسمی XACA2713](https://www.se.com/uk/en/product/download-pdf/XACA2713?filename=Schneider+Electric_HarmonyXAC_XACA2713.pdf)
 
-## کلید XACA291 دو دکمه دو سرعته {nav="XACA291"}
-برای بالابر دو سرعته است: با نیم‌فشار آهسته می‌رود و با فشار تا ته، تند. بدنه و طولش مثل XACA271 است (۳۱۴ میلی‌متر)، پس به نشانه‌ی کنار دکمه نگاه کنید: در XACA291 دو مثلث پشت سر هم است و در XACA271 یک فلش ساده. قارچی ندارد. نوشتار دیگرش XAC-A291 است. [برگه‌ی رسمی XACA291](https://www.se.com/uk/en/product/download-pdf/XACA291?filename=Schneider+Electric_HarmonyXAC_XACA291.pdf)
-
-## کلید XACA471 چهار دکمه {nav="XACA471"}
+### کلید XACA471 چهار دکمه
 دو حرکت تک سرعته را فرمان می‌دهد: بالا و پایین، راست و چپ. طولش با گلند ۴۴۰ میلی‌متر است و قارچی ندارد. اگر روی کلید قدیمی‌تان xaca 471، XAC-471 یا XAC-A471 نوشته شده، رقم‌ها همین مدل را نشان می‌دهند؛ نام سازنده را هم بخوانید. [برگه‌ی رسمی XACA471](https://www.se.com/uk/en/product/download-pdf/XACA471?filename=Schneider+Electric_HarmonyXAC_XACA471.pdf)
 
-## کلید XACA4713 چهار دکمه با قارچی {nav="XACA4713"}
+### کلید XACA4713 چهار دکمه با قارچی
 ![کلید فرمان جرثقیل اشنایدر XACA4713 در دست اپراتور با دستکش چرمی، زیر جرثقیل سقفی کارگاه](images/schneider-xaca4713-in-hand-11.jpg "XACA4713: قارچی قرمز، درپوش گرد سیاه و چهار دکمه‌ی حرکت")
 
 چهار دکمه‌ی حرکت و یک قارچی ۴۰ میلی‌متری دارد. دایره‌ی سیاه زیر قارچی دکمه نیست؛ درپوش یک جای خالی است.
@@ -110,17 +110,23 @@ sources:
 
 این مدل را XACA 4713، XAC-A4713، XAC-4713 یا 4713 XACA هم می‌نویسند. [دیتاشیت XACA4713](https://www.se.com/uk/en/product/download-pdf/XACA4713?filename=Schneider+Electric_HarmonyXAC_XACA4713.pdf)
 
-## کلید XACA491 چهار دکمه دو سرعته {nav="XACA491"}
-هر چهار جهت آن دو سرعته است و کنار هر دکمه دو مثلث پشت سر هم دارد. طولش با گلند ۴۴۰ میلی‌متر است. قارچی ندارد، پس پیش از سفارش ببینید توقف اضطراری جرثقیل‌تان کجاست. در بازار XAC-491 و XAC-A491 هم دیده می‌شود. [برگه‌ی رسمی XACA491](https://www.se.com/uk/en/product/download-pdf/XACA491?filename=Schneider+Electric_HarmonyXAC_XACA491.pdf)
-
-## کلید XACA671 شش دکمه {nav="XACA671"}
+### کلید XACA671 شش دکمه
 سه حرکت تک سرعته دارد: بالا و پایین، راست و چپ، جلو و عقب. مثلاً در جرثقیل سقفی، یکی برای بالابر، یکی برای ارابه و یکی برای پل. طولش با گلند ۵۰۰ میلی‌متر است. نوشتارهای دیگرش XAC-671 و XAC-A671 است. [برگه‌ی رسمی XACA671](https://www.se.com/uk/en/product/download-pdf/XACA671?filename=Schneider+Electric_HarmonyXAC_XACA671.pdf)
 
-## کلید XACA6713 شش دکمه با قارچی {nav="XACA6713"}
+### کلید XACA6713 شش دکمه با قارچی
 شش دکمه‌ی XACA671 را دارد، به‌علاوه‌ی قارچی ۴۰ میلی‌متری. زیر قارچی همان درپوش گرد سیاه XACA4713 هست که دکمه نیست. این کد را XAC-A6713 هم می‌نویسند. [برگه‌ی رسمی XACA6713](https://www.se.com/uk/en/product/download-pdf/XACA6713?filename=Schneider+Electric_HarmonyXAC_XACA6713.pdf)
 
-## کلید XACA871 هشت دکمه {nav="XACA871"}
+### کلید XACA871 هشت دکمه
 شش دکمه برای سه حرکت دارد و دو دکمه‌ی دیگر با نشان I و O. دکمه‌ی O قرمز ولی تخت است و قارچی توقف اضطراری نیست. مغزی آن هم فرق دارد: هفت دکمه‌ی اول کنتاکت باز دارند و O یک کنتاکت بسته. طول کلید با گلند ۵۶۰ میلی‌متر است. در بازار XAC-A871 هم می‌نویسند. [برگه‌ی رسمی XACA871](https://www.se.com/uk/en/product/download-pdf/XACA871?filename=Schneider+Electric_HarmonyXAC_XACA871.pdf)
+
+## کلید جرثقیل اشنایدر دو سرعته {nav="دو سرعته"}
+این دو مدل برای حرکت‌هایی است که سرعت آهسته و تند دارند. هر دکمه‌ی جهت دو پله دارد: نیم‌فشار آهسته است و فشار تا ته، تند. رقم ۹ پس از تعداد دکمه نشانه‌ی این گروه است.
+
+### کلید XACA291 دو دکمه دو سرعته
+برای بالابر دو سرعته‌ای است که فقط بالا و پایین می‌رود. بدنه و طولش مثل XACA271 است (۳۱۴ میلی‌متر)، پس به نشانه‌ی کنار دکمه نگاه کنید: در XACA291 دو مثلث پشت سر هم است و در XACA271 یک فلش ساده. قارچی ندارد. نوشتار دیگرش XAC-A291 است. [برگه‌ی رسمی XACA291](https://www.se.com/uk/en/product/download-pdf/XACA291?filename=Schneider+Electric_HarmonyXAC_XACA291.pdf)
+
+### کلید XACA491 چهار دکمه دو سرعته
+هر چهار جهت آن دو سرعته است و کنار هر دکمه دو مثلث پشت سر هم دارد. طولش با گلند ۴۴۰ میلی‌متر است. قارچی ندارد، پس پیش از سفارش ببینید توقف اضطراری جرثقیل‌تان کجاست. در بازار XAC-491 و XAC-A491 هم دیده می‌شود. [برگه‌ی رسمی XACA491](https://www.se.com/uk/en/product/download-pdf/XACA491?filename=Schneider+Electric_HarmonyXAC_XACA491.pdf)
 
 ## قیمت کلید فرمان جرثقیل اشنایدر {nav="قیمت و خرید"}
 قیمت کلید جرثقیل اشنایدر با کد عوض می‌شود. سه چیز آن را بالا و پایین می‌برد: تعداد دکمه، مغزی تک سرعته یا دو سرعته، و قارچی. وقتی دو قیمت را مقایسه می‌کنید، اول ببینید کد و سازنده‌ی هر دو یکی است.

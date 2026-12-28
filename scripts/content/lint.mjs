@@ -354,6 +354,12 @@ export function lintDoc(doc, ctx = {}) {
         if (!Array.isArray(v?.aka) || v.aka.length < 2) err('variant-list', `مدل «${id}»: aka دست‌کم دو گونه‌ی نوشتاری (قاعده‌ی ۱۱)`);
         if (v?.label && !body.includes(norm(v.label))) err('variant-list', `مدل «${id}» در متن صفحه نام برده نشده است`);
       }
+      // عکس هر مدل از همان گالری صفحه است (انتخابگر، عکس بزرگ را با آن پیدا می‌کند). نیمه‌کاره بدتر از نبودن است: خریدار مدل بی عکس را با
+      // عکس مشترک می‌بیند و گمان می‌کند همان مدل است.
+      const pics = new Set(gallery.map((a) => a.file));
+      for (const v of list) if (v?.image !== undefined && !pics.has(v.image)) err('variant-list', `مدل «${v.label}»: عکس «${v.image}» در gallery همین صفحه نیست`);
+      const without = list.filter((v) => !v?.image).map((v) => v?.label);
+      if (without.length && without.length < list.length) err('variant-list', `این مدل‌ها image ندارند و بقیه دارند: ${without.join('، ')}`);
       for (const k of ['slug', 'label']) if (new Set(list.map((v) => String(v?.[k]).toLowerCase())).size !== list.length) err('variant-list', `${k} دو مدل یکی است`);
       if (list.some((v) => v?.slug === m.slug)) err('variant-list', 'نامک یک مدل با خود صفحه یکی است');
       // ⚠️ فایل جدا برای همان نامک = دو منبع: هر انتشار یکی دیگری را بازنویسی می‌کند و متن صفحه‌ی قدیمی برمی‌گردد.

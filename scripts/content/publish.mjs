@@ -34,13 +34,14 @@ export function restBase(siteUrl) {
 
 /**
  * `variants:` فایل صفحه‌ی مشترک ← موجودیت‌های وردپرس مدل‌ها (O86).
- * ⚠️ بی blocks و بی gallery و بی specs: مدلی که پیش‌تر صفحه‌ی خودش را داشت (L6B، L8B) متن و عکسش در پنل می‌ماند؛ با برداشتن
+ * `image:` مدل (نام یکی از عکس‌های gallery همین صفحه) = گالری تک‌عکسی خود مدل؛ انتخابگر مدل با آن عکس بزرگ را عوض می‌کند (۷ دی ۱۴۰۵).
+ * ⚠️ بی blocks و بی specs، و بی `image` گالری هم فرستاده نمی‌شود: مدلی که پیش‌تر صفحه‌ی خودش را داشت (L6B، L8B) متن و عکسش در پنل می‌ماند؛ با برداشتن
  * variant_of همان صفحه برمی‌گردد. stock_status فقط هنگام ساختن نوشته می‌شود و «نامعلوم» است: موجودی را مدیرعامل می‌داند (قاعده‌ی ۲).
  */
 export function variantEntities(m) {
   return Object.fromEntries((m.variants ?? []).map((v) => [v.slug, {
     _post: { title: v.title, excerpt: v.excerpt ?? '', status: 'publish' },
-    _product: { variant_of: m.slug, variant_label: v.label, stock_status: 'unknown', ...(v.sku ? { sku: v.sku } : {}), ...(m.authenticity ? { authenticity: m.authenticity } : {}), ...(v.aka?.length ? { aka: v.aka } : {}), brand: m.brand, categories: m.categories },
+    _product: { variant_of: m.slug, variant_label: v.label, stock_status: 'unknown', ...(v.sku ? { sku: v.sku } : {}), ...(m.authenticity ? { authenticity: m.authenticity } : {}), ...(v.aka?.length ? { aka: v.aka } : {}), ...(v.image ? { gallery: [{ file: v.image.split('/').pop() }] } : {}), brand: m.brand, categories: m.categories },
   }]));
 }
 
