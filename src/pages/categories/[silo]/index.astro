@@ -18,6 +18,7 @@ import { SITE } from '../../../data/site';
 import { SILOS, categoryPath, siloPath, type Silo } from '../../../data/taxonomy';
 import { getProductsBySilo, type CraneProduct } from '../../../lib/wp';
 import { getBlocks } from '../../../lib/content-blocks';
+import { buildDescription } from '../../../lib/seo-meta';
 import { entityModified } from '../../../lib/entity-dates';
 import { categoryReadiness, productReadiness, siloReadiness, blocksWordCount, blocksImageCount } from '../../../lib/indexability';
 
@@ -41,7 +42,6 @@ interface Props {
 const { silo, products } = Astro.props as Props;
 
 const title = `${silo.keyword} | ${SITE.name}`;
-const description = `${silo.intro.slice(0, 150)}`;
 const canonical = `${SITE.url}${siloPath(silo)}`;
 const modified = await entityModified('category', silo.slug);
 
@@ -64,6 +64,8 @@ const childReady = await Promise.all(
 // متن تخصصی خود سیلو (بلوک‌های وردپرس روی همین ترم). فقط سیلوهای CONTENT_SILOS با آن ایندکس می‌شوند؛ برای بقیه فقط نمایش داده می‌شود.
 const reviewMode = import.meta.env.CONTENT_REVIEW === '1';
 const blocks = await getBlocks('category', silo.slug);
+// سیلوی دارای متن: توضیح متا سر جمله بریده می‌شود، نه وسط واژه. بقیه‌ی سیلوها همان برش قبلی را دارند تا این تغییر فقط به صفحه‌ی متن‌دار برسد.
+const description = blocks.length ? buildDescription(silo.intro, [], siloPath(silo)) : `${silo.intro.slice(0, 150)}`;
 const noindexSilo = !siloReadiness(childReady, false, { slug: silo.slug, contentWords: blocksWordCount(blocks), contentImages: blocksImageCount(blocks) }).ready;
 
 const otherSilos = SILOS.filter((s) => s.slug !== silo.slug);
