@@ -99,3 +99,25 @@ export function searchAka(p: { aka: string[]; variants: { name: string; sku: str
 export function variantRedirects(products: { slug: string; variants: { slug: string }[] }[]): Record<string, string> {
   return Object.fromEntries(products.flatMap((p) => p.variants.map((v) => [`/products/${v.slug}`, `/products/${p.slug}/`])));
 }
+
+/**
+ * دکمه‌های فیلتر انتخابگر مدل، از توضیح کوتاه خود مدل‌ها در وردپرس («۴ دکمه، دو سرعته، بی قارچی»؛ ۷ دی ۱۴۰۵).
+ *
+ * هر جای جمله یک ویژگی است: جای اول تعداد دکمه، جای دوم سرعت و … . فیلد تازه‌ی ACF نمی‌خواهد و متن همچنان در پنل عوض می‌شود.
+ * ⚠️ اگر توضیح‌ها هم‌شکل نباشند (یکی سه بخش، دیگری چهار) هیچ فیلتری ساخته نمی‌شود؛ فیلترِ نیمه‌درست مدلی را پنهان می‌کند که
+ * به کار خریدار می‌آید. زیر شش مدل هم نه: فهرست کوتاه با یک نگاه خوانده می‌شود.
+ */
+export function modelFacets(summaries: (string | null)[]): string[][] {
+  if (summaries.length < 6) return [];
+  const rows = summaries.map(modelTraits);
+  const width = rows[0]!.length;
+  if (width < 2 || rows.some((r) => r.length !== width)) return [];
+  return rows[0]!
+    .map((_, i) => [...new Set(rows.map((r) => r[i]!))].sort((a, b) => a.localeCompare(b, 'fa', { numeric: true })))
+    .filter((values) => values.length > 1 && values.length < 6);
+}
+
+/** «۴ دکمه، دو سرعته، بی قارچی» → سه ویژگی. */
+export function modelTraits(summary: string | null): string[] {
+  return (summary ?? '').split('،').map((t) => t.trim()).filter(Boolean);
+}

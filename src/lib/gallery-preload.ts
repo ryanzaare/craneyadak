@@ -20,6 +20,14 @@ export function firstGalleryImage<T extends { source?: string | null }>(images: 
   return images.find((img) => img.source !== 'field') ?? images[0];
 }
 
+/**
+ * عکس‌های گالری به ترتیب نمایش. انتخابگر مدل هم شماره‌ی اسلاید را از همین می‌گیرد، نه از ترتیب خام وردپرس.
+ * ⚠️ سقف ۸ برای صفحه‌ی چند مدل کم بود (۷ دی ۱۴۰۵): XACA491 عکس نهم بود، بی‌صدا بریده شد و با انتخابش عکس مدل پیشین می‌ماند.
+ */
+export function galleryImages<T extends { source?: string | null }>(images: T[], models = 0): T[] {
+  return [...images.filter((i) => i.source !== 'field'), ...images.filter((i) => i.source === 'field')].slice(0, Math.max(8, models + 3));
+}
+
 export async function galleryPreload(src: string | undefined): Promise<{ srcset: string; sizes: string } | undefined> {
   if (!src || !/^https?:\/\//i.test(src)) return undefined;
   const width = 900;

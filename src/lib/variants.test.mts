@@ -1,5 +1,5 @@
 // src/lib/variants.test.mts — npm run test:variants
-import { attachVariants, listPrice, filterStock, modelKey, modelPath, variantRedirects } from './variants.ts';
+import { attachVariants, listPrice, filterStock, modelKey, modelPath, variantRedirects, modelFacets } from './variants.ts';
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -52,6 +52,12 @@ eq('گروه: قیمت ثبت‌شده روی خود صفحه‌ی مشترک ن
 eq('فیلتر موجودی: یک مدل موجود کافی است', [filterStock(group({}, priced(1))), filterStock(group({}))], ['in_stock', 'unknown']);
 eq('کلید مدل', [modelKey('L6B'), modelKey(' SAGA1 L-8 '), modelKey('مدل')], ['l6b', 'saga1-l-8', '']);
 eq('نشانی مدل', modelPath('shared', 'L6B'), '/products/shared/?model=l6b');
+
+const six = ['۲ دکمه، تک سرعته، بی قارچی', '۲ دکمه، تک سرعته، با قارچی', '۲ دکمه، دو سرعته، بی قارچی', '۴ دکمه، تک سرعته، بی قارچی', '۴ دکمه، دو سرعته، بی قارچی', '۸ دکمه، تک سرعته، بی قارچی'];
+eq('فیلتر مدل: سه گروه، به ترتیب جمله', modelFacets(six), [['۲ دکمه', '۴ دکمه', '۸ دکمه'], ['تک سرعته', 'دو سرعته'], ['با قارچی', 'بی قارچی']]);
+eq('فیلتر مدل: توضیح ناهم‌شکل یا خالی = بی فیلتر', [modelFacets([...six.slice(1), '۸ دکمه، تک سرعته']), modelFacets([...six.slice(1), null])], [[], []]);
+eq('فیلتر مدل: فهرست کوتاه = بی فیلتر', modelFacets(six.slice(0, 5)), []);
+eq('فیلتر مدل: ویژگی مشترک همه گروه نمی‌سازد', modelFacets(six.map((x) => x.replace('دو سرعته', 'تک سرعته'))).length, 2);
 
 if (failed) { console.error(`\n❌ ${failed} آزمون گونه‌ها شکست خورد.`); process.exit(1); }
 console.log('\n✅ آزمون گونه‌های صفحه‌ی مشترک گذشت.');

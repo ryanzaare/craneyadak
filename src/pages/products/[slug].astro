@@ -302,7 +302,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
         {/* ⚠️ max-md:contents: روی گوشی گالری و ردیف عمل‌ها فرزند خود شبکه‌اند تا ردیف عمل‌ها با order-1 به پایان سرصفحه برود و
             جعبه‌ی خرید را پایین نراند. از md یک ستون چسبان‌اند. */}
         <div class="max-md:contents md:col-start-7 md:col-span-6 md:row-start-1 md:row-span-4 md:sticky md:top-(--sticky-off) md:self-start">
-          <ProductGallery images={product.images} productName={product.name} />
+          <ProductGallery images={product.images} productName={product.name} models={product.variants.length} />
           {/* ابزارهای جانبی، بیرون از جعبه‌ی خرید. ⚠️ آیکن همیشه با برچسب (کارفرما، ۲ آذر ۱۴۰۵: «مقایسه را خودم پیدا نکردم»). */}
           <div class="max-md:order-1 md:mt-3 print:hidden">
             <div class="grid grid-flow-col auto-cols-fr gap-1">

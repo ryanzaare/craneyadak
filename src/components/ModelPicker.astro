@@ -7,15 +7,21 @@
 // دارد گیرنده‌ی مدل دیگری را می‌خرد (قاعده‌ی ۲: قطعه‌ی اشتباه روی جرثقیل مسئله‌ی ایمنی است).
 // ⚠️ برای هر مدل یک BuyBox کامل ساخته می‌شود و فقط *پوشش* آن (data-model-panel) پنهان و پیدا می‌شود. guard() در Baskets.astro روی هر
 // [data-guard-until] مقدار hidden را بازنویسی می‌کند؛ اگر خود دکمه‌ها پنهان می‌شدند، دکمه‌ی مدل انتخاب‌نشده دوباره پیدا می‌شد.
+// عکس مدل در ردیف، عکس بزرگ گالری و پنل انتخاب با هم عوض می‌شود (کارفرما، ۷ دی ۱۴۰۵: «هر مدل را زد عکس همان مدل بیاید»). عکس از
+// گالری خود مدل در وردپرس است (`image:` در فایل محتوا). در پنل هم تکرار می‌شود چون روی گوشی گالری بالای فهرست و بیرون دید است.
+// فیلتر (modelFacets) از توضیح کوتاه مدل‌ها ساخته می‌شود؛ خواست مدیرعامل این بود که تک سرعته و دو سرعته با هم اشتباه نشود.
 // ⚠️ دکمه‌ی رادیویی، نه پیوند ?model=: پیوند پرس‌وجودار برای گوگل پنج نشانی تکراری می‌سازد (check-crawl-traps).
 // قیمت هر مدل در HTML استاتیک است (بی جاوااسکریپت هم خوانده می‌شود) و با پایان اعتبار، همان guard() آن را به استعلام تبدیل می‌کند.
 // ---------------------------------------------------------------------------
 import BuyBox from './BuyBox.astro';
 import PriceTag from './PriceTag.astro';
 import StockPill from './StockPill.astro';
+import RemoteImage from './RemoteImage.astro';
 import type { MobileLine } from './contact-mobile';
 import { whatsappInquiryHref } from './inquiry-message';
 import { computePrice, modelKey, modelPath, type CraneProduct } from '../lib/wp';
+import { galleryImages } from '../lib/gallery-preload';
+import { modelFacets, modelTraits } from '../lib/variants';
 import { SITE } from '../data/site';
 
 export interface Props {
@@ -32,7 +38,12 @@ const models = product.variants.map((v) => {
   return { v, key: modelKey(v.variantLabel!), label: v.variantLabel!, price: computePrice(v), path };
 });
 // عکس خود مدل در گالری همین صفحه؛ مدلی که عکس ندارد به عکس مشترک اول برمی‌گردد، نه عکس مدلِ پیشین (L4 با عکس پلاک L6B).
-const slideOf = (v: CraneProduct) => Math.max(0, product.images.findIndex((i) => v.images.some((x) => x.url === i.url)));
+const slides = galleryImages(product.images, product.variants.length);
+const slideOf = (v: CraneProduct) => Math.max(0, slides.findIndex((i) => v.images.some((x) => x.url === i.url)));
+// عکس کوچک فقط اگر هر مدل عکس خودش را دارد؛ ردیف‌های نیمی باعکس و نیمی بی‌عکس، بی عکس‌ها را «ناموجود» نشان می‌دهد.
+const own = (v: CraneProduct) => product.images.find((i) => v.images.some((x) => x.url === i.url)) ?? null;
+const pictured = product.variants.every((v) => own(v));
+const facets = modelFacets(product.variants.map((v) => v.summary));
 const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: null, url, chooseModel: true });
 ---
 
@@ -40,11 +51,27 @@ const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: nu
   <fieldset class="min-w-0">
     <legend class="text-xl font-black text-steel-900 leading-8">مدل روی پلاک را انتخاب کنید</legend>
     <p class="text-sm text-steel-700 leading-7 mb-3">قیمت هر مدل جداست؛ همان مدلی را بردارید که روی پلاک نوشته شده است.</p>
+    {facets.length > 0 && (
+      <div class="mb-3 flex [@media(scripting:none)]:hidden flex-col gap-2" role="group" aria-label="کوتاه کردن فهرست مدل‌ها" data-model-filter>
+        {facets.map((values, i) => (
+          <div class="flex flex-wrap gap-2">
+            {values.map((value) => (
+              <button type="button" data-facet={i} data-value={value} aria-pressed="false" class="min-h-11 px-4 rounded-full border border-steel-300 text-sm font-bold text-steel-900 hover:bg-steel-50 aria-pressed:bg-steel-900 aria-pressed:border-steel-900 aria-pressed:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-ink/40">{value}</button>
+            ))}
+          </div>
+        ))}
+        <p class="text-sm text-steel-700 leading-7" role="status" data-model-count></p>
+      </div>
+    )}
     <div class="rounded-2xl border border-steel-300 divide-y divide-steel-200 overflow-hidden">
       {models.map(({ v, key, label, price }) => (
-        <label class="flex items-center gap-3 min-h-12 px-3 py-2 cursor-pointer hover:bg-steel-50 has-checked:bg-steel-100 has-focus-visible:ring-4 has-focus-visible:ring-inset has-focus-visible:ring-accent-ink/40">
+        <label data-traits={modelTraits(v.summary).join('|')} class="flex [&[hidden]]:hidden items-center gap-3 min-h-12 px-3 py-2 cursor-pointer hover:bg-steel-50 has-checked:bg-steel-100 has-focus-visible:ring-4 has-focus-visible:ring-inset has-focus-visible:ring-accent-ink/40">
           <input type="radio" name="cy-model" value={key} autocomplete="off" class="w-5 h-5 shrink-0 accent-action" data-slide={slideOf(v)} />
-          <bdi class="font-black text-base text-steel-900 min-w-12" dir="ltr">{label}</bdi>
+          {pictured && <RemoteImage src={own(v)!.url} alt="" width={64} height={64} sizes="48px" class="w-12 h-12 shrink-0 object-contain rounded bg-white" />}
+          <span class="min-w-0">
+            <bdi class="block text-right font-black text-base text-steel-900 min-w-12" dir="ltr">{label}</bdi>
+            {facets.length > 0 && <span class="block text-sm text-steel-700 leading-6">{v.summary}</span>}
+          </span>
           <span class="max-sm:hidden"><StockPill status={v.stockStatus} /></span>
           <span class="ms-auto text-left" data-model-price>
             {price.offer ? (
@@ -68,6 +95,7 @@ const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: nu
 
   {models.map(({ v, key, price, path }) => (
     <div data-model-panel={key} hidden>
+      {pictured && <RemoteImage src={own(v)!.url} alt={own(v)!.altText} width={400} height={400} sizes="(min-width: 768px) 1px, 240px" class="md:hidden w-60 h-60 mx-auto mb-3 object-contain" />}
       <p class="text-sm text-steel-700 leading-7 mb-2">انتخاب شما: <strong class="text-steel-900">{v.name}</strong>{v.sku && <>، کد فنی <code class="font-mono font-bold text-steel-900 whitespace-nowrap" dir="ltr">{v.sku}</code></>}</p>
       <BuyBox slug={v.slug} name={v.name} sku={v.sku} url={`${SITE.url}${path}`} price={price} whatsappHref={whatsappHref} mobile={mobile} invoiceNote={invoiceNote} basketHref={path} />
     </div>
@@ -80,6 +108,8 @@ const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: nu
     const radios = [...root.querySelectorAll<HTMLInputElement>('input[name="cy-model"]')];
     const barPrice = document.querySelector<HTMLElement>('[data-bar-price]');
     const barPick = document.querySelector<HTMLElement>('[data-bar-pick]');
+    const barPriceStart = barPrice?.textContent ?? '';
+    const barPickStart = barPick?.textContent ?? '';
 
     const show = (radio: HTMLInputElement) => {
       const key = radio.value;
@@ -91,6 +121,49 @@ const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: nu
       if (barPrice && price) barPrice.textContent = `${row!.querySelector('bdi')!.textContent}: ${price}`;
       if (barPick) barPick.textContent = 'ادامه‌ی سفارش';
     };
+
+    // ⚠️ اسلاید پنهان lazy است و تا دیده نشود بار نمی‌شود؛ بی این، با انتخاب مدل یک لحظه قاب خالی می‌آمد.
+    const warm = (e: Event) => {
+      const slide = (e.target as HTMLElement).closest('label')?.querySelector<HTMLInputElement>('input')?.dataset.slide;
+      const img = slide && document.querySelector<HTMLImageElement>(`.gallery-slide[data-index="${slide}"] img`);
+      if (img) img.loading = 'eager';
+    };
+    root.addEventListener('pointerover', warm, { passive: true });
+    root.addEventListener('focusin', warm);
+
+    // فیلتر مدل‌ها. ⚠️ در HTML پیدا است، نه پنهان تا رسیدن اسکریپت: بالای صفحه است و پیدا شدنش فهرست را پایین می‌پراند (CLS).
+    const filter = root.querySelector<HTMLElement>('[data-model-filter]');
+    if (filter) {
+      const chips = [...filter.querySelectorAll<HTMLButtonElement>('[data-facet]')];
+      const count = filter.querySelector<HTMLElement>('[data-model-count]')!;
+      const apply = () => {
+        const on = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.value!);
+        let left = 0;
+        for (const radio of radios) {
+          const row = radio.closest('label')!;
+          const traits = row.dataset.traits!.split('|');
+          row.hidden = !on.every((v) => traits.includes(v));
+          if (!row.hidden) left++;
+          // ⚠️ مدل پنهان انتخاب‌شده نمی‌ماند: خریدار «دو سرعته» را زده و دکمه‌ی سبد هنوز مدل تک سرعته را می‌فرستاد.
+          else if (radio.checked) {
+            radio.checked = false;
+            root.querySelectorAll<HTMLElement>('[data-model-panel]').forEach((p) => { p.hidden = p.dataset.modelPanel !== ''; });
+            if (barPrice) barPrice.textContent = barPriceStart;
+            if (barPick) barPick.textContent = barPickStart;
+            history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
+          }
+        }
+        count.textContent = !on.length ? '' : left ? `${left.toLocaleString('fa-IR')} مدل با این مشخصات` : 'در این صفحه مدلی با این مشخصات نیست؛ یکی از گزینه‌ها را بردارید.';
+      };
+      filter.addEventListener('click', (e) => {
+        const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-facet]');
+        if (!chip) return;
+        const pressed = chip.getAttribute('aria-pressed') === 'true';
+        chips.filter((c) => c.dataset.facet === chip.dataset.facet).forEach((c) => c.setAttribute('aria-pressed', 'false'));
+        chip.setAttribute('aria-pressed', String(!pressed));
+        apply();
+      });
+    }
 
     root.addEventListener('change', (e) => {
       const radio = e.target as HTMLInputElement;
