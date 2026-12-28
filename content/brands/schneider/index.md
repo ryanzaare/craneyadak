@@ -69,11 +69,11 @@ sources:
 | کلید حفاظت موتور | TeSys GV | GV2L22 (۲۵ آمپر، مغناطیسی) | مسیر موتور را در اتصال کوتاه قطع می‌کند |
 | رله‌ی کنترل فاز | Harmony RM22 | RM22TR33 | ترتیب فاز، قطع فاز، ولتاژ کم و زیاد را می‌بیند |
 | رله‌ی فرمان | TeSys CAD | CAD32M7 (سه باز و دو بسته) | فرمان را تکرار می‌کند و کنتاکت کمکی می‌دهد |
-| کلید فرمان | Harmony XAC | XACA | فرمان اپراتور از دست او به تابلو می‌رسد |
+| کلید فرمان | Harmony XAC | [XACA](/products/schneider-xaca-pendant-control/) | فرمان اپراتور از دست او به تابلو می‌رسد |
 | کلید مینیاتوری | Acti9 iC60 | iC60N | مدارهای کوچک تابلو را حفاظت می‌کند |
 | کلید اتوماتیک | EasyPact EZC | EZC250N | مسیر پرجریان را حفاظت و قطع می‌کند |
 
-کلید فرمان جرثقیل اشنایدر صفحه‌ی خودش را دارد: [کلید فرمان جرثقیل](/categories/control-safety/control-switch/). کنتاکتور و بی‌متال هم در [دسته‌ی کنتاکتور](/categories/electrical-panel/contactor/) و [تجهیزات تابلو](/categories/electrical-panel/panel-equipment/) می‌آیند.
+[کلید فرمان جرثقیل اشنایدر](/products/schneider-xaca-pendant-control/) صفحه‌ی خودش را دارد؛ برندهای دیگر در دسته‌ی [کلید فرمان جرثقیل](/categories/control-safety/control-switch/) هستند. کنتاکتور و بی‌متال هم در [دسته‌ی کنتاکتور](/categories/electrical-panel/contactor/) و [تجهیزات تابلو](/categories/electrical-panel/panel-equipment/) می‌آیند.
 
 ![کنتاکتور LC1D25M7، بی‌متال LRD21 و کلید حفاظت موتور GV2L22 اشنایدر TeSys Deca؛ قطعات تابلوی جرثقیل در کرین یدک](images/schneider-tesys-contactor-bimetal-protector-studio-01.jpg "عکس رسمی هر سه قطعه از سایت اشنایدر؛ کد زیر هر قطعه همان کد سفارش است")
 
@@ -159,7 +159,7 @@ sources:
 کرین یدک فروشنده‌ی قطعه است. نمایندگی اشنایدر در ایران نیست و ادعایش را هم نمی‌کند.
 
 ## کاتالوگ‌های اشنایدر {nav="کاتالوگ‌ها"}
-شش سند رسمی اشنایدر را در بخش کاتالوگ کرین یدک می‌توانید بخوانید:
+هفت سند رسمی اشنایدر را در بخش کاتالوگ کرین یدک می‌توانید بخوانید:
 
 | پرسش شما | فایل | چه چیزی در آن می‌یابید |
 |---|---|---|
@@ -167,6 +167,7 @@ sources:
 | کلید و کنتاکتور درایو بالابر چیست؟ | [یادداشت Altivar برای بالابری](/catalogs/files/schneider-altivar-hoisting-application-note.pdf) | تعیین اندازه‌ی درایو، مقاومت ترمز، جدول هم‌آهنگی نوع ۲ برای ATV320، ATV340 و ATV930 |
 | رله‌ی کنترل فاز و ولتاژ کدام است؟ | [کاتالوگ رله‌های Harmony](/catalogs/files/schneider-harmony-control-relays.pdf) | RM22، RM17، RM35، عملکرد هر رله، ولتاژ و کنتاکت |
 | کلید فرمان جرثقیل اشنایدر | [کاتالوگ Harmony XAC](/catalogs/files/schneider-xac-pendant-control-stations.pdf) | کلید فرمان آویز XACA، تعداد دکمه، مغزی‌ها |
+| کلید فرمان XACA را چطور نصب کنم؟ | [راهنمای نصب XACA (۲۰۲۱)](/catalogs/files/schneider-xaca-instruction-sheet.pdf) | بستن کابل، سیم زیر ترمینال، گشتاور پیچ‌ها |
 | کلید مینیاتوری | [کاتالوگ Acti 9 (۲۰۱۷)](/catalogs/files/schneider-acti9-mcb-catalog.pdf) | iC60N، iC60H، iC60L، جریان باقی‌مانده، محافظ ضربه‌ی برق |
 | کلید اتوماتیک | [کاتالوگ EasyPact EZC (۲۰۲۵)](/catalogs/files/schneider-easypact-ezc-catalog.pdf) | EZC100 تا EZC630، جریان ۱۵ تا ۶۳۰ آمپر، ظرفیت قطع، لوازم جانبی |
 

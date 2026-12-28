@@ -10,4 +10,5 @@ sha256: b3377d294b6b44ea0651bc7634a85de2c306d44b97c21db42c48b3f71b88f3a8
 docType: catalog
 language: en
 brand: schneider
+products: [schneider-xaca-pendant-control]
 ---
