@@ -22,6 +22,22 @@ function cyh_variant_parent( $post_id ) {
 	return trim( (string) get_post_meta( (int) $post_id, 'variant_of', true ) );
 }
 
+/** مدل‌های منتشرشده‌ی یک صفحه‌ی مشترک، به ترتیب نام کوتاه (L4، L6، L6B…)؛ آرایه‌ی خالی = محصول معمولی. */
+function cyh_variant_models( $post_id ) {
+	$slug = (string) get_post_field( 'post_name', (int) $post_id );
+	if ( '' === $slug ) {
+		return [];
+	}
+	$models = get_posts( [ 'post_type' => 'product', 'post_status' => 'publish', 'meta_key' => 'variant_of', 'meta_value' => $slug, 'posts_per_page' => -1 ] ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	usort(
+		$models,
+		static function ( $a, $b ) {
+			return strnatcasecmp( (string) get_post_meta( $a->ID, 'variant_label', true ), (string) get_post_meta( $b->ID, 'variant_label', true ) );
+		}
+	);
+	return $models;
+}
+
 /**
  * چرا این رابطه پذیرفتنی نیست؟ رشته‌ی خالی = درست است.
  *

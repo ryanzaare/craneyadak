@@ -62,6 +62,18 @@ function cyh_prices_write_field( $post_id, $name, $value ) {
 }
 
 /**
+ * مدل «استعلامی»ِ یک صفحه‌ی مشترک با ثبت یا تأیید قیمت «خرید آنلاین» می‌شود؛ وگرنه قیمت ذخیره می‌شد و سایت همچنان «استعلام»
+ * می‌نوشت. ⚠️ فقط با قیمت *تازه* یا تأیید صریح همان ردیف: فرم همه‌ی ردیف‌ها را با هم می‌فرستد و مدلی که مدیر عمداً استعلامی
+ * گذاشته نباید با ذخیره‌ی ردیف کناری باز شود. محصول معمولی و «فقط پیش‌فاکتور» دست نمی‌خورد.
+ */
+function cyh_prices_open_model( $post_id ) {
+	$mode = (string) cyh_product_field( $post_id, 'buy_mode' );
+	if ( ! in_array( $mode, [ 'cart', 'invoice' ], true ) && '' !== cyh_variant_parent( $post_id ) ) {
+		cyh_prices_write_field( $post_id, 'buy_mode', 'cart' );
+	}
+}
+
+/**
  * یک ردیف جدول را اعمال می‌کند. **بدون بررسی دسترسی** — فراخوان مسئول آن
  * است (cyh_prices_handle_post). جدا شده تا هارنس بدون ریدایرکت بیازمایدش.
  *
@@ -82,6 +94,7 @@ function cyh_prices_apply_row( $post_id, array $input, $user_id ) {
 			return [ 'ok' => false, 'changed' => false, 'error' => 'قیمتی برای تأیید ثبت نشده.' ];
 		}
 		cyh_price_mark_updated( $post_id, $user_id );
+		cyh_prices_open_model( $post_id );
 		return [ 'ok' => true, 'changed' => true, 'error' => null ];
 	}
 
@@ -117,6 +130,7 @@ function cyh_prices_apply_row( $post_id, array $input, $user_id ) {
 	// ⚠️ تاریخ فقط وقتی عددی تازه ثبت شده — پاک‌کردن قیمت، «تأیید» نیست.
 	if ( $changed && ( null !== $new_price || null !== $new_sale ) ) {
 		cyh_price_mark_updated( $post_id, $user_id );
+		cyh_prices_open_model( $post_id );
 	}
 
 	if ( in_array( $stock, [ 'in_stock', 'on_order', 'unknown' ], true )
@@ -132,26 +146,40 @@ function cyh_prices_apply_row( $post_id, array $input, $user_id ) {
  * محصولات قیمت‌دار («خرید آنلاین» و «فقط پیش‌فاکتور»)، مرتب بر اساس نزدیک‌ترین انقضا (بدون تاریخ اول).
  * ⚠️ «فقط پیش‌فاکتور» هم این‌جاست: قیمتش روی سایت دیده می‌شود و همان مدت اعتبار را دارد. ست L12 در حالت
  * استعلامی از این جدول بیرون بود و قیمتش دو ماه کهنه ماند.
+ * ⚠️ مدل‌های یک صفحه‌ی مشترک حتی در حالت استعلامی این‌جا هستند، پس از بقیه (۸ دی ۱۴۰۵): استعلامی ساخته می‌شوند و مدیر جایی
+ * برای نخستین قیمتشان نمی‌یافت (گیرنده‌های L4، L6 و L8). محصول استعلامی معمولی همچنان بیرون است.
  */
 function cyh_prices_rows( $now = null ) {
 	$now  = null === $now ? time() : (int) $now;
 	$rows = [];
 	foreach ( get_posts( [ 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => -1 ] ) as $post ) {
-		$p = cyh_product_pricing( $post->ID, $now );
-		if ( 'rfq' === $p['buy_mode'] ) {
+		$p = cyh_prices_row( $post->ID, $now );
+		if ( 'rfq' === $p['buy_mode'] && '' === cyh_variant_parent( $post->ID ) ) {
 			continue; // استعلامی قیمت ندارد؛ جایش در این جدول نیست.
 		}
-		$p['id']           = (int) $post->ID;
-		$p['confirmed_by'] = (int) get_post_meta( $post->ID, CYH_PRICE_CONFIRMED_META, true );
-		$rows[]            = $p;
+		$rows[] = $p;
 	}
 	usort(
 		$rows,
 		static function ( $a, $b ) {
-			return ( $a['valid_until'] ?? 0 ) <=> ( $b['valid_until'] ?? 0 );
+			return [ 'rfq' === $a['buy_mode'], $a['valid_until'] ?? 0 ] <=> [ 'rfq' === $b['buy_mode'], $b['valid_until'] ?? 0 ];
 		}
 	);
 	return $rows;
+}
+
+/** داده‌ی یک ردیف جدول قیمت. */
+function cyh_prices_row( $post_id, $now = null ) {
+	$p = cyh_product_pricing( $post_id, $now );
+	if ( 'rfq' === $p['buy_mode'] ) {
+		// ⚠️ cyh_product_pricing قیمت محصول استعلامی را نمی‌خواند. بی این دو خط خانه خالی نشان داده می‌شد و ذخیره‌ی فرم قیمتِ
+		// ثبت‌شده را پاک می‌کرد (cyh_prices_apply_row با فیلد خام مقایسه می‌کند).
+		$p['base'] = cyh_price_number( cyh_product_field( $post_id, 'price' ) );
+		$p['sale'] = cyh_price_number( cyh_product_field( $post_id, 'sale_price' ) );
+	}
+	$p['id']           = (int) $post_id;
+	$p['confirmed_by'] = (int) get_post_meta( $post_id, CYH_PRICE_CONFIRMED_META, true );
+	return $p;
 }
 
 /**
@@ -246,7 +274,10 @@ function cyh_prices_handle_post() {
 	}
 
 	set_transient( 'cyh_prices_result_' . $user, $results, MINUTE_IN_SECONDS );
-	wp_safe_redirect( admin_url( 'edit.php?post_type=product&page=' . CYH_PRICES_PAGE ) );
+	// فرم کادر «قیمت و موجودی مدل‌ها» به همان صفحه‌ی ویرایش برمی‌گردد.
+	$back = isset( $_POST['back'] ) ? (int) $_POST['back'] : 0;
+	$url  = $back && 'product' === get_post_type( $back ) && current_user_can( 'edit_post', $back ) ? get_edit_post_link( $back, 'raw' ) : '';
+	wp_safe_redirect( $url ? $url : admin_url( 'edit.php?post_type=product&page=' . CYH_PRICES_PAGE ) );
 	exit;
 }
 add_action( 'admin_post_cyh_prices_save', 'cyh_prices_handle_post' );
@@ -300,28 +331,17 @@ add_action( 'wp_dashboard_setup', 'cyh_prices_dashboard_widget' );
    رندر صفحه
    ========================================================================= */
 function cyh_prices_render() {
-	$user    = get_current_user_id();
-	$result  = get_transient( 'cyh_prices_result_' . $user );
-	delete_transient( 'cyh_prices_result_' . $user );
-	$now     = time();
-	$rows    = cyh_prices_rows( $now );
-	$stocks  = [ 'in_stock' => 'موجود', 'on_order' => 'به‌سفارش', 'unknown' => 'نامشخص' ];
+	$now  = time();
+	$rows = cyh_prices_rows( $now );
 
 	echo '<div class="wrap"><h1>قیمت‌ها</h1>';
 	echo '<p>قیمت‌ها به <strong>ریال</strong> ذخیره می‌شوند. قیمت هر قلم پس از <strong>'
 		. (int) cyh_price_ttl_days() . ' روز</strong> بدون تغییر یا تأیید، از فروش آنلاین خارج و استعلامی می‌شود. '
-		. 'اقلام «خرید آنلاین» و «فقط پیش‌فاکتور» این‌جا هستند. '
+		. 'اقلام «خرید آنلاین» و «فقط پیش‌فاکتور» و همه‌ی مدل‌های صفحه‌های چندمدلی این‌جا هستند؛ مدل بی قیمت با نوشتن نخستین قیمت «خرید آنلاین» می‌شود. '
 		. ( cyh_zp_max_amount() > 0 ? 'قلم گران‌تر از سقف درگاه (' . esc_html( number_format( cyh_zp_max_amount() ) ) . ' ریال) خودکار «پیش‌فاکتور» می‌شود.' : '' )
 		. '</p>';
 
-	if ( is_array( $result ) ) {
-		if ( $result['saved'] ) {
-			printf( '<div class="notice notice-success"><p>%d ردیف ذخیره شد. سایت چند دقیقه بعد به‌روز می‌شود.</p></div>', (int) $result['saved'] );
-		}
-		foreach ( (array) $result['errors'] as $err ) {
-			printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html( $err ) );
-		}
-	}
+	cyh_prices_render_result();
 
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="cyh-prices-form">';
 	wp_nonce_field( 'cyh_prices_save' );
@@ -337,13 +357,47 @@ function cyh_prices_render() {
 	if ( ! $rows ) {
 		echo '<p>هیچ محصولی در حالت «خرید آنلاین» نیست.</p>';
 	} else {
+		cyh_prices_render_table( $rows, $now );
+		echo '<p><button type="submit" class="button button-primary">ذخیره‌ی تغییرات</button></p>';
+	}
+	echo '</form></div>';
+	cyh_prices_render_script();
+}
+
+/** نتیجه‌ی آخرین ذخیره‌ی همین کاربر؛ یک بار نشان داده می‌شود. */
+function cyh_prices_render_result() {
+	$key    = 'cyh_prices_result_' . get_current_user_id();
+	$result = get_transient( $key );
+	delete_transient( $key );
+	if ( ! is_array( $result ) ) {
+		return;
+	}
+	// inline: ویرایشگر بلوکی اعلان‌های بی آن را از داخل کادر بیرون می‌کشد و پنهان می‌کند.
+	if ( $result['saved'] ) {
+		printf( '<div class="notice notice-success inline"><p>%d ردیف ذخیره شد. سایت چند دقیقه بعد به‌روز می‌شود.</p></div>', (int) $result['saved'] );
+	}
+	foreach ( (array) $result['errors'] as $err ) {
+		printf( '<div class="notice notice-error inline"><p>%s</p></div>', esc_html( $err ) );
+	}
+}
+
+/**
+ * جدول قیمت؛ مشترک میان صفحه‌ی «قیمت‌ها» و کادر مدل‌ها در ویرایش صفحه‌ی مشترک.
+ *
+ * @param string $form شناسه‌ی فرم، وقتی جدول بیرون از آن است (کادر ویرایش محصول: فرم درون فرم در HTML نامعتبر است).
+ */
+function cyh_prices_render_table( array $rows, $now, $form = '' ) {
+	$stocks = [ 'in_stock' => 'موجود', 'on_order' => 'به‌سفارش', 'unknown' => 'نامشخص' ];
+	$attr   = '' === $form ? '' : ' form="' . esc_attr( $form ) . '"';
 		echo '<table class="widefat striped"><thead><tr>'
 			. '<th>محصول</th><th>قیمت (ریال)</th><th>قیمت تخفیف (ریال)</th><th>موجودی</th><th>اعتبار</th><th>آخرین تأیید</th><th></th>'
 			. '</tr></thead><tbody>';
 		foreach ( $rows as $r ) {
 			$id    = (int) $r['id'];
 			$left  = null === $r['valid_until'] ? null : (int) floor( ( $r['valid_until'] - $now ) / DAY_IN_SECONDS );
-			if ( null === $left || $left < 0 ) {
+			if ( null === $r['base'] && null === $r['sale'] ) {
+				$badge = '<span style="color:#646970">بی قیمت</span>';
+			} elseif ( null === $left || $left < 0 ) {
 				$badge = '<span style="color:#b32d2e;font-weight:700">منقضی</span>';
 			} elseif ( $left <= 2 ) {
 				$badge = '<span style="color:#996800;font-weight:700">' . (int) $left . ' روز مانده</span>';
@@ -362,15 +416,16 @@ function cyh_prices_render() {
 			);
 			foreach ( [ 'price' => $r['base'], 'sale_price' => $r['sale'] ] as $name => $val ) {
 				printf(
-					'<td><input type="text" inputmode="numeric" dir="ltr" class="cyh-rial" name="rows[%1$d][%2$s]" value="%3$s" data-old="%4$s" style="width:11em">'
+					'<td><input type="text" inputmode="numeric" dir="ltr" class="cyh-rial" name="rows[%1$d][%2$s]" value="%3$s" data-old="%4$s" style="width:11em"%5$s>'
 					. '<br><small class="cyh-toman" style="color:#646970"></small></td>',
 					$id,
 					esc_attr( $name ),
 					$val ? esc_attr( number_format( $val ) ) : '',
-					$val ? (int) $val : ''
+					$val ? (int) $val : '',
+					$attr
 				);
 			}
-			echo '<td><select name="rows[' . $id . '][stock_status]">';
+			echo '<td><select name="rows[' . $id . '][stock_status]"' . $attr . '>';
 			foreach ( $stocks as $key => $label ) {
 				printf( '<option value="%s"%s>%s</option>', esc_attr( $key ), selected( $r['stock'], $key, false ), esc_html( $label ) );
 			}
@@ -381,16 +436,21 @@ function cyh_prices_render() {
 				esc_html( cyh_prices_fa_date( $r['updated_at'] ) ),
 				esc_html( $who ? $who->display_name : '—' )
 			);
-			printf(
-				'<td><button type="submit" class="button" name="confirm" value="%d" title="قیمت را امروز در بازار بررسی کرده‌ام و هنوز درست است">تأیید قیمت فعلی</button></td>',
-				$id
-			);
+			if ( null === $r['base'] && null === $r['sale'] ) {
+				echo '<td></td>';
+			} else {
+				printf(
+					'<td><button type="submit" class="button" name="confirm" value="%d"%s title="قیمت را امروز در بازار بررسی کرده‌ام و هنوز درست است">تأیید قیمت فعلی</button></td>',
+					$id,
+					$attr
+				);
+			}
 			echo '</tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p><button type="submit" class="button button-primary">ذخیره‌ی تغییرات</button></p>';
-	}
-	echo '</form></div>';
+}
+
+function cyh_prices_render_script() {
 	?>
 	<script>
 	(function () {
@@ -406,13 +466,13 @@ function cyh_prices_render() {
 			input.addEventListener('input', paint);
 			paint();
 		});
-		// تغییر بیش از ٪۳۰: تأیید صریح. سرور بدون این علامت، ردیف را رد می‌کند.
+		// تغییر بیش از ٪۳۰: تأیید صریح. form.elements خانه‌های بیرون از فرم (form="…") را هم می‌بیند؛ querySelectorAll نه. سرور بدون این علامت، ردیف را رد می‌کند.
 		var form = document.getElementById('cyh-prices-form');
 		if (!form) return;
 		form.addEventListener('submit', function (e) {
 			if (e.submitter && e.submitter.name === 'confirm') return;
 			var big = [];
-			form.querySelectorAll('.cyh-rial').forEach(function (input) {
+			Array.prototype.filter.call(form.elements, function (el) { return el.classList.contains('cyh-rial'); }).forEach(function (input) {
 				var o = parseInt(input.dataset.old, 10), n = parseInt(digits(input.value), 10);
 				if (o && n && Math.abs(n - o) / o > 0.30) big.push({ input: input, o: o, n: n });
 			});
@@ -430,6 +490,54 @@ function cyh_prices_render() {
 	</script>
 	<?php
 }
+
+/* =========================================================================
+   کادر «قیمت و موجودی مدل‌ها» در ویرایش صفحه‌ی مشترک (کارفرما، ۸ دی ۱۴۰۵)
+   =========================================================================
+   صفحه‌ی مشترک خودش قیمت ندارد، ولی پنل همان یک فیلد «قیمت» محصول معمولی را نشان می‌داد و هیچ نشانی از پنج مدل نبود. حالا
+   فیلدهای فروش آن صفحه پنهان‌اند و جای‌شان جدول مدل‌هاست، با همان ذخیره، همان محافظ ٪۳۰ و همان اعتبارِ صفحه‌ی «قیمت‌ها».
+   ⚠️ فرم در پاصفحه چاپ می‌شود و خانه‌ها با form="…" به آن وصل‌اند: هم فرم درون فرم نیست، هم دکمه‌ی «به‌روزرسانی» وردپرس
+   این خانه‌ها را نمی‌فرستد؛ دکمه‌ی خود کادر ذخیره می‌کند. */
+const CYH_MODEL_PRICES_FORM = 'cyh-prices-form';
+
+function cyh_model_prices_meta_box( $post_type = '', $post = null ) {
+	if ( 'product' === $post_type && $post && cyh_variant_models( $post->ID ) ) {
+		add_meta_box( 'cyh-model-prices', 'قیمت و موجودی مدل‌ها', 'cyh_model_prices_render', 'product', 'normal', 'high' );
+	}
+}
+add_action( 'add_meta_boxes', 'cyh_model_prices_meta_box', 10, 2 );
+
+function cyh_model_prices_render( $post = null ) {
+	$now  = time();
+	$rows = [];
+	foreach ( cyh_variant_models( $post->ID ) as $model ) {
+		$rows[] = cyh_prices_row( $model->ID, $now );
+	}
+	cyh_prices_render_result();
+	echo '<p>هر مدل قیمت و موجودی خودش را دارد. عدد به <strong>ریال</strong> است و خالی یعنی «استعلام قیمت». با نوشتن نخستین قیمت، آن مدل «خرید آنلاین» می‌شود.</p>';
+	cyh_prices_render_table( $rows, $now, CYH_MODEL_PRICES_FORM );
+	echo '<p><button type="submit" class="button button-primary" form="' . esc_attr( CYH_MODEL_PRICES_FORM ) . '">ذخیره‌ی قیمت مدل‌ها</button> این دکمه جدا از «به‌روزرسانی» صفحه است؛ اول تغییر متن صفحه را ذخیره کنید.</p>';
+	$id = (int) $post->ID;
+	add_action(
+		'admin_footer',
+		static function () use ( $id ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="' . esc_attr( CYH_MODEL_PRICES_FORM ) . '">';
+			wp_nonce_field( 'cyh_prices_save' );
+			echo '<input type="hidden" name="action" value="cyh_prices_save"><input type="hidden" name="back" value="' . (int) $id . '"></form>';
+			cyh_prices_render_script();
+		}
+	);
+}
+
+/** فیلدهای فروش خود صفحه‌ی مشترک پنهان‌اند؛ مقدار ذخیره‌شده‌شان دست نمی‌خورد (فیلد چاپ‌نشده فرستاده نمی‌شود). */
+function cyh_model_prices_hide_field( $field = null ) {
+	$post_id = (int) get_the_ID();
+	return $field && $post_id && 'product' === get_post_type( $post_id ) && cyh_variant_models( $post_id ) ? false : $field;
+}
+foreach ( [ 'buy_mode', 'price', 'sale_price', 'sale_start', 'sale_end', 'stock_status', 'stock_checked_at' ] as $cyh_field ) {
+	add_filter( 'acf/prepare_field/key=field_cyh_product_' . $cyh_field, 'cyh_model_prices_hide_field' );
+}
+unset( $cyh_field );
 
 /** برچسب راه فروش: «پیش‌فاکتور — بالای سقف درگاه» (خودکار) یا «پیش‌فاکتور — دستی». آنلاین بی برچسب. */
 function cyh_prices_channel_badge( array $p ) {

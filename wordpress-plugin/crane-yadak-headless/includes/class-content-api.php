@@ -358,7 +358,7 @@ function cyh_content_import( $payload, $opt = [] ) {
 					$apply && update_field( 'variant_of', $variant_of, $target );
 					$apply && update_field( 'variant_label', '' === $variant_of ? '' : $variant_label, $target );
 				}
-				// ⚠️ موجودی فقط هنگام *ساختن*: پیش‌فرض ACF «موجود در انبار» است و محصول تازه‌ی بی اطلاع، موجود اعلام می‌شد (قاعده‌ی ۲).
+				// ⚠️ موجودی فقط هنگام *ساختن*: مدل تازه «موجود» است (کارفرما، ۸ دی ۱۴۰۵) و خود صفحه‌ی مشترک «نامشخص»، چون موجودی مال هر مدل است.
 				// پس از آن موجودی مال پنل است و فایل هرگز بازنویسی‌اش نمی‌کند.
 				if ( $created && in_array( (string) ( $product['stock_status'] ?? '' ), [ 'in_stock', 'on_order', 'unknown' ], true ) ) {
 					$what[] = 'موجودی آغازین';

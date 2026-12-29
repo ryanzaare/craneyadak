@@ -170,6 +170,7 @@ await rejects(publishDoc(doc, payload, { fetch: server({ 'a.jpg': 'exists', 'b.j
   const m = { slug: 'shared', brand: 'saga', categories: ['remote-receiver'], authenticity: 'original', variants: [{ slug: 'rx-l4', label: 'L4', title: 'گیرنده L4', aka: ['ال ۴', 'L4 RX'] }, { slug: 'rx-l6b', label: 'L6B', title: 'گیرنده L6B', sku: 'L6B RX', aka: ['a', 'b'] }] };
   const kids = variantEntities(m);
   ok(kids['rx-l4']._product.variant_of === 'shared' && kids['rx-l4']._product.variant_label === 'L4', 'مدل: variant_of و variant_label');
+  ok(Object.values(kids).every((k) => k._product.stock_status === 'in_stock'), 'مدل تازه «موجود» ساخته می‌شود، نه «نامشخص» (کارفرما، ۸ دی ۱۴۰۵)');
   ok(!('sku' in kids['rx-l4']._product) && kids['rx-l6b']._product.sku === 'L6B RX', 'مدل بی کد: کلید sku فرستاده نمی‌شود (کد پنل پاک نشود)');
   ok(!['blocks', 'gallery', 'specs'].some((k) => k in kids['rx-l6b'] || k in kids['rx-l6b']._product) && !('content' in kids['rx-l6b']._post), 'مدل: متن، گالری و مشخصات پنل دست نمی‌خورد');
   const pic = variantEntities({ ...m, variants: [{ ...m.variants[0], image: 'images/rx-l4.jpg' }] })['rx-l4']._product.gallery;

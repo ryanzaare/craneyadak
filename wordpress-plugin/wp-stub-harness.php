@@ -3686,6 +3686,60 @@ $ca_ck( 'va-shared' === $va_gql['CraneProduct.variantOf']['resolve']( (object) [
 $va_line = cyh_checkout_build( [ [ 'slug' => 'va-shared', 'qty' => 1 ] ] );
 $ca_ck( ! $va_line['lines'] && 1 === count( $va_line['moved'] ), 'گونه: خود صفحه‌ی مشترک هرگز پرداخت‌پذیر نیست', 'صفحه‌ی مشترک در پرداخت پذیرفته شد' );
 
+// ⚠️ آزمون بالا به‌تنهایی کور بود: va-shared استعلامی است و در هر حال پرداخت‌پذیر نیست. این‌جا قیمت‌دار و موجود می‌شود.
+$va_sh = $va_id( 'va-shared' );
+foreach ( [ 'buy_mode' => 'cart', 'price' => 7000, 'stock_status' => 'in_stock' ] as $k => $v ) { update_field( $k, $v, $va_sh ); }
+update_post_meta( $va_sh, CYH_PRICE_UPDATED_META, time() );
+$va_line = cyh_checkout_build( [ [ 'slug' => 'va-shared', 'qty' => 1 ] ] );
+$ca_ck( ! $va_line['lines'] && 'rfq' === cyh_product_pricing( $va_sh )['reason'], 'گونه: صفحه‌ی مشترک حتی با قیمت و موجودی ثبت‌شده فروخته نمی‌شود', 'صفحه‌ی مشترکِ قیمت‌دار پرداخت‌پذیر شد' );
+
+// ─── قیمت مدل‌ها در پنل (۸ دی ۱۴۰۵) ───
+$va_pay['products']['va-l10'] = $va_child( 'va-shared', 'L10', 'L10 RX' );
+$va_pay['products']['va-l6']  = $va_child( 'va-shared', 'L6', 'L6 RX' );
+cyh_content_import( $va_pay, [ 'create' => true, 'apply' => true, 'force' => true ] );
+$va_l6  = $va_id( 'va-l6' );
+$va_l10 = $va_id( 'va-l10' );
+$ca_ck( [ $va_l4, $va_l6, $va_l10 ] === array_column( cyh_variant_models( $va_sh ), 'ID' ) && [] === cyh_variant_models( $va_l4 ), 'مدل‌ها: به ترتیب نام کوتاه (L10 پس از L6)', 'فهرست مدل‌ها نادرست است' );
+$va_plain = wp_insert_post( [ 'post_type' => 'product', 'post_title' => 'va-plain', 'post_name' => 'va-plain', 'post_status' => 'publish' ] );
+$va_listed = array_column( cyh_prices_rows(), 'id' );
+$ca_ck( in_array( $va_l6, $va_listed, true ) && ! in_array( $va_plain, $va_listed, true ) && ! in_array( $va_sh, $va_listed, true ), 'قیمت‌ها: مدل بی قیمت در فهرست است؛ محصول استعلامی معمولی و خود صفحه‌ی مشترک نه', 'فهرست قیمت‌ها برای مدل‌ها نادرست است' );
+$va_att = cyh_prices_attention();
+$va_r   = cyh_prices_apply_row( $va_l6, [ 'action' => 'save', 'price' => '', 'sale_price' => '', 'stock_status' => 'unknown' ], 1 );
+$ca_ck( $va_r['ok'] && ! $va_r['changed'] && 'cart' !== get_field( 'buy_mode', $va_l6 ) && $va_att === cyh_prices_attention(), 'قیمت‌ها: ردیف دست‌نخورده‌ی مدل استعلامی می‌ماند و یادآوری نمی‌سازد', 'ردیف خالی مدل را عوض کرد' );
+// L4 از آزمون پیش قیمت ۵۰۰۰ دارد ولی استعلامی است: ذخیره‌ی فرم نباید قیمت را پاک یا مدل را باز کند.
+$va_row = cyh_prices_row( $va_l4 );
+$va_r   = cyh_prices_apply_row( $va_l4, [ 'action' => 'save', 'price' => (string) (int) $va_row['base'], 'stock_status' => 'in_stock' ], 1 );
+$ca_ck( ! $va_r['changed'] && 5000 === (int) get_field( 'price', $va_l4 ) && 'cart' !== get_field( 'buy_mode', $va_l4 ), 'قیمت‌ها: قیمت ثبت‌شده‌ی مدل استعلامی دیده می‌شود و با ذخیره پاک نمی‌شود', 'قیمت مدل استعلامی پاک یا باز شد' );
+cyh_prices_apply_row( $va_l6, [ 'action' => 'save', 'price' => '۹٬۰۰۰', 'stock_status' => 'in_stock' ], 1 );
+$ca_ck( 'cart' === get_field( 'buy_mode', $va_l6 ) && cyh_product_pricing( $va_l6 )['payable'], 'قیمت‌ها: نخستین قیمت، مدل را «خرید آنلاین» و پرداخت‌پذیر می‌کند', 'مدل با قیمت تازه همچنان استعلامی است' );
+cyh_prices_apply_row( $va_plain, [ 'action' => 'save', 'price' => '9000', 'stock_status' => 'in_stock' ], 1 );
+$ca_ck( 'cart' !== get_field( 'buy_mode', $va_plain ), 'قیمت‌ها: حالت فروش محصول معمولی خودکار عوض نمی‌شود', 'محصول معمولی خودکار فروشی شد' );
+
+ob_start();
+cyh_model_prices_render( get_post( $va_sh ) );
+$va_html = ob_get_clean();
+$ca_ck( 3 === substr_count( $va_html, '][price]"' ) && 0 === substr_count( $va_html, '<form' ) && substr_count( $va_html, 'name="' ) === preg_match_all( '/<(?:input|select|button)[^>]*name="[^>]*form="cyh-prices-form"/', $va_html ),
+	'کادر مدل‌ها: برای هر مدل یک خانه‌ی قیمت، بی فرم تودرتو، همه وصل به فرم پاصفحه', 'کادر مدل‌ها نادرست چاپ شد' );
+$va_old_id = $GLOBALS['cyh_test_current_post_id'] ?? false;
+$va_hide   = static function ( $id ) { $GLOBALS['cyh_test_current_post_id'] = $id; return apply_filters( 'acf/prepare_field/key=field_cyh_product_price', [ 'name' => 'price' ] ); };
+$ca_ck( false === $va_hide( $va_sh ) && is_array( $va_hide( $va_l4 ) ) && is_array( $va_hide( $va_plain ) ), 'کادر مدل‌ها: تک‌فیلد قیمت فقط در صفحه‌ی مشترک پنهان است', 'پنهان‌کردن فیلد قیمت نادرست است' );
+$GLOBALS['cyh_test_current_post_id'] = $va_old_id;
+
+// مهاجرت موجودی مدل‌ها: فقط «نامشخص»ِ بی تاریخ، فقط یک بار.
+$va_set = static function ( $id, $stock, $checked ) { update_post_meta( $id, 'stock_status', $stock ); update_post_meta( $id, CYH_STOCK_CHECKED_FIELD, $checked ); };
+$va_set( $va_l4, 'unknown', '' );
+$va_set( $va_l6, 'unknown', '20261201' );
+$va_set( $va_l10, 'on_order', '' );
+$va_set( $va_plain, 'unknown', '' );
+unset( $GLOBALS['cyh_test_options'][ CYH_STOCK_MODELS_OPTION ] );
+cyh_stock_maybe_migrate_models();
+$va_got = array_map( static fn( $id ) => get_post_meta( $id, 'stock_status', true ), [ $va_l4, $va_l6, $va_l10, $va_plain ] );
+$va_day = get_post_meta( $va_l4, CYH_STOCK_CHECKED_FIELD, true );
+$va_set( $va_l4, 'unknown', '' );
+cyh_stock_maybe_migrate_models();
+$ca_ck( [ 'in_stock', 'unknown', 'on_order', 'unknown' ] === $va_got && 8 === strlen( (string) $va_day ) && 'unknown' === get_post_meta( $va_l4, 'stock_status', true ),
+	'مهاجرت مدل‌ها: «نامشخص»ِ خط انتشار موجود می‌شود؛ انتخاب مدیر، به‌سفارش و محصول معمولی نه؛ فقط یک بار', 'مهاجرت موجودی مدل‌ها: ' . wp_json_encode( $va_got ) );
+
 
 update_post_meta( $ca_att, CYH_MEDIA_SHA, str_repeat( 'a', 64 ) );
 $ca_m = cyh_content_media_lookup( [ [ 'name' => 'saga1-l12-saga-studio-01.jpg', 'sha256' => str_repeat( 'a', 64 ) ], [ 'name' => 'saga1-l12-saga-studio-01.jpg', 'sha256' => str_repeat( 'b', 64 ) ], [ 'name' => 'new-photo.jpg' ] ] );

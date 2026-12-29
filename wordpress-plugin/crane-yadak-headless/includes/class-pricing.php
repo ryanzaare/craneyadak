@@ -173,6 +173,11 @@ function cyh_product_pricing( $post_id, $now = null ) {
 	$out['authenticity'] = in_array( $auth, [ 'original', 'non_original' ], true ) ? $auth : '';
 	$mode             = (string) $field( 'buy_mode' );
 	$out['buy_mode']  = in_array( $mode, [ 'cart', 'invoice' ], true ) ? $mode : 'rfq';
+	// ⚠️ صفحه‌ی مشترک چند مدل خودش هرگز قیمت و فروش ندارد (۸ دی ۱۴۰۵). فیلد قیمتش در پنل دیده می‌شد و اگر کسی پرش می‌کرد،
+	// «گیرنده‌ی ساگا» بی نام مدل پرداخت‌پذیر می‌شد: قطعه‌ی اشتباه روی جرثقیل. سایت همین را در src/lib/variants.ts می‌بندد.
+	if ( 'rfq' !== $out['buy_mode'] && cyh_variant_models( $post_id ) ) {
+		$out['buy_mode'] = 'rfq';
+	}
 	$stock            = (string) $field( 'stock_status' );
 	$out['stock']     = in_array( $stock, [ 'in_stock', 'on_order' ], true ) ? $stock : 'unknown';
 

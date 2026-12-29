@@ -38,6 +38,7 @@ const CYH_STOCK_CHECKED_FIELD    = 'stock_checked_at';
 const CYH_STOCK_CHECKED_BY_META  = '_cyh_stock_confirmed_by';
 const CYH_STOCK_REVIEW_OPTION    = 'cyh_stock_review_days';
 const CYH_STOCK_MIGRATED_OPTION  = 'cyh_stock_default_migrated';
+const CYH_STOCK_MODELS_OPTION    = 'cyh_stock_models_migrated';
 const CYH_STOCK_REVIEW_DEFAULT   = 30;
 
 /** مدت اعتبار تأیید موجودی به روز؛ فقط مدیر کل تغییرش می‌دهد (۷ تا ۱۸۰). */
@@ -216,6 +217,40 @@ function cyh_stock_maybe_migrate() {
 	}
 }
 add_action( 'admin_init', 'cyh_stock_maybe_migrate' );
+
+/**
+ * مهاجرت یک‌باره‌ی دوم (کارفرما، ۸ دی ۱۴۰۵: پیش‌فرض «موجود» است، نه «نامشخص»): خط انتشار مدل‌های صفحه‌ی مشترک را «نامشخص»
+ * می‌ساخت و مهاجرت اول آن را انتخاب صریح مدیر می‌دانست.
+ * ⚠️ فقط مدل‌ها، و فقط «نامشخص»ی که هرگز تاریخ تأیید نگرفته. مدلی که یک بار «موجود» بوده و بعد «نامشخص» شده تاریخ دارد؛ آن را
+ * مدیر عوض کرده و دست نمی‌خورد.
+ *
+ * @return int تعداد مدل تغییرکرده
+ */
+function cyh_stock_run_models_migration() {
+	$changed = 0;
+	foreach ( get_posts( [ 'post_type' => 'product', 'post_status' => [ 'publish', 'draft', 'pending', 'private' ], 'posts_per_page' => -1 ] ) as $post ) {
+		if ( '' !== cyh_variant_parent( $post->ID )
+			&& 'unknown' === (string) get_post_meta( $post->ID, 'stock_status', true )
+			&& '' === (string) get_post_meta( $post->ID, CYH_STOCK_CHECKED_FIELD, true ) ) {
+			cyh_prices_write_field( $post->ID, 'stock_status', 'in_stock' );
+			cyh_stock_write_checked( $post->ID, 0 );
+			$changed++;
+		}
+	}
+	return $changed;
+}
+
+function cyh_stock_maybe_migrate_models() {
+	if ( '1' === (string) get_option( CYH_STOCK_MODELS_OPTION, '' ) ) {
+		return;
+	}
+	$changed = cyh_stock_run_models_migration();
+	update_option( CYH_STOCK_MODELS_OPTION, '1' );
+	if ( $changed && function_exists( 'cyh_maybe_schedule_deploy' ) ) {
+		cyh_maybe_schedule_deploy();
+	}
+}
+add_action( 'admin_init', 'cyh_stock_maybe_migrate_models' );
 
 /* =========================================================================
    منو، ذخیره، بنر، ویجت
