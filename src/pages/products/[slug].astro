@@ -118,7 +118,7 @@ const brand = product.brandSlug ? findBrand(product.brandSlug) : undefined;
 /* ⚠️ نام محصول تنها قطعه‌ی غیرقابل‌حذف است. عنوان SAGA1-L12 در ۹۱
    کاراکتر ساخته می‌شد و بریده می‌شد به ۵۷ — و چیزی که می‌افتاد «| کرین یدک»
    بود، یعنی نام برند از SERP حذف می‌شد و «…» جایش می‌نشست. */
-const title = buildTitle(productTitleParts(product.name, product.sku, SITE.name), `/products/${product.slug}/`);
+const title = buildTitle(productTitleParts(product.name, product.sku, SITE.name, price.offer && price.effective !== null), `/products/${product.slug}/`);
 
 /* متا دیسکریپشن از داده‌ی واقعی ساخته می‌شود، نه از یک قالب عمومی.
    ⚠️ این یکی `join(' — ').slice(0, 300)` بود — یعنی دقیقاً همان «قطعه‌ها را

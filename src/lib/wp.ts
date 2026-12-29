@@ -28,6 +28,8 @@ const WP_BASE_URL: string | null =
   nodeEnv?.WP_GRAPHQL_URL || (import.meta.env.WP_GRAPHQL_URL as string | undefined) || null;
 
 import { normalizeCommunity, type CommunityEntry } from './community';
+import { schemaSku } from './schema-sku';
+import { withTrailingSlash } from './urls.mjs';
 import { sanitizeHtml } from './sanitize-html';
 import { productReadiness } from './indexability';
 // ⚠️ نوع‌ها و محاسبه‌ی قیمت در pricing.ts (بدون وابستگی، قابل آزمون با node).
@@ -1318,6 +1320,21 @@ export function inquiryHref(product: CraneProduct): string {
 }
 
 /**
+ * `ItemList` صفحه‌ی برند و دسته: فقط جا، نام و نشانی هر محصول.
+ *
+ * ⚠️ تا ۸ دی ۱۴۰۵ هر ردیف یک `Product` کامل بود. گوگل نتیجه‌ی محصول را فقط در صفحه‌ی یک محصول می‌پذیرد و Search Console روی /brands/saga/
+ * خطای بحرانی «Either offers, review, or aggregateRating should be specified» داد. قیمت و کد فقط در صفحه‌ی خود محصول است.
+ */
+export function productListItems(products: readonly CraneProduct[], siteUrl: string): Record<string, unknown>[] {
+  return products.map((product, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: product.name,
+    url: withTrailingSlash(`${siteUrl}${productPath(product)}`),
+  }));
+}
+
+/**
  * ساخت گره‌ی Schema.org `Product`.
  *
  * قانون: هیچ فیلدی که مقدار واقعی ندارد ساخته نمی‌شود.
@@ -1341,7 +1358,8 @@ export function productJsonLd(
   };
 
   if (product.summary) node.description = product.summary;
-  if (product.sku) node.sku = product.sku;
+  const sku = schemaSku(product.sku);
+  if (sku) node.sku = sku;
   // ⚠️ فقط تصویر اول (تصمیم کارفرما، ۱۸ آبان ۱۴۰۵): از تصویر دوم به بعد اینفوگرافیک‌اند —
   // متن، جدول، شماره تلفن. Product.image در Rich Result/Merchant باید خود کالا را نشان دهد؛
   // اینفوگرافیک آنجا یعنی تصویر بی‌کیفیت یا ردشده. images[0] طبق قاعده‌ی ۹ نمای استودیویی تمیز است.

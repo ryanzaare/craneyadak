@@ -174,6 +174,29 @@ export function metadataProblems(pages) {
 }
 
 /**
+ * کد در JSON-LD: شکل پذیرفته‌ی گوگل (بی فاصله، ASCII؛ src/lib/schema-sku.ts) و همان کدی که خریدار روی صفحه می‌بیند.
+ * ⚠️ روی صفحه «SAGA1-L12 TX» با فاصله است و در اسکیما «SAGA1-L12-TX»؛ پس فاصله و خط تیره یکی گرفته می‌شود.
+ */
+function skuProblems(p, sku, label) {
+  const out = [];
+  if (!/^[\x21-\x7e]+$/.test(sku)) out.push(`${p.route}: ${label} «${sku}» فاصله یا نویسه‌ی غیر ASCII دارد؛ گوگل نمی‌پذیرد`);
+  if (!p.text.replace(/\s+/g, '-').includes(sku.replace(/\s+/g, '-'))) out.push(`${p.route}: ${label} «${sku}» در متن صفحه دیده نمی‌شود`);
+  return out;
+}
+
+/**
+ * صفحه‌ی فهرستی محصول کامل در JSON-LD ندارد (O122): گوگل نتیجه‌ی محصول را فقط در صفحه‌ی یک محصول می‌پذیرد و هر ردیف بی قیمت خطای
+ * بحرانی Search Console بود. ردیف فقط نام و نشانی دارد.
+ */
+export function listSchemaProblems(pages) {
+  return pages.flatMap((p) => p.jsonld
+    .filter((n) => n['@type'] === 'ItemList')
+    .flatMap((n) => (Array.isArray(n.itemListElement) ? n.itemListElement : [])
+      .filter((x) => x?.item?.['@type'] || !x?.url)
+      .map((x) => `${p.route}: ردیف ${x?.position} در ItemList باید فقط name و url داشته باشد`)));
+}
+
+/**
  * مدل‌های یک ProductGroup. قواعد گوگل برای گونه‌ها: sku و نشانی یکتا، Offer برای هر کدام، AggregateOffer ممنوع؛ و قاعده‌ی خودمان:
  * هر چه در JSON-LD هست روی صفحه دیده شود.
  */
@@ -192,7 +215,8 @@ function variantProblems(p, group) {
     if (!String(v?.url ?? '').startsWith(`${page}?model=`)) out.push(`${p.route}: نشانی مدل «${v?.url}» روی همین صفحه نیست`);
     if (v?.offers?.['@type'] !== 'Offer') out.push(`${p.route}: مدل «${v?.name}» Offer ندارد`);
     if (!(Array.isArray(v?.image) ? v.image.length : v?.image)) out.push(`${p.route}: مدل «${v?.name}» تصویر ندارد`);
-    for (const key of ['name', 'sku']) if (v?.[key] && !p.text.includes(squash(String(v[key])))) out.push(`${p.route}: ${key} مدل «${v[key]}» در متن صفحه دیده نمی‌شود`);
+    if (v?.name && !p.text.includes(squash(String(v.name)))) out.push(`${p.route}: name مدل «${v.name}» در متن صفحه دیده نمی‌شود`);
+    if (v?.sku) out.push(...skuProblems(p, String(v.sku), 'sku مدل'));
   }
   return out;
 }
@@ -226,7 +250,7 @@ export function productSchemaProblems(pages) {
     if (p.jsonld.some((x) => x['@type'] === '__invalid__')) out.push(`${p.route}: JSON-LD نامعتبر (parse نشد)`);
     if (n['@type'] === 'ProductGroup') out.push(...variantProblems(p, n));
     if (n.name && squash(String(n.name)) !== p.h1) out.push(`${p.route}: name در JSON-LD («${n.name}») با H1 دیده‌شده یکی نیست`);
-    if (n.sku && !p.text.includes(String(n.sku))) out.push(`${p.route}: sku «${n.sku}» در متن صفحه دیده نمی‌شود`);
+    if (n.sku) out.push(...skuProblems(p, String(n.sku), 'sku'));
     const brandName = n.brand?.name;
     if (brandName && !p.text.includes(String(brandName)) && !(n.brand?.alternateName && p.text.includes(String(n.brand.alternateName)))) {
       out.push(`${p.route}: برند «${brandName}» در متن صفحه دیده نمی‌شود`);

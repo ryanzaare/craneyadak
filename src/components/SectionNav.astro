@@ -83,6 +83,11 @@ const { sections, eyebrow, ariaLabel } = Astro.props;
 
     const ACTIVE = ['text-accent-ink', 'bg-accent-soft'];
     let current: HTMLAnchorElement | null = null;
+    // ⚠️ تا کاربر خودش حرکتی نکرده، نشانی عوض نمی‌شود (۸ دی ۱۴۰۵): گوگل برای پیوند «Read more» به بخش صفحه می‌خواهد #بخش هنگام باز شدن
+    // دست‌نخورده بماند. پیش‌تر پرش مرورگر به سرتیتری بیرون از این نوار، #آن را با بخش بالایی عوض می‌کرد.
+    let userMoved = false;
+    const onUser = () => { userMoved = true; };
+    for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, onUser, { once: true, passive: true });
     let currentId = '';
 
     const setActive = (id: string) => {
@@ -106,6 +111,7 @@ const { sections, eyebrow, ariaLabel } = Astro.props;
         }
       }
       current = link;
+      if (!userMoved) return;
       const base = location.pathname + location.search;
       const want = id ? `${base}#${encodeURIComponent(id)}` : base;
       if (location.pathname + location.search + location.hash !== want && decodeURIComponent(location.hash) !== `#${id}`) {

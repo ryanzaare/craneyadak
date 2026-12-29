@@ -147,13 +147,24 @@ export function buildTitle(parts: readonly (string | null | undefined)[], where 
  * که جا نشود کامل حذف می‌کند، «کرین یدک» افتاده بود — ۱۳ کاراکتر از ۶۰ صرف تکرار شد و نام برند
  * از نتیجه‌ی جستجو رفت. تطبیق با مرز واژه است تا کد «D09» داخل «LC1D09» تکرار حساب نشود.
  */
-export function productTitleParts(name: string, sku: string | null | undefined, siteName: string): string[] {
+export function productTitleParts(name: string, sku: string | null | undefined, siteName: string, priced = false): string[] {
   const code = (sku ?? '').trim();
-  if (!code) return [name, siteName];
+  const head = [name, ...pricePart(name, priced)];
+  if (!code) return [...head, siteName];
   const esc = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // مرز واژه برای کد لاتین: پیش و پس از کد، حرف/رقم لاتین نباشد (\b با حروف فارسی درست کار نمی‌کند).
   const inName = new RegExp(`(?<![A-Za-z0-9])${esc}(?![A-Za-z0-9])`, 'i').test(name);
-  return inName ? [name, siteName] : [name, `کد ${code}`, siteName];
+  return inName ? [...head, siteName] : [...head, `کد ${code}`, siteName];
+}
+
+/**
+ * واژه‌ی قیمت در عنوان محصول قیمت‌دار، بلندترین شکلی که جا می‌شود. پیش از کد و نام سایت می‌آید (۸ دی ۱۴۰۵): خریدار «قیمت …» جستجو
+ * می‌کند و گوگل نام سایت را جدا بالای نتیجه نشان می‌دهد. محصول بی قیمت این واژه را نمی‌گیرد تا عنوان قول نادرست ندهد.
+ */
+function pricePart(name: string, priced: boolean): string[] {
+  if (!priced || name.includes('قیمت')) return [];
+  const fit = ['قیمت و خرید', 'قیمت'].find((w) => `${name} | ${w}`.length <= TITLE_MAX);
+  return fit ? [fit] : [];
 }
 
 /**

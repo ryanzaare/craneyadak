@@ -10,6 +10,7 @@
 // سبد ساخته می‌شود باید اول hasVariants را بسنجد و به‌جایش «انتخاب مدل» بگذارد؛ نگهبان خروجی build:
 // build-audit.mjs (sharedPageOrderProblems).
 // ---------------------------------------------------------------------------
+import { schemaSku } from './schema-sku.ts';
 import { computePrice, type PriceState, type PricingInput } from './pricing.ts';
 
 export interface VariantLink {
@@ -89,7 +90,7 @@ export function listPrice(p: PricingInput & { variants: PricingInput[] }, now: D
 export function schemaModels<T extends PricingInput & { sku: string | null }>(variants: T[], now: Date = new Date()): { v: T; price: PriceState }[] {
   return variants
     .map((v) => ({ v, price: computePrice(v, now) }))
-    .filter(({ v, price }) => price.offer && price.effective !== null && Boolean(v.sku?.trim()));
+    .filter(({ v, price }) => price.offer && price.effective !== null && schemaSku(v.sku) !== null);
 }
 
 /** برای فیلتر «موجود»: دست‌کم یک مدل موجود است. ⚠️ نشان موجودی روی کارت نه — «موجود» برای هر پنج مدل خوانده می‌شود. */

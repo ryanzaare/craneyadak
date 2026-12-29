@@ -30,6 +30,7 @@
 // «قطعات جرثقیل سقفی» است. صفحه‌ی /categories عمداً همین عبارت را هدف
 // نمی‌گیرد و نیت «مرور کاتالوگ» را می‌گیرد.
 // ---------------------------------------------------------------------------
+import { getLegalPages } from '../lib/legal-pages';
 import Layout from '../layouts/Layout.astro';
 import '../styles/home.css';
 import '../styles/brand-wall.css';
@@ -164,6 +165,7 @@ const geoCoordinates =
     ? { '@type': 'GeoCoordinates', latitude: siteOptions.geo.lat, longitude: siteOptions.geo.lng }
     : undefined;
 
+const returnsPage = (await getLegalPages()).find((p) => p.slug === 'returns');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -229,6 +231,8 @@ const jsonLd = {
           }
         : {}),
       ...(localSameAs.length > 0 ? { sameAs: localSameAs } : {}),
+      // فقط نشانی رویه‌ی منتشرشده (گزینه‌ی merchantReturnLink راهنمای گوگل)؛ شرط‌ها در اسکیما تفسیر نمی‌شوند. متن از وردپرس است.
+      ...(returnsPage ? { hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', merchantReturnLink: `${SITE.url}/legal/${returnsPage.slug}/` } } : {}),
     },
     {
       '@type': 'WebSite',

@@ -34,7 +34,7 @@ import ContentRail from '../../../components/ContentRail.astro';
 import ContentBlocks from '../../../components/ContentBlocks.astro';
 import Questions from '../../../components/Questions.astro';
 import { getQuestions, questionsJsonLd } from '../../../lib/questions';
-import { getProductsByCategory, listPrice, computePrice, productJsonLd, productPath, type CraneProduct } from '../../../lib/wp';
+import { getProductsByCategory, listPrice, productListItems, productPath, type CraneProduct } from '../../../lib/wp';
 import { getBlocks, specsToJsonLd } from '../../../lib/content-blocks';
 import { categoryReadiness, productReadiness, blocksWordCount } from '../../../lib/indexability';
 import { entityModified } from '../../../lib/entity-dates';
@@ -138,11 +138,7 @@ const itemList =
         '@id': `${canonical}#products`,
         name: `فهرست ${category.keyword}`,
         numberOfItems: products.length,
-        itemListElement: products.map((product, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          item: productJsonLd(product, SITE.url, computePrice(product)),
-        })),
+        itemListElement: productListItems(products, SITE.url),
       }
     : null;
 

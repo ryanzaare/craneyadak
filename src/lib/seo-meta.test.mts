@@ -40,6 +40,10 @@ ok(caseIns.length === 2 && caseIns[1] === SITE, 'تطبیق کد بی‌توجه
 const noSkuInName = productTitleParts('چرخ جرثقیل دماگ', 'DRS-200', SITE);
 ok(noSkuInName.join('|') === `چرخ جرثقیل دماگ|کد DRS-200|${SITE}`, 'نام بدون کد: «کد …» مثل قبل اضافه می‌شود');
 ok(productTitleParts('قلاب ۵ تن', null, SITE).join('|') === `قلاب ۵ تن|${SITE}`, 'محصول بدون کد فنی: فقط نام و سایت');
+const priced = (n: string) => buildTitle(productTitleParts(n, 'X1', SITE, true));
+ok(priced('ریموت کنترل ساگا L12 دو سرعته ۱۲ کاناله SAGA1-L12') === 'ریموت کنترل ساگا L12 دو سرعته ۱۲ کاناله SAGA1-L12 | قیمت', 'قیمت‌دار بلند: «قیمت» جا می‌شود و نام سایت می‌افتد');
+ok(priced('کلید فرمان جرثقیل اشنایدر XACA').startsWith('کلید فرمان جرثقیل اشنایدر XACA | قیمت و خرید'), 'قیمت‌دار کوتاه: «قیمت و خرید»');
+ok(!buildTitle(productTitleParts('قلاب ۵ تن', null, SITE)).includes('قیمت'), 'بی قیمت: عنوان قول قیمت نمی‌دهد');
 // کد کوتاهی که تصادفاً زیررشته‌ی یک واژه است نباید «موجود در نام» حساب شود.
 ok(productTitleParts('کنتاکتور LC1D09 اشنایدر', 'D09', SITE).length === 3, 'کد زیررشته‌ی یک کد دیگر = تکرار نیست (مرز واژه)');
 

@@ -20,7 +20,7 @@ import { buildTitle } from '../../lib/seo-meta';
 import { SITE } from '../../data/site';
 import { BRAND_CLASSES, categoryPath, findCategory } from '../../data/taxonomy';
 import { getBrands, type EnrichedBrand } from '../../lib/brands';
-import { getProductsByBrand, computePrice, productJsonLd, type CraneProduct } from '../../lib/wp';
+import { getProductsByBrand, productListItems, type CraneProduct } from '../../lib/wp';
 import ContentRail from '../../components/ContentRail.astro';
 import ContentBlocks from '../../components/ContentBlocks.astro';
 import { brandNoun } from '../../lib/brand-heading.mjs';
@@ -105,11 +105,7 @@ const itemList =
         '@type': 'ItemList',
         '@id': `${canonical}#products`,
         numberOfItems: products.length,
-        itemListElement: products.map((product, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          item: productJsonLd(product, SITE.url, computePrice(product)),
-        })),
+        itemListElement: productListItems(products, SITE.url),
       }
     : null;
 
