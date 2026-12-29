@@ -101,9 +101,11 @@ const videoCover = product.images[0] ? { url: product.images[0].url, alt: produc
 
 // ⚠️ تصویرهای داخل متن ویرایشگر (۲۵ آبان ۱۴۰۵): تا پیش از این set:html خام بود و <img> وردپرس همان JPEG اصلی می‌ماند —
 // astro:assets داخل رشته را نمی‌بیند (CLAUDE.md، «دام‌ها»). حالا مثل بلوک‌ها: AVIF با getImage، lazy و ابعاد.
+// هر مقصد یک بار در کل صفحه لینک خودکار می‌گیرد: متن اصلی و هر دو رندر ContentBlocks همین مجموعه را دارند (autolink.ts).
+const linkedTargets = new Set<string>();
 let bodyHtml = '';
 if (product.bodyHtml) {
-  const linked = wrapProseTables(autolinkHtml(product.bodyHtml, { currentPath: Astro.url.pathname, max: 6 }));
+  const linked = wrapProseTables(autolinkHtml(product.bodyHtml, { currentPath: Astro.url.pathname, max: 6, used: linkedTargets }));
   const { html: optimised } = await optimizeProseImages(linked, getImage);
   const { html, audit } = normalizeProseImages(optimised);
   reportImageAudit(audit, product.name);
@@ -479,7 +481,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   )}
 
   {/* ── ویدیو: بالای همه‌ی محتوا ── */}
-  <ContentBlocks blocks={videoBlocks} title={product.name} sectionNav={false} coverImage={videoCover} />
+  <ContentBlocks blocks={videoBlocks} title={product.name} sectionNav={false} coverImage={videoCover} linkedTargets={linkedTargets} />
 
   {/* ── ۹) توضیحات ── */}
   {(product.summary || product.bodyHtml) && (
@@ -504,7 +506,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
   )}
 
   {/* بلوک‌های محتوای اختیاری محصول — پس از توضیحات ویرایشگر و پیش از پرسش‌ها (محتوای تخصصی پیش از محتوای کاربر). */}
-  <ContentBlocks blocks={otherBlocks} title={product.name} sectionNav={false} liftVideo={false} coverImage={videoCover}>
+  <ContentBlocks blocks={otherBlocks} title={product.name} sectionNav={false} liftVideo={false} coverImage={videoCover} linkedTargets={linkedTargets}>
     <ContentRail slot="rail" product={{ name: product.name, sku: product.sku, url: canonical, price, image: product.images[0] ?? null, models: product.variants.length }} />
   </ContentBlocks>
 

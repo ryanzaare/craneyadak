@@ -37,9 +37,11 @@ export interface Props {
   sectionNav?: boolean;
   /** false = ترتیب بلوک‌ها دست نخورد. صفحه‌ی محصول ویدیوی اول را خودش جدا بالا می‌گذارد؛ بی این، ویدیوی دوم بالای گروه بعدی می‌رفت. */
   liftVideo?: boolean;
+  /** مقصدهای لینک‌شده‌ی خودکار؛ صفحه‌ی محصول این جزء را دو بار رندر می‌کند و یک مجموعه به هر دو می‌دهد (autolink.ts). */
+  linkedTargets?: Set<string>;
 }
 
-const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null, sectionNav = true, liftVideo = true } = Astro.props;
+const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null, sectionNav = true, liftVideo = true, linkedTargets = new Set<string>() } = Astro.props;
 // ⚠️ نخستین بلوک ویدیودار بالای محتوا، ویدیوهای بعدی کنار متن خودشان (چرا: firstVideoToTop). مرتب‌سازی پایدار؛ شماره‌گذاری و
 // نوار ناوبری از همین ترتیب ساخته می‌شوند، پس با چیدمان روی صفحه یکی می‌مانند.
 const blocks = liftVideo ? firstVideoToTop(rawBlocks) : [...rawBlocks];
@@ -58,7 +60,6 @@ const videoJsonLd = reviewMode ? [] : (await Promise.all(
 const hasRail = Astro.slots.has('rail');
 
 let imgAudit = EMPTY_AUDIT;
-const linkedTargets = new Set<string>(); // هر مقصد یک بار در کل صفحه، نه در هر بلوک (autolink.ts)
 const prose = async (html: string) => {
   if (!html) return '';
   const linked = wrapProseTables(autolinkHtml(html, { currentPath: Astro.url.pathname, used: linkedTargets }));
