@@ -152,9 +152,9 @@ export const brandReadiness = (i: PageInput & { contentImages: number }): Readin
  *
  * ⚠️ استثنای جدا و تک‌نشانی (کارفرما، ۷ دی ۱۴۰۵: «approve»، O108): سیلوی فهرست‌شده در CONTENT_SILOS با متن تخصصی *خودش* در بلوک‌ها
  * (≥ ۳۰۰ واژه و ≥ ۳ تصویر) بی محصول ایندکس می‌شود. مقدمه‌ی عمومی همچنان شمرده نمی‌شود. lifting-rigging بیشترین نمایش سایت را داشت
- * و با noindex از نتایج می‌افتاد. افزودن نامک تازه تصمیم کارفرماست؛ کپی عمدی فهرست در scripts/build-audit.mjs.
+ * و با noindex از نتایج می‌افتاد. دومی brake (کارفرما، ۸ دی ۱۴۰۵: «approve»، O118): تنها صفحه‌ای که برای «ترمز جرثقیل» نمایش داشت. افزودن نامک تازه تصمیم کارفرماست؛ کپی عمدی فهرست در scripts/build-audit.mjs.
  */
-export const CONTENT_SILOS: readonly string[] = ['lifting-rigging'];
+export const CONTENT_SILOS: readonly string[] = ['lifting-rigging', 'brake'];
 
 export function siloReadiness(children: readonly boolean[], override = false, own?: { slug: string; contentWords: number; contentImages: number }): Readiness {
   if (override || children.some(Boolean)) return { ready: true, missing: [] };

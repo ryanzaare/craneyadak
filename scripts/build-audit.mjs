@@ -118,7 +118,7 @@ export const CONTENT_CATEGORIES = ['electric-chain-hoist', 'wire-rope-hoist', 'c
 export const CONTENT_CATEGORY_WORDS = 300;
 export const CONTENT_CATEGORY_IMAGES = 3;
 /** ⚠️ سیلوی محتوا-محور (کارفرما، ۷ دی ۱۴۰۵، O108): کپی عمدی CONTENT_SILOS در src/lib/indexability.ts، با همان حد واژه و تصویر. */
-export const CONTENT_SILOS = ['lifting-rigging'];
+export const CONTENT_SILOS = ['lifting-rigging', 'brake'];
 const SILO_PAGE = /^\/categories\/([^/]+)\/$/;
 const CATEGORY_LEAF = /^\/categories\/[^/]+\/([^/]+)\/$/;
 
