@@ -58,9 +58,10 @@ const videoJsonLd = reviewMode ? [] : (await Promise.all(
 const hasRail = Astro.slots.has('rail');
 
 let imgAudit = EMPTY_AUDIT;
+const linkedTargets = new Set<string>(); // هر مقصد یک بار در کل صفحه، نه در هر بلوک (autolink.ts)
 const prose = async (html: string) => {
   if (!html) return '';
-  const linked = wrapProseTables(autolinkHtml(html, { currentPath: Astro.url.pathname }));
+  const linked = wrapProseTables(autolinkHtml(html, { currentPath: Astro.url.pathname, used: linkedTargets }));
   const { html: optimised } = await optimizeProseImages(linked, getImage);
   const { html: out, audit } = normalizeProseImages(optimised);
   imgAudit = mergeAudit(imgAudit, audit);
