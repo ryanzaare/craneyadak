@@ -73,6 +73,13 @@
    ۰٫۰۹۵. اندازه‌گیری روی ubuntu-latest، ۲۳ آذر ۱۴۰۵: نسبت عرض ۹۱٫۹٪ (۴۰۰) و ۷۹٫۶٪ (۷۰۰). */
 @font-face { font-family: "Vazirmatn Fallback Linux"; src: local("DejaVu Sans"); font-weight: 400; size-adjust: 91.9%; ascent-override: 112.1%; descent-override: 58.8%; line-gap-override: 0%; }
 @font-face { font-family: "Vazirmatn Fallback Linux"; src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold"); font-weight: 700 900; size-adjust: 79.6%; ascent-override: 129.4%; descent-override: 67.8%; line-gap-override: 0%; }
+/* Arial (۸ دی ۱۴۰۵، O119): از روی گزارش PageSpeed برداشت شد، نه دیده شد: ماشینش هیچ‌کدام از بالایی‌ها را ندارد و متن را با فونتی به باریکی
+   Arial می‌چیند؛ مقدمه‌ی remote-transmitter دو خط کمتر می‌گرفت و صفحه ۵۸px می‌پرید. سه عدد با آزمودن ۵۷ صفحه‌ی ساخته‌شده در عرض ۴۱۲
+   (عرض PageSpeed) انتخاب شد: سرصفحه‌ی ۰ صفحه می‌پرد (بی این فونت ۱۷). ⚠️ ۷۰۰ جدا از ۹۰۰ است: با ۱۱۸٪ خط نویسنده‌ی سه مقاله می‌شکست.
+   آخر زنجیره است، پس ویندوز و مک همان Tahoma و Geeza بالا را می‌گیرند. عنوان‌ها جداگانه با TitleBreak.astro ثابت شده‌اند. */
+@font-face { font-family: "Vazirmatn Fallback Arial"; src: local("Arial"), local("ArialMT"); font-weight: 400; size-adjust: 117.5%; ascent-override: 87.7%; descent-override: 46%; line-gap-override: 0%; }
+@font-face { font-family: "Vazirmatn Fallback Arial"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700 800; size-adjust: 111%; ascent-override: 92.8%; descent-override: 48.6%; line-gap-override: 0%; }
+@font-face { font-family: "Vazirmatn Fallback Arial"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 900; size-adjust: 118%; ascent-override: 87.3%; descent-override: 45.8%; line-gap-override: 0%; }
 
 @theme {
   /* -------------------------------------------------------------------------
@@ -146,7 +153,7 @@
      برگشتشان را می‌گیرد. ⚠️ crane-orange = accent-ink بود (نه accent)؛ مهاجرت همان رنگ را نگه داشت. */
 
   /* تنظیم فونت پیش‌فرض سایت */
-  --font-sans: "Vazirmatn", "Vazirmatn Fallback", "Vazirmatn Fallback Mac", "Vazirmatn Fallback Linux", "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "Vazirmatn", "Vazirmatn Fallback", "Vazirmatn Fallback Mac", "Vazirmatn Fallback Linux", "Vazirmatn Fallback Arial", "Segoe UI", Tahoma, sans-serif;
   /* کد فنی و مدل: زیرمجموعه‌ی JetBrains Mono (فقط لاتین، رقم، - / . _ و چند نشانه؛ ~۳٫۷KB هر وزن). در کد
      فنی «O/0» و «l/1» باید از هم جدا باشند — اشتباهش یعنی قطعه‌ی اشتباه (قاعده‌ی ۲). نویسه‌ی فارسی در این
      زیرمجموعه نیست و خودکار به Vazirmatn می‌افتد. */

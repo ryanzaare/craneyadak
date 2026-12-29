@@ -19,9 +19,9 @@ export const TWO_LINE_MAX = 40;
  * دو نیمه‌ی عنوان، یا null وقتی شکست لازم نیست.
  * ⚠️ فاصله ته نیمه‌ی اول می‌ماند: compressHTML فاصله‌ی کنار <br> در قالب را پاک می‌کند و روی دسکتاپ (br پنهان) «شگلو اسلینگ» می‌شد.
  */
-export function splitTitle(title: string): [string, string] | null {
+export function splitTitle(title: string, min = TWO_LINE_MIN): [string, string] | null {
   const t = title.trim();
-  if (t.length < TWO_LINE_MIN || t.length > TWO_LINE_MAX) return null;
+  if (t.length < min || t.length > TWO_LINE_MAX) return null;
   const mid = t.length / 2;
   let at = -1;
   for (let i = t.indexOf(' '); i !== -1; i = t.indexOf(' ', i + 1)) {

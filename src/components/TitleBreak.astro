@@ -1,0 +1,13 @@
+---
+// متن H1 با شکست ثابت روی موبایل، تا رسیدن فونت صفحه را نپراند. چرایی و حدها: src/lib/title-break.ts.
+import { splitTitle } from '../lib/title-break';
+
+interface Props {
+  text: string;
+  /** کمینه‌ی نویسه؛ فقط برای عنوان ثابتی کم شود که در عرض ۴۱۲ در فونت سایت دوخطی دیده شده است. */
+  min?: number;
+}
+const { text, min } = Astro.props;
+const halves = splitTitle(text, min);
+---
+{halves ? <Fragment>{halves[0]}<br class="sm:hidden" />{halves[1]}</Fragment> : text}
