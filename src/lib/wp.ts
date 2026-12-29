@@ -33,7 +33,7 @@ import { productReadiness } from './indexability';
 // ⚠️ نوع‌ها و محاسبه‌ی قیمت در pricing.ts (بدون وابستگی، قابل آزمون با node).
 import { computePrice, schemaPriceValidUntil, type BuyMode, type StockStatus, type PriceState } from './pricing';
 export { computePrice, schemaPriceValidUntil };
-import { attachVariants, hasVariants, listPrice, filterStock, modelKey, modelPath, type VariantLink } from './variants';
+import { attachVariants, hasVariants, listPrice, filterStock, modelKey, modelPath, schemaModels, type VariantLink } from './variants';
 export { hasVariants, listPrice, filterStock, modelKey, modelPath };
 export type { BuyMode, StockStatus, PriceState };
 
@@ -1421,9 +1421,7 @@ export function productJsonLd(
  */
 export function productGroupJsonLd(product: CraneProduct, siteUrl: string, now: Date = new Date()): Record<string, unknown> {
   const base = productJsonLd(product, siteUrl, computePrice(product, now));
-  const offered = product.variants
-    .map((v) => ({ v, price: computePrice(v, now) }))
-    .filter(({ price }) => price.offer && price.effective !== null);
+  const offered = schemaModels(product.variants, now);
   if (offered.length === 0) return base;
   return {
     ...base,

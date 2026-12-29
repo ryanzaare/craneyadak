@@ -1,5 +1,5 @@
 // src/lib/variants.test.mts — npm run test:variants
-import { attachVariants, listPrice, filterStock, modelKey, modelPath, variantRedirects, modelFacets } from './variants.ts';
+import { attachVariants, listPrice, filterStock, schemaModels, modelKey, modelPath, variantRedirects, modelFacets } from './variants.ts';
 
 let failed = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -50,6 +50,7 @@ eq('گروه: قیمت منقضی یا ناموجود شمرده نمی‌شود
 eq('گروه بی قیمت جاری: بی قیمت، نه «آخرین قیمت»', [listPrice(group(priced(100, { priceValidUntil: null })), now).hasPrice, listPrice(group({}), now).payable], [false, false]);
 eq('گروه: قیمت ثبت‌شده روی خود صفحه‌ی مشترک نادیده گرفته می‌شود', listPrice({ ...group({}), ...priced(1) } as any, now).hasPrice, false);
 eq('فیلتر موجودی: یک مدل موجود کافی است', [filterStock(group({}, priced(1))), filterStock(group({}))], ['in_stock', 'unknown']);
+eq('داده‌ی ساختاریافته: مدل قیمت‌دارِ بی کد یا بی قیمت گونه نمی‌شود', schemaModels(group(priced(1, { sku: 'L6B RX' }), priced(2, { sku: null }), priced(3, { sku: ' ' }), { sku: 'X' }).variants as any, now).map(({ v }) => v.sku), ['L6B RX']);
 eq('کلید مدل', [modelKey('L6B'), modelKey(' SAGA1 L-8 '), modelKey('مدل')], ['l6b', 'saga1-l-8', '']);
 eq('نشانی مدل', modelPath('shared', 'L6B'), '/products/shared/?model=l6b');
 

@@ -80,6 +80,18 @@ export function listPrice(p: PricingInput & { variants: PricingInput[] }, now: D
   return offers.reduce((a, b) => (b.effective! < a.effective! ? b : a));
 }
 
+/**
+ * مدل‌هایی که در JSON-LD گونه می‌شوند: پیشنهاد جاری *و* کد فنی دارند.
+ * ⚠️ کد شرط است (۸ دی ۱۴۰۵): گوگل برای هر گونه sku یکتا می‌خواهد و build-audit گونه‌ی بی کد را رد می‌کند. گیرنده‌های L4، L6 و L8 کد
+ * ندارند؛ بی این شرط، نخستین قیمتی که مدیر در پنل برایشان می‌نوشت انتشار کل سایت را می‌خواباند. قیمتشان روی صفحه هست، فقط در
+ * داده‌ی ساختاریافته نیست. کد ساخته نمی‌شود (قاعده‌ی ۲).
+ */
+export function schemaModels<T extends PricingInput & { sku: string | null }>(variants: T[], now: Date = new Date()): { v: T; price: PriceState }[] {
+  return variants
+    .map((v) => ({ v, price: computePrice(v, now) }))
+    .filter(({ v, price }) => price.offer && price.effective !== null && Boolean(v.sku?.trim()));
+}
+
 /** برای فیلتر «موجود»: دست‌کم یک مدل موجود است. ⚠️ نشان موجودی روی کارت نه — «موجود» برای هر پنج مدل خوانده می‌شود. */
 export function filterStock<S extends string>(p: { stockStatus: S; variants: { stockStatus: S }[] }): S {
   return p.variants.find((v) => v.stockStatus === 'in_stock')?.stockStatus ?? p.stockStatus;
