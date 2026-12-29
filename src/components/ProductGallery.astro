@@ -46,6 +46,9 @@ const gallery = galleryImages(images, models); // ⚠️ ترتیب = firstGalle
 // «انتخاب‌شده»: ردیف نصب پیش‌تر همیشه قاب نارنجی کم‌رنگ داشت و با عکس انتخاب‌شده اشتباه می‌شد (۲۳ آذر ۱۴۰۵).
 const thumb = 'gallery-thumb aspect-square w-full bg-white rounded-lg ring-1 ring-steel-200 overflow-hidden transition-shadow hover:ring-steel-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-ink/40 aria-[current=true]:ring-2 aria-[current=true]:ring-accent-ink';
 const hasImages = gallery.length > 0;
+// ⚠️ بالای ۱۰ عکس (۲۸ مدل XACA، ۸ دی ۱۴۰۵) نقطه‌ها روی گوشی به پهنای ۱۲px فشرده می‌شدند، کوچک‌تر از انگشت. جایشان شمارنده با
+// دو پیکان می‌آید. خود نقطه‌ها پنهان در HTML می‌مانند، چون انتخابگر مدل با click همان‌ها عکس را عوض می‌کند (ModelPicker).
+const many = gallery.length > 10;
 const hasFieldShots = gallery.some((img) => img.source === 'field');
 const firstFieldIndex = gallery.findIndex((img) => img.source === 'field');
 
@@ -126,8 +129,19 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
   </figure>
 
   {/* موبایل: نقطه‌های اسلاید + کشیدن انگشت به‌جای نوار بندانگشتی (§4 گام ۳). هدف لمسی ۴۴px، نقطه‌ی ۸px. */}
+  {many && (
+    <div class="lg:hidden flex items-center justify-center gap-3 print:hidden" role="group" aria-label="ورق زدن تصویرها">
+      <button type="button" class="gallery-step w-11 h-11 grid place-items-center text-steel-900" data-step="-1" aria-label="تصویر قبلی">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <span class="text-sm font-bold text-steel-700 tabular-nums min-w-20 text-center" id="gallery-count" aria-live="polite">{`${(1).toLocaleString('fa-IR')} از ${gallery.length.toLocaleString('fa-IR')}`}</span>
+      <button type="button" class="gallery-step w-11 h-11 grid place-items-center text-steel-900" data-step="1" aria-label="تصویر بعدی">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7" /></svg>
+      </button>
+    </div>
+  )}
   {gallery.length > 1 && (
-    <div class="lg:hidden flex justify-center print:hidden" role="group" aria-label="انتخاب تصویر">
+    <div class:list={['justify-center print:hidden', many ? 'hidden' : 'lg:hidden flex']} role="group" aria-label="انتخاب تصویر">
       {gallery.map((image, index) => (
         <button
           type="button"
@@ -149,7 +163,7 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
       {hasFieldShots && (
         <p class="text-xs font-bold text-steel-600 mb-2">عکس رسمی سازنده</p>
       )}
-      <ul class="grid grid-cols-6 gap-2.5" role="list">
+      <ul class:list={['grid grid-cols-6 gap-2.5', many && 'relative max-h-60 overflow-y-auto p-1 -m-1']} role="list">
         {gallery.map((image, index) =>
           image.source !== 'field' ? (
             <li>
@@ -249,6 +263,12 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
     document.querySelectorAll<HTMLButtonElement>('.gallery-thumb, .gallery-dot').forEach((thumb) => {
       thumb.setAttribute('aria-current', String(thumb.dataset.index === String(index)));
     });
+    // ردیف بندانگشتی پیمایش‌دار: عکس فعال داخل همان جعبه پیدا شود. ⚠️ نه scrollIntoView؛ آن خود صفحه را هم می‌پراند.
+    const thumb = document.querySelector<HTMLElement>(`.gallery-thumb[data-index="${index}"]`);
+    const box = thumb?.closest('ul');
+    if (box && box.scrollHeight > box.clientHeight) box.scrollTop = thumb!.parentElement!.offsetTop - 4;
+    const count = document.getElementById('gallery-count');
+    if (count) count.textContent = `${(index + 1).toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`;
   };
 
   document.querySelectorAll<HTMLButtonElement>('.gallery-dot').forEach((dot) => {
@@ -259,6 +279,10 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
   // ⚠️ RTL: کشیدن به راست = تصویر بعدی (جهت خواندن). touch-pan-y روی figure اسکرول عمودی را به مرورگر می‌دهد.
   const figure = document.getElementById('gallery-figure');
   const total = document.querySelectorAll('.gallery-slide').length;
+  const step = (by: number) => {
+    const current = [...document.querySelectorAll<HTMLElement>('.gallery-slide')].findIndex((sl) => !sl.hidden);
+    show((current + by + total) % total);
+  };
   let x0 = 0;
   let y0 = 0;
   figure?.addEventListener('touchstart', (e) => { x0 = e.touches[0]!.clientX; y0 = e.touches[0]!.clientY; }, { passive: true });
@@ -267,9 +291,9 @@ const frameRatio = `${Math.round(firstRatio * 1000)} / 1000`;
     const dx = e.changedTouches[0]!.clientX - x0;
     const dy = e.changedTouches[0]!.clientY - y0;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
-    const current = [...document.querySelectorAll<HTMLElement>('.gallery-slide')].findIndex((sl) => !sl.hidden);
-    show((current + (dx > 0 ? 1 : -1) + total) % total);
+    step(dx > 0 ? 1 : -1);
   }, { passive: true });
+  document.querySelectorAll<HTMLButtonElement>('.gallery-step').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.step))));
 
   document.querySelectorAll<HTMLButtonElement>('.gallery-thumb').forEach((thumb) => {
     thumb.addEventListener('click', () => show(Number(thumb.dataset.index ?? 0)));
