@@ -27,6 +27,8 @@ export function splitTitle(title: string, min = TWO_LINE_MIN): [string, string] 
   for (let i = t.indexOf(' '); i !== -1; i = t.indexOf(' ', i + 1)) {
     if (at === -1 || Math.abs(i - mid) < Math.abs(at - mid)) at = i;
   }
+  // خط با «و» تمام نشود؛ «و» به خط دوم می‌رود.
+  if (t.slice(0, at).endsWith(' و')) at -= 2;
   // نیمه‌ی بلندتر از ۲۴ نویسه دوباره می‌شکند و سه خط می‌سازد.
   if (at === -1 || Math.max(at, t.length - at - 1) > 24) return null;
   return [t.slice(0, at + 1), t.slice(at + 1)];
