@@ -14,29 +14,19 @@
 // رد شد همان سه اجرای همیشگی. یعنی هیچ صفحه‌ای به‌خاطر شلوغی رد نمی‌شود و هیچ آستانه‌ای شل نشده است.
 // ⚠️ هر سنجش پوشه‌ی کاری خودش را دارد: lhci همیشه در `<cwd>/.lighthouseci` می‌نویسد و دو lhci در یک پوشه گزارش هم را پاک می‌کنند.
 //
-// `--when`: آیا این انتشار باید *پیش از* آپلود سنجیده شود؟ (deploy.yml؛ منطق در lhci-changed.mjs → gateTiming)
+// ⚠️ فقط دستی و با درخواست کارفرما: از ۷ دی ۱۴۰۵ بخشی از انتشار نیست (قاعده‌ی ۱۷ CLAUDE.md).
 //
-// چرا روی dist و نه سایت زنده: این گیت «رگرسیون کد» را می‌گیرد (CLS، JS بلاک‌کننده، آلت و متای سئو)
+// چرا روی dist و نه سایت زنده: این سنجش «رگرسیون کد» را می‌گیرد (CLS، JS بلاک‌کننده، آلت و متای سئو)
 // بدون نویز شبکه/سرور. موارد وابسته به سرور (فشرده‌سازی، کش، TTFB، HTTPS) عمداً در assertions نیست؛
 // آن‌ها را verify-deploy روی دامنه‌ی زنده می‌سنجد. آستانه‌ها در lighthouserc.json (یک منبع).
 // ---------------------------------------------------------------------------
-import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, rmSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { existsSync, rmSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
-import { gateTiming, measureAll, pickChangedUrls } from './lhci-changed.mjs';
+import { measureAll } from './lhci-measure.mjs';
 
-// ⚠️ فقط صفحه‌های تغییرکرده (LHCI_ONLY_CHANGED=1، در workflow انتشار) — دلیل و ضمانت‌ها در scripts/lhci-changed.mjs.
-// اجرای محلی `npm run lighthouse` همیشه همه را می‌سنجد.
-const MANIFEST = '.astro/lhci-passed.json';
 const WORK = '.astro/lhci-work';
-const sha = (s) => createHash('sha256').update(s).digest('hex');
-// هش چیزهایی که رفتار سایت را می‌سازند، از خود git. ⚠️ محتوا (وردپرس، content/) و مستندات عمداً نیستند. git نبود = '' = «نمی‌دانم».
-const codeHash = () => {
-  const r = spawnSync('git', ['rev-parse', ...['src', 'public', 'astro.config.mjs', 'package-lock.json', 'scripts/normalize-links.mjs'].map((p) => `HEAD:${p}`)], { encoding: 'utf8' });
-  return r.status === 0 ? sha(r.stdout) : '';
-};
 
 if (!existsSync('dist/index.html')) {
   console.error('❌ dist/ نیست — اول `npm run build`.');
@@ -49,29 +39,8 @@ try {
   // ⚠️ preset 'mobile' در lhci نامعتبر است؛ موبایل = پیش‌فرض Lighthouse (بدون preset).
   const base = JSON.parse(readFileSync('lighthouserc.json', 'utf8'));
   mkdirSync('.astro', { recursive: true });
-  const allUrls = base.ci.collect.url;
-  const hashes = Object.fromEntries(allUrls.map((u) => [u, existsSync(`dist${u}`) ? sha(readFileSync(`dist${u}`)) : '']));
-  const configHash = sha(readFileSync('lighthouserc.json', 'utf8') + readFileSync(new URL(import.meta.url), 'utf8') + readFileSync(new URL('./lhci-changed.mjs', import.meta.url), 'utf8'));
-  let prev = null;
-  try { prev = JSON.parse(readFileSync(MANIFEST, 'utf8')); } catch { /* نیست = همه */ }
-  const pick = process.env.LHCI_ONLY_CHANGED === '1' ? pickChangedUrls(allUrls, hashes, prev, configHash) : { urls: allUrls, reason: 'اجرای کامل (همه‌ی صفحه‌ها)' };
-  const code = codeHash();
-  if (process.argv.includes('--when')) {
-    const when = gateTiming(prev, { configHash, codeHash: code, changed: pickChangedUrls(allUrls, hashes, prev, configHash).urls.length });
-    console.log(`Lighthouse: ${{ before: 'کد عوض شده — پیش از آپلود سنجیده می‌شود', after: 'فقط محتوا عوض شده — اول آپلود، بعد سنجش', none: 'هیچ صفحه‌ی سنجیدنی عوض نشده' }[when]}`);
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `when=${when}\n`);
-    process.exit(0);
-  }
-  console.log(`Lighthouse: ${pick.reason}${pick.urls.length && pick.urls.length < allUrls.length ? ` — ${pick.urls.join(' ')}` : ''}`);
-  const writeManifest = () => writeFileSync(MANIFEST, JSON.stringify({ configHash, codeHash: code, pages: hashes, at: new Date().toISOString() }, null, 2));
-  if (pick.urls.length === 0) {
-    writeManifest();
-    console.log('\n✅ Lighthouse CI: هیچ صفحه‌ی سنجیدنی از آخرین اجرای سبز تغییر نکرده — گیت بی‌تغییر گذشت.');
-    process.exit(0);
-  }
-  process.on('exit', (code) => { if (code === 0) writeManifest(); });
   const runs = base.ci.collect.numberOfRuns;
-  const tasks = ['desktop', 'mobile'].flatMap((preset) => pick.urls.map((url) => ({ preset, url, name: `${preset} ${url}` })));
+  const tasks = ['desktop', 'mobile'].flatMap((preset) => base.ci.collect.url.map((url) => ({ preset, url, name: `${preset} ${url}` })));
   // ⚠️ فقط گزارش آخرین اجرا نگه داشته می‌شود (۲۷ آبان ۱۴۰۵): گزارش‌ها هر بار انباشته می‌شدند و پوشه به ۱ گیگابایت
   // (۷۷۵ فایل) رسیده بود. تاریخچه‌ی امتیاز در لاگ CI هست؛ این پوشه فقط برای بازکردن گزارش همین اجراست.
   for (const d of [WORK, '.astro/lhci-desktop', '.astro/lhci-mobile']) rmSync(d, { recursive: true, force: true });

@@ -160,7 +160,10 @@ view.
   rejected). The site never draws on the image; it shows the whole image (`fit="contain"`, never cropped) in a fixed square frame (CLS 0).
 - **Motion:** state transitions ≤ 200ms, CSS only (client, 24 Azar 1405: smooth but never slower). The full list is the «حرکت» block at the end of `global.css`: page cross-fade (View Transitions), menu fade-in, `<details>` height, button press, gallery zoom. Nothing runs on first load or on the LCP image; `prefers-reduced-motion` turns all of it off.
 
-## 6. Performance budget (the Lighthouse gate stays)
+## 6. Performance budget
+
+Since 7 Dey 1405 these numbers are targets, not a release gate: Deploy no longer runs Lighthouse, and the client measures after each release
+(CLAUDE.md rule 17). `npm run lighthouse` and the **Lighthouse live** workflow run only on request.
 
 | Item | Budget |
 |---|---|
@@ -181,7 +184,7 @@ view.
   hooks, storage keys).
 - Tokens live in `src/styles/global.css` (single source); accent / accent-ink contrast rule.
 - Rules from `CLAUDE.md`: no invented data or claims, no official-dealer claim, AI product images only if faithful to the real part, every supplied photo already carries the logo and info (rule 9), no WooCommerce.
-- Guards: `npm run check`, `npm run build`, `npm run lighthouse` must stay green; `check-build-audit` must pass.
+- Guards: `npm run check` and `npm run build` must stay green; `check-build-audit` must pass.
 
 ## 8. Phases and acceptance
 
