@@ -59,6 +59,9 @@ has('خراب واقعی: sku با فاصله', productSchemaProblems([prod({ sk
 const list = (row) => P('/brands/saga/', { ld: [{ '@type': 'ItemList', itemListElement: [{ '@type': 'ListItem', position: 1, ...row }] }] });
 eq('فهرست با نام و نشانی', listSchemaProblems([list({ name: 'الف', url: 'https://craneyadak.com/products/a/' })]), []);
 has('خراب واقعی: Product داخل فهرست برند', listSchemaProblems([list({ item: { '@type': 'Product', name: 'الف' } })]), 'باید فقط name و url');
+const nested = (row) => P('/brands/saga/', { ld: [{ '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', mainEntity: { '@type': 'ItemList', itemListElement: [{ '@type': 'ListItem', position: 1, ...row }] } }] }] });
+has('خراب واقعی: همان فهرست درون CollectionPage.mainEntity', listSchemaProblems([nested({ item: { '@type': 'Product', name: 'الف' } })]), 'باید فقط name و url');
+eq('فهرست سالم درون CollectionPage', listSchemaProblems([nested({ name: 'الف', url: 'https://craneyadak.com/products/a/' })]), []);
 has('sku نادیدنی', productSchemaProblems([prod({ sku: 'X-999' })]), 'در متن صفحه دیده نمی‌شود');
 has('برند نادیدنی', productSchemaProblems([prod({ brand: { name: 'دماگ' } })]), 'برند «دماگ»');
 has('OEM نادیدنی', productSchemaProblems([prod({ additionalProperty: [{ name: 'کد معادل', value: 'ZZ-1' }] })]), 'ZZ-1');

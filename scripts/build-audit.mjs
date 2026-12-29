@@ -189,7 +189,9 @@ function skuProblems(p, sku, label) {
  * بحرانی Search Console بود. ردیف فقط نام و نشانی دارد.
  */
 export function listSchemaProblems(pages) {
-  return pages.flatMap((p) => p.jsonld
+  // ⚠️ ItemList واقعی درون CollectionPage.mainEntity است و parsePage فقط لایه‌ی اول @graph را می‌دهد؛ نسخه‌ی اول این نگهبان کور بود.
+  const walk = (n) => (Array.isArray(n) ? n.flatMap(walk) : n && typeof n === 'object' ? [n, ...Object.values(n).flatMap(walk)] : []);
+  return pages.flatMap((p) => walk(p.jsonld)
     .filter((n) => n['@type'] === 'ItemList')
     .flatMap((n) => (Array.isArray(n.itemListElement) ? n.itemListElement : [])
       .filter((x) => x?.item?.['@type'] || !x?.url)
