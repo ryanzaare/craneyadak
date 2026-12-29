@@ -10,6 +10,7 @@
 //   • همین صفحه       → عبارت دقیق قطعه («شین برق‌رسان جرثقیل»)
 // نام‌های مترادف (aka) عمداً صفحه‌ی جدا نمی‌گیرند و داخل همین صفحه می‌آیند.
 // ---------------------------------------------------------------------------
+import { splitTitle } from '../../../lib/title-break';
 import Layout from '../../../layouts/Layout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import ProductCard from '../../../components/ProductCard.astro';
@@ -70,6 +71,8 @@ const { silo, category, products, term } = Astro.props as Props;
    پنل ویرایش شود. تفکیک: عنوان H1 = عبارت هدف، نام دسته = محتوای وردپرس. */
 const displayName = term.name;
 const displayBlurb = term.blurb;
+// شکست ثابت عنوان دوخطی روی موبایل تا رسیدن فونت صفحه را نپراند (src/lib/title-break.ts).
+const titleHalves = splitTitle(category.keyword);
 const reviewMode = import.meta.env.CONTENT_REVIEW === '1';
 const blocks = await getBlocks('category', category.slug);
 const modified = await entityModified('category', category.slug);
@@ -234,7 +237,7 @@ const contact = await getContact();
   <section class="cy-pagehead px-4 md:px-6">
     <div class="max-w-7xl mx-auto pb-5">
       <Breadcrumb items={breadcrumbItems} surface />
-      <h1 class="mt-1 text-2xl md:text-3xl font-black text-steel-900 leading-[1.5]">{category.keyword}</h1>
+      <h1 class="mt-1 text-2xl md:text-3xl font-black text-steel-900 leading-[1.5]">{titleHalves ? <Fragment>{titleHalves[0]}<br class="sm:hidden" />{titleHalves[1]}</Fragment> : category.keyword}</h1>
       {displayBlurb && <p class="mt-2 text-base text-steel-700 leading-8 max-w-3xl">{displayBlurb}</p>}
       {category.aka && category.aka.length > 0 && (
         /* مترادف‌ها مرئی‌اند تا کاربرِ آشنا با نام دیگر همین قطعه صفحه را بشناسد — بدون صفحه‌ی دوم

@@ -19,6 +19,7 @@ import { SILOS, categoryPath, siloPath, type Silo } from '../../../data/taxonomy
 import { getProductsBySilo, type CraneProduct } from '../../../lib/wp';
 import { getBlocks } from '../../../lib/content-blocks';
 import { buildDescription } from '../../../lib/seo-meta';
+import { splitTitle } from '../../../lib/title-break';
 import { entityModified } from '../../../lib/entity-dates';
 import { categoryReadiness, productReadiness, siloReadiness, blocksWordCount, blocksImageCount } from '../../../lib/indexability';
 
@@ -64,6 +65,8 @@ const childReady = await Promise.all(
 // متن تخصصی خود سیلو (بلوک‌های وردپرس روی همین ترم). فقط سیلوهای CONTENT_SILOS با آن ایندکس می‌شوند؛ برای بقیه فقط نمایش داده می‌شود.
 const reviewMode = import.meta.env.CONTENT_REVIEW === '1';
 const blocks = await getBlocks('category', silo.slug);
+// شکست ثابت عنوان دوخطی روی موبایل تا رسیدن فونت صفحه را نپراند (src/lib/title-break.ts).
+const titleHalves = splitTitle(silo.keyword);
 // سیلوی دارای متن: توضیح متا تا ۱۵۸ نویسه کامل می‌آید و بلندتر از آن سر واژه بریده می‌شود، نه وسط واژه. بقیه‌ی سیلوها همان برش قبلی را دارند تا این تغییر فقط به صفحه‌ی متن‌دار برسد.
 const description = blocks.length ? buildDescription(silo.intro, [], siloPath(silo)) : `${silo.intro.slice(0, 150)}`;
 const noindexSilo = !siloReadiness(childReady, false, { slug: silo.slug, contentWords: blocksWordCount(blocks), contentImages: blocksImageCount(blocks) }).ready;
@@ -127,7 +130,7 @@ const jsonLd = {
           <svg class="w-8 h-8 text-accent-ink" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={silo.icon} /></svg>
         </span>
         <div>
-          <h1 class="text-2xl md:text-3xl font-black mb-2 tracking-tight leading-relaxed">{silo.keyword}</h1>
+          <h1 class="text-2xl md:text-3xl font-black mb-2 tracking-tight leading-relaxed">{titleHalves ? <Fragment>{titleHalves[0]}<br class="sm:hidden" />{titleHalves[1]}</Fragment> : silo.keyword}</h1>
           <p class="text-steel-600 max-w-3xl leading-8 text-right">{silo.intro}</p>
         </div>
       </div>
