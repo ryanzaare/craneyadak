@@ -39,9 +39,11 @@ export interface Props {
   liftVideo?: boolean;
   /** مقصدهای لینک‌شده‌ی خودکار؛ صفحه‌ی محصول این جزء را دو بار رندر می‌کند و یک مجموعه به هر دو می‌دهد (autolink.ts). */
   linkedTargets?: Set<string>;
+  /** true = عکس اول *بلوک نخست* eager (نه lazy). فقط برای صفحه‌ای که متن درست زیر سرصفحه می‌آید؛ جای دیگر false بماند. */
+  eagerFirstImage?: boolean;
 }
 
-const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null, sectionNav = true, liftVideo = true, linkedTargets = new Set<string>() } = Astro.props;
+const { blocks: rawBlocks, title, reviewMode = false, eyebrow = 'در این صفحه', coverImage = null, sectionNav = true, liftVideo = true, linkedTargets = new Set<string>(), eagerFirstImage = false } = Astro.props;
 // ⚠️ نخستین بلوک ویدیودار بالای محتوا، ویدیوهای بعدی کنار متن خودشان (چرا: firstVideoToTop). مرتب‌سازی پایدار؛ شماره‌گذاری و
 // نوار ناوبری از همین ترتیب ساخته می‌شوند، پس با چیدمان روی صفحه یکی می‌مانند.
 const blocks = liftVideo ? firstVideoToTop(rawBlocks) : [...rawBlocks];
@@ -70,7 +72,11 @@ const prose = async (html: string) => {
 };
 
 // متن‌ها پیش از رندر آماده می‌شوند تا شمارش تصاویر پیش از چاپ کامل شود.
-const bodies = await Promise.all(blocks.map((b) => prose(b.bodyHtml)));
+// ⚠️ eagerFirstImage (۹ دی ۱۴۰۵): با رفتن کادر «هنوز محصولی…» به زیر متن، عکس اول در دسکتاپ به صفحه‌ی اول رسید و می‌تواند LCP باشد؛
+// lazy آن را تا پس از چیدمان عقب می‌اندازد. همین اشتباه قبلاً موبایل را به ۳٫۷ ثانیه رسانده بود ([category].astro، کارت اول).
+// ⚠️ وردپرس خودش loading="lazy" روی عکس می‌گذارد؛ پس مقدار موجود *جایگزین* می‌شود، نه این‌که فقط به عکس بی loading افزوده شود (نسخه‌ی اول بی‌اثر بود).
+const eagerImg = (html: string) => html.replace(/<img\b([^>]*)>/i, (_m, a: string) => `<img loading="eager"${a.replace(/\s+loading\s*=\s*(["'])[^"']*\1/i, '')}>`);
+const bodies = await Promise.all(blocks.map((b, i) => prose(eagerFirstImage && i === 0 ? eagerImg(b.bodyHtml) : b.bodyHtml)));
 // یادداشت کناری از همان مسیر عبور می‌کند تا لینک‌های داخلی خودکار در آن
 // هم کار کنند — ستون کناری یکی از بهترین جاهای لینک‌دهی داخلی است.
 const asides = await Promise.all(blocks.map((b) => prose(b.asideHtml)));

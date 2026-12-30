@@ -1,0 +1,38 @@
+---
+// src/components/CategoryEmpty.astro
+// ---------------------------------------------------------------------------
+// بخش «هنوز محصولی ثبت نشده» در صفحه‌ی دسته، با سرتیتر پنهان همان فهرست.
+//
+// ⚠️ جزء جداست چون صفحه‌ی دسته آن را در یکی از *دو* جا می‌گذارد، نه هر دو (کارفرما، ۹ دی ۱۴۰۵: «rectifier and box»):
+//   • دسته‌ی دارای متن تخصصی نهایی (categoryReadiness) → پس از متن. روی گوشی همین کادر نزدیک یک صفحه‌ی کامل جا می‌گرفت و پاسخ
+//     خریدار، که در متن است، از صفحه‌ی دوم به بعد شروع می‌شد.
+//   • دسته‌ی بی متن → همان بالای صفحه؛ چیز دیگری برای نشان دادن نیست.
+// نگهبان: scripts/check-category-empty.mjs روی خروجی build.
+// ---------------------------------------------------------------------------
+import EmptyState from './EmptyState.astro';
+
+export interface Props {
+  name: string;
+  whatsappHref?: string | null;
+  telHref?: string | null;
+}
+
+const { name, whatsappHref, telHref } = Astro.props;
+---
+
+<section class="bg-steel-50 px-4 md:px-6 py-6 md:py-8" aria-labelledby="products-list-heading" data-category-empty>
+  <h2 id="products-list-heading" class="sr-only">{`فهرست قطعات ${name}`}</h2>
+  <div class="max-w-7xl mx-auto">
+    {/* حالت خالیِ صادقانه — هیچ محصول ساختگی ساخته نمی‌شود، هیچ «به‌زودی» با تاریخ. */}
+    <EmptyState
+      title={`هنوز محصولی در «${name}» ثبت نشده است.`}
+      text="قطعه‌های این دسته را هنوز آنلاین نگذاشته‌ایم، ولی استعلام می‌گیریم. کد فنی، عکس پلاک یا عکس خود قطعه را بفرستید تا سازگاری را بررسی کنیم و پیش‌فاکتور بدهیم."
+      whatsappHref={whatsappHref}
+      telHref={telHref}
+    >
+      {/* ⚠️ بی ?category= (۶ آذر ۱۴۰۵): صفحه‌ی تماس آن را نمی‌خواند و هر دسته‌ی خالی یک نشانی تازه‌ی /contact/ برای
+          گوگل می‌ساخت (۲۷ نشانی تکراری) — همان الگوی «هزاران صفحه‌ی ایندکس‌نشده». نگهبان: scripts/check-crawl-traps.mjs. */}
+      <a href="/contact/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:text-accent-strong hover:underline underline-offset-4">ثبت استعلام</a>
+    </EmptyState>
+  </div>
+</section>

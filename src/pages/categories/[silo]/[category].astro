@@ -17,6 +17,7 @@ import ProductCard from '../../../components/ProductCard.astro';
 import CategoryFilterBar from '../../../components/CategoryFilterBar.astro';
 import ProductRow from '../../../components/ProductRow.astro';
 import EmptyState from '../../../components/EmptyState.astro';
+import CategoryEmpty from '../../../components/CategoryEmpty.astro';
 import { allFacets } from '../../../data/filters';
 import { filterAttrs } from '../../../lib/filter-attrs';
 import { getCatalogs } from '../../../lib/catalogs';
@@ -123,6 +124,9 @@ const readiness = categoryReadiness({
   override: (process.env.INDEX_EMPTY_CATEGORIES ?? import.meta.env.INDEX_EMPTY_CATEGORIES) === '1',
 });
 const noindexEmpty = !readiness.ready;
+// متن نهایی هست ولی محصول نه → متن اول، کادر «هنوز محصولی…» پس از آن (چرا: CategoryEmpty.astro). بازنویسی
+// INDEX_EMPTY_CATEGORIES عمداً اینجا حساب نیست: دسته‌ی بی متن حتی اگر ایندکس شود کادر را بالا نگه می‌دارد.
+const textFirst = products.length === 0 && categoryReadiness({ slug: category.slug, readyProducts: 0, contentWords: blocksWordCount(blocks) }).ready;
 
 const breadcrumbItems = [
   { label: 'صفحه اصلی', href: '/' },
@@ -244,12 +248,12 @@ const contact = await getContact();
   {/* ------------------------------ محصولات ------------------------------ */}
   {/* ⚠️ عنوان دوم («{displayName}») بالای فهرست حذف شد (بازبینی ۲ آبان ۱۴۰۵): همان H1 دو سانت بالاتر را تکرار می‌کرد
       (اصل ۵). بخش با aria-label نام می‌گیرد، نه با سرتیتر تکراری. */}
+  {products.length > 0 && (
   <section class="bg-steel-50 px-4 md:px-6 py-6 md:py-8" aria-labelledby="products-list-heading">
     {/* ⚠️ H2 پنهان (فاز ۵): با نمای کارت پیش‌فرض، عنوان h3 کارت‌ها مستقیم بعد از H1 می‌آمد — Lighthouse «heading-order» و
         a11y ۰٫۹۸ روی remote-control (build زنده‌ی 558f2e3). H2 دیدنی همان تکراری‌ای بود که فاز ۳ حذف کرد؛ پس sr-only. */}
     <h2 id="products-list-heading" class="sr-only">{`فهرست قطعات ${displayName}`}</h2>
     <div class="max-w-7xl mx-auto">
-      {products.length > 0 ? (
         <CategoryFilterBar products={products} facets={catFacets} related={relatedCats} docCount={products.filter((p) => docSlugs.has(p.slug)).length}>
 
           {/* نمای جدول — دوم؛ کارت پیش‌فرض است (کارفرما، ۳ آبان ۱۴۰۵): کد · نام · برند · مشخصه‌ی کلیدی · موجودی · قیمت · افزودن سریع. */}
@@ -282,26 +286,17 @@ const contact = await getContact();
               whatsappHref={contact.whatsappHref} telHref={contact.telHref} />
           </div>
         </CategoryFilterBar>
-      ) : (
-        /* حالت خالیِ صادقانه — هیچ محصول ساختگی ساخته نمی‌شود، هیچ «به‌زودی» با تاریخ. */
-        <EmptyState
-          title={`هنوز محصولی در «${displayName}» ثبت نشده است.`}
-          text="قطعه‌های این دسته را هنوز آنلاین نگذاشته‌ایم، ولی استعلام می‌گیریم. کد فنی، عکس پلاک یا عکس خود قطعه را بفرستید تا سازگاری را بررسی کنیم و پیش‌فاکتور بدهیم."
-          whatsappHref={contact.whatsappHref}
-          telHref={contact.telHref}
-        >
-          {/* ⚠️ بی ?category= (۶ آذر ۱۴۰۵): صفحه‌ی تماس آن را نمی‌خواند و هر دسته‌ی خالی یک نشانی تازه‌ی /contact/ برای
-              گوگل می‌ساخت (۲۷ نشانی تکراری) — همان الگوی «هزاران صفحه‌ی ایندکس‌نشده». نگهبان: scripts/check-crawl-traps.mjs. */}
-          <a href="/contact/" class="inline-flex items-center min-h-11 text-sm font-bold text-accent-ink hover:text-accent-strong hover:underline underline-offset-4">ثبت استعلام</a>
-        </EmptyState>
-      )}
     </div>
   </section>
+  )}
+  {products.length === 0 && !textFirst && <CategoryEmpty name={displayName} whatsappHref={contact.whatsappHref} telHref={contact.telHref} />}
 
   {/* ------------------ راهنمای فنی (محتوای وردپرس) ------------------ */}
-  <ContentBlocks blocks={blocks} title={displayName} reviewMode={reviewMode} eyebrow="راهنمای فنی">
+  <ContentBlocks blocks={blocks} title={displayName} reviewMode={reviewMode} eyebrow="راهنمای فنی" eagerFirstImage={textFirst}>
     <ContentRail slot="rail" />
   </ContentBlocks>
+
+  {textFirst && <CategoryEmpty name={displayName} whatsappHref={contact.whatsappHref} telHref={contact.telHref} />}
 
   {/* ------------------ پرسش و پاسخ کاربران ------------------ */}
   {/* جایش عمدی است: **بعد از** راهنمای فنی. محتوای تخصصیِ ما اول، محتوای
