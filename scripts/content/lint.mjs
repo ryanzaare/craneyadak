@@ -85,7 +85,7 @@ export const INSIGHT_DEBT = new Set([
   'brand/ikusi', 'brand/kito', 'brand/konecranes',
   'brand/podem', 'brand/rexon', 'brand/stahl',
   'brand/telecrane', 'category/control-switch', 'category/electric-chain-hoist',
-  'category/gearbox-motor', 'category/remote-receiver', 'category/remote-transmitter',
+  'category/gearbox-motor',
   'category/wire-rope-hoist', 'product/kito-er2', 'product/saga-saga1-l10-receiver',
   'product/saga-saga1-l10-transmitter', 'product/saga-saga1-l10', 'product/saga-saga1-l12-receiver',
   'product/saga-saga1-l12-transmitter', 'product/saga-saga1-l12', 'product/saga-saga1-l4',
