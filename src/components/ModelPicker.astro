@@ -3,8 +3,12 @@
 // ---------------------------------------------------------------------------
 // جعبه‌ی خرید صفحه‌ی مشترک چند مدل (کارفرما، ۳ دی ۱۴۰۵؛ O86): جدول قیمت مدل‌ها که همان انتخابگر است، و برای هر مدل یک BuyBox.
 //
-// ⚠️ هیچ مدلی از پیش انتخاب نیست و تا انتخاب، دکمه قفل است. خریدار قطعه را از روی پلاک می‌شناسد؛ پیش‌انتخاب یعنی کسی که عجله
+// ⚠️ هیچ مدلی از پیش انتخاب نیست و تا انتخاب، دکمه قفل است. پیش‌انتخاب یعنی کسی که عجله
 // دارد گیرنده‌ی مدل دیگری را می‌خرد (قاعده‌ی ۲: قطعه‌ی اشتباه روی جرثقیل مسئله‌ی ایمنی است).
+// ⚠️ متن این جعبه نمی‌گوید مدل *کجا* نوشته شده است (۹ دی ۱۴۰۵، O127). پیش‌تر می‌گفت «مدل روی پلاک را انتخاب کنید»، ولی روی گیرنده‌ی
+// ساگا L6B و L8B نام مدل نیست و خریدار دنبال چیزی می‌گشت که وجود ندارد. جای مدل در هر قطعه فرق دارد و مال متن همان صفحه است.
+// ⚠️ پیوند واتساپ عکس دسته یا کلید فرمان را می‌خواهد، نه «دستگاه»: برچسب گیرنده L4، L6، L8 و L8B را از هم جدا نمی‌کند. این متن فقط به
+// قطعه‌ی دستی می‌خورد؛ صفحه‌ی مشترک برای قطعه‌ی دیگر (مثلاً کنتاکتور) متن خودش را می‌خواهد.
 // ⚠️ برای هر مدل یک BuyBox کامل ساخته می‌شود و فقط *پوشش* آن (data-model-panel) پنهان و پیدا می‌شود. guard() در Baskets.astro روی هر
 // [data-guard-until] مقدار hidden را بازنویسی می‌کند؛ اگر خود دکمه‌ها پنهان می‌شدند، دکمه‌ی مدل انتخاب‌نشده دوباره پیدا می‌شد.
 // عکس مدل در ردیف، عکس بزرگ گالری و پنل انتخاب با هم عوض می‌شود (کارفرما، ۷ دی ۱۴۰۵: «هر مدل را زد عکس همان مدل بیاید»). عکس از
@@ -49,8 +53,8 @@ const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: nu
 
 <div class="flex flex-col gap-4" data-models>
   <fieldset class="min-w-0">
-    <legend class="text-xl font-black text-steel-900 leading-8">مدل روی پلاک را انتخاب کنید</legend>
-    <p class="text-sm text-steel-700 leading-7 mb-3">قیمت هر مدل جداست؛ همان مدلی را بردارید که روی پلاک نوشته شده است.</p>
+    <legend class="text-xl font-black text-steel-900 leading-8">مدل خودتان را انتخاب کنید</legend>
+    <p class="text-sm text-steel-700 leading-7 mb-3">قیمت هر مدل جداست. راهنمای تشخیص مدل پایین همین صفحه است.</p>
     {facets.length > 0 && (
       <div class="mb-3 flex [@media(scripting:none)]:hidden flex-col gap-2" role="group" aria-label="کوتاه کردن فهرست مدل‌ها" data-model-filter>
         {facets.map((values, i) => (
@@ -89,7 +93,7 @@ const helpHref = whatsappInquiryHref(whatsappHref, { name: product.name, sku: nu
   <div class="flex flex-col gap-3" data-model-panel="">
     <button type="button" disabled data-primary-action class="w-full inline-flex items-center justify-center rounded-lg px-4 min-h-14 font-bold text-base bg-steel-200 text-steel-700 cursor-not-allowed">اول مدل را انتخاب کنید</button>
     <p class="text-sm text-steel-700 leading-7">
-      مدل را نمی‌دانید؟{' '}{helpHref ? <a href={helpHref} target="_blank" rel="noopener noreferrer" class="font-bold text-accent-ink underline underline-offset-4">عکس پلاک را در واتساپ بفرستید</a> : 'عکس پلاک را بفرستید'}{mobile && <> یا با <a href={mobile.href} class="font-bold text-accent-ink underline underline-offset-4 tabular-nums"><bdi dir="ltr">{mobile.display}</bdi></a> تماس بگیرید</>}.
+      مدل را نمی‌دانید؟{' '}{helpHref ? <a href={helpHref} target="_blank" rel="noopener noreferrer" class="font-bold text-accent-ink underline underline-offset-4">عکس پشت و روی دسته یا کلید فرمان را در واتساپ بفرستید</a> : 'عکس پشت و روی دسته یا کلید فرمان را بفرستید'}{mobile && <> یا با <a href={mobile.href} class="font-bold text-accent-ink underline underline-offset-4 tabular-nums"><bdi dir="ltr">{mobile.display}</bdi></a> تماس بگیرید</>}.
     </p>
   </div>
 
