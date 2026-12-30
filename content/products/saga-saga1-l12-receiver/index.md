@@ -34,11 +34,10 @@ specs:
   - { label: شناسه‌های روی پلاک, value: "FCC ID: NCT048L12 · CE" }
   - { label: ساخت, value: تایوان }
 sources:
-  - { title: "دفترچه‌ی نصب و بهره‌برداری SAGA1-L10/L12 (Gain Electronic)؛ فیش ولتاژ ص ۱۱، COM اضافه ص ۲۳", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
+  - { title: "دفترچه‌ی نصب و بهره‌برداری SAGA1-L10/L12 (Gain Electronic)؛ جامپر ثبت کد ص ۱۰، فیش ولتاژ ص ۱۱، خاموشی خودکار ص ۱۵، COM اضافه ص ۲۳", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
   - { title: "SAGAMATIC | SAGA1-L12 Series (صفحه‌ی سازنده)", url: "https://www.sagaradio.com.tw/products_detail/68" }
   - { title: "کاتالوگ ریموت‌های رادیویی ساگا (Conductix-Wampfler، صفحه‌های ۱۲ و ۱۳) | ابعاد، پایه‌ها، چراغ‌های داخلی، کابل", url: "/catalogs/files/426.pdf" }
   - { title: "دفترچه‌ی بهره‌برداری SAGA1-L12 (Gain Electronic) | ترانس‌ها، رله، عیب‌یابی", url: "https://manualshive.com/en/manual/saga/saga1-l12/3412942" }
-  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 | خاموشی خودکار گیرنده، جامپر ثبت کد", url: "https://manualshive.com/en/manual/saga/saga1-l-series/3414076" }
   - { title: "پلاک گیرنده‌ی SAGA1-L12 RX و ولتاژهای قابل سفارش | تأیید کرین یدک", url: "docs/research/saga1-l12.md" }
 ---
 **گیرنده ریموت ساگا L12** بزرگ‌ترین گیرنده‌ی دکمه‌ای ساگا (سری L) در کرین یدک است و یازده حرکت دو سرعته را جداگانه فرمان می‌دهد. این جعبه روی تابلو برق جرثقیل دوپل یا دستگاهی با دو بالابر می‌نشیند. کالای این صفحه خود گیرنده است، بی دسته.

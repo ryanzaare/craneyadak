@@ -94,6 +94,8 @@ eq('parseFaq پاسخ چندخطی', parseFaq('### الف؟\nیک\nدو'), [{ q:
 eq('parseParts', parseParts('- شستی | control-switch | فرسودگی'), [{ name: 'شستی', category: 'control-switch', reason: 'فرسودگی' }]);
 eq('دستور بسته‌نشده خطا می‌دهد', extractDirectives(':::faq\n### q?').directives[0].error !== undefined, true);
 eq('دستور بلوکی داخل متن خطا', compileContent('---\nkind: article\n---\n## الف\nمتن\n:::faq\n### q؟\nا\n:::').errors.length > 0, true);
+eq('nav روی H3 خطا', compileContent('---\nkind: article\n---\n## ب {nav="ب"}\nمتن\n### ج {nav="ج"}\nمتن').errors.some((e) => /nav/.test(e)), true);
+eq('nav روی H2 مجاز', compileContent('---\nkind: article\n---\n## ب {nav="ب"}\nمتن\n### ج\nمتن').errors.length, 0);
 eq('H1 در متن خطا', compileContent('---\nkind: article\n---\n# عنوان\n## ب\nمتن').errors.some((e) => /سطح ۱/.test(e)), true);
 eq('norm یکسان‌سازی ی/ک/نیم‌فاصله/رقم', norm('ريموت‌ كنترل  ۱۲'), 'ریموت کنترل 12');
 

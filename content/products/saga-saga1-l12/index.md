@@ -40,7 +40,7 @@ sources:
   - { title: "کاتالوگ ریموت‌های رادیویی ساگا (Conductix-Wampfler، صفحه‌های ۱۲ و ۱۳)", url: "/catalogs/files/426.pdf" }
   - { title: "SAGA1-L12 / L12-1 (sagaradiotw)", url: "https://sagaradiotw.com/products/saga-saga1-l12-l12-1/" }
   - { title: "دفترچه‌ی بهره‌برداری SAGA1-L12 (Gain Electronic)", url: "https://manualshive.com/en/manual/saga/saga1-l12/3412942" }
-  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 | جفت کردن و کانال", url: "https://manualshive.com/en/manual/saga/saga1-l-series/3414076" }
+  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 | جفت کردن و کانال", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
   - { title: "پلاک گیرنده‌ی SAGA1-L12 RX و ولتاژهای قابل سفارش | تأیید کرین یدک", url: "docs/research/saga1-l12.md" }
 ---
 **ریموت کنترل ساگا L12** (کد سازنده SAGA1-L12) ست دسته و گیرنده‌ی ساگا تایوان برای جرثقیلی است که حرکتش از چهار تا بیشتر است: جرثقیل دوپل با بالابر کمکی، دو کالسکه، یا دستگاهی که آژیر و چراغ را هم از دسته می‌خواهد. دسته ۱۱ کلید دو سرعته دارد، یک کلید START، کلید روشن و خاموش و شستی قارچی توقف اضطراری.

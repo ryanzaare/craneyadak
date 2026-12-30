@@ -37,7 +37,7 @@ specs:
 sources:
   - { title: "SAGAMATIC | SAGA1-L10 Series (صفحه‌ی سازنده)", url: "https://www.sagaradio.com.tw/products_detail/73" }
   - { title: "کاتالوگ ریموت‌های رادیویی ساگا (Conductix-Wampfler، صفحه‌های ۱۰ و ۱۱)", url: "/catalogs/files/426.pdf" }
-  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 (Gain Electronic)", url: "https://manualshive.com/en/manual/saga/saga1-l-series/3414076" }
+  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 (Gain Electronic)", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
   - { title: "ASME B30.2-2005، شکل ۹ و بند 2-3.1.7(i) (نشان جهت روی جرثقیل، آزمون جهت پس از قطع برق)", url: "https://law.resource.org/pub/us/cfr/ibr/002/asme.b30.2.2005.pdf" }
   - { title: "پلاک گیرنده‌ی SAGA1-L10 RX و ولتاژهای قابل سفارش | تأیید کرین یدک", url: "docs/research/saga1-l10.md" }
 ---

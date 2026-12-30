@@ -10,7 +10,7 @@ primaryKeyword: جفت کردن ریموت ساگا
 secondaryKeywords: [کددهی ریموت ساگا, ست کردن ریموت ساگا, تعریف فرستنده جدید ریموت ساگا, کپیر ساگا, کپی کد ریموت جرثقیل, تنظیم کد شناسه ریموت ساگا, فرستنده یدک ریموت ساگا]
 excerpt: جفت کردن ریموت ساگا L10 و L12 با گیرنده طبق دفترچه‌ی سازنده؛ روش تنظیم کد از راه دور و کپیر، پیش‌نیازها، فرستنده‌ی یدک و عیب‌یابی.
 sources:
-  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 (Gain Electronic) — ص ۹ تا ۱۱، ۱۶، ۲۵", url: "https://manualshive.com/en/manual/saga/saga1-l-series/3414076" }
+  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 (Gain Electronic) — ص ۹ تا ۱۱، ۱۶، ۲۵", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
   - { title: "دفترچه‌ی بهره‌برداری SAGA1-L12 — تنظیم کد از راه دور، باتری و LED", url: "https://manualshive.com/en/manual/saga/saga1-l12/3412942" }
   - { title: "دفترچه‌ی کاربر سری L4، L6، L6B، L8 و L8B (Gain Electronic) — ص ۸، ID Registration", url: "https://craneyadak.com/catalogs/files/saga1-l-series-user-manual.pdf" }
   - { title: "SAGAMATIC — SAGA1-L12 Series", url: "https://www.sagaradio.com.tw/products_detail/68" }

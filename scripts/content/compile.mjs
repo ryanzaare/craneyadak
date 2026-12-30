@@ -185,6 +185,8 @@ export function compileContent(src, opt = {}) {
     } else cur.lines.push(line);
   }
   sections.push(cur);
+  // ⚠️ parseHeading فقط روی «## » اجرا می‌شود؛ {nav=…} روی H3 عیناً در صفحه چاپ می‌شد (O112، مورد ۲۰).
+  if (/^#{3,}\s.*\{nav=/m.test(marked1)) ctx.errors.push('{nav="…"} روی سرتیتر سطح ۳ یا پایین‌تر است و در صفحه چاپ می‌شود — فقط روی «## » بنویسید');
   if (sawH1) ctx.errors.push('عنوان سطح ۱ (# ) در متن هست — H1 صفحه همان title است؛ بخش‌ها با ## شروع شوند');
 
   const blocks = [];

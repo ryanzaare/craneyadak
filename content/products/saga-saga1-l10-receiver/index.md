@@ -12,7 +12,7 @@ brand: saga
 authenticity: original
 categories: [remote-control, remote-receiver]
 gallery:
-  - { file: images/saga1-l10-receiver-card-studio-01.jpg, alt: گیرنده ریموت ساگا L10 مدل SAGA1-L10 RX با بدنه‌ی نارنجی، آنتن روی در و پلاک سیم‌بندی }
+  - { file: images/saga1-l10-receiver-card-studio-11.jpg, alt: گیرنده ریموت ساگا L10 مدل SAGA1-L10 RX با بدنه‌ی نارنجی، آنتن روی در و پلاک سیم‌بندی }
   - { file: images/saga1-l10-receiver-plate-map-02.jpg, alt: پلاک گیرنده ساگا L10 با جای مدل، S/N و CH، سه سر ولتاژ، دو کنتاکت رله‌ی اصلی و فیوزها }
 specs:
   - { label: نوع, value: گیرنده (رسیور) تنها، بدون فرستنده }
@@ -34,10 +34,9 @@ specs:
   - { label: شناسه‌های روی پلاک, value: "FCC ID: NCT048L10 · CE 0678" }
   - { label: ساخت, value: تایوان }
 sources:
-  - { title: "دفترچه‌ی نصب و بهره‌برداری SAGA1-L10/L12 (Gain Electronic)؛ فیش ولتاژ ص ۱۱، COM اضافه ص ۲۳", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
+  - { title: "دفترچه‌ی نصب و بهره‌برداری SAGA1-L10/L12 (Gain Electronic)؛ جامپر ثبت کد ص ۱۰، فیش ولتاژ ص ۱۱، قطع سیگنال ص ۱۵، COM اضافه ص ۲۳", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
   - { title: "SAGAMATIC | SAGA1-L10 Series (صفحه‌ی سازنده)", url: "https://www.sagaradio.com.tw/products_detail/73" }
   - { title: "کاتالوگ ریموت‌های رادیویی ساگا (Conductix-Wampfler، صفحه‌های ۱۰ و ۱۱)", url: "/catalogs/files/426.pdf" }
-  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 | رفتار گیرنده هنگام قطع سیگنال، جامپر ثبت کد", url: "https://manualshive.com/en/manual/saga/saga1-l-series/3414076" }
   - { title: "پلاک گیرنده‌ی SAGA1-L10 RX و ولتاژهای قابل سفارش | تأیید کرین یدک", url: "docs/research/saga1-l10.md" }
 ---
 **گیرنده ریموت ساگا L10** همان جعبه‌ی نارنجی روی تابلو برق است که سیگنال دسته را می‌گیرد و کنتاکتورها را فرمان می‌دهد. اگر این جعبه سوخته و دسته سالم است، فقط همین را عوض کنید. دسته در دست اپراتور می‌ماند.

@@ -57,7 +57,7 @@ brandFields:
   official_url: "https://www.sagaradio.com.tw/"
 sources:
   - { title: "دفترچه‌ی کاربر SAGA1-L (L4، L6، L6B، L8، L8B)، ص ۲ تا ۱۰ | دکمه‌ها، برد، IP65، دما، ثبت کد، باتری", url: "https://craneyadak.com/catalogs/saga1-l-series-user-manual/" }
-  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 | کلیدها، ثبت کد، باتری", url: "https://manualshive.com/en/manual/saga/saga1-l-series/3414076" }
+  - { title: "دفترچه‌ی کاربر SAGA1-L10/L12 | کلیدها، ثبت کد، باتری", url: "/catalogs/files/saga1-l10-l12-user-manual.pdf" }
   - { title: "SAGAMATIC | فهرست سری‌ها و لوازم جانبی (بی L4B و L40A)", url: "https://www.sagaradio.com.tw/" }
   - { title: "SAGAMATIC | About: established in 1990s", url: "https://www.sagaradio.com.tw/about/2" }
   - { title: "SAGAMATIC | SAGA1-L10 / L10-1", url: "https://www.sagaradio.com.tw/products_detail/73" }
