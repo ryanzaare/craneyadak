@@ -42,7 +42,7 @@ sources:
   - { title: "SEW-EURODRIVE، دفترچه‌ی موتورهای AC (06/2025)، ص ۲۵۷ | اتصال بوبین: تعویض کل ترمز؛ رکتیفایر خراب: تعویض رکتیفایر و بوبین", url: "https://craneyadak.com/catalogs/files/sew-ac-motors-operating-instructions.pdf" }
   - { title: "SEW، MOVIMOT MM..D (۰۴/۲۰۲۶) | مقاومت و تخصیص بوبین ترمز BE05، BE1، BE2 و BE5؛ اندازه‌گیری قرمز تا آبی در ۲۰ درجه و نوسان دمایی ۲۵ درصد کمتر تا ۴۰ درصد بیشتر", url: "https://download.sew-eurodrive.com/download/html/33953953/en-EN/619433099.html" }
   - { title: "Stahl، قطعات اصلی SH 4 (F-OL-10.2.10-DE-02.14) | ولتاژ بوبین و ولتاژ موتور، ص ۴ تا ۱۲؛ نسخه‌ی میزبانی‌شده‌ی فروشنده", url: "https://www.fodgaard.dk/wp-content/uploads/2018/03/ol_sh4_e4.pdf" }
-  - { title: "Kendrion INTORQ، دفترچه‌ی ترمز BFK458 (BA 14.0168، ۰۶/۲۰۲۱) | ولتاژ و مقاومت بوبین، ص ۲۶ تا ۲۸؛ رکتیفایر، ص ۵۷؛ عیب‌یابی، ص ۷۴ و ۷۵", url: "https://kendrion.com/fileadmin/user_upload/Downloads/Datasheets_Operating_instructions/Industrial_Brakes_INTORQ/operating-instructions-spring-applied-brake-BFK458.pdf" }
+  - { title: "Kendrion INTORQ، دفترچه‌ی ترمز BFK458 (BA 14.0168، ۰۶/۲۰۲۱) | ولتاژ و مقاومت بوبین، ص ۲۶ تا ۲۸؛ رکتیفایر، ص ۵۷؛ کد مدل و پلاک، ص ۵، ۳۴ و ۳۵؛ عیب‌یابی، ص ۷۴ و ۷۵", url: "https://craneyadak.com/catalogs/files/intorq-bfk458-brake-operating-instructions.pdf" }
   - { title: "mayr، انتخابگر محصول ROBA-stop-M اندازه‌ی ۳۲ | ولتاژهای بوبین", url: "https://partnernet.mayr.de/pdm_webapp/configuration/model/175532/type/891.1--.-/size/32" }
   - { title: "EMF، کاتالوگ ترمز و کلاچ (۲۰۱۲)، ص ۲ و ۶ | ولتاژ بوبین سری YBF", url: "https://www.darkareduktor.com/kataloglar/EMF_2012.pdf" }
   - { title: "Demag، بروشور درایو حرکت، ص ۱۴ | موتور مخروطی KB به بوبین ترمز نیاز ندارد", url: "https://craneyadak.com/catalogs/files/demag-drives-travel-drive-solutions.pdf" }
@@ -50,7 +50,7 @@ sources:
   - { title: "Demag، بازبینی تنظیم ترمز روی موتورهای ZB | سوختن رکتیفایر و بوبین", url: "https://www.demagcranes.com/en-us/how-to-check-crane-brake-adjustments-on-demag-end-trucks-equipped-with-zb-motors" }
   - { title: "Demag، دفترچه‌ی بهره‌برداری DC-Com 1 تا 10 (214 802 44) | ترمز الکتریکی و فنر، ص ۲۸ و ۸۸ تا ۹۰", url: "https://www.demagcranes.com/sites/default/files/media/documents/21480244_131129_1.pdf" }
   - { title: "Konecranes، ارتقای پایش ترمز | با ساییدن لنت جریان لازم برای باز شدن ترمز بالا می‌رود", url: "https://www.konecranes.com/discover/brake-monitoring-retrofit-accelerates-customer-safety" }
-  - { title: "دفترچه‌ی بالابر زنجیری برقی کیتو ER2 | ترمز الکترومغناطیسی، منع تنظیم و باز کردن، ص ۷۹", url: "https://craneyadak.com/catalogs/files/kito-er2-owners-manual.pdf" }
+  - { title: "دفترچه‌ی بالابر زنجیری برقی کیتو ER2 | ترمز الکترومغناطیسی، منع تنظیم و باز کردن، ص ۷۹؛ آزمون پس از تعویض ترمز، ص ۸۱", url: "https://craneyadak.com/catalogs/files/kito-er2-owners-manual.pdf" }
 ---
 **مگنت ترمز جرثقیل سقفی** آهنربای برقی ترمز است: برق که وصل شود، ترمز را باز می‌کند و برق که قطع شود، فنر ترمز را می‌بندد. در بازار به آن بوبین ترمز، کویل ترمز و آهنربای ترمز هم می‌گویند. پیش از خرید، ولتاژ را از برچسب خود بوبین بخوانید، نه از ولتاژ موتور؛ این دو یکی نیستند. برای قیمت، عکس پلاک موتور و برچسب بوبین را در واتساپ یا از [صفحه‌ی تماس](/contact/) بفرستید.
 
@@ -123,7 +123,7 @@ NORD و INTORQ نوشته‌اند چرا ولتاژ بوبین با برق ور
 
 برای دیدن برچسب شاید لازم باشد درپوش ترمز یا جعبه‌ی ترمینال باز شود. این کار برق‌کار است، پس از برداشتن بار از قلاب و قطع و قفل کردن برق. برق‌کار به این ترتیب پیش می‌رود:
 
-1. برچسب را روی خود بوبین یا سیم‌هایش پیدا می‌کند. در موتور ZB دماگ، برچسب به سیم‌های بوبین بسته شده و شماره‌ی قطعه، ولتاژ و مقاومت (اهم) روی آن است.
+1. برچسب را روی خود بوبین یا سیم‌هایش پیدا می‌کند. در موتور ZB دماگ، برچسب به سیم‌های بوبین بسته شده و شماره‌ی قطعه، ولتاژ و مقاومت (اهم) روی آن است. در INTORQ، پلاک به کناره‌ی ترمز چسبیده است: مثلاً `BFK458-12E` یعنی اندازه‌ی ۱۲. ولتاژ بوبین جدا از کد مدل نوشته می‌شود، مثلاً `205 V DC`؛ همین اندازه با ولتاژهای دیگر هم ساخته می‌شود.
 2. اگر برچسب نیست یا خوانده نمی‌شود، از بوبین و پلاک موتور عکس می‌گیرد تا برای ما بفرستید.
 3. اگر نام SEW BE روی پلاک موتور یا نام INTORQ BFK458 روی خود ترمز نوشته شده، مقاومت بوبین را هم با جدول‌های پایین مقایسه می‌کند.
 
@@ -142,7 +142,7 @@ NORD و INTORQ نوشته‌اند چرا ولتاژ بوبین با برق ور
 | BE2 | ۵۸ | ۲۳۲ | ۷۳۲ |
 | BE5 | ۵۱ | ۲۰۰ | ۶۴۰ |
 
-SEW می‌نویسد این عدد با دما ممکن است از ۲۵ درصد کمتر تا ۴۰ درصد بیشتر شود. بوبین SEW دو بخش دارد: شتاب‌دهنده که ترمز را زود باز می‌کند و نگه‌دارنده که آن را باز نگه می‌دارد. به همین دلیل سیم سفید هم دارد. در BE05، BE1 و BE2 مقاومت قرمز تا سفید حدود یک‌چهارم کل است و سفید تا آبی حدود سه‌چهارم. مثلاً BE05 در ۴۰۰ ولت ۲۴۵ و ۷۴۰ اهم نشان می‌دهد که جمعشان همان ۹۸۵ است. در BE5 این نسبت فرق دارد: ۱۱۰ و ۵۳۰ اهم در ۴۰۰ ولت. پس ۱۱۰ اهم در BE5 نشانه‌ی خرابی نیست.
+SEW می‌نویسد این عدد با دما ممکن است از ۲۵ درصد کمتر تا ۴۰ درصد بیشتر شود. بوبین SEW دو بخش دارد: شتاب‌دهنده که ترمز را زود باز می‌کند و نگه‌دارنده که آن را باز نگه می‌دارد. به همین دلیل سیم سفید هم دارد. در BE05، BE1 و BE2 مقاومت قرمز تا سفید حدود یک‌چهارم کل است و سفید تا آبی حدود سه‌چهارم. مثلاً BE05 در ۴۰۰ ولت ۲۴۵ و ۷۴۰ اهم نشان می‌دهد که جمعشان همان ۹۸۵ است. در BE5 این نسبت فرق دارد: ۱۱۰ و ۵۳۰ اهم در ۴۰۰ ولت. پس در BE5 با برق ۴۰۰ ولت، ۱۱۰ اهم میان سیم قرمز و سفید نشانه‌ی خرابی نیست.
 
 ![نمودار خواندن بوبین قدیمی؛ برچسب روی سیم بوبین دماگ، اهم‌متر روی بوبین SEW و جدول مقاومت BE05](images/brake-coil-reading-resistance-diagram-04.jpg "برچسب بوبین و اهم‌متر؛ مقاومت BE05 در ۱۲۰، ۲۳۰ و ۴۰۰ ولت")
 
@@ -243,6 +243,7 @@ INTORQ برای BFK458 این راهنما را داده است:
 - [آموزش سرویس ترمز SEW BE](/catalogs/files/sew-be-brake-service-maintenance-2016.pdf): ولتاژ و مقاومت بوبین در اسلاید ۲۷
 - [دفترچه‌ی موتورهای SEW](/catalogs/files/sew-ac-motors-operating-instructions.pdf): عیب‌یابی ترمز در ص ۲۵۷
 - [جدول بوبین ترمز SEW BM(G)](/catalogs/files/sew-brake-rectifiers-coil-data-2008.pdf): ص ۷
+- [دفترچه‌ی ترمز INTORQ BFK458](/catalogs/files/intorq-bfk458-brake-operating-instructions.pdf): ولتاژ و مقاومت بوبین در ص ۲۶ تا ۲۸، عیب‌یابی در ص ۷۴ و ۷۵
 - [برگه‌ی رکتیفایر ترمز NORD](/catalogs/files/nord-sk-cu4-mbr-brake-rectifier.pdf): ص ۴
 - [دفترچه‌ی بالابر زنجیری ER2 کیتو](/catalogs/files/kito-er2-owners-manual.pdf): ص ۷۹
 
