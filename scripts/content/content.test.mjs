@@ -245,6 +245,9 @@ console.log('── هرگز تکرار (کارفرما، ۲۹ آبان ۱۴۰۵
 
 console.log('── ویدیو + کاتالوگ برند (قاعده‌ی ۱۹، ۲۵ آذر ۱۴۰۵)');
 {
+  const ASK = GOOD + '\n\n## کدام باتری؟\n';
+  has('پرسشی که با جدول شروع می‌شود = هشدار', lintDoc(compileContent(ASK + '| الف | ب |\n|---|---|\n| ۱ | ۲ |\n', { file: 'a.md' }), {}), 'answer-first', 'warn');
+  hasNot('پرسش با جمله‌ی پاسخ = سالم', lintDoc(compileContent(ASK + 'باتری قلمی.\n\n| الف | ب |\n|---|---|\n| ۱ | ۲ |\n', { file: 'a.md' }), {}), 'answer-first');
   const NOVID = GOOD.replace(/## ویدیو\n:::video[^\n]*\n/, '');
   eq('NOVID واقعاً بی ویدیو است', compileContent(NOVID, { file: 'a.md' }).videos.length, 0);
   // کارفرما ۲۵ آذر: ویدیو یادآور است، نه مانع انتشار — هشدار، هرگز خطا.

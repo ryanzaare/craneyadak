@@ -183,6 +183,10 @@ export function lintDoc(doc, ctx = {}) {
     seen.add(norm(h));
     if (h.length > 80) warn('heading-length', `عنوان «${h.slice(0, 30)}…» ${h.length} نویسه است — برای ناوبری {nav="…"} بدهید`);
   }
+  // کادر بزرگ بالای نتیجه‌ی گوگل (featured snippet) از پاسخ مستقیم زیر سرتیتر ساخته می‌شود؛ جدول یا عکس بی جمله‌ی پاسخ شانس کمتری دارد (O122).
+  for (const b of doc.blocks) {
+    if (/[؟?]/.test(b.heading ?? '') && /^\s*<(figure|table|img)\b/.test(b.body ?? '')) warn('answer-first', `«${b.heading}» با جدول یا عکس شروع می‌شود — اول یک جمله‌ی پاسخ بنویسید`);
+  }
   if (heads.length < 2) warn('structure', 'کمتر از ۲ بخش ## — ساختار بلوکی ندارد');
 
   // ── بلوک‌ها ──
