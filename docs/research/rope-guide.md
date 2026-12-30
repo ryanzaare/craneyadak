@@ -21,6 +21,11 @@ craneset، cranekala، arshasanat، sadeghgroup، cranepmr، tehrangearbox و dg
 خوانده نشد: `vaznehservice.com/crane-rope-guide/` (نام دامنه باز نشد)، صفحه‌ی تک‌تک کالاهای رقبا، صفحه‌ی ۲ دسته‌ها.
 **در صفحه‌های خوانده‌شده نبود:** دوره‌ی بازبینی به نام سازنده، آزمون چرخش با دست، فاصله تا بست سیم‌بکسل، گیره‌ی کلید حد هنگام عوض شدن جنس، ویدیو.
 
+**نتیجه‌ی گوگل (کارفرما، ۹ دی): ۱۹ نشانی از ۱۰ سایت.** همه خوانده شد؛ فقط دسته‌ی novincrane در بار دوم باز نشد (بار اول همان روز خوانده شده بود) و بخش پایانی دسته‌ی vaznehcrane خلاصه‌ی ابزار بود.
+گوگل برای این عبارت دسته و کالای فروشگاهی می‌آورد، پس صفحه‌ی ما دسته‌ی خرید است با راهنمای فنی، نه مقاله.
+موضوع مشترک: تعریف، چدن یا پلاستیک، کج‌کشیدن، نشانه‌ی تعویض، لیمیت سوئیچ، ۱ تا ۱۰ تن، بلغاری، «ساخت سفارشی». پرسش‌های خریدار: کدام به بالابر من می‌خورد، جوش می‌خورد، بی کمربند کار کند، قیمت چند.
+⚠️ banagostarcrane و یک صفحه‌ی crane-parts کمربند را بارکش یا نوار نقاله وصف می‌کنند؛ غلط است. عدد رقیب (بازه‌ی قطر، دما، «۵۰٪ عمر») وارد متن نمی‌شود. «ساخت سفارشی» ادعا نمی‌شود (داده‌ی کسب‌وکار نداریم).
+
 ## ۳. داده‌ی منبع‌دار
 **اشتال SXF، دفترچه‌ی ۰۵.۲۰۲۵** (`sxf-wire-rope-hoist-manual-en.pdf`؛ صفحه‌های ۴۹، ۷۴ و ۷۶ به چشم دیده شد)
 - ص ۴۹: گریس‌کاری دوباره‌ی روپ گاید با قلم‌مو، سالی یک بار، با فرد باصلاحیت. دوره برای کار عادی است؛ در کار سنگین کوتاه‌تر (ص ۴۸).
@@ -61,26 +66,8 @@ craneset، cranekala، arshasanat، sadeghgroup، cranepmr، tehrangearbox و dg
 ۱) پاسخ مستقیم و آنچه بفرستید ۲) کجاست و چه می‌کند (نمودار اجزا) ۳) نشانه، علت، کار (جدول) ۴) چرا می‌شکند: کج‌کشیدن و سیم شل ۵) چدنی یا پلاستیکی (جدول سازنده‌ها) ۶) سفارش: مدل، قطر سیم، قطر درام، گام، چپ و راست (نمودار) ۷) برند به برند با لینک ۸) کمربند و لیمیت سوئیچ ۹) تعویض: کار تکنسین، نکته‌های ایمنی و آزمون چرخش ۱۰) دوره‌ی بازبینی (جدول) ۱۱) قیمت ۱۲) پرسش‌ها.
 
 ## ۷. پیش‌نیازها
-| مورد | وضعیت |
-|---|---|
-| رقبا، داده‌ی سازنده، عبارت‌ها، طرح | ✅ |
-| کاتالوگ: اشتال SXF و SH، پودم، بالکانکار، دماگ DHR | ✅ از پیش در سایت |
-| کاتالوگ تازه: برگه‌ی کونه‌کرین ۲۰۲۵ (`konecranes.com/sites/default/files/2025-05/flyer_rope_guide.pdf`، ۲ صفحه) | اجازه‌ی کارفرما. Yale و Shaw-Box فقط منبع‌اند، برندشان در سایت نیست |
-| نتیجه‌ی گوگل برای «کمربند جرثقیل سقفی» و «روپ گاید» | کارفرما |
-| سه عکس Gemini (§۸) | کارفرما |
-| افزودن `rope-guide` به `CONTENT_CATEGORIES` (ایندکس) | تصمیم کارفرما |
-| جایگزینی متن فعلی وردپرس (`force`، یک بار) | اجازه‌ی کارفرما |
-| دو نمودار | دستیار، پس از تأیید طرح |
-| ویدیو | مانع نیست (O79) |
+✅ رقبا، داده، عبارت‌ها، نتیجه‌ی گوگل. ✅ کارفرما ۹ دی («approve all three»): ایندکس (`CONTENT_CATEGORIES`)، جایگزینی یک‌باره‌ی متن وردپرس، کاتالوگ کونه‌کرین (`konecranes-rope-guide-flyer`).
+مانده: سه عکس Gemini. ویدیو مانع نیست (O79).
 
-## ۸. دستور عکس
-مرجع شکل: تصویر ص ۱ اطلاعیه‌ی پودم (podem.bg، Technical-Notice-Rope-Guide-Replacement-Compatibility-M640_M750.pdf) و ص ۷۴ دفترچه‌ی SXF. رد می‌شود اگر: حلقه بسته‌ی یک‌تکه بی درز باشد، سیم از شکاف حلقه بیرون نیاید، شیار درام مارپیچ نباشد، سیم روی هم افتاده باشد (جز عکس ۲)، نوشته یا لوگوی ساختگی یا نام سازنده داشته باشد. لوگو و نوار تماس کرین یدک مانند عکس‌های قبلی.
-
-**عکس ۱، بالای صفحه — `crane-rope-guide-studio-01`**
-> Photorealistic studio product photo, pure white background, soft shadow. A wire rope hoist rope guide: a black polyamide ring made of two halves joined with bolts, mounted around a short grey steel hoist drum with clean helical grooves. One steel wire rope lies neatly in the grooves on one side of the ring and exits downward through the slot in the ring. Visible split line, joining bolts, and a small guide fork at the bottom sitting on a round steel rod. Landscape 3:2, sharp detail, no text, no brand names, no people.
-
-**عکس ۲، بخش نشانه‌ها — `crane-rope-guide-cracked-02`**
-> Photorealistic workshop close-up of a damaged wire rope hoist rope guide lying on a clean steel workbench next to a digital caliper: a black plastic half ring with one clear crack starting at a bolt hole and a worn, shiny inner surface, the other half ring intact beside it, and one loose long thin coil spring. Bright daylight, landscape 3:2, no text, no logos, no hands.
-
-**عکس ۳، پایان صفحه، تبلیغاتی — `crane-rope-guide-ad-03`**
-> Photorealistic bright crane workshop scene. In the foreground on a clean bench: one green cast iron two-piece rope guide ring and one black plastic two-piece rope guide ring side by side, bolts and a coil spring next to them. Blurred overhead crane with a wire rope hoist in the background. Empty clean area on the right third for text. Landscape 16:9, no text, no brand names, no people.
+## ۸. عکس‌ها
+دستور کامل: `GEMINI-TASK.md` در پوشه‌ی مشترک عکس‌ها، `categories/rope-guide`. نام‌ها: `crane-rope-guide-studio-01`، `crane-hoist-drum-rope-guide-02`، `crane-rope-guide-ad-03`.

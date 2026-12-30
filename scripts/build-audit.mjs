@@ -114,7 +114,7 @@ const BRAND_LEAF = /^\/brands\/[^/]+\/$/;
  * فقط اگر *روی خود صفحه* ≥ ۳۰۰ واژه و ≥ ۳ تصویر در بلوک‌های محتوا دیده شود. کپی عمدیِ CONTENT_CATEGORIES در
  * src/lib/indexability.ts است تا نگهبان از منطق همان فایل مستقل بماند. دسته‌ی دیگر و سیلو همچنان محصول می‌خواهند.
  */
-export const CONTENT_CATEGORIES = ['electric-chain-hoist', 'wire-rope-hoist', 'control-switch', 'gearbox-motor', 'crane-hook', 'brake-magnet', 'loading-equipment', 'wire-rope', 'brake-wheel-disc', 'rectifier', 'manual-chain-hoist'];
+export const CONTENT_CATEGORIES = ['electric-chain-hoist', 'wire-rope-hoist', 'control-switch', 'gearbox-motor', 'crane-hook', 'brake-magnet', 'loading-equipment', 'wire-rope', 'brake-wheel-disc', 'rectifier', 'manual-chain-hoist', 'rope-guide'];
 export const CONTENT_CATEGORY_WORDS = 300;
 export const CONTENT_CATEGORY_IMAGES = 3;
 /** ⚠️ سیلوی محتوا-محور (کارفرما، ۷ دی ۱۴۰۵، O108): کپی عمدی CONTENT_SILOS در src/lib/indexability.ts، با همان حد واژه و تصویر. */
