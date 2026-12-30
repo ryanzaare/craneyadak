@@ -52,7 +52,8 @@ t('استثنا: دسته‌ی هفتم (loading-equipment) با ۳۰۰ کلمه
 t('استثنا: دسته‌ی هشتم (wire-rope) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'wire-rope', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
 t('استثنا: دسته‌ی نهم (brake-wheel-disc) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'brake-wheel-disc', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
 t('استثنا: دسته‌ی دهم (rectifier) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'rectifier', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
-t('فهرست استثنا فقط ده نامک است (افزودن تصمیم کارفرماست)', CONTENT_CATEGORIES.length === 10 && CONTENT_CATEGORIES.join() === 'electric-chain-hoist,wire-rope-hoist,control-switch,gearbox-motor,crane-hook,brake-magnet,loading-equipment,wire-rope,brake-wheel-disc,rectifier');
+t('استثنا: دسته‌ی یازدهم (manual-chain-hoist) با ۳۰۰ کلمه → ایندکس', categoryReadiness({ slug: 'manual-chain-hoist', readyProducts: 0, contentWords: THRESHOLDS.categoryWords }).ready);
+t('فهرست استثنا فقط یازده نامک است (افزودن تصمیم کارفرماست)', CONTENT_CATEGORIES.length === 11 && CONTENT_CATEGORIES.join() === 'electric-chain-hoist,wire-rope-hoist,control-switch,gearbox-motor,crane-hook,brake-magnet,loading-equipment,wire-rope,brake-wheel-disc,rectifier,manual-chain-hoist');
 t('برند: ۱۵۰ کلمه بدون محصول → ایندکس (سیاست فعلی)', brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords }).ready);
 t('برند: ۱۴۹ کلمه بدون محصول → noindex (سیاست فعلی)', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: THRESHOLDS.brandWords - 1 }).ready);
 t('برند (کلید خاموش): ۵۰۰۰ کلمه → noindex', !brandReadiness({ contentImages: THRESHOLDS.brandImages, readyProducts: 0, contentWords: 5000, contentAlone: false }).ready);
