@@ -18,7 +18,7 @@ import { SITE } from '../../../data/site';
 import { SILOS, categoryPath, siloPath, type Silo } from '../../../data/taxonomy';
 import { getProductsBySilo, type CraneProduct } from '../../../lib/wp';
 import { getBlocks } from '../../../lib/content-blocks';
-import { buildDescription } from '../../../lib/seo-meta';
+import { buildDescription, buildTitle } from '../../../lib/seo-meta';
 import TitleBreak from '../../../components/TitleBreak.astro';
 import { entityModified } from '../../../lib/entity-dates';
 import { categoryReadiness, productReadiness, siloReadiness, blocksWordCount, blocksImageCount } from '../../../lib/indexability';
@@ -42,7 +42,10 @@ interface Props {
 
 const { silo, products } = Astro.props as Props;
 
-const title = `${silo.keyword} | ${SITE.name}`;
+// عبارت خرید در عنوان گروه (۹ دی ۱۴۰۵، تأیید کارفرما؛ docs/research/title-map.md): پیش‌تر نیمی از جای عنوان خالی بود. فقط باربرداری عبارت خودش
+// را دارد: مردم «تجهیزات حمل بار» جستجو کرده‌اند (Search Console) و «اتصالات» در هیچ عبارتی نیست. H1 دست نخورد.
+const TITLE_PARTS: Record<string, string[]> = { 'lifting-rigging': ['تجهیزات باربرداری و حمل بار جرثقیل', 'استعلام قیمت'] };
+const title = buildTitle([...(TITLE_PARTS[silo.slug] ?? [silo.keyword, 'خرید و استعلام قیمت']), SITE.name], `/categories/${silo.slug}/`);
 const canonical = `${SITE.url}${siloPath(silo)}`;
 const modified = await entityModified('category', silo.slug);
 

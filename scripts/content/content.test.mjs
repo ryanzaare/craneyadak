@@ -1,6 +1,6 @@
 // scripts/content/content.test.mjs — npm run test:content
 // قاعده‌ی ۶: هر قاعده‌ی lint روی ورودی خرابِ شناخته‌شده قرمز می‌شود و روی ورودی سالم سبز.
-import { brandNoun } from '../../src/lib/brand-heading.mjs';
+import { brandNoun, brandTail, DEFAULT_BRAND_TAIL } from '../../src/lib/brand-heading.mjs';
 import { compileContent, parseFaq, parseParts, parseHeading, extractDirectives, imageSize, plainText as lintText } from './compile.mjs';
 import { lintDoc, norm, shingles, VISUAL_DEBT, KEYWORD_DEBT, PHOTO_DEBT, INSIGHT_DEBT } from './lint.mjs';
 import { readFileSync, existsSync } from 'node:fs';
@@ -214,6 +214,8 @@ console.log('── برند (۲۲ آذر ۱۴۰۵)');
   has('کلیدواژه‌ی برند دیگر = خطا', brand('title: ساگا', 'title: دماگ'), 'keyword-title');
   eq('H1 صفحه‌ی برند از brandNoun چاپ می‌شود', /const noun = brandNoun\(brand\.slug\)[\s\S]*<h1[^>]*>\s*\{noun\} \{brand\.nameFa\}/.test(readFileSync('src/pages/brands/[slug].astro', 'utf8')), true);
   eq('ایکوزی و ساگا با «ریموت کنترل» آغاز می‌شوند، بقیه با «قطعات»', [brandNoun('ikusi'), brandNoun('saga'), brandNoun('stahl')], ['ریموت کنترل', 'ریموت کنترل', 'قطعات']);
+  for (const slug of ['saga', 'rexon', 'demag', 'kito', 'balkancar']) eq(`عنوان ${slug} عبارت خرید خودش را دارد`, brandTail(slug) !== DEFAULT_BRAND_TAIL && /قیمت/.test(brandTail(slug)), true);
+  eq('برندی که هم‌اکنون دیده می‌شود عنوانش عوض نشده', brandTail('stahl'), DEFAULT_BRAND_TAIL);
   const IKUSI = [/slug: .*/, 'slug: ikusi'];
   has('«قطعات ساگا» برای برندی با H1 «ریموت کنترل …» = خطا', brand(...IKUSI), 'keyword-title');
   has('برند بی عکس پایانی (قاعده‌ی ۱۵)', brand('](/contact/)', '](/products/saga-saga1-l12/)'), 'photos');

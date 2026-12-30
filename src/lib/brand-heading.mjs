@@ -20,7 +20,15 @@ export const brandNoun = (slug) => BRAND_NOUNS[slug] ?? DEFAULT_BRAND_NOUN;
 export const DEFAULT_BRAND_TAIL = 'تامین و استعلام قیمت';
 /** @type {Record<string, string>} */
 // ساگا قیمت روی صفحه دارد، پس «قیمت و خرید» درست است؛ برند بی قیمت «استعلام قیمت» می‌ماند.
-const BRAND_TAILS = { saga: 'قیمت و خرید ریموت جرثقیل' };
+// ۹ دی ۱۴۰۵، تأیید کارفرما: واژه‌ای که خریدار کنار نام همان برند می‌جوید. اشتال، کونه کرین، بریما و پودم عمداً نیامده‌اند: همین حالا در گوگل
+// دیده می‌شوند و تا نیمه‌ی بهمن، پس از دیدن اثر این گروه، صبر می‌کنند (docs/research/title-map.md).
+const BRAND_TAILS = {
+  saga: 'قیمت و خرید ریموت جرثقیل',
+  rexon: 'جرثقیل برقی و وینچ | استعلام قیمت',
+  demag: 'جرثقیل و بالابر | استعلام قیمت',
+  kito: 'بالابر زنجیری | استعلام قیمت',
+  balkancar: 'وینچ بلغاری | استعلام قیمت',
+};
 
 /** @param {string} slug @returns {string} */
 export const brandTail = (slug) => BRAND_TAILS[slug] ?? DEFAULT_BRAND_TAIL;
