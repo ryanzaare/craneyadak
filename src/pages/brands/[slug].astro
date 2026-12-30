@@ -23,7 +23,7 @@ import { getBrands, type EnrichedBrand } from '../../lib/brands';
 import { getProductsByBrand, productListItems, type CraneProduct } from '../../lib/wp';
 import ContentRail from '../../components/ContentRail.astro';
 import ContentBlocks from '../../components/ContentBlocks.astro';
-import { brandNoun } from '../../lib/brand-heading.mjs';
+import { brandNoun, brandTail } from '../../lib/brand-heading.mjs';
 import CatalogCards from '../../components/CatalogCards.astro';
 import { catalogsForBrand } from '../../lib/catalogs';
 import { getBlocks } from '../../lib/content-blocks';
@@ -61,7 +61,7 @@ const noun = brandNoun(brand.slug);
    «| کرین یدک» را حذف می‌کرد. حالا به‌جای بریدنِ نام برند، قطعه‌ی
    کم‌اهمیت‌تر کنار می‌رود. */
 const title = buildTitle(
-  [`${noun} ${brand.nameFa} (${brand.nameEn})`, 'تامین و استعلام قیمت', SITE.name],
+  [`${noun} ${brand.nameFa} (${brand.nameEn})`, brandTail(brand.slug), SITE.name],
   `/brands/${brand.slug}/`,
 );
 // جمله‌ی معرفِ نوشته‌شده در وردپرس بر توضیح تولیدی اولویت دارد — متنی که

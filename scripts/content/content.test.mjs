@@ -213,7 +213,7 @@ console.log('── برند (۲۲ آذر ۱۴۰۵)');
   hasNot('brandFields درست = سالم', brand(), 'brand-fields');
   has('کلیدواژه‌ی برند دیگر = خطا', brand('title: ساگا', 'title: دماگ'), 'keyword-title');
   eq('H1 صفحه‌ی برند از brandNoun چاپ می‌شود', /const noun = brandNoun\(brand\.slug\)[\s\S]*<h1[^>]*>\s*\{noun\} \{brand\.nameFa\}/.test(readFileSync('src/pages/brands/[slug].astro', 'utf8')), true);
-  eq('ایکوزی با «ریموت کنترل» آغاز می‌شود، بقیه با «قطعات»', [brandNoun('ikusi'), brandNoun('saga')], ['ریموت کنترل', 'قطعات']);
+  eq('ایکوزی و ساگا با «ریموت کنترل» آغاز می‌شوند، بقیه با «قطعات»', [brandNoun('ikusi'), brandNoun('saga'), brandNoun('stahl')], ['ریموت کنترل', 'ریموت کنترل', 'قطعات']);
   const IKUSI = [/slug: .*/, 'slug: ikusi'];
   has('«قطعات ساگا» برای برندی با H1 «ریموت کنترل …» = خطا', brand(...IKUSI), 'keyword-title');
   has('برند بی عکس پایانی (قاعده‌ی ۱۵)', brand('](/contact/)', '](/products/saga-saga1-l12/)'), 'photos');
