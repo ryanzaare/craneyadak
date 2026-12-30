@@ -122,7 +122,7 @@ has('متن قالب (بی نشان بلوک محتوا) شمرده نمی‌ش�
 has('دسته با همان متن همچنان محصول می‌خواهد', emptyListingProblems([readyProduct, P('/categories/a/b/', { body: profile(900) })]), '/categories/a/b/');
 has('هاب /brands/ با متن کافی نیست', emptyListingProblems([P('/brands/', { body: profile(900) })]), '/brands/:');
 
-// ۲۸ آذر ۱۴۰۵: فقط دسته‌های فهرست‌شده (electric-chain-hoist، wire-rope-hoist، control-switch، gearbox-motor، crane-hook، brake-magnet، loading-equipment، wire-rope، brake-wheel-disc، rectifier، manual-chain-hoist، rope-guide، contactor) با ≥۳۰۰ واژه و ≥۳ عکس بی محصول ایندکس‌پذیر است.
+// ۲۸ آذر ۱۴۰۵: فقط دسته‌های فهرست‌شده (electric-chain-hoist، wire-rope-hoist، control-switch، gearbox-motor، crane-hook، brake-magnet، loading-equipment، wire-rope، brake-wheel-disc، rectifier، manual-chain-hoist، rope-guide، contactor، microswitch) با ≥۳۰۰ واژه و ≥۳ عکس بی محصول ایندکس‌پذیر است.
 eq('دسته‌ی محتوا-محور فهرست‌شده با ۳۰۰ واژه و ۳ عکس سالم است', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(300) })]), []);
 has('همان دسته با ۲۹۹ واژه رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(299) })]), '/categories/hoists/electric-chain-hoist/');
 has('همان دسته با دو عکس رد می‌شود', emptyListingProblems([readyProduct, P('/categories/hoists/electric-chain-hoist/', { body: profile(900, undefined, 2) })]), '/categories/hoists/electric-chain-hoist/');
