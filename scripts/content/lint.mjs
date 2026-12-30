@@ -78,7 +78,7 @@ export const BRAND_CATALOG_DEBT = new Set([]); // ۲۵ آذر ۱۴۰۵: کونه
    فقط به حافظه‌ی نشست‌ها وابسته بود. حالا هر صفحه حرف تازه‌اش را در newInsights نام می‌برد. ⚠️ lint فقط می‌بیند که نوشته شده؛
    راستی و تازگی‌اش (مقایسه با رقبا، منبع) کار نویسنده است. صفحه‌های پیش از این قاعده اینجا هستند؛ فهرست فقط کوتاه می‌شود. */
 export const INSIGHT_DEBT = new Set([
-  'article/chain-wear-replacement', 'article/hoist-nameplate',
+  'article/chain-wear-replacement',
   'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
   'article/saga-remote-troubleshooting', 'article/wire-rope-wear-signs', 'brand/balkancar',
   'brand/brima', 'brand/demag', 'brand/hbc',
