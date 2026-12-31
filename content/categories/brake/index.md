@@ -80,7 +80,7 @@ sources:
 
 | چه قطعه‌ای لازم دارید؟ | راهنما |
 |---|---|
-| لنت، دیسک، فلکه یا کاسه | [فلکه و دیسک ترمز](/categories/brake/brake-wheel-disc/) |
+| لنت، دیسک، فلکه یا کاسه | [لنت ترمز جرثقیل](/categories/brake/brake-wheel-disc/) |
 | مگنت یا بوبین ترمز | [مگنت ترمز جرثقیل سقفی](/categories/brake/brake-magnet/) |
 | رکتیفایر | [رکتیفایر ترمز](/categories/brake/rectifier/) |
 | تراستر یا کفشک | [عکس ترمز را بفرستید](/contact/) |
