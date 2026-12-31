@@ -1,0 +1,46 @@
+---
+// src/components/PriceMatrix.astro
+// جدول قیمت مدل‌های یک برند: ست، فرستنده، گیرنده. منطق و دلیل: src/lib/price-matrix.ts.
+// ⚠️ عدد فقط برای پیشنهاد جاری چاپ می‌شود. قیمت منقضی یا ناموجود در این جدول «استعلام» است، نه «آخرین قیمت»؛ در جدول کنار
+// قیمت‌های جاری، عدد کهنه قیمت امروز خوانده می‌شود.
+import { productPath, type CraneProduct } from '../lib/wp';
+import { priceMatrix, matrixValidUntil, type MatrixCell } from '../lib/price-matrix';
+
+export interface Props {
+  products: CraneProduct[];
+  heading: string;
+}
+const { products, heading } = Astro.props;
+const rows = priceMatrix(products);
+const until = matrixValidUntil(rows);
+const untilLabel = until
+  ? new Date(`${until}T12:00:00+03:30`).toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran', year: 'numeric', month: 'long', day: 'numeric' })
+  : null;
+const label = (c: MatrixCell | null) => (c?.price.offer ? c.price.effective!.toLocaleString('fa-IR') : 'استعلام');
+---
+
+{rows.length > 0 && (
+  <section id="price-list" class="bg-white px-4 py-8 md:py-10 border-t border-steel-100 scroll-mt-(--bar-off)" aria-labelledby="price-list-heading">
+    <div class="max-w-7xl mx-auto">
+      <h2 id="price-list-heading" class="text-xl md:text-2xl font-bold text-steel-900 mb-3">{heading}</h2>
+      <p class="text-steel-600 leading-8 max-w-3xl">
+        قیمت‌ها به ریال است.{untilLabel && ` همه‌ی عددهای جدول تا ${untilLabel} معتبرند.`} ست یعنی فرستنده و گیرنده با هم.
+      </p>
+      <div class="prose-crane"><div class="table-scroll" tabindex="0" role="region" aria-labelledby="price-list-heading">
+        <table>
+          <thead><tr><th scope="col">مدل</th><th scope="col">ست کامل</th><th scope="col">فرستنده</th><th scope="col">گیرنده</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <th scope="row" class="whitespace-nowrap"><a href={productPath(r.set)}><bdi>{r.model}</bdi></a></th>
+                {[r.set, r.transmitter, r.receiver].map((c) => (
+                  <td class="tabular-nums whitespace-nowrap">{c && c !== r.set ? <a href={productPath(c)}>{label(c)}</a> : label(c)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+  </section>
+)}

@@ -16,6 +16,7 @@ import BrandLogo from '../../components/BrandLogo.astro';
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import PriceMatrix from '../../components/PriceMatrix.astro';
 import { buildTitle } from '../../lib/seo-meta';
 import { SITE } from '../../data/site';
 import { BRAND_CLASSES, categoryPath, findCategory } from '../../data/taxonomy';
@@ -256,6 +257,9 @@ const showProductArea = products.length > 0 || noindexBrand;
     </div>
   </section>
   )}
+
+  {/* جدول قیمت ست/فرستنده/گیرنده؛ فقط برندی که مدل‌هایش قطعه‌ی جدا دارند (src/lib/price-matrix.ts) */}
+  <PriceMatrix products={products} heading={`لیست قیمت ${noun} ${brand.nameFa}`} />
 
   {/* -------- تقاطع واقعی برند × دسته (فقط جایی که محصول وجود دارد) -------- */}
   {categoriesWithProducts.length > 0 && (
