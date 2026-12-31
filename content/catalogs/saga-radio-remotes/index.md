@@ -8,6 +8,7 @@ docType: catalog
 language: en
 brand: saga
 products:
+  - saga-saga1-l40
   - saga-saga1-l12
   - saga-saga1-l12-transmitter
   - saga-saga1-l12-receiver

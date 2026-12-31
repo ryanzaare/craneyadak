@@ -377,7 +377,8 @@ export function lintDoc(doc, ctx = {}) {
       for (const x of specs) if (REMOTE_SPEC_SYNONYMS[x?.label]) err('spec-label', `برچسب «${x.label}» با ریموت‌های دیگر نمی‌خواند — بنویسید «${REMOTE_SPEC_SYNONYMS[x.label]}»`);
       if (/^ست کامل/.test(row('نوع'))) for (const l of ['کلیدهای حرکت', 'برد موثر', 'درجه حفاظت']) if (!row(l)) err('spec-label', `ست ریموت مشخصه‌ی «${l}» ندارد — انتخاب‌گر صفحه‌ی اصلی آن را نشان می‌دهد`);
       const keys = row('کلیدهای حرکت');
-      if (keys && (!/^[۰-۹]+ کلید (?:تک|دو) سرعته(?:؛|$)/.test(keys) || keys.length > 60)) err('spec-label', `«کلیدهای حرکت» باید «N کلید تک سرعته» یا «N کلید دو سرعته» باشد، سپس «؛» و نام کلیدها، حداکثر ۶۰ نویسه (است: «${keys}»)`);
+      // دسته‌ی جوی‌استیکی (ساگا L40، ۱۰ دی ۱۴۰۵) کلید حرکت ندارد؛ شکل دوم مجاز: «N جوی‌استیک M سرعته». هر شکل دیگر خطاست.
+      if (keys && (!/^[۰-۹]+ (?:کلید (?:تک|دو)|جوی‌استیک [۰-۹]+) سرعته(?:؛|$)/.test(keys) || keys.length > 60)) err('spec-label', `«کلیدهای حرکت» باید «N کلید تک سرعته»، «N کلید دو سرعته» یا «N جوی‌استیک M سرعته» باشد، سپس «؛» و نام کلیدها، حداکثر ۶۰ نویسه (است: «${keys}»)`);
     }
     if (!m.brand) err('product', 'brand (اسلاگ برند) ندارد');
     if (!Array.isArray(m.categories) || !m.categories.length) err('product', 'categories (اسلاگ دسته) ندارد');
