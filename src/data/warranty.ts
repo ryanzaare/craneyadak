@@ -29,8 +29,17 @@ export const WARRANTY_BY_CATEGORY: Readonly<Record<string, CategoryWarranty>> = 
   },
 };
 
+// ⚠️ متن ضمانت برای خود دستگاه نوشته شده، نه قطعه‌ی مصرفی هم‌دسته. باتری HBC در دسته‌ی «ریموت کنترل» است و
+// بی این شرط، صفحه‌اش «۱۸ ماه ضمانت تعمیر» می‌گرفت و «باتری شارژی» را خارج از ضمانت می‌نوشت، در حالی که خود
+// کالا باتری شارژی است (بازبینی seo، ۱۰ دی ۱۴۰۵). تا کارفرما متن جدا ندهد، برای باتری و شارژر ادعایی نیست.
+const CONSUMABLE_NAME = /^\s*(باتری|باطری|شارژر)(?=\s|$)/;
+
 /** ضمانتِ اولین دسته‌ی محصول که متن دارد؛ وگرنه null (هیچ ادعایی نمایش داده نمی‌شود). */
-export function warrantyFor(categorySlugs: readonly string[] | null | undefined): CategoryWarranty | null {
+export function warrantyFor(
+  categorySlugs: readonly string[] | null | undefined,
+  productName: string | null | undefined,
+): CategoryWarranty | null {
+  if (CONSUMABLE_NAME.test(productName ?? '')) return null;
   for (const slug of categorySlugs ?? []) {
     const w = WARRANTY_BY_CATEGORY[slug];
     if (w) return w;

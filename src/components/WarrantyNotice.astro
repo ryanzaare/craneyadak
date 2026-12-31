@@ -6,8 +6,9 @@ import { warrantyFor } from '../data/warranty';
 
 interface Props {
   categorySlugs: readonly string[];
+  productName: string;
 }
-const warranty = warrantyFor(Astro.props.categorySlugs);
+const warranty = warrantyFor(Astro.props.categorySlugs, Astro.props.productName);
 ---
 
 {

@@ -9,4 +9,6 @@ sha256: 7cbbb53f14275ed11c9a33452729c7d39caf4f48441fbeee9abf54fb5f0c05aa
 docType: datasheet
 language: en
 brand: hbc
+products:
+  - hbc-ba225030-battery
 ---

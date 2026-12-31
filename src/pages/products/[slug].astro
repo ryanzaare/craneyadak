@@ -201,7 +201,7 @@ const heroImage = product.images[0] ?? null;
 /* Frontend v2 (فاز ۱) — داده‌های نمایشی سرصفحه، اعتماد و نوار پایین. */
 const keySpecs = product.technicalSpecs.slice(0, 4);
 const trustBadges = await productTrustBadges(product.authenticity);
-const hasWarranty = !!warrantyFor(product.categorySlugs);
+const hasWarranty = !!warrantyFor(product.categorySlugs, product.name);
 
 // تاریخ به‌روزرسانی واقعی از وردپرس — سیگنال تازگی برای کاربر و موتور
 // جستجو. اگر وردپرس تاریخی نداده باشد، چیزی ساخته نمی‌شود.
@@ -388,7 +388,7 @@ const BAR_PRIMARY = 'inline-flex items-center justify-center min-h-11 px-4 round
         <section class="mt-8 md:mt-12 space-y-3 print:hidden" aria-labelledby="trust-h">
           <h2 id="trust-h" class="sr-only">تضمین‌های خرید</h2>
           <TrustStrip badges={trustBadges} />
-          <WarrantyNotice categorySlugs={product.categorySlugs} />
+          <WarrantyNotice categorySlugs={product.categorySlugs} productName={product.name} />
         </section>
       )}
       <div class="h-10 md:h-16 print:hidden" />
