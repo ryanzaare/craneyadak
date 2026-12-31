@@ -54,7 +54,7 @@ emalls و sanatyariran صفحه دارند ولی بی محتوا. vaznehgostar 
 | overview-02، vs-l6b-l8b-comparison-07، ad-08 | عکس کارفرما بی تغییر |
 | receiver-parts-05 | عکس کارفرما؛ «نصب سریع و بی‌خطا» با «رنگ ۱۱ سیم و جای دو فیوز» عوض شد |
 | key-map-03 | بازطراحی: در نسخه‌ی کارفرما خط START از روی UP می‌گذشت و START را «روشن کردن فرستنده» نوشته بود (دفترچه ص ۵: رله‌ی اصلی گیرنده) |
-| receiver-wiring-diagram-04، pairing-steps-diagram-06 | ساخته‌شده از دفترچه ص ۱، ۳ و ۸ |
+| receiver-wiring-diagram-09، pairing-steps-diagram-10 | ساخته‌شده از دفترچه ص ۱، ۳ و ۸ |
 
 ## ۵. منتظر کارفرما
 قیمت ست به ریال؛ برچسب ولتاژ ست موجود؛ فروش جدای فرستنده و گیرنده.

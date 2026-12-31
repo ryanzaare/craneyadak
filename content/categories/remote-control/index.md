@@ -45,7 +45,7 @@ sources:
   - { title: "KITO PK: owner's manual (dead point, 0.5 s stop, daily inspection, 100 m, 16 channels)", url: "https://craneyadak.com/catalogs/files/kito-pk-radio-remote-owners-manual.pdf" }
   - { title: "KITO PK: catalog (battery hours, PL d cat.3)", url: "https://craneyadak.com/catalogs/files/kito-pk-radio-remote-catalog.pdf" }
   - { title: "Podem: Radio Remote Control Air Series (bands, 75-100 m, 40 h, PL d, PIN)", url: "https://craneyadak.com/catalogs/files/podem-radio-remote-control-air.pdf" }
-  - { title: "Danfoss: R70 Receiver, technical information (STOP PLd/PLe, bands, PASSIVE STOP, daily STOP check)", url: "https://assets.danfoss.com/documents/579958/BC292463889594en-000301.pdf" }
+  - { title: "Danfoss: R70 Receiver, technical information (STOP PLd/PLe, bands, daily STOP check)", url: "https://assets.danfoss.com/documents/579958/BC292463889594en-000301.pdf" }
   - { title: "IKUSI T70/1 and T70/2: operation and installation manual (battery autonomy)", url: "https://www.manualslib.com/manual/1348966/Ikusi-T70-1.html" }
   - { title: "HBC: micron 5 technical data (E-STOP PL d cat. 3, bands, tandem, catch-release, infrakey)", url: "https://www.hbc-radiomatic.com/en/products/transmitters/micron-5.html" }
   - { title: "micron 5 Operating Instructions (FCC NO9MICRON5): loss of radio link, battery, operating time", url: "https://fccid.io/NO9MICRON5/User-Manual/User-Manual-1361855" }
@@ -144,7 +144,7 @@ sources:
 بعضی سازنده‌های بالابر هم ریموت خودشان را دارند. اگر ریموت فعلی شما یکی از این‌هاست، صفحه‌ی همان برند را ببینید: [REMOX و MiniJoystick کونه کرین](/brands/konecranes/)، [ریموت PK کیتو](/brands/kito/) یا [ریموت Air پودم](/brands/podem/). برند ریموت لازم نیست با برند بالابر یکی باشد. اگر تابلو با کنتاکتور کار می‌کند و تعداد رله و ولتاژ فرمان می‌خواند، ریموت برند دیگر هم معمولاً روی همان جرثقیل بسته می‌شود؛ برق‌کار باید این را پیش از خرید در نقشه‌ی تابلو ببیند.
 
 ## باتری ریموت جرثقیل قلمی باشد یا شارژی؟ {nav="باتری"}
-باتری قلمی را هر جا می‌شود خرید. در ساگا و تله کرین، طبق سند سازنده، از دو تا چهار ماه کار می‌کند. پک شارژی خرج باتری ندارد، ولی اگر خراب شود باید کد همان پک را پیدا کنید. عددهای این جدول از سند سازنده‌هاست و شرایط اندازه‌گیری‌شان یکی نیست:
+باتری قلمی را هر جا می‌شود خرید. در ساگا و تله کرین، طبق سند سازنده، بسته به مدل تا دو، سه یا چهار ماه کار می‌کند. پک شارژی خرج باتری ندارد، ولی اگر خراب شود باید کد همان پک را پیدا کنید. عددهای این جدول از سند سازنده‌هاست و شرایط اندازه‌گیری‌شان یکی نیست:
 
 | ریموت | نوع باتری | کارکرد در سند سازنده |
 |---|---|---|
@@ -250,7 +250,7 @@ Derrick Bailes، مشاور فنی انجمن مهندسان تجهیزات با
 کرین یدک تامین کننده ریموت کنترل جرثقیل و قطعات آن است و ریموت ساگا را با فاکتور رسمی، ضمانت اصالت و گارانتی تعمیر می‌فروشد. برای خرید ریموت جرثقیل در تهران، دفتر ما در کیلومتر ۱۹ جاده مخصوص است؛ پیش از آمدن [تماس بگیرید](/contact/). به شهرهای دیگر با تیپاکس، اتوبوس یا باربری می‌فرستیم و کرایه با خریدار است (پس‌کرایه).
 
 ### ریموت جرثقیل اصل را از تقلبی چطور بشناسیم؟
-برچسب درست به‌تنهایی کافی نیست. خود تله کرین در سایتش هشدار داده که بعضی نمونه‌های تقلبی، لوگو و بسته‌بندی را دقیق کپی کرده‌اند. سه کار کنید: عکس همان دستگاهی را بخواهید که تحویل می‌گیرید، نه عکس کاتالوگ؛ تعداد و جای دکمه‌ها را با صفحه‌ی همان مدل در سایت سازنده بسنجید؛ و شناسه‌ی FCC را، اگر روی برچسب هست، در پایگاه FCC جستجو کنید و نام سازنده را بخوانید. نبود این شناسه نشانه‌ی تقلبی بودن نیست. جزئیات هر برند: [ساگا](/brands/saga/) و [تله کرین](/brands/telecrane/).
+برچسب درست به‌تنهایی کافی نیست. خود تله کرین در سایتش هشدار داده که بعضی نمونه‌های تقلبی، لوگو و بسته‌بندی را دقیق کپی کرده‌اند. سه کار کنید: عکس همان دستگاهی را بخواهید که تحویل می‌گیرید، نه عکس کاتالوگ؛ تعداد و جای دکمه‌ها را با صفحه‌ی همان مدل در سایت سازنده بسنجید؛ و اگر روی برچسب شناسه‌ی FCC (سازمان ثبت دستگاه‌های رادیویی در آمریکا) هست، آن را در پایگاه FCC جستجو کنید و ببینید به نام چه سازنده‌ای ثبت شده است. نبود این شناسه نشانه‌ی تقلبی بودن نیست. جزئیات هر برند: [ساگا](/brands/saga/) و [تله کرین](/brands/telecrane/).
 
 ### نصب ریموت جرثقیل با چه کسی است؟
 کرین یدک در همه‌ی شهرهای ایران ریموت کنترل جرثقیل سقفی را نصب می‌کند؛ شرایط در [خدمات نصب ریموت جرثقیل](/blog/saga-receiver-installation/#خدمات-نصب-ریموت-جرثقیل) است. اگر برق‌کار خودتان نصب می‌کند، دفترچه‌ی همان مدل را به او بدهید؛ رنگ سیم و ترتیب رله در هر برند فرق دارد.

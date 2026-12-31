@@ -176,6 +176,10 @@ export const BRANDS: Brand[] = [
   // برند نمی‌رسید. aka = املای بازار (رقبا «بربما» و نام فایل berima نوشته‌اند)، قاعده‌ی ۱۱.
   { slug: 'brima', nameFa: 'بریما', nameEn: 'BRIMA', logoText: 'BRIMA', brandClass: 'oem', country: 'چین', seoDesc: 'بالابر زنجیری برقی بریما و قطعات یدکی آن', aka: ['بربما', 'بریما هویست', 'Berima', 'BRIMA HOIST'] },
   { slug: 'rexon', nameFa: 'رکسون', nameEn: 'Rexon', logoText: 'REXON', brandClass: 'oem', country: '', seoDesc: 'بالابر و تجهیزات رکسون', aka: ['رکسون درایو', 'Rexon Drive'] },
+  // ⚠️ ویتال (۱۰ دی ۱۴۰۵، backlog O90): تا امروز در گروه «کنترل و ریموت» و «ساخت تایوان» بود؛ هیچ منبعی این دو را تأیید نکرد. ویتال
+  // بالابر دستی و اهرمی است، نه ریموت. فروشنده‌های استرالیا و مالزی آن را ژاپنی می‌نامند ولی سند خود سازنده پیدا نشد؛ کشور مثل
+  // رکسون خالی است تا با مدرک (پلاک یا کارتن) در وردپرس پر شود.
+  { slug: 'vital', nameFa: 'ویتال', nameEn: 'Vital', logoText: 'VITAL', brandClass: 'oem', country: '', seoDesc: 'بالابر دستی و زنجیری ویتال و قطعات آن' },
 
   // --- سازندگان سیستم کنترل و ریموت ---
   { slug: 'telecrane', nameFa: 'تله‌کرین', nameEn: 'Telecrane', logoText: 'TELECRANE', brandClass: 'control', country: 'تایوان', seoDesc: 'ریموت کنترل رادیویی صنعتی تله‌کرین' },
@@ -183,7 +187,6 @@ export const BRANDS: Brand[] = [
   { slug: 'ikusi', nameFa: 'ایکوزی', nameEn: 'Ikusi', logoText: 'IKUSI', brandClass: 'control', country: 'اسپانیا', seoDesc: 'ریموت کنترل صنعتی ایکوزی', aka: ['ایکوسی', 'ای کوزی', 'ایکوزی TM70', 'Ikusi Danfoss'] },
   { slug: 'saga', nameFa: 'ساگا', nameEn: 'Saga', logoText: 'SAGA', brandClass: 'control', country: 'تایوان', seoDesc: 'ریموت کنترل رادیویی ساگا' },
   { slug: 'txk', nameFa: 'تی‌ایکس‌کی', nameEn: 'TXK', logoText: 'TXK', brandClass: 'control', country: 'چین', seoDesc: 'ریموت کنترل و تجهیزات فرمان TXK' },
-  { slug: 'vital', nameFa: 'ویتال', nameEn: 'Vital', logoText: 'VITAL', brandClass: 'control', country: 'تایوان', seoDesc: 'تجهیزات کنترل و بالابری ویتال' },
 
   // --- سازندگان تجهیزات برقی ---
   { slug: 'schneider', nameFa: 'اشنایدر', nameEn: 'Schneider', logoText: 'SCHNEIDER', brandClass: 'electrical', country: 'فرانسه', seoDesc: 'کنتاکتور، درایو و تجهیزات حفاظت اشنایدر' },

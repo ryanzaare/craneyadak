@@ -77,22 +77,7 @@ export const BRAND_CATALOG_DEBT = new Set([]); // ۲۵ آذر ۱۴۰۵: کونه
    «هر محتوا باید چیزی تازه بگوید که پیش از آن هیچ‌کس نگفته است». قاعده‌ی ۱۲ همین را از ۱۸ آذر می‌خواست و چون نگهبان نداشت
    فقط به حافظه‌ی نشست‌ها وابسته بود. حالا هر صفحه حرف تازه‌اش را در newInsights نام می‌برد. ⚠️ lint فقط می‌بیند که نوشته شده؛
    راستی و تازگی‌اش (مقایسه با رقبا، منبع) کار نویسنده است. صفحه‌های پیش از این قاعده اینجا هستند؛ فهرست فقط کوتاه می‌شود. */
-export const INSIGHT_DEBT = new Set([
-  'article/chain-wear-replacement',
-  'article/saga-remote-battery-led', 'article/saga-remote-frequency-crystal',
-  'article/saga-remote-troubleshooting', 'article/wire-rope-wear-signs', 'brand/balkancar',
-  'brand/brima', 'brand/demag', 'brand/hbc',
-  'brand/ikusi', 'brand/kito', 'brand/konecranes',
-  'brand/podem', 'brand/rexon', 'brand/stahl',
-  'brand/telecrane', 'category/control-switch', 'category/electric-chain-hoist',
-  'category/gearbox-motor',
-  'category/wire-rope-hoist', 'product/kito-er2', 'product/saga-saga1-l10-receiver',
-  'product/saga-saga1-l10-transmitter', 'product/saga-saga1-l10', 'product/saga-saga1-l12-receiver',
-  'product/saga-saga1-l12-transmitter', 'product/saga-saga1-l12', 'product/saga-saga1-l4',
-  'product/saga-saga1-l6', 'product/saga-saga1-l6b-transmitter',
-  'product/saga-saga1-l6b', 'product/saga-saga1-l8',
-  'product/saga-saga1-l8b-transmitter', 'product/saga-saga1-l8b',
-]);
+export const INSIGHT_DEBT = new Set([]);
 
 /** نمودار را از نام فایل می‌شناسیم: …-chart، -diagram، -map، -vs-، -comparison. */
 const CHART_FILE = /[-_](chart|diagram|map|vs|comparison)(?=[-_.])/i;

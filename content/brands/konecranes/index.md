@@ -31,6 +31,8 @@ secondaryKeywords:
   - "ریموت REMOX"
   - "کاتالوگ کونه کرین"
   - "کونکرین"
+newInsights:
+  - "KONE با Konecranes فرق دارد: کد KM602810G02 که در بازار قطعه‌ی جرثقیل پنداشته می‌شود، در فروشگاه رسمی KONE قطعه‌ی در آسانسور است"
 excerpt: "قطعات کونه کرین (Konecranes): جدول ظرفیت بالابر CXT، فهرست قطعه‌های اورهال، فرق KONE با Konecranes و آنچه برای استعلام قیمت لازم است."
 brandFields:
   name_en: "Konecranes"
