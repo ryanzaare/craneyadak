@@ -505,6 +505,8 @@
 .prose-crane tbody td:first-child,
 .prose-crane tbody th { color: var(--color-steel-900); font-weight: 700; }
 
+/* متن انگلیسی آماده‌ی کپی در مقاله: بی این، نقطه و کروشه در صفحه‌ی راست‌به‌چپ سمت اشتباه می‌افتد (ورود وردپرس dir را حذف می‌کند، class را نه). */
+.prose-crane .cy-ltr { direction: ltr; text-align: left; }
 .prose-crane blockquote {
   border-inline-start: 4px solid var(--color-accent-ink);
   padding-inline-start: 1rem;
