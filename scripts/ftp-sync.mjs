@@ -7,10 +7,13 @@
 //
 // ⚠️ فایل وضعیت روی سرور (.ftp-deploy-sync-state.json) عیناً همان قالب FTP-Deploy-Action است: برگشتن به آن فقط عوض‌کردن گام
 //    workflow است، بی آپلود دوباره‌ی همه چیز.
-// ⚠️ فقط چیزی حذف می‌شود که خودمان قبلاً آپلود کرده‌ایم (در فایل وضعیت هست). فایل‌های دیگر هاست دیده هم نمی‌شوند. پوشه فقط اگر
+// ⚠️ فقط چیزی حذف می‌شود که خودمان آپلود کرده‌ایم یا در انتشاری ناتمام قرار بوده آپلود کنیم (در فایل وضعیت هست). فایل‌های دیگر هاست دیده هم نمی‌شوند. پوشه فقط اگر
 //    خالی باشد حذف می‌شود (RMD)؛ ابزار قبلی پوشه را با هر چه درونش بود پاک می‌کرد.
 // ⚠️ ترتیب مهم است: اول فایل‌های تازه (تصویر، JS)، بعد فایل‌های غیر HTML، بعد HTML، و در آخر حذف قدیمی‌ها — صفحه هرگز به فایلی
-//    که هنوز نرسیده اشاره نمی‌کند. وضعیت فقط پس از موفقیت کامل نوشته می‌شود؛ اجرای نیمه‌کاره را اجرای بعدی از نو کامل می‌کند.
+//    که هنوز نرسیده اشاره نمی‌کند. وضعیت نهایی فقط پس از موفقیت کامل نوشته می‌شود.
+// ⚠️ پیش از دست‌زدن به هر فایل، «قصد» نوشته می‌شود (intentState): همان فایل وضعیت با هش PENDING برای هر چه این اجرا می‌سازد، عوض یا
+//    حذف می‌کند. اگر اجرا وسط کار بمیرد، اجرای بعدی همان‌ها را دوباره می‌سنجد. پیش از ۱۱ دی ۱۴۰۵ وضعیت قدیمی می‌ماند: اگر محتوا پس از
+//    شکست به نسخه‌ی قبل برمی‌گشت، هشش با وضعیت قدیمی یکی بود، «بی‌تغییر» شمرده می‌شد و نسخه‌ی اشتباه زنده می‌ماند (backlog O134).
 // ⚠️ هیچ فایلی مستقیم روی نسخه‌ی زنده نوشته نمی‌شود: اول با نام موقت (TMP_SUFFIX) کامل آپلود، بعد rename روی نام اصلی. پیش از این
 //    (تا ۱۱ دی ۱۴۰۵) بازدیدکننده یا Googlebot هنگام Deploy فایل نصفه می‌گرفت و مرورگر آن را ۱۰ دقیقه نگه می‌داشت: /brands/saga/
 //    سفید باز شد، ۴۹٬۱۵۲ بایت از ~۲۶۹٬۰۰۰ (backlog O134).
@@ -63,6 +66,20 @@ export function parseState(text) {
   return s.data;
 }
 
+/** هش فایلی که اجرای ناتمام شاید دست زده باشد. با هیچ sha256 برابر نیست، پس اجرای بعدی حتماً بررسی‌اش می‌کند. */
+export const PENDING = 'pending';
+
+/** وضعیت «قصد»: رکوردهای سرور، با هش PENDING برای هر فایل و پوشه‌ای که این نقشه دست می‌زند. خالص. */
+export function intentState(local, server, plan) {
+  const touched = new Set([
+    ...[...plan.assets, ...plan.other, ...plan.html, ...plan.removes].map((n) => `file:${n}`),
+    ...[...plan.mkdirs, ...plan.rmdirs].map((n) => `folder:${n}`),
+  ]);
+  const key = (r) => `${r.type}:${r.name}`;
+  const known = new Set(server.map(key));
+  return [...server, ...local.filter((r) => !known.has(key(r)))].map((r) => (touched.has(key(r)) ? { ...r, hash: PENDING } : r));
+}
+
 const isHtml = (n) => n.endsWith('.html');
 
 /** چه چیزی ساخته، آپلود و حذف شود. خالص. */
@@ -75,8 +92,8 @@ export function planSync(local, server) {
   const gone = server.filter((r) => !mine.has(`${r.type}:${r.name}`));
   const names = (a) => a.map((r) => r.name);
   return {
-    // والد پیش از فرزند
-    mkdirs: names(local.filter((r) => r.type === 'folder' && !remote.has(`folder:${r.name}`))).sort((a, b) => a.split('/').length - b.split('/').length),
+    // والد پیش از فرزند. پوشه‌ی PENDING شاید ساخته نشده یا حذف شده باشد؛ MKD روی پوشه‌ی موجود بی‌خطر است.
+    mkdirs: names(local.filter((r) => r.type === 'folder' && (!remote.has(`folder:${r.name}`) || remote.get(`folder:${r.name}`).hash === PENDING))).sort((a, b) => a.split('/').length - b.split('/').length),
     assets: names(fresh.filter((f) => !isHtml(f.name))),
     other: names(changed.filter((f) => !isHtml(f.name))),
     html: names([...fresh, ...changed].filter((f) => isHtml(f.name))),
@@ -144,7 +161,10 @@ export async function sync({ dir, connect, size = 6, dryRun = false, log = conso
   try {
     const text = await pool[0].read(STATE_NAME); // null = فایل نیست (اولین انتشار)
     if (text === null) log('⚠️  فایل وضعیت روی سرور نیست — همه‌ی فایل‌ها آپلود و چیزی حذف نمی‌شود.');
-    const plan = planSync(local, text === null ? [] : parseState(text));
+    const server = text === null ? [] : parseState(text);
+    const plan = planSync(local, server);
+    const repair = server.filter((r) => r.hash === PENDING).length;
+    if (repair) log(`🩹 انتشار قبلی ناتمام مانده بود — ${repair} فایل و پوشه‌اش دوباره سنجیده می‌شود.`);
     const ups = plan.assets.length + plan.other.length + plan.html.length;
     log(`📦 ${ups} آپلود (${(plan.bytes / 1e6).toFixed(1)} مگابایت: ${plan.assets.length} تازه، ${plan.other.length} تغییرکرده، ${plan.html.length} HTML) · ${plan.removes.length} حذف · ${plan.same} بی‌تغییر`);
     if (plan.unsafe.length) log(`⚠️  نام ناامن در فایل وضعیت، نادیده: ${plan.unsafe.length}`);
@@ -159,16 +179,26 @@ export async function sync({ dir, connect, size = 6, dryRun = false, log = conso
       await runPool(items, job, opt);
       log(`   ${name}: ${items.length} در ${((Date.now() - t) / 1000).toFixed(1)} ثانیه`);
     };
+    const saveState = (data) => {
+      const json = JSON.stringify({ description: DESCRIPTION, version: '1.0.0', generatedTime: Date.now(), data }, undefined, 4);
+      return runPool([STATE_NAME], (c, n) => c.write(n, json), { ...opt, size: 1 });
+    };
+    // ⚠️ پیش از اولین تغییر. اگر نوشته نشد، انتشار همین‌جا می‌ایستد و هیچ فایلی دست نخورده است.
+    if (ups + plan.mkdirs.length + plan.removes.length + plan.rmdirs.length) await saveState(intentState(local, server, plan));
     // پوشه‌ها پشت سر هم: والد باید پیش از فرزند باشد.
     for (const d of plan.mkdirs) await runPool([d], (c, n) => c.mkdir(n), { ...opt, size: 1 });
     const put = (c, n) => c.upload(join(dir, n), n);
     await phase('فایل تازه', plan.assets, put);
     await phase('فایل تغییرکرده', plan.other, put);
     await phase('HTML', plan.html, put);
-    await phase('حذف', plan.removes, (c, n) => c.remove(n));
+    // فایلی که اجرای ناتمام رویش بوده شاید نام موقت هم جا گذاشته باشد؛ اگر بماند پوشه خالی نمی‌شود و RMD بی‌صدا کاری نمی‌کند.
+    const unsure = new Set(server.filter((r) => r.hash === PENDING).map((r) => r.name));
+    await phase('حذف', plan.removes, async (c, n) => {
+      await c.remove(n);
+      if (unsure.has(n)) await c.remove(n + TMP_SUFFIX);
+    });
     for (const d of plan.rmdirs) await runPool([d], (c, n) => c.rmdir(n), { ...opt, size: 1 });
-    const state = JSON.stringify({ description: DESCRIPTION, version: '1.0.0', generatedTime: Date.now(), data: local }, undefined, 4);
-    await runPool([STATE_NAME], (c, n) => c.write(n, state), { ...opt, size: 1 });
+    await saveState(local);
     log(`✅ سرور همگام شد — ${((Date.now() - t0) / 1000).toFixed(1)} ثانیه، ${pool.filter(Boolean).length} اتصال`);
     return plan;
   } finally {
