@@ -121,6 +121,8 @@ export function buildHtaccess(redirects = LEGACY_REDIRECTS, wildcards = LEGACY_W
   }
   // فایل وضعیت انتشار FTP (فهرست همه‌ی فایل‌های سایت) از بیرون قابل‌خواندن نباشد.
   lines.push('# فایل وضعیت GitHub Actions (SamKirkland/FTP-Deploy-Action) از بیرون 410 شود', 'RedirectMatch gone ^/\\.ftp-deploy-sync-state\\.json$');
+  // باقی‌مانده‌ی نام موقت آپلود، اگر انتشاری وسط کار بمیرد (TMP_SUFFIX در ftp-sync.mjs).
+  lines.push('RedirectMatch gone \\.ftp-tmp$');
   // ⚠️ `gone` (۴۱۰) نه `Options -Indexes`: Options در .htaccess به AllowOverride وابسته است و خطایش ۵۰۰ روی *کل*
   // سایت است؛ `RedirectMatch gone` همان دستوری است که خط بالا را روی همین سرور اجرا می‌کند. ۴۱۰ ضمناً صفحه‌های
   // «Index of …» را که شاید ایندکس شده باشند زودتر از ۴۰۴ از گوگل بیرون می‌برد.

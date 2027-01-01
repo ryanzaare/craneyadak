@@ -1,9 +1,9 @@
 // scripts/ftp-sync.test.mjs — npm run test:ftp-sync  (بی شبکه؛ سرور ساختگی در حافظه)
 // ورودی خراب شناخته‌شده (قاعده‌ی ۶): فایل وضعیت خراب، اتصال قطع‌شونده، سقف اتصال هاست، نام ناامن.
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { STATE_NAME, isSafeName, parseState, planSync, scanLocal, sync } from './ftp-sync.mjs';
+import { STATE_NAME, TMP_SUFFIX, ftpConnector, isSafeName, parseState, planSync, scanLocal, sync } from './ftp-sync.mjs';
 
 let failed = 0;
 const ok = (cond, name) => { console.log(`  ${cond ? '✓' : '✗'} ${name}`); if (!cond) failed++; };
@@ -75,6 +75,63 @@ await throws(() => parseState('not json'), /JSON|token/i, 'JSON خراب = خط�
 s = server({ [STATE_NAME]: state(old) });
 await run(s, { dryRun: true });
 ok(s.log.length === 0, 'dry-run هیچ نمی‌نویسد');
+
+// سرور ساختگی بالا آپلود را یک‌جا فرض می‌کند و ftpConnector را دور می‌زند، پس فایل نصفه را نمی‌بیند. این‌جا خود ftpConnector با
+// کتابخانه‌ی FTP ساختگی اجرا می‌شود که مثل سرور واقعی تکه‌تکه می‌نویسد.
+console.log('تعویض بی فایل نصفه (ftpConnector):');
+const fakeFtp = (files, { cut = () => false, rename = () => null } = {}) => {
+  const f = { files, sent: [], partial: [] };
+  const watch = [...files.keys()];
+  const before = new Map(files);
+  f.ftp = { Client: class {
+    async access() {} async cd() {} close() {}
+    async downloadTo(w, n) { if (!files.has(n)) throw Object.assign(new Error('550'), { code: 550 }); await new Promise((r) => w.end(files.get(n), r)); }
+    async uploadFrom(src, n) {
+      let text = '';
+      if (typeof src === 'string') text = readFileSync(src, 'utf8'); else for await (const c of src) text += c;
+      f.sent.push(`STOR ${n}`);
+      files.set(n, '');
+      for (let i = 0; i < text.length; i++) {
+        files.set(n, files.get(n) + text[i]);
+        await new Promise((r) => setImmediate(r));
+        // آنچه بازدیدکننده همین لحظه می‌گیرد: یا نسخه‌ی قدیم کامل یا نسخه‌ی تازه‌ی کامل
+        for (const w of watch) if (w === n && files.get(w) !== before.get(w) && files.get(w) !== text) f.partial.push(w);
+        if (i === 1 && cut(n, f)) throw new Error('ECONNRESET');
+      }
+    }
+    async rename(a, b) {
+      f.sent.push(`RENAME ${a} ${b}`);
+      const r = rename(b, f);
+      if (r === 'refuse') throw Object.assign(new Error('550 File exists'), { code: 550 });
+      if (!files.has(a)) throw Object.assign(new Error('550 No such file'), { code: 550 });
+      files.set(b, files.get(a)); files.delete(a);
+      if (r === 'lost') throw new Error('ECONNRESET پس از rename');
+    }
+    async send(c) { f.sent.push(c); if (c.startsWith('DELE ')) files.delete(c.slice(5)); }
+  } };
+  return f;
+};
+const live = () => new Map([['index.html', 'OLD-HOME'], ['.htaccess', 'OLD-RULES'], [STATE_NAME, state(old)]]);
+const real = (f) => sync({ dir, connect: ftpConnector(f.ftp, { dir: '/' }), log: () => {}, wait: async () => {} });
+const leftover = (f) => [...f.files.keys()].filter((k) => k.endsWith(TMP_SUFFIX));
+let f = fakeFtp(live());
+await real(f);
+ok(f.partial.length === 0, `هیچ فایل زنده‌ای هیچ لحظه‌ای نصفه نیست${f.partial.length ? ` — ${[...new Set(f.partial)]}` : ''}`);
+ok(f.files.get('index.html') === 'home' && f.files.get('.htaccess') === 'rules' && parseState(f.files.get(STATE_NAME)).length === local.length && leftover(f).length === 0, 'محتوای تازه کامل سر جایش است (HTML، .htaccess، وضعیت) و نام موقتی نمانده');
+ok(f.sent.filter((c) => c.startsWith('STOR')).every((c) => c.endsWith(TMP_SUFFIX)), 'هر آپلود، فایل وضعیت هم، با نام موقت است');
+let cuts = 0;
+let during = null;
+f = fakeFtp(live(), { cut: (n, x) => { if (!n.startsWith('index.html') || cuts++) return false; during = x.files.get('index.html'); return true; } });
+await real(f);
+ok(during === 'OLD-HOME' && f.files.get('index.html') === 'home' && leftover(f).length === 0, 'قطع وسط آپلود: نسخه‌ی قدیم کامل می‌ماند و تلاش دوم درستش می‌کند');
+let lost = 0;
+f = fakeFtp(live(), { rename: (n) => (n === 'index.html' && !lost++ ? 'lost' : null) });
+await real(f);
+ok(lost === 2 && f.files.get('index.html') === 'home' && leftover(f).length === 0, 'پاسخ rename گم شد: تکرار کل کار به نتیجه‌ی درست می‌رسد');
+f = fakeFtp(live(), { rename: (n) => (n === 'index.html' ? 'refuse' : null) });
+await throws(() => real(f), /index\.html.*550/, 'هاست rename را نپذیرد = خطا، نه سکوت');
+ok(f.files.get('index.html') === 'OLD-HOME' && !f.sent.some((c) => c.startsWith('DELE')) && f.files.get(STATE_NAME) === state(old), 'و فایل زنده و وضعیت دست‌نخورده می‌مانند');
+
 rmSync(join(dir, 'index.html'));
 await throws(() => run(server()), /index\.html/, 'dist بی صفحه‌ی اصلی آپلود نمی‌شود');
 rmSync(dir, { recursive: true });

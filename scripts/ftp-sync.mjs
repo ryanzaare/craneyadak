@@ -11,6 +11,9 @@
 //    خالی باشد حذف می‌شود (RMD)؛ ابزار قبلی پوشه را با هر چه درونش بود پاک می‌کرد.
 // ⚠️ ترتیب مهم است: اول فایل‌های تازه (تصویر، JS)، بعد فایل‌های غیر HTML، بعد HTML، و در آخر حذف قدیمی‌ها — صفحه هرگز به فایلی
 //    که هنوز نرسیده اشاره نمی‌کند. وضعیت فقط پس از موفقیت کامل نوشته می‌شود؛ اجرای نیمه‌کاره را اجرای بعدی از نو کامل می‌کند.
+// ⚠️ هیچ فایلی مستقیم روی نسخه‌ی زنده نوشته نمی‌شود: اول با نام موقت (TMP_SUFFIX) کامل آپلود، بعد rename روی نام اصلی. پیش از این
+//    (تا ۱۱ دی ۱۴۰۵) بازدیدکننده یا Googlebot هنگام Deploy فایل نصفه می‌گرفت و مرورگر آن را ۱۰ دقیقه نگه می‌داشت: /brands/saga/
+//    سفید باز شد، ۴۹٬۱۵۲ بایت از ~۲۶۹٬۰۰۰ (backlog O134).
 // ⚠️ گواهی TLS بررسی می‌شود. هاست اشتراکی گواهی را به نام خود سرور می‌دهد (linux24.centraldnserver.com)، نه به نام دامنه؛ پس نام
 //    مورد انتظار جدا داده می‌شود (FTP_CERT_NAME). ابزار قبلی اصلاً بررسی نمی‌کرد، یعنی رمز FTP به هر سروری که جای هاست می‌نشست
 //    داده می‌شد. اگر هاست سایت را به سرور دیگری برد، همین گام با نام تازه در متن خطا قرمز می‌شود.
@@ -22,6 +25,8 @@ import { Readable, Writable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
 
 export const STATE_NAME = '.ftp-deploy-sync-state.json';
+/** پسوند نام موقت. ثابت است تا تلاش یا اجرای بعدی روی باقی‌مانده‌ی خودش بنویسد. بیرون از سرور 410 است (generate-htaccess.mjs). */
+export const TMP_SUFFIX = '.ftp-tmp';
 const DESCRIPTION =
   'DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action';
 
@@ -182,6 +187,13 @@ export function ftpConnector(ftp, { host, user, password, port, secure, dir, cer
       client.close();
       throw e;
     }
+    // ⚠️ آپلود و rename یک کار واحدند: اگر پاسخ RNTO گم شود، تکرار rename تنها 550 می‌دهد، ولی تکرار کل کار بی‌خطر است.
+    // ⚠️ خطای rename نادیده گرفته نمی‌شود و به «حذف و rename» یا آپلود مستقیم برنمی‌گردیم: هر دو همان پنجره‌ی خرابی را برمی‌گردانند.
+    //    اگر هاست نپذیرفت، انتشار قرمز می‌شود و فایل زنده دست‌نخورده می‌ماند.
+    const swapIn = async (source, name) => {
+      await client.uploadFrom(source, name + TMP_SUFFIX);
+      await client.rename(name + TMP_SUFFIX, name);
+    };
     const tolerate550 = async (p) => { try { await p; } catch (e) { if (e.code !== 550) throw e; } };
     return {
       async read(name) {
@@ -194,8 +206,9 @@ export function ftpConnector(ftp, { host, user, password, port, secure, dir, cer
         }
         return Buffer.concat(chunks).toString('utf8');
       },
-      upload: (from, name) => client.uploadFrom(from, name),
-      write: (name, text) => client.uploadFrom(Readable.from([Buffer.from(text)]), name),
+      upload: (from, name) => swapIn(from, name),
+      // فایل وضعیت هم: نسخه‌ی نصفه‌اش JSON خراب است و parseState همه‌ی انتشارهای بعدی را متوقف می‌کرد.
+      write: (name, text) => swapIn(Readable.from([Buffer.from(text)]), name),
       remove: (name) => tolerate550(client.send(`DELE ${name}`)),
       mkdir: (name) => tolerate550(client.send(`MKD ${name}`)),
       rmdir: (name) => tolerate550(client.send(`RMD ${name}`)),
